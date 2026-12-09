@@ -1,0 +1,144 @@
+/* =====================================================================
+   Masaüstü Kaosu – ARAYÜZ (ekranlar, pencereler, sayaçlar, afişler)
+   Bütün yazılar metinler.js'den gelir ve ekrana DÜZ METİN olarak
+   yazılır (kod olarak çalışmaz).
+   ===================================================================== */
+(function () {
+  'use strict';
+  const O = window.Oyun;
+  const Y = O.Y;
+  const M = O.METIN;
+
+  const U = O.Arayuz = {
+    acikEkran: null,
+    yuvarlayicilar: [],
+  };
+
+  U.$ = (id) => document.getElementById(id);
+
+  /* data-metin="anahtar" olan her öğeye metinler.js'deki yazıyı koy */
+  U.metinleriYerlestir = function (kok) {
+    (kok || document).querySelectorAll('[data-metin]').forEach((el) => {
+      const k = el.getAttribute('data-metin');
+      if (typeof M[k] === 'string') el.textContent = M[k];
+    });
+    (kok || document).querySelectorAll('[data-baslik]').forEach((el) => {
+      const k = el.getAttribute('data-baslik');
+      if (typeof M[k] === 'string') { el.title = M[k]; el.setAttribute('aria-label', M[k]); }
+    });
+  };
+
+  /* Tuşlara üzerine gelme / tıklama sesleri */
+  U.tusSesleri = function () {
+    document.addEventListener('pointerover', (e) => {
+      const t = e.target.closest && e.target.closest('button, .tus, .secenek');
+      if (t && !t.disabled && t !== U._sonUzeri) { U._sonUzeri = t; O.Ses && O.Ses.arayuzUzeri(); }
+    });
+    document.addEventListener('pointerout', (e) => {
+      const t = e.target.closest && e.target.closest('button, .tus, .secenek');
+      if (t && t === U._sonUzeri && !t.contains(e.relatedTarget)) U._sonUzeri = null;
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (O.Ses) O.Ses.baslat();
+      const t = e.target.closest && e.target.closest('button, .tus, .secenek');
+      if (t && !t.disabled && !t.hasAttribute('data-sessiz')) O.Ses && O.Ses.arayuzTik();
+    }, true);
+  };
+
+  /* Ekran göster (diğerlerini kapat) */
+  U.ekranGoster = function (ad, o) {
+    o = o || {};
+    document.querySelectorAll('.ekran.acik').forEach((el) => {
+      if (el.id !== 'ekran-' + ad) { el.classList.remove('acik'); el.setAttribute('aria-hidden', 'true'); }
+    });
+    U.acikEkran = ad;
+    if (!ad) return;
+    const el = U.$('ekran-' + ad);
+    if (!el) return;
+    el.classList.add('acik');
+    el.setAttribute('aria-hidden', 'false');
+    if (el.classList.contains('pencereli') && !o.sessiz && O.Ses) O.Ses.pencereAc();
+    // ilk tuşa odaklan (klavyeyle de kullanılabilsin)
+    const ilk = el.querySelector('[data-odak]') || el.querySelector('button');
+    if (ilk && !o.odaksiz) setTimeout(() => { try { ilk.focus({ preventScroll: true }); } catch (e) { /* */ } }, 60);
+  };
+
+  U.ekranGizle = function (ad, o) {
+    const el = U.$('ekran-' + ad);
+    if (el && el.classList.contains('acik')) {
+      el.classList.remove('acik');
+      el.setAttribute('aria-hidden', 'true');
+      if (el.classList.contains('pencereli') && !(o && o.sessiz) && O.Ses) O.Ses.pencereKapat();
+    }
+    if (U.acikEkran === ad) U.acikEkran = null;
+  };
+
+  /* Sayı yuvarlayıcı: değer değişince sayılar dönerek artar, büyük artışta "pop" */
+  U.yuvarlayici = function (el, baslangic) {
+    const r = { el, deger: baslangic || 0, hedef: baslangic || 0, gosterilen: null, bicim: Y.sayi, hiz: 12, sesli: false };
+    r.ayarla = function (h, anlik) {
+      const fark = h - r.hedef;
+      r.hedef = h;
+      if (anlik) r.deger = h;
+      if (!anlik && Math.abs(fark) >= 1) U.pop(r.el, Math.abs(fark) >= 10 ? 'pop-buyuk' : 'pop');
+    };
+    U.yuvarlayicilar.push(r);
+    r.yaz = () => { const m = r.bicim(r.deger); if (m !== r.gosterilen) { r.el.textContent = m; r.gosterilen = m; } };
+    r.yaz();
+    return r;
+  };
+
+  U.guncelle = function (dt) {
+    for (const r of U.yuvarlayicilar) {
+      if (r.deger === r.hedef) { r.yaz(); continue; }
+      const fark = r.hedef - r.deger;
+      const adim = fark * Math.min(1, dt * r.hiz);
+      r.deger += Math.abs(adim) < 0.5 ? Math.sign(fark) * Math.min(Math.abs(fark), Math.max(0.5, Math.abs(fark) * dt * 30)) : adim;
+      if (Math.abs(r.hedef - r.deger) < 0.5) r.deger = r.hedef;
+      const once = r.gosterilen;
+      r.yaz();
+      if (r.sesli && once !== r.gosterilen && O.Ses) O.Ses.sayacTik();
+    }
+  };
+
+  /* Bir öğeyi kısa süre büyütüp küçült */
+  U.pop = function (el, sinif) {
+    if (!el) return;
+    sinif = sinif || 'pop';
+    el.classList.remove('pop', 'pop-buyuk');
+    void el.offsetWidth; // animasyonu yeniden başlat
+    el.classList.add(sinif);
+  };
+
+  /* Ekranın üstünde kayarak gelen afiş (oyunu durdurmaz) */
+  U.afis = function (baslik, alt, o) {
+    o = o || {};
+    const kap = U.$('afisler');
+    if (!kap) return;
+    const el = document.createElement('div');
+    el.className = 'afis ' + (o.sinif || '');
+    const b = document.createElement('div'); b.className = 'afis-baslik'; b.textContent = baslik;
+    el.appendChild(b);
+    if (alt) { const a = document.createElement('div'); a.className = 'afis-alt'; a.textContent = alt; el.appendChild(a); }
+    kap.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('gel'));
+    setTimeout(() => { el.classList.remove('gel'); el.classList.add('git'); }, o.sure || 2600);
+    setTimeout(() => el.remove(), (o.sure || 2600) + 700);
+  };
+
+  /* Küçük bilgi penceresi (oyunun kendi penceresi; tarayıcının alert'i değil) */
+  U.bilgi = function (metin, tusMetni, sonra) {
+    const el = U.$('ekran-bilgi');
+    if (!el) return;
+    U.$('bilgiMetin').textContent = metin;
+    const tus = U.$('bilgiTamam');
+    tus.textContent = tusMetni || M.tamam;
+    const onceki = U.acikEkran;
+    tus.onclick = () => {
+      U.ekranGizle('bilgi');
+      if (onceki && onceki !== 'bilgi') U.ekranGoster(onceki, { sessiz: true });
+      if (sonra) sonra();
+    };
+    U.ekranGoster('bilgi');
+  };
+})();

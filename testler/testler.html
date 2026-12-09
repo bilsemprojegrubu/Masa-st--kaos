@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>Masaüstü Kaosu – Testler</title>
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; background: #15123a; color: #f4f1ff; margin: 0; padding: 24px; }
+    h1 { margin: 0 0 6px; }
+    #ozet { font-size: 20px; font-weight: 800; margin: 10px 0 18px; padding: 12px 16px; border-radius: 12px; }
+    #ozet.iyi { background: #1f7a54; } #ozet.kotu { background: #a3243b; }
+    .grup { margin: 16px 0 6px; font-weight: 800; color: #ffc857; }
+    .t { padding: 4px 10px; border-radius: 6px; margin: 2px 0; font-size: 14px; }
+    .t.gecti::before { content: '✔ '; color: #4ade80; }
+    .t.kaldi { background: rgba(255, 77, 109, 0.2); }
+    .t.kaldi::before { content: '✘ '; color: #ff4d6d; }
+    .ayrinti { color: #ffb3c1; font-size: 13px; margin-left: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Masaüstü Kaosu – Testler</h1>
+  <div>Bu sayfa açılınca bütün testler kendiliğinden çalışır. Hepsi yeşilse her şey yolunda.</div>
+  <div id="ozet">Çalışıyor…</div>
+  <div id="sonuclar"></div>
+
+  <script src="../js/ayarlar.js"></script>
+  <script src="../js/metinler.js"></script>
+  <script src="../js/yardimci.js"></script>
+  <script src="../js/kayit.js"></script>
+  <script src="../js/simgeler.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const O = window.Oyun, Y = O.Y;
+    const kap = document.getElementById('sonuclar');
+    let gecen = 0, kalan = 0;
+
+    function grup(ad) { const d = document.createElement('div'); d.className = 'grup'; d.textContent = ad; kap.appendChild(d); }
+    function test(ad, f) {
+      const d = document.createElement('div');
+      try {
+        const sonuc = f();
+        if (sonuc === true || sonuc === undefined) { d.className = 't gecti'; d.textContent = ad; gecen++; }
+        else { throw new Error(typeof sonuc === 'string' ? sonuc : 'beklenen sonuç gelmedi'); }
+      } catch (e) {
+        d.className = 't kaldi'; d.textContent = ad; kalan++;
+        const a = document.createElement('div'); a.className = 'ayrinti'; a.textContent = e.message; d.appendChild(a);
+      }
+      kap.appendChild(d);
+    }
+    function esit(a, b, m) { if (a !== b) throw new Error((m || '') + ' beklenen: ' + JSON.stringify(b) + ', gelen: ' + JSON.stringify(a)); }
+
+    /* ---- Gerçek kayda dokunmamak için sahte hafıza ---- */
+    const sahte = {};
+    const gercekDepo = Y.Depo;
+    Y.Depo = {
+      calisiyor: true,
+      oku: (k) => (k in sahte ? sahte[k] : null),
+      yaz: (k, v) => { sahte[k] = String(v); return true; },
+      sil: (k) => { delete sahte[k]; },
+    };
+
+    grup('Ayarlar ve metinler');
+    test('Ayarlar dosyasındaki bütün sayılar geçerli', () => {
+      const bozuk = [];
+      (function gez(o, yol) {
+        for (const k of Object.keys(o)) {
+          const v = o[k];
+          if (typeof v === 'number' && !isFinite(v)) bozuk.push(yol + k);
+          else if (v && typeof v === 'object') gez(v, yol + k + '.');
+        }
+      })(O.AYARLAR, '');
+      if (bozuk.length) throw new Error('Geçersiz: ' + bozuk.join(', '));
+    });
+    test('Dosya isim havuzunda en az 80 farklı isim var', () => {
+      const n = new Set(O.METIN.dosyaAdlari).size;
+      if (n < 80) throw new Error('Sadece ' + n + ' isim var');
+    });
+    test('Bütün dosya isimleri 40 karakterden kısa', () => {
+      const uzun = O.METIN.dosyaAdlari.filter((a) => a.length > 40);
+      if (uzun.length) throw new Error(uzun.join(', '));
+    });
+    test('Serbest Mod sınırları mantıklı (1–1000, varsayılan 250)', () => {
+      const s = O.AYARLAR.serbest;
+      esit(s.enAz, 1); esit(s.enCok, 1000); esit(s.varsayilanSayi, 250);
+    });
+    test('Kombo merdiveni yükselen notalardan oluşuyor', () => {
+      const m = O.AYARLAR.ses.komboMerdiveni;
+      for (let i = 1; i < m.length; i++) if (m[i] <= m[i - 1]) throw new Error('Sıra bozuk: ' + i);
+    });
+    test('Geliştirici şifresi kodda açık yazılı değil (sadece 64 karakterlik özet)', () => {
+      return /^[0-9a-f]{64}$/.test(O.AYARLAR.gelistiriciSifreOzeti);
+    });
+
+    grup('Simgeler');
+    test('Dosya uzantısından doğru simge türü bulunuyor', () => {
+      const T = O.Simgeler.tipBul;
+      esit(T('yeni klasör (37)'), 'klasor');
+      esit(T('ödev_son_son_GERÇEKSON.docx'), 'belge');
+      esit(T('adsız.txt'), 'metin');
+      esit(T('kedi.jpg'), 'resim');
+      esit(T('kedi_videosu_99.mp4'), 'video');
+      esit(T('şarkı.mp3'), 'muzik');
+      esit(T('indir (4).exe'), 'program');
+      esit(T('arşiv.zip'), 'arsiv');
+      esit(T('sunum.pptx'), 'sunum');
+      esit(T('bütçe.xlsx'), 'tablo');
+    });
+    test('İsim havuzundaki her ismin bir türü var', () => {
+      const tipler = ['klasor', 'belge', 'metin', 'resim', 'video', 'muzik', 'program', 'arsiv', 'sunum', 'tablo'];
+      for (const a of O.METIN.dosyaAdlari) if (tipler.indexOf(O.Simgeler.tipBul(a)) < 0) throw new Error(a);
+    });
+
+    grup('Yardımcılar');
+    test('Türkçe sayı biçimi: 1234567 → 1.234.567', () => { esit(Y.sayi(1234567), '1.234.567'); esit(Y.sayi(999), '999'); esit(Y.sayi(1000), '1.000'); esit(Y.sayi(0), '0'); });
+    test('Süre biçimi', () => { esit(Y.sure(12.34), '12,3 sn'); esit(Y.sure(65.5), '1:05,5'); esit(Y.sure(Infinity), '—'); });
+    test('Metin şablonu doldurma', () => { esit(Y.doldur('{sayi} klasör!', { sayi: '1.000' }), '1.000 klasör!'); esit(Y.doldur('{yok}', {}), '{yok}'); });
+    test('Yumuşak geçişler 0\'da 0, 1\'de 1', () => {
+      for (const k of Object.keys(Y.e)) {
+        const a = Y.e[k](0), b = Y.e[k](1);
+        if (Math.abs(a) > 1e-6 || Math.abs(b - 1) > 1e-6) throw new Error(k + ': ' + a + ', ' + b);
+      }
+    });
+    test('Tohumlu rastgele sayı aynı tohumla aynı sonucu verir', () => {
+      const a = Y.tohumlu(5), b = Y.tohumlu(5);
+      for (let i = 0; i < 20; i++) esit(a(), b());
+    });
+
+    grup('Kayıt');
+    const K = O.Kayit;
+    test('Kayıt yoksa varsayılan kayıt açılıyor', () => {
+      delete sahte[K.ANAHTAR];
+      const v = K.yukle();
+      esit(v.kayitSurumu, K.SURUM);
+      esit(v.serbest.sonAyar.sayi, 250);
+    });
+    test('Bozuk kayıt oyunu çökertmiyor, yedeği saklanıyor', () => {
+      sahte[K.ANAHTAR] = '{bu bozuk bir kayit';
+      K.bozukBulundu = false;
+      const v = K.yukle();
+      esit(K.bozukBulundu, true);
+      esit(sahte[K.YEDEK_ANAHTAR], '{bu bozuk bir kayit');
+      esit(v.serbest.tumZamanToplam, 0);
+    });
+    test('Saçma ama geçerli JSON kayıtlar reddediliyor', () => {
+      esit(K.coz('null'), null); esit(K.coz('42'), null); esit(K.coz('"merhaba"'), null); esit(K.coz('[]'), null); esit(K.coz('{}'), null);
+    });
+    test('Eksik alanlı kayıt varsayılanlarla tamamlanıyor', () => {
+      const v = K.coz(JSON.stringify({ kayitSurumu: 1, serbest: { tumZamanToplam: 77 } }));
+      esit(v.serbest.tumZamanToplam, 77);
+      esit(v.serbest.sonAyar.hiz, 'sakin');
+      esit(typeof v.ayarlar.sesKapali, 'boolean');
+    });
+    test('Yanlış türdeki değerler kabul edilmiyor', () => {
+      const v = K.coz(JSON.stringify({ kayitSurumu: 1, serbest: { tumZamanToplam: 'çok', rekorlar: { 250: 12.5 } } }));
+      esit(v.serbest.tumZamanToplam, 0);
+      esit(v.serbest.rekorlar['250'], 12.5);
+    });
+    test('Kaydet → yükle aynı veriyi geri veriyor', () => {
+      K.veri = K.varsayilan();
+      K.veri.serbest.tumZamanToplam = 12345;
+      K.veri.serbest.rekorlar['40'] = 3.21;
+      K.hemenKaydet();
+      K.veri = null;
+      const v = K.yukle();
+      esit(v.serbest.tumZamanToplam, 12345);
+      esit(v.serbest.rekorlar['40'], 3.21);
+    });
+    test('Eski sürüm kayıt dönüştürücüleri sırayla çalışıyor', () => {
+      const eskiSurum = K.SURUM, eskiDon = K.donusturuculer;
+      K.SURUM = 3;
+      K.donusturuculer = { 1: (v) => { v.a = 1; v.kayitSurumu = 2; return v; }, 2: (v) => { v.b = v.a + 1; v.kayitSurumu = 3; return v; } };
+      const v = K.donustur({ kayitSurumu: 1 });
+      K.SURUM = eskiSurum; K.donusturuculer = eskiDon;
+      esit(v.kayitSurumu, 3); esit(v.b, 2);
+    });
+
+    Y.Depo = gercekDepo;
+    const oz = document.getElementById('ozet');
+    oz.textContent = kalan === 0 ? ('Bütün testler geçti (' + gecen + ' test) ✔') : (kalan + ' test kaldı, ' + gecen + ' test geçti');
+    oz.className = kalan === 0 ? 'iyi' : 'kotu';
+    window.TEST_SONUC = { gecen, kalan };
+  })();
+  </script>
+</body>
+</html>

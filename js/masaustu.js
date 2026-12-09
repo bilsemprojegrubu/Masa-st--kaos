@@ -1,0 +1,772 @@
+/* =====================================================================
+   Masaüstü Kaosu – MASAÜSTÜ
+   Yüzen simgeler, kenardan sekme, birbirine çarpma, seçim kutusu,
+   çöpe uçuş (hazırlık hareketi, eğri yol, dönme, iz, zincirleme akış),
+   kombo sayımı.
+   ===================================================================== */
+(function () {
+  'use strict';
+  const O = window.Oyun;
+  const A = O.AYARLAR;
+  const Y = O.Y;
+  const SG = O.Simgeler;
+
+  const M = O.Masaustu = {
+    simgeler: [],
+    ucanlar: [],
+    _ucanHavuz: [],
+    W: 800, H: 600,         // oyun alanı (görev çubuğu hariç)
+    olcek: 1,
+    hedefHiz: 20,           // yüzme hızı (piksel/sn)
+    carpismaAcik: true,
+    zaman: 0,
+    kutu: { aktif: false, x0: 0, y0: 0, x1: 0, y1: 0, t: 0, solma: 0, sayi: 0, sx0: 0, sy0: 0, sx1: 0, sy1: 0, parT: 0 },
+    basili: null,
+    girisKilit: false,
+    fare: { x: -1000, y: -1000, icerde: false },
+    uzerindeki: null,
+    zincirNo: 0,
+    zincirler: [],
+    gosterge: null,         // çöpün üstündeki "x37" sayacı
+    idSayac: 0,
+    komboCarpan: 1,         // Serbest Mod'da kutlamalar biraz daha abartılı
+    _izGecici: [],
+  };
+
+  /* ---------- Yardımcılar ---------- */
+  function adSec() {
+    const havuz = O.METIN.dosyaAdlari;
+    // bazen "yeni klasör (N)" üret: çeşitlilik
+    if (Math.random() < 0.12) return 'yeni klasör (' + Y.rastTam(3, 99) + ')';
+    return Y.sec(havuz);
+  }
+
+  function spriteAl(s) {
+    if (s.spSurum !== SG.surum) { s.sp = SG.al(s.tip, s.ad); s.spSurum = SG.surum; }
+    return s.sp;
+  }
+
+  function sinirlar() {
+    const { ik } = SG.olculer();
+    const yari = ik * 0.5;
+    const etiket = A.simge.etiketSatirYuk * M.olcek * A.simge.etiketSatir + 6 * M.olcek;
+    return { minX: yari + 2, maxX: M.W - yari - 2, minY: yari + 4, maxY: M.H - yari - etiket };
+  }
+  M.sinirlar = sinirlar;
+
+  M.yeniSimge = function (o) {
+    o = o || {};
+    const ad = o.ad || adSec();
+    const aci = Math.random() * Math.PI * 2;
+    const hizCarpan = Y.rast(0.7, 1.3);
+    const s = {
+      id: ++M.idSayac, ad, tip: o.tip || SG.tipBul(ad),
+      x: o.x || 0, y: o.y || 0,
+      vx: Math.cos(aci) * M.hedefHiz * hizCarpan, vy: Math.sin(aci) * M.hedefHiz * hizCarpan,
+      hizCarpan,
+      sp: null, spSurum: -1,
+      ol: { d: 1, h: 0 }, ezX: { d: 0, h: 0 }, ezY: { d: 0, h: 0 },
+      faz: Math.random() * Math.PI * 2,
+      secili: false,
+      gelis: 1, gelisGecikme: 0,
+      icerde: true,
+      yol: null,
+      tur: o.tur || 'cop',  // ileride: 'onemli', 'virus', 'kacan', 'bolunen'
+    };
+    return s;
+  };
+
+  /* Masaüstünü temizle */
+  M.temizle = function () {
+    M.simgeler.length = 0;
+    for (const f of M.ucanlar) M._ucanHavuz.push(f);
+    M.ucanlar.length = 0;
+    M.zincirler.length = 0;
+    M.gosterge = null;
+    M.kutu.aktif = false; M.kutu.solma = 0;
+    M.basili = null;
+    M.uzerindeki = null;
+  };
+
+  /* n simgeyi rastgele yerlere "pıt pıt" belirterek yerleştir */
+  M.doldur = function (n, o) {
+    o = o || {};
+    const sn = sinirlar();
+    const cop = O.Cop && O.Cop.kutular[0];
+    const yayilma = A.simge.gelisYayilma * Math.min(1, 0.35 + n / 160);
+    for (let i = 0; i < n; i++) {
+      const s = M.yeniSimge();
+      let deneme = 0;
+      do {
+        s.x = Y.rast(sn.minX, sn.maxX);
+        s.y = Y.rast(sn.minY, sn.maxY);
+        deneme++;
+      } while (cop && deneme < 6 && Math.abs(s.x - cop.x) < cop.w * 1.3 && Math.abs(s.y - (cop.y - cop.h / 2)) < cop.h * 1.2);
+      if (o.giris !== false) {
+        s.gelis = 0;
+        s.gelisGecikme = (i / Math.max(1, n)) * yayilma + Math.random() * 0.08;
+      }
+      M.simgeler.push(s);
+    }
+  };
+
+  /* Sonsuz mod: yeni simge kenarlardan süzülerek ya da yukarıdan yağarak gelir.
+     Her yeni simge masaüstünde rastgele bir hedefe gider (bir yere yığılmasınlar). */
+  M.kenardanEkle = function (stil) {
+    const sn = sinirlar();
+    const s = M.yeniSimge();
+    const { ik } = SG.olculer();
+    const hx = Y.rast(sn.minX, sn.maxX), hy = Y.rast(sn.minY, sn.maxY);
+    let x0, y0;
+    if (stil === 'yagmur') {
+      x0 = hx + Y.rast(-40, 40); y0 = -ik * 1.2 - Y.rast(0, 60);
+    } else {
+      const kenar = Y.rastTam(0, 2); // 0 sol, 1 sağ, 2 üst (alt kısımda görev çubuğu var)
+      if (kenar === 0) { x0 = -ik; y0 = hy + Y.rast(-80, 80); }
+      else if (kenar === 1) { x0 = M.W + ik; y0 = hy + Y.rast(-80, 80); }
+      else { x0 = hx + Y.rast(-80, 80); y0 = -ik; }
+    }
+    s.x = x0; s.y = y0;
+    s.icerde = false;
+    s.yol = { x0, y0, x1: hx, y1: hy, t: 0, sure: Y.rast(1.0, 1.7) * (stil === 'yagmur' ? 0.85 : 1), stil };
+    // yolun sonunda, geldiği yönde yüzmeye devam etsin
+    const d = Math.hypot(hx - x0, hy - y0) || 1;
+    const h = M.hedefHiz * s.hizCarpan;
+    s.vx = ((hx - x0) / d) * h; s.vy = ((hy - y0) / d) * h;
+    M.simgeler.push(s);
+    return s;
+  };
+
+  /* Pencere boyutu değişti */
+  M.boyutla = function (W, H, olcek) {
+    M.W = W; M.H = H; M.olcek = olcek;
+    const sn = sinirlar();
+    for (const s of M.simgeler) {
+      if (!s.icerde) continue;
+      s.x = Y.sinirla(s.x, sn.minX, Math.max(sn.minX, sn.maxX));
+      s.y = Y.sinirla(s.y, sn.minY, Math.max(sn.minY, sn.maxY));
+    }
+  };
+
+  /* Hız ayarı değişince simgeleri yeni hıza yumuşakça getir */
+  M.hizAyarla = function (hiz) { M.hedefHiz = hiz; };
+
+  /* ---------- Çarpışma ızgarası ---------- */
+  const izgara = { bas: new Int32Array(1), sira: new Int32Array(1), no: new Int32Array(1) };
+
+  function carpismalar(r) {
+    const liste = M.simgeler;
+    const n = liste.length;
+    const cs = r * 2;
+    const gx = Math.ceil(M.W / cs) + 1, gy = Math.ceil(M.H / cs) + 1;
+    const hucre = gx * gy;
+    if (izgara.bas.length < hucre + 1) izgara.bas = new Int32Array(hucre + 1);
+    if (izgara.sira.length < n) { izgara.sira = new Int32Array(n * 2); izgara.no = new Int32Array(n * 2); }
+    const bas = izgara.bas, sira = izgara.sira, no = izgara.no;
+    bas.fill(0, 0, hucre + 1);
+    for (let i = 0; i < n; i++) {
+      const s = liste[i];
+      if (!s.icerde || s.gelisGecikme > 0) { no[i] = -1; continue; }
+      const cx = Y.sinirla((s.x / cs) | 0, 0, gx - 1), cy = Y.sinirla((s.y / cs) | 0, 0, gy - 1);
+      const c = cy * gx + cx;
+      no[i] = c; bas[c + 1]++;
+    }
+    for (let c = 0; c < hucre; c++) bas[c + 1] += bas[c];
+    const yaz = izgara._yaz && izgara._yaz.length >= hucre ? izgara._yaz : (izgara._yaz = new Int32Array(hucre * 2));
+    for (let c = 0; c < hucre; c++) yaz[c] = bas[c];
+    for (let i = 0; i < n; i++) if (no[i] >= 0) sira[yaz[no[i]]++] = i;
+
+    const d2Max = cs * cs;
+    let carpismaSayisi = 0, sesX = 0;
+    for (let i = 0; i < n; i++) {
+      const c = no[i];
+      if (c < 0) continue;
+      const a = liste[i];
+      const cx = c % gx, cy = (c / gx) | 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        const yy = cy + dy; if (yy < 0 || yy >= gy) continue;
+        for (let dx = -1; dx <= 1; dx++) {
+          const xx = cx + dx; if (xx < 0 || xx >= gx) continue;
+          const hc = yy * gx + xx;
+          for (let k = bas[hc]; k < bas[hc + 1]; k++) {
+            const j = sira[k];
+            if (j <= i) continue;
+            const b = liste[j];
+            let ddx = b.x - a.x, ddy = b.y - a.y;
+            const d2 = ddx * ddx + ddy * ddy;
+            if (d2 >= d2Max || d2 < 0.0001) continue;
+            const d = Math.sqrt(d2);
+            const nx = ddx / d, ny = ddy / d;
+            const ort = (cs - d) * 0.5;
+            a.x -= nx * ort; a.y -= ny * ort;
+            b.x += nx * ort; b.y += ny * ort;
+            const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+            if (rv < 0) {
+              a.vx += nx * rv; a.vy += ny * rv;
+              b.vx -= nx * rv; b.vy -= ny * rv;
+              const darbe = Math.min(0.12, -rv * 0.004);
+              a.ezX.h += nx * nx * darbe * 30; a.ezY.h += ny * ny * darbe * 30;
+              b.ezX.h += nx * nx * darbe * 30; b.ezY.h += ny * ny * darbe * 30;
+              carpismaSayisi++; sesX = a.x;
+            }
+          }
+        }
+      }
+    }
+    if (carpismaSayisi > 0 && n < 120 && O.Ses) O.Ses.carpisma(O.Efekt.pan(sesX) * 0.6);
+  }
+
+  /* ---------- Güncelleme (sabit adım) ---------- */
+  M.guncelle = function (dt) {
+    M.zaman += dt;
+    const sn = sinirlar();
+    const F = A.fizik;
+    const liste = M.simgeler;
+    let duvarSes = 0, duvarX = 0, gelisSes = 0, gelisX = 0;
+    for (let i = 0; i < liste.length; i++) {
+      const s = liste[i];
+      if (s.gelisGecikme > 0) {
+        s.gelisGecikme -= dt;
+        if (s.gelisGecikme <= 0) { gelisSes++; gelisX = s.x; }
+        continue;
+      }
+      if (s.gelis < 1) s.gelis = Math.min(1, s.gelis + dt / A.simge.gelisSure);
+      if (s.yol) {
+        // sonsuz mod gelişi: hedefe süzülme / yağma
+        const y = s.yol;
+        y.t += dt;
+        const k = Math.min(1, y.t / y.sure);
+        const e = y.stil === 'yagmur' ? Y.e.disSicra(k) : Y.e.disKub(k);
+        const ex = y.stil === 'yagmur' ? Y.e.disKub(k) : e;
+        s.x = Y.lerp(y.x0, y.x1, ex);
+        s.y = Y.lerp(y.y0, y.y1, e);
+        if (k >= 1) {
+          s.yol = null; s.icerde = true;
+          if (y.stil === 'yagmur') { s.ezY.h += 3; }
+        }
+        Y.yay(s.ol, s.secili ? A.simge.secimBuyume : 1, F.yaySertlik, F.yaySonum, dt);
+        if (s.ezY.d !== 0 || s.ezY.h !== 0) Y.yay(s.ezY, 0, F.ezilmeSertlik, F.ezilmeSonum, dt);
+        continue;
+      }
+
+      // normal yüzme hızına yumuşakça dön
+      const v = Math.hypot(s.vx, s.vy);
+      const hedef = M.hedefHiz * s.hizCarpan;
+      if (s.icerde) {
+        if (v > 0.001) {
+          const k = 1 + (hedef / v - 1) * Math.min(1, F.hizToparlanma * dt);
+          s.vx *= k; s.vy *= k;
+        } else {
+          const a = Math.random() * Math.PI * 2; s.vx = Math.cos(a) * hedef; s.vy = Math.sin(a) * hedef;
+        }
+      }
+      s.x += s.vx * dt; s.y += s.vy * dt;
+
+      if (s.icerde) {
+        if (s.x < sn.minX) { s.x = sn.minX; s.vx = Math.abs(s.vx); s.ezX.h += F.duvarEzilme * Math.min(1, v / 40) * 18; duvarSes++; duvarX = s.x; }
+        else if (s.x > sn.maxX) { s.x = sn.maxX; s.vx = -Math.abs(s.vx); s.ezX.h += F.duvarEzilme * Math.min(1, v / 40) * 18; duvarSes++; duvarX = s.x; }
+        if (s.y < sn.minY) { s.y = sn.minY; s.vy = Math.abs(s.vy); s.ezY.h += F.duvarEzilme * Math.min(1, v / 40) * 18; duvarSes++; duvarX = s.x; }
+        else if (s.y > sn.maxY) { s.y = sn.maxY; s.vy = -Math.abs(s.vy); s.ezY.h += F.duvarEzilme * Math.min(1, v / 40) * 18; duvarSes++; duvarX = s.x; }
+      } else if (s.x >= sn.minX && s.x <= sn.maxX && s.y >= sn.minY && s.y <= sn.maxY) {
+        s.icerde = true;
+      }
+
+      // yaylar: seçilince büyüme, çarpınca ezilme
+      Y.yay(s.ol, s.secili ? A.simge.secimBuyume : 1, F.yaySertlik, F.yaySonum, dt);
+      if (s.ezX.d !== 0 || s.ezX.h !== 0) { Y.yay(s.ezX, 0, F.ezilmeSertlik, F.ezilmeSonum, dt); if (Math.abs(s.ezX.d) < 0.0005 && Math.abs(s.ezX.h) < 0.005) { s.ezX.d = 0; s.ezX.h = 0; } }
+      if (s.ezY.d !== 0 || s.ezY.h !== 0) { Y.yay(s.ezY, 0, F.ezilmeSertlik, F.ezilmeSonum, dt); if (Math.abs(s.ezY.d) < 0.0005 && Math.abs(s.ezY.h) < 0.005) { s.ezY.d = 0; s.ezY.h = 0; } }
+    }
+
+    // çok simge varken çarpışma kapanır (akıcılık için)
+    const { ik } = SG.olculer();
+    const r = ik * F.carpismaYaricap;
+    const doluluk = (liste.length * (r * 2) * (r * 2)) / Math.max(1, M.W * M.H);
+    M.carpismaAcik = doluluk < F.carpismaDolulukSiniri;
+    if (M.carpismaAcik && liste.length > 1) carpismalar(r);
+
+    if (O.Ses) {
+      if (duvarSes > 0 && liste.length < 150) O.Ses.duvar(O.Efekt.pan(duvarX) * 0.6);
+      if (gelisSes > 0) O.Ses.gelis(O.Efekt.pan(gelisX) * 0.6);
+    }
+
+    ucanlariGuncelle(dt);
+    if (M.gosterge) {
+      Y.yay(M.gosterge.ol, 1, 600, 16, dt);
+      M.gosterge.t += dt;
+      if (M.gosterge.bitti) { M.gosterge.solma += dt; if (M.gosterge.solma > 0.5) M.gosterge = null; }
+    }
+  };
+
+  /* ---------- Seçim kutusu ---------- */
+  M.uzerindeBul = function (x, y) {
+    const { ik } = SG.olculer();
+    const etiket = A.simge.etiketSatirYuk * M.olcek * A.simge.etiketSatir;
+    for (let i = M.simgeler.length - 1; i >= 0; i--) {
+      const s = M.simgeler[i];
+      if (s.gelisGecikme > 0) continue;
+      const sp = spriteAl(s);
+      const yari = sp.cw * 0.4;
+      if (x >= s.x - yari && x <= s.x + yari && y >= s.y - ik / 2 - 3 && y <= s.y + ik / 2 + etiket * 0.75) return s;
+    }
+    return null;
+  };
+
+  M.basla = function (x, y) {
+    if (M.girisKilit) return;
+    const s = M.uzerindeBul(x, y);
+    if (s) {
+      M.basili = { s, x, y };
+      s.secili = true; s.ol.h += 5;
+      if (O.Ses) O.Ses.secim(0, O.Efekt.pan(x));
+      return;
+    }
+    M.kutuBaslat(x, y);
+  };
+
+  M.kutuBaslat = function (x, y) {
+    const k = M.kutu;
+    k.aktif = true; k.x0 = x; k.y0 = y; k.x1 = x; k.y1 = y; k.t = 0; k.solma = 0; k.sayi = 0; k.parT = 0;
+    if (O.Ses) O.Ses.kutuBasla();
+    if (M.modOlay) M.modOlay('kutuBasladi');
+  };
+
+  M.surukle = function (x, y) {
+    M.fare.x = x; M.fare.y = y;
+    if (M.basili) {
+      if (Math.hypot(x - M.basili.x, y - M.basili.y) > A.secim.tiklamaEsigi) {
+        M.basili.s.secili = false;
+        const bx = M.basili.x, by = M.basili.y;
+        M.basili = null;
+        M.kutuBaslat(bx, by);
+      } else return;
+    }
+    if (M.kutu.aktif) {
+      const k = M.kutu;
+      const once = Math.hypot(x - k.x1, y - k.y1);
+      k.x1 = x; k.y1 = y;
+      // imleçte parıltı
+      if (once > 1.5 && !O.Efekt.azaltilmis()) {
+        k.parT += 1;
+        if (k.parT % 2 === 0) O.Efekt.ekle(O.Efekt.TIP.YILDIZ, x + Y.rast(-3, 3), y + Y.rast(-3, 3), Y.rast(-25, 25), Y.rast(-40, 5), Y.rast(0.3, 0.55), Y.rast(2.5, 4.5), '#dff6ff', 30, 2);
+      }
+    }
+  };
+
+  M.birak = function () {
+    if (M.basili) {
+      const s = M.basili.s;
+      M.basili = null;
+      if (M.simgeler.indexOf(s) >= 0) { s.secili = true; M.firlat([s]); }
+      return;
+    }
+    if (!M.kutu.aktif) return;
+    const k = M.kutu;
+    k.aktif = false;
+    k.solma = 0.18;
+    const secili = [];
+    for (const s of M.simgeler) if (s.secili) secili.push(s);
+    if (secili.length) M.firlat(secili);
+    else { if (O.Ses) O.Ses.bosKutu(); if (M.modOlay) M.modOlay('bosKutu'); }
+  };
+
+  /* Seçimi her karede güncelle (simgeler kutunun içine süzülebilir) */
+  M.secimGuncelle = function () {
+    const k = M.kutu;
+    if (!k.aktif) return;
+    const x0 = Math.min(k.x0, k.x1), x1 = Math.max(k.x0, k.x1);
+    const y0 = Math.min(k.y0, k.y1), y1 = Math.max(k.y0, k.y1);
+    const buyuk = (x1 - x0) >= A.secim.minKutu || (y1 - y0) >= A.secim.minKutu;
+    const { ik } = SG.olculer();
+    const yari = ik * 0.5;
+    let sayi = 0, yeniSecilen = 0;
+    for (const s of M.simgeler) {
+      if (s.gelisGecikme > 0) continue;
+      const icinde = buyuk && s.x + yari >= x0 && s.x - yari <= x1 && s.y + yari >= y0 && s.y - yari <= y1;
+      if (icinde) {
+        sayi++;
+        if (!s.secili) {
+          s.secili = true; s.ol.h += 4.5;
+          yeniSecilen++;
+          if (O.Ses) O.Ses.secim(sayi, O.Efekt.pan(s.x));
+          if (yeniSecilen <= 6 && !O.Efekt.azaltilmis()) O.Efekt.ekle(O.Efekt.TIP.YILDIZ, s.x + Y.rast(-ik * 0.4, ik * 0.4), s.y - ik * 0.4, 0, -30, 0.4, 4, '#ffffff', 0, 2);
+        }
+      } else if (s.secili) {
+        s.secili = false; s.ol.h -= 2;
+        if (O.Ses) O.Ses.secimBirak(O.Efekt.pan(s.x));
+      }
+    }
+    if (sayi > k.sayi && k.sayi >= 0) k.sayiPop = 1;
+    k.sayi = sayi;
+  };
+
+  /* ---------- Çöpe uçuş ---------- */
+  function ucanAl() {
+    const f = M._ucanHavuz.pop() || { iz: new Float32Array(A.ucus.izUzunluk * 2) };
+    return f;
+  }
+
+  M.firlat = function (liste) {
+    if (!liste.length) return;
+    const U = A.ucus;
+    const zincir = { no: ++M.zincirNo, toplam: liste.length, inen: 0, geri: 0, x: 0, y: 0 };
+    let ox = 0, oy = 0;
+    for (const s of liste) { ox += s.x; oy += s.y; }
+    zincir.x = ox / liste.length; zincir.y = oy / liste.length;
+    // masaüstünden çıkar
+    const secSet = new Set(liste);
+    let w = 0;
+    for (let i = 0; i < M.simgeler.length; i++) { const s = M.simgeler[i]; if (!secSet.has(s)) M.simgeler[w++] = s; }
+    M.simgeler.length = w;
+    // her simgeye hedef çöp kutusu seç, yakından uzağa sırala
+    const hedefler = liste.map((s) => {
+      const cop = O.Cop.hedefSec(s.x, s.y);
+      const a = O.Cop.agiz(cop);
+      return { s, cop, d: Math.hypot(a.x - s.x, a.y - s.y) };
+    });
+    hedefler.sort((a, b) => a.d - b.d);
+    const aralik = Math.min(U.zincirAralikMaks, U.zincirToplamMaks / liste.length);
+    hedefler.forEach((h, i) => {
+      const f = ucanAl();
+      const s = h.s;
+      const a = O.Cop.agiz(h.cop);
+      f.s = s; f.cop = h.cop; f.zincir = zincir;
+      f.t = 0; f.gecikme = i * aralik;
+      f.x0 = s.x; f.y0 = s.y; f.x = s.x; f.y = s.y;
+      const dx = a.x - s.x, dy = a.y - s.y, d = Math.max(1, h.d);
+      f.dx = dx / d; f.dy = dy / d;
+      f.px = s.x - f.dx * U.hazirlikMesafe; f.py = s.y - f.dy * U.hazirlikMesafe;
+      // yay: iki noktanın ortasından yukarı doğru
+      const yuk = d * U.yayYukseklik * Y.rast(0.7, 1.15);
+      f.cx = (f.px + a.x) / 2 + Y.rast(-0.12, 0.12) * d;
+      f.cy = Math.min(f.py, a.y) - yuk;
+      f.sure = Y.sinirla(U.sureMin + d * U.sureMesafe, U.sureMin, U.sureMaks) * Y.rast(0.92, 1.08);
+      f.donus = Y.isaret() * Y.rast(U.donusMin, U.donusMaks) * Math.PI * 2;
+      f.olcek = s.ol.d; f.aci = 0; f.uzama = 1; f.yon = 0;
+      f.izN = 0; f.izI = 0; f.v = 0; f.etiket = 1;
+      f.faz = 0; // 0 bekliyor, 1 hazırlık, 2 uçuyor
+      M.ucanlar.push(f);
+    });
+    O.Cop.gelenVar(true);
+    if (O.Ses) O.Ses.firlat(liste.length, O.Efekt.pan(zincir.x));
+    M.zincirler.push(zincir);
+    M.gosterge = { zincir, ol: { d: 0.5, h: 0 }, t: 0, bitti: false, solma: 0 };
+    if (M.modOlay) M.modOlay('kutuBirakildi', liste.length, zincir);
+  };
+
+  function ucanlariGuncelle(dt) {
+    const U = A.ucus;
+    const L = U.izUzunluk;
+    for (let i = M.ucanlar.length - 1; i >= 0; i--) {
+      const f = M.ucanlar[i];
+      f.t += dt;
+      if (f.t < f.gecikme) { f.faz = 0; continue; }
+      const u = f.t - f.gecikme;
+      if (u < U.hazirlikSure) {
+        // hazırlık: kısa bir an geri çekil, hafif şiş
+        f.faz = 1;
+        const k = Y.e.disKare(u / U.hazirlikSure);
+        f.x = Y.lerp(f.x0, f.px, k); f.y = Y.lerp(f.y0, f.py, k);
+        f.olcek = Y.lerp(f.s.ol.d, 1.2, k);
+        continue;
+      }
+      f.faz = 2;
+      const a = O.Cop.agiz(f.cop);
+      const v = (u - U.hazirlikSure) / f.sure;
+      f.v = v;
+      if (v >= 1) {
+        M.ucanlar[i] = M.ucanlar[M.ucanlar.length - 1];
+        M.ucanlar.pop();
+        indi(f);
+        M._ucanHavuz.push(f);
+        continue;
+      }
+      const e = Y.e.icDisKare(v);
+      const ie = 1 - e;
+      const nx = ie * ie * f.px + 2 * ie * e * f.cx + e * e * a.x;
+      const ny = ie * ie * f.py + 2 * ie * e * f.cy + e * e * a.y;
+      const hx = nx - f.x, hy = ny - f.y;
+      f.x = nx; f.y = ny;
+      if (hx * hx + hy * hy > 0.01) f.yon = Math.atan2(hy, hx);
+      f.aci = f.donus * e;
+      f.olcek = Y.lerp(1.2, U.sonOlcek, Math.pow(e, 1.5));
+      // çöpe girerken uzayıp incelme
+      const son = Y.sinirla((v - 0.62) / 0.38, 0, 1);
+      f.uzama = 1 + 0.55 * Y.e.icKare(son);
+      f.etiket = Math.max(0, 1 - v * 4);
+      // iz
+      f.iz[f.izI * 2] = f.x; f.iz[f.izI * 2 + 1] = f.y;
+      f.izI = (f.izI + 1) % L; if (f.izN < L) f.izN++;
+    }
+    if (M.ucanlar.length === 0) O.Cop.gelenVar(false);
+  }
+
+  /* Simge çöp kutusuna vardı */
+  function indi(f) {
+    const z = f.zincir;
+    const cop = f.cop;
+    const a = O.Cop.agiz(cop);
+    const kabul = O.Cop.al(cop, f.s);
+    if (!kabul) {
+      // çöp dolu ya da bozuk: simge sekip masaüstüne geri düşer
+      z.geri++;
+      const s = f.s;
+      s.secili = false; s.x = a.x; s.y = a.y - 10; s.icerde = false;
+      s.vx = Y.rast(-160, 160) - (cop.x > M.W / 2 ? 120 : -120); s.vy = Y.rast(-320, -220);
+      s.ol.d = 0.6; s.ol.h = 6;
+      s.geriSekti = 0.6;
+      M.simgeler.push(s);
+      if (M.modOlay) M.modOlay('geriSekti', s, cop);
+    } else {
+      z.inen++;
+      const kademe = komboKademe(z.inen);
+      const pan = O.Efekt.pan(a.x);
+      if (O.Ses) O.Ses.copGiris(z.no, pan);
+      // parçacık: kombo büyüdükçe daha çok ve daha renkli
+      const E = O.Efekt;
+      E.patlat(a.x, a.y, 3 + Math.min(4, kademe + 1), { tip: E.TIP.TOZ, hizMin: 30, hizMax: 110, yayilma: Math.PI, aci: -Math.PI / 2, omurMin: 0.25, omurMax: 0.5, boyutMin: 2, boyutMax: 4, renkler: ['#ffffff', '#e6ecff'], yercekim: 120 });
+      if (kademe >= 0) E.patlat(a.x, a.y - 4, 2 + kademe * 2, { tip: E.TIP.KIVILCIM, hizMin: 80, hizMax: 220 + kademe * 60, yayilma: Math.PI * 0.9, aci: -Math.PI / 2, omurMin: 0.3, omurMax: 0.6, boyutMin: 1.8, boyutMax: 3.2, renkler: kademe >= 2 ? E.palet : ['#ffffff', '#bff4ff', '#ffe9a8'] });
+      if (M.gosterge && M.gosterge.zincir === z) M.gosterge.ol.h += 3.5;
+      if (M.modOlay) M.modOlay('simgeIndi', f.s, z, cop);
+    }
+    if (z.inen + z.geri >= z.toplam) zincirBitti(z);
+  }
+
+  function komboKademe(n) {
+    const k = A.kombo.kademeler;
+    let r = -1;
+    for (let i = 0; i < k.length; i++) if (n >= k[i]) r = i;
+    return r;
+  }
+  M.komboKademe = komboKademe;
+
+  function zincirBitti(z) {
+    const i = M.zincirler.indexOf(z);
+    if (i >= 0) M.zincirler.splice(i, 1);
+    if (M.gosterge && M.gosterge.zincir === z) M.gosterge.bitti = true;
+    const kademe = komboKademe(z.inen);
+    if (kademe >= 0) {
+      const E = O.Efekt;
+      const K = A.kombo;
+      const a = O.Cop.agiz(O.Cop.kutular[0]);
+      const tx = Y.sinirla(z.x, 140, M.W - 140), ty = Y.sinirla(z.y, 90, M.H - 60);
+      const soz = Y.sec(O.METIN.komboSozleri[kademe]);
+      const boyut = (30 + kademe * 11) * Math.min(1.25, M.olcek) * (M.komboCarpan > 1 ? 1.08 : 1);
+      E.yazi('x' + Y.sayi(z.inen) + ' ' + O.METIN.komboEtiket, tx, ty, {
+        boyut, renk: A.tema.kombo[kademe], sure: 1.1 + kademe * 0.25, vy: -36, egim: Y.rast(-0.06, 0.06), alt: soz,
+      });
+      const adet = Math.round(K.parcacik[kademe] * M.komboCarpan);
+      E.patlat(tx, ty, adet, { tip: E.TIP.KIVILCIM, hizMin: 120, hizMax: 380 + kademe * 90, omurMin: 0.5, omurMax: 1.1, boyutMin: 2, boyutMax: 4.5, yercekim: 200 });
+      E.halka(tx, ty, { r1: 90 + kademe * 50, sure: 0.5 + kademe * 0.08, renk: A.tema.kombo[kademe], kalinlik: 3 + kademe });
+      if (kademe >= 2) E.konfeti(a.x, a.y, Math.round((40 + kademe * 30) * M.komboCarpan), { yayilma: 1.2 });
+      if (kademe >= 3) E.halka(tx, ty, { r1: 260, sure: 0.8, renk: '#ffffff', kalinlik: 6 });
+      E.sars(K.sarsinti[kademe] * (M.komboCarpan > 1 ? 1.1 : 1));
+      if (K.donmaMs[kademe]) E.don(K.donmaMs[kademe]);
+      if (O.Ses) O.Ses.kombo(kademe, O.Efekt.pan(tx));
+    }
+    if (M.modOlay) M.modOlay('zincirBitti', z, kademe);
+  }
+
+  /* ---------- Çizim ---------- */
+  M.ciz = function (c, dpr, sx, sy) {
+    const salinim = O.Efekt.azaltilmis() ? 0 : A.simge.salinimGenlik;
+    const vurgu = SG.vurgu;
+    const z = M.zaman;
+    // fare üzerindeki simge (hafif vurgu)
+    const uz = M.uzerindeki;
+    for (let i = 0; i < M.simgeler.length; i++) {
+      const s = M.simgeler[i];
+      if (s.gelisGecikme > 0) continue;
+      const sp = spriteAl(s);
+      const g = s.gelis < 1 ? Math.max(0, Y.e.disGeri(s.gelis, 2.4)) : 1;
+      const sc = s.ol.d * g;
+      const sxk = sc * (1 - s.ezX.d + s.ezY.d), syk = sc * (1 + s.ezX.d - s.ezY.d);
+      const bob = Math.sin(z * 1.3 + s.faz) * salinim;
+      const ox = sp.cw / 2, oy = sp.ikY + sp.ik / 2;
+      const px = s.x, py = s.y + bob;
+      if (s.gelis >= 1 && Math.abs(sxk - 1) < 0.002 && Math.abs(syk - 1) < 0.002 && !s.secili) {
+        // hızlı yol: ölçeksiz, tam piksele hizalı çizim (yavaş bilgisayarlarda çok daha hızlı)
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        const dx = Math.round((px - ox) * dpr + sx), dy = Math.round((py - oy) * dpr + sy);
+        if (s === uz) { c.globalAlpha = 0.45; c.drawImage(vurgu.c, dx + Math.round(vurgu.ox * dpr), dy); c.globalAlpha = 1; }
+        c.drawImage(sp.c, dx, dy);
+        continue;
+      }
+      const kS = A.simge.secimBuyume;
+      if (s.secili && s.gelis >= 1 && Math.abs(sxk - kS) < 0.004 && Math.abs(syk - kS) < 0.004) {
+        // hızlı yol (seçili hâl): hazır büyütülmüş görüntü
+        const ss = SG.alSecili(s.tip, s.ad);
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.drawImage(ss.c, Math.round((px - ss.ox) * dpr + sx), Math.round((py - ss.oy) * dpr + sy));
+        continue;
+      }
+      if (s.gelis < 1) c.globalAlpha = Math.min(1, s.gelis * 3);
+      c.setTransform(dpr * sxk, 0, 0, dpr * syk, px * dpr + sx, py * dpr + sy);
+      if (s.secili) c.drawImage(vurgu.c, -ox + vurgu.ox, -oy, vurgu.cw, vurgu.ch);
+      else if (s === uz) { c.globalAlpha = 0.45; c.drawImage(vurgu.c, -ox + vurgu.ox, -oy, vurgu.cw, vurgu.ch); c.globalAlpha = 1; }
+      c.drawImage(sp.c, -ox, -oy, sp.cw, sp.ch);
+      if (s.gelis < 1) c.globalAlpha = 1;
+    }
+    c.setTransform(dpr, 0, 0, dpr, sx, sy);
+  };
+
+  /* Uçan simgeler: önce izler (toplu çizim), sonra simgeler */
+  M.ucanCiz = function (c, dpr, sx, sy) {
+    const L = A.ucus.izUzunluk;
+    const { ik } = SG.olculer();
+    if (!O.Efekt.azaltilmis()) {
+      c.lineCap = 'round';
+      for (let seg = 1; seg < L; seg++) {
+        c.beginPath();
+        let var_ = false;
+        let izSayi = 0;
+        for (const f of M.ucanlar) {
+          if (f.faz !== 2 || f.izN <= seg) continue;
+          if (++izSayi > 220) break;
+          const i1 = (f.izI - seg + L * 2) % L, i0 = (f.izI - seg - 1 + L * 2) % L;
+          if (seg + 1 > f.izN) continue;
+          c.moveTo(f.iz[i1 * 2], f.iz[i1 * 2 + 1]);
+          c.lineTo(f.iz[i0 * 2], f.iz[i0 * 2 + 1]);
+          var_ = true;
+        }
+        if (!var_) continue;
+        const k = 1 - seg / L;
+        c.strokeStyle = 'rgba(220, 240, 255,' + (0.45 * k) + ')';
+        c.lineWidth = ik * 0.28 * k + 1;
+        c.stroke();
+      }
+    }
+    for (const f of M.ucanlar) {
+      const sp = spriteAl(f.s);
+      if (f.faz === 0) {
+        // sırasını bekliyor: seçili hâlde, hafif titreyerek
+        const tit = Math.sin(M.zaman * 50 + f.s.faz) * 0.8;
+        const ss = SG.alSecili(f.s.tip, f.s.ad);
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.drawImage(ss.c, Math.round((f.x0 + tit - ss.ox) * dpr + sx), Math.round((f.y0 - ss.oy) * dpr + sy));
+        continue;
+      }
+      const o = f.olcek;
+      c.setTransform(dpr, 0, 0, dpr, f.x * dpr + sx, f.y * dpr + sy);
+      if (f.uzama > 1.01) {
+        c.rotate(f.yon);
+        c.scale(f.uzama, 1 / f.uzama);
+        c.rotate(f.aci - f.yon);
+      } else {
+        c.rotate(f.aci);
+      }
+      c.scale(o, o);
+      const d = SG.dpr;
+      c.drawImage(sp.c, sp.ikX * d, sp.ikY * d, sp.ik * d, sp.ik * d, -sp.ik / 2, -sp.ik / 2, sp.ik, sp.ik);
+      if (f.etiket > 0 && f.faz === 1 || f.etiket > 0.02) {
+        c.globalAlpha = f.faz === 1 ? 1 : f.etiket;
+        const ey = sp.ikY + sp.ik;
+        c.drawImage(sp.c, 0, ey * d, sp.cw * d, (sp.ch - ey) * d, -sp.cw / 2, sp.ik / 2, sp.cw, sp.ch - ey);
+        c.globalAlpha = 1;
+      }
+    }
+    c.setTransform(dpr, 0, 0, dpr, sx, sy);
+  };
+
+  /* Seçim kutusu */
+  M.kutuCiz = function (c, dpr, gercekDt) {
+    const k = M.kutu;
+    if (!k.aktif && k.solma <= 0) return;
+    const T = A.tema;
+    let x0, y0, x1, y1, alfa = 1;
+    if (k.aktif) {
+      k.t += gercekDt;
+      const a = Y.e.disGeri(Math.min(1, k.t / A.secim.acilisSure), 1.6);
+      x0 = k.x0; y0 = k.y0;
+      x1 = Y.lerp(k.x0, k.x1, a); y1 = Y.lerp(k.y0, k.y1, a);
+      k.sx0 = x0; k.sy0 = y0; k.sx1 = x1; k.sy1 = y1;
+    } else {
+      k.solma -= gercekDt;
+      const t = 1 - Math.max(0, k.solma) / 0.18;
+      const cx = (k.sx0 + k.sx1) / 2, cy = (k.sy0 + k.sy1) / 2;
+      const s = 1 - Y.e.icKare(t) * 0.12;
+      x0 = cx + (k.sx0 - cx) * s; x1 = cx + (k.sx1 - cx) * s;
+      y0 = cy + (k.sy0 - cy) * s; y1 = cy + (k.sy1 - cy) * s;
+      alfa = 1 - t;
+    }
+    const rx = Math.min(x0, x1), ry = Math.min(y0, y1);
+    const rw = Math.abs(x1 - x0), rh = Math.abs(y1 - y0);
+    if (rw < 1 && rh < 1) return;
+    c.save();
+    c.globalAlpha = alfa;
+    c.fillStyle = T.secimDolgu;
+    c.fillRect(rx, ry, rw, rh);
+    // iç parıltı
+    const g = c.createLinearGradient(rx, ry, rx, ry + rh);
+    g.addColorStop(0, 'rgba(255,255,255,0.10)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g;
+    c.fillRect(rx, ry, rw, Math.min(rh, 40));
+    // dış ışıma
+    c.strokeStyle = 'rgba(140, 210, 255, 0.28)';
+    c.lineWidth = 5;
+    c.strokeRect(rx - 1, ry - 1, rw + 2, rh + 2);
+    c.strokeStyle = T.secimKenar;
+    c.lineWidth = 1.5;
+    c.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
+    // kenarda akan parıltı
+    if (!O.Efekt.azaltilmis()) {
+      c.setLineDash([10, 22]);
+      c.lineDashOffset = -M.zaman * 60;
+      c.strokeStyle = 'rgba(255,255,255,0.85)';
+      c.lineWidth = 1.5;
+      c.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
+      c.setLineDash([]);
+    }
+    // köşe noktaları
+    c.fillStyle = '#ffffff';
+    const kn = 2.5;
+    c.fillRect(rx - kn, ry - kn, kn * 2, kn * 2);
+    c.fillRect(rx + rw - kn, ry - kn, kn * 2, kn * 2);
+    c.fillRect(rx - kn, ry + rh - kn, kn * 2, kn * 2);
+    c.fillRect(rx + rw - kn, ry + rh - kn, kn * 2, kn * 2);
+    // seçili sayısı rozeti (imlecin yanında)
+    if (k.aktif && k.sayi > 0) {
+      k.sayiPop = Math.max(0, (k.sayiPop || 0) - gercekDt * 6);
+      const metin = Y.sayi(k.sayi);
+      const fs = 13 * Math.min(1.3, M.olcek) * (1 + (k.sayiPop || 0) * 0.25);
+      c.font = '800 ' + fs + 'px ' + T.yaziTipi;
+      const tw = c.measureText(metin).width + 14;
+      let bx = k.x1 + 14, by = k.y1 + 16;
+      if (bx + tw > M.W - 4) bx = k.x1 - tw - 10;
+      if (by + 22 > M.H - 4) by = k.y1 - 30;
+      Y.yuvarlakDik(c, bx, by, tw, fs + 9, (fs + 9) / 2);
+      c.fillStyle = 'rgba(20, 40, 90, 0.85)';
+      c.fill();
+      c.strokeStyle = 'rgba(180,225,255,0.9)'; c.lineWidth = 1; c.stroke();
+      c.fillStyle = '#ffffff';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(metin, bx + tw / 2, by + (fs + 9) / 2 + 0.5);
+    }
+    c.restore();
+  };
+
+  /* Çöpün üstünde yükselen kombo sayacı: x1, x2, x3… */
+  M.gostergeCiz = function (c) {
+    const g = M.gosterge;
+    if (!g || g.zincir.inen < 2) return;
+    const cop = O.Cop.kutular[0];
+    if (!cop) return;
+    const a = O.Cop.agiz(cop);
+    const alfa = g.bitti ? Math.max(0, 1 - g.solma / 0.5) : 1;
+    const kademe = komboKademe(g.zincir.inen);
+    const boyut = (20 + Math.max(0, kademe) * 4) * Math.min(1.3, M.olcek);
+    c.save();
+    c.globalAlpha = alfa;
+    c.translate(a.x, a.y - cop.h * 0.62 - (g.bitti ? g.solma * 30 : 0));
+    c.scale(g.ol.d, g.ol.d);
+    c.font = '900 ' + boyut + 'px ' + A.tema.yaziTipi;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.lineJoin = 'round'; c.lineWidth = 5;
+    c.strokeStyle = 'rgba(20,10,50,0.85)';
+    const m = 'x' + Y.sayi(g.zincir.inen);
+    c.strokeText(m, 0, 0);
+    c.fillStyle = kademe >= 0 ? A.tema.kombo[kademe] : '#ffffff';
+    c.fillText(m, 0, 0);
+    c.restore();
+  };
+})();

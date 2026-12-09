@@ -1,0 +1,366 @@
+/* =====================================================================
+   Masaüstü Kaosu – ÇEKİRDEK
+   Oyun döngüsü (sabit zaman adımı: yavaş bilgisayarda da oyun hızı
+   aynı kalır), tuval (canvas) kurulumu, fare/klavye, ekranlar,
+   duraklatma (Esc, sekme değişince otomatik).
+   ===================================================================== */
+(function () {
+  'use strict';
+  const O = window.Oyun;
+  const A = O.AYARLAR;
+  const Y = O.Y;
+
+  const K = O.Cekirdek = {
+    tuval: null, c: null,
+    W: 0, H: 0, dpr: 1,
+    durum: 'menu',        // 'menu' | 'oyun'
+    duraklatildi: false,
+    mod: null,
+    birikim: 0,
+    sonZaman: 0,
+    fps: 60,
+  };
+
+  K.oynaniyor = () => K.durum === 'oyun' && !K.duraklatildi;
+
+  /* ---------- Kurulum ---------- */
+  K.baslat = function () {
+    O.Kayit.yukle();
+    K.tuval = document.getElementById('sahne');
+    K.c = K.tuval.getContext('2d', { alpha: false });
+    document.documentElement.style.setProperty('--yazi-tipi', A.tema.yaziTipi);
+
+    O.Arayuz.metinleriYerlestir();
+    O.Arayuz.tusSesleri();
+    K.logoHarfle();
+    K.saatGuncelle();
+    setInterval(K.saatGuncelle, 5000);
+    document.body.classList.toggle('az-hareket', !!O.Kayit.veri.ayarlar.azaltilmisHareket);
+    K.boyutla();
+    window.addEventListener('resize', K.boyutla);
+
+    K.girisBagla();
+    K.tuslariBagla();
+    O.Serbest.panelHazirla();
+    K.sesTusuGuncelle();
+
+    K.menuyeDon(true);
+
+    if (O.Kayit.bozukBulundu) setTimeout(() => O.Arayuz.bilgi(O.METIN.kayitBozuk), 500);
+    else if (!O.Y.Depo.calisiyor) setTimeout(() => O.Arayuz.bilgi(O.METIN.kayitYok), 500);
+
+    K.sonZaman = performance.now();
+    requestAnimationFrame(K.dongu);
+  };
+
+  /* Logo harfleri tek tek zıplayarak gelsin; ikinci kelime renkli */
+  K.logoHarfle = function () {
+    const el = document.getElementById('logo');
+    const metin = O.METIN.oyunAdi;
+    el.textContent = '';
+    el.setAttribute('aria-label', metin);
+    let kelime = 0;
+    Array.from(metin).forEach((h, i) => {
+      if (h === ' ') { kelime++; el.appendChild(document.createTextNode(' ')); return; }
+      const sp = document.createElement('span');
+      sp.className = 'harf' + (kelime % 2 === 1 ? ' renk1' : '');
+      sp.setAttribute('aria-hidden', 'true');
+      sp.style.animationDelay = (0.1 + i * 0.05) + 's';
+      sp.textContent = h;
+      sp.addEventListener('pointerenter', () => {
+        sp.style.animation = 'none'; void sp.offsetWidth; sp.style.animation = 'harfZipla 0.5s cubic-bezier(0.34,1.56,0.64,1)';
+        if (O.Ses) O.Ses.secim(i * 3, 0);
+      });
+      el.appendChild(sp);
+    });
+  };
+
+  K.saatGuncelle = function () {
+    const el = document.getElementById('gcSaat');
+    if (!el) return;
+    const d = new Date();
+    el.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  };
+
+  /* Pencere boyutu değişince her şeyi yeniden ölçekle */
+  K.boyutla = function () {
+    const W = Math.max(320, window.innerWidth), H = Math.max(240, window.innerHeight);
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    K.W = W; K.H = H; K.dpr = dpr;
+    K.tuval.width = Math.round(W * dpr);
+    K.tuval.height = Math.round(H * dpr);
+    K.tuval.style.width = W + 'px';
+    K.tuval.style.height = H + 'px';
+    const E = A.ekran;
+    const olcek = Y.sinirla(Math.min(W / E.tabanGen, H / E.tabanYuk), E.olcekMin, E.olcekMax);
+    O.Simgeler.ayarla(Math.round(olcek * 100) / 100, dpr);
+    const alanH = K.durum === 'oyun' ? H - E.gorevCubuguYuk : H;
+    O.Masaustu.boyutla(W, alanH, O.Simgeler.olcek);
+    O.Cop.yerlesim();
+    O.Arkaplan.ciz(W, H, dpr);
+    document.documentElement.style.setProperty('--gc-yuk', E.gorevCubuguYuk + 'px');
+    if (O.Cop._tusAcik) O.Cop.tusYerlestir();
+  };
+
+  /* ---------- Ekran geçişleri ---------- */
+  K.menuyeDon = function (ilk) {
+    if (K.mod && K.mod.durdur) K.mod.durdur();
+    K.mod = null;
+    K.durum = 'menu';
+    K.duraklatildi = false;
+    document.body.classList.remove('oyunda', 'duraklatildi');
+    O.Cop.tusGizle();
+    K.boyutla();
+    // menünün arkasında sakin yüzen simgeler
+    const M = O.Masaustu;
+    O.Efekt.temizle();
+    M.temizle();
+    M.modOlay = null;
+    M.komboCarpan = 1;
+    M.girisKilit = true;
+    M.hizAyarla(A.serbest.hizlar.sakin);
+    O.Cop.kur([]);
+    M.doldur(A.serbest.menuSimgeSayisi, { giris: true });
+    O.Arayuz.ekranGoster('menu', { sessiz: !!ilk, odaksiz: true });
+  };
+
+  K.oyunaGec = function (mod) {
+    K.mod = mod;
+    K.durum = 'oyun';
+    K.duraklatildi = false;
+    document.body.classList.add('oyunda');
+    document.body.classList.remove('duraklatildi');
+    O.Arayuz.ekranGoster(null);
+    K.boyutla();
+    // simgeler yeni alana göre yerleşsin
+  };
+
+  K.duraklat = function () {
+    if (K.durum !== 'oyun' || K.duraklatildi) return;
+    if (K.mod && K.mod.bitti) return;
+    K.duraklatildi = true;
+    document.body.classList.add('duraklatildi');
+    O.Masaustu.birak && O.Masaustu.kutu.aktif && (O.Masaustu.kutu.aktif = false);
+    O.Masaustu.basili = null;
+    O.Cop.tusGizle();
+    O.Arayuz.ekranGoster('duraklat', { sessiz: true });
+    if (O.Ses) O.Ses.duraklat();
+  };
+
+  K.devam = function () {
+    if (!K.duraklatildi) return;
+    K.duraklatildi = false;
+    document.body.classList.remove('duraklatildi');
+    O.Arayuz.ekranGizle('duraklat', { sessiz: true });
+    K.sonZaman = performance.now();
+    if (O.Ses) O.Ses.devam();
+  };
+
+  K.sesTusuGuncelle = function () {
+    const tus = document.getElementById('gcSes');
+    const kapali = O.Kayit.veri.ayarlar.sesKapali;
+    tus.classList.toggle('kapali', kapali);
+    const m = kapali ? O.METIN.gcSesAc : O.METIN.gcSesKapat;
+    tus.title = m; tus.setAttribute('aria-label', m);
+  };
+
+  /* ---------- Fare ---------- */
+  function konum(e) {
+    const r = K.tuval.getBoundingClientRect();
+    const M = O.Masaustu;
+    // fare pencere dışına çıksa da kutu ekran kenarında kalsın
+    return {
+      x: Y.sinirla(e.clientX - r.left, 0, M.W),
+      y: Y.sinirla(e.clientY - r.top, 0, M.H),
+    };
+  }
+
+  K.girisBagla = function () {
+    const t = K.tuval;
+    const M = O.Masaustu;
+    let basiliId = null;
+
+    t.addEventListener('pointerdown', (e) => {
+      if (O.Ses) O.Ses.baslat();
+      if (e.button !== 0 || !K.oynaniyor()) return;
+      e.preventDefault();
+      const p = konum(e);
+      if (e.clientY > M.H) return; // görev çubuğu bölgesi
+      try { t.setPointerCapture(e.pointerId); } catch (er) { /* */ }
+      basiliId = e.pointerId;
+      O.Cop.tusGizle();
+      document.getElementById('sagMenu').classList.remove('acik');
+      M.basla(p.x, p.y);
+    });
+
+    const hareket = (e) => {
+      const p = konum(e);
+      M.fare.x = p.x; M.fare.y = p.y;
+      M.fare.icerde = e.clientX >= 0 && e.clientY >= 0 && e.clientX <= K.W && e.clientY <= M.H;
+      if (basiliId !== null && e.pointerId === basiliId) {
+        M.surukle(p.x, p.y);
+      } else if (K.oynaniyor()) {
+        O.Cop.fareKontrol(p.x, p.y, false);
+      }
+    };
+    t.addEventListener('pointermove', hareket);
+
+    const birak = (e) => {
+      if (basiliId === null || (e && e.pointerId !== basiliId)) return;
+      basiliId = null;
+      if (e) { const p = konum(e); M.surukle(p.x, p.y); }
+      M.birak();
+    };
+    t.addEventListener('pointerup', birak);
+    t.addEventListener('pointercancel', birak);
+    t.addEventListener('lostpointercapture', (e) => { if (basiliId !== null && e.pointerId === basiliId) birak(e); });
+    t.addEventListener('pointerleave', () => { if (basiliId === null) M.fare.icerde = false; });
+
+    // Boşalt tuşu
+    const tus = document.getElementById('bosaltTusu');
+    tus.addEventListener('pointerenter', () => O.Cop.fareKontrol(-1, -1, true));
+    tus.addEventListener('pointermove', () => O.Cop.fareKontrol(-1, -1, true));
+    tus.addEventListener('pointerleave', () => { O.Cop._tusZaman = performance.now() / 1000; });
+    tus.addEventListener('click', () => { O.Cop.bosalt(O.Cop._tusKutu); O.Cop.tusGizle(); });
+
+    // Sağ tık: tarayıcının menüsü değil, oyunun kendi menüsü
+    const sagMenu = document.getElementById('sagMenu');
+    window.addEventListener('contextmenu', (e) => {
+      if (e.target.closest && e.target.closest('input')) return;
+      e.preventDefault();
+      if (!K.oynaniyor()) return;
+      const p = konum(e);
+      const b = O.Cop.uzerinde(p.x, p.y);
+      if (b) {
+        sagMenu._kutu = b;
+        sagMenu.style.left = Math.min(e.clientX, K.W - 200) + 'px';
+        sagMenu.style.top = Math.min(e.clientY, K.H - 80) + 'px';
+        sagMenu.classList.add('acik');
+        O.Cop.tusGizle();
+        if (O.Ses) O.Ses.arayuzUzeri();
+      } else sagMenu.classList.remove('acik');
+    });
+    document.getElementById('sagMenuBosalt').addEventListener('click', () => {
+      sagMenu.classList.remove('acik');
+      O.Cop.bosalt(sagMenu._kutu);
+    });
+    window.addEventListener('pointerdown', (e) => {
+      if (!e.target.closest('#sagMenu')) sagMenu.classList.remove('acik');
+    });
+
+    // Sekme değişince / pencere odağı kaybolunca: otomatik duraklat, sesi kıs
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { K.duraklat(); if (O.Ses) O.Ses.kis(true); }
+      else { if (O.Ses) O.Ses.kis(false); K.sonZaman = performance.now(); }
+    });
+    window.addEventListener('blur', () => { if (basiliId !== null) { basiliId = null; M.birak(); } K.duraklat(); });
+  };
+
+  /* ---------- Klavye ve tuşlar ---------- */
+  K.tuslariBagla = function () {
+    const U = O.Arayuz;
+    window.addEventListener('keydown', (e) => {
+      const yaziAlani = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA');
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (document.getElementById('sagMenu').classList.contains('acik')) { document.getElementById('sagMenu').classList.remove('acik'); return; }
+        if (K.durum === 'oyun') { if (K.duraklatildi) K.devam(); else K.duraklat(); }
+        else if (U.acikEkran === 'serbest') K.menuyeDon();
+        return;
+      }
+      if (yaziAlani) return;
+      if (K.durum === 'oyun') {
+        // tarayıcının normal işlevlerini engelle (boşluk sayfayı kaydırmasın, Ctrl+A her şeyi seçmesin)
+        if (e.key === ' ' || ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A'))) e.preventDefault();
+        if (!K.duraklatildi && (e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey && !e.repeat) {
+          O.Cop.bosalt(O.Cop.kutular[0]);
+        }
+      }
+    });
+
+    U.$('menuSerbest').addEventListener('click', () => O.Serbest.panelAc());
+    U.$('gcMenu').addEventListener('click', () => K.duraklat());
+    U.$('gcDuraklat').addEventListener('click', () => K.duraklat());
+    U.$('gcSes').addEventListener('click', () => {
+      const a = O.Kayit.veri.ayarlar;
+      a.sesKapali = !a.sesKapali;
+      O.Kayit.kaydet();
+      if (O.Ses) { O.Ses.baslat(); O.Ses.ayarlariUygula(); }
+      K.sesTusuGuncelle();
+      U.pop(U.$('gcSes'));
+    });
+    U.$('duraklatDevam').addEventListener('click', () => K.devam());
+    U.$('duraklatBastan').addEventListener('click', () => {
+      O.Arayuz.ekranGizle('duraklat', { sessiz: true });
+      if (K.mod === O.Serbest) O.Serbest.baslat(O.Serbest.ayar);
+    });
+    U.$('duraklatMenu').addEventListener('click', () => K.menuyeDon());
+    U.$('bitisTekrar').addEventListener('click', () => O.Serbest.tekrar());
+    U.$('bitisMenu').addEventListener('click', () => K.menuyeDon());
+  };
+
+  /* ---------- Oyun döngüsü ---------- */
+  K.dongu = function (simdi) {
+    requestAnimationFrame(K.dongu);
+    let gercekDt = (simdi - K.sonZaman) / 1000;
+    K.sonZaman = simdi;
+    if (!(gercekDt > 0)) gercekDt = 0;
+    if (gercekDt > 0.1) gercekDt = 0.1;
+    K.fps = K.fps * 0.95 + (gercekDt > 0 ? 1 / gercekDt : 60) * 0.05;
+
+    const E = O.Efekt;
+    const calis = K.durum === 'menu' || !K.duraklatildi;
+    if (calis) {
+      if (E.donma > 0) {
+        E.donma -= gercekDt; // kısa donma: oyun bir an durur
+      } else {
+        K.birikim += gercekDt;
+        const adim = A.fizik.adim;
+        let sayac = 0;
+        while (K.birikim >= adim && sayac < A.fizik.maksAdimSayisi) {
+          K.adim(adim);
+          K.birikim -= adim;
+          sayac++;
+        }
+        if (sayac >= A.fizik.maksAdimSayisi) K.birikim = 0;
+      }
+      O.Masaustu.secimGuncelle();
+      O.Cop.secimVar = O.Masaustu.kutu.aktif && O.Masaustu.kutu.sayi > 0;
+      E.sarsintiGuncelle(gercekDt);
+    }
+    O.Arayuz.guncelle(gercekDt);
+    K.ciz(calis ? gercekDt : 0);
+  };
+
+  K.adim = function (dt) {
+    O.Masaustu.guncelle(dt);
+    O.Cop.guncelle(dt);
+    O.Efekt.guncelle(dt);
+    if (K.mod && K.mod.guncelle) K.mod.guncelle(dt);
+  };
+
+  K.ciz = function (gercekDt) {
+    const c = K.c, dpr = K.dpr, E = O.Efekt;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.drawImage(O.Arkaplan.tuval, 0, 0);
+    const sx = E.sx * dpr, sy = E.sy * dpr;
+    E.sxDpr = sx; E.syDpr = sy;
+    c.setTransform(dpr, 0, 0, dpr, sx, sy);
+    const M = O.Masaustu;
+    if (gercekDt > 0 && K.oynaniyor() && !M.kutu.aktif && !M.basili) M.uzerindeki = M.fare.icerde ? M.uzerindeBul(M.fare.x, M.fare.y) : null;
+    else if (M.kutu.aktif) M.uzerindeki = null;
+    M.ciz(c, dpr, sx, sy);
+    O.Cop.cizArka(c, dpr, sx, sy);
+    M.ucanCiz(c, dpr, sx, sy);
+    O.Cop.cizOn(c, dpr, sx, sy);
+    M.gostergeCiz(c);
+    E.ciz(c, dpr);
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    M.kutuCiz(c, dpr, gercekDt);
+    E.ustCiz(c, K.W, K.H);
+  };
+
+  /* Sayfa yüklenince başla */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', K.baslat);
+  else K.baslat();
+})();

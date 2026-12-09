@@ -1,0 +1,353 @@
+/* =====================================================================
+   Masaüstü Kaosu – SERBEST MOD
+   Rahatlatıcı, baskısız mod. Kaos Modu'ndan tamamen bağımsız:
+   kutu sınırsız, çöp sınırsız, kaybetmek yok.
+   - 1–1000 klasör
+   - Sonsuz mod: atılan her klasörün yerine yenisi süzülerek gelir,
+     dönüm noktalarında (100, 500, 1.000…) kutlama
+   - Sonsuz kapalıyken: "Kalan" sayacı, sonda BİTİŞ ŞOVU
+   ===================================================================== */
+(function () {
+  'use strict';
+  const O = window.Oyun;
+  const A = O.AYARLAR;
+  const Y = O.Y;
+  const MT = O.METIN;
+
+  const SB = O.Serbest = {
+    aktif: false,
+    ayar: null,
+    toplam: 0,          // bu oyunda atılan
+    kutuSayisi: 0,      // çizilen (simge atılan) kutu sayısı
+    enBuyukKombo: 0,
+    sure: 0,
+    basladi: false,
+    bitti: false,
+    gelisKuyrugu: 0,
+    gelisBirikim: 0,
+    gelisStil: 'kenar',
+    donumNo: 0,
+    sov: null,
+    sayac: null,
+  };
+
+  /* ---------- Ayar paneli ---------- */
+  SB.panelHazirla = function () {
+    const U = O.Arayuz;
+    const kay = U.$('serbestKaydirici');
+    const kutu = U.$('serbestSayi');
+    const sonsuz = U.$('serbestSonsuz');
+    const sa = O.Kayit.veri.serbest.sonAyar;
+
+    const sayiAyarla = (v, kaynak) => {
+      v = Math.round(Number(v));
+      if (!isFinite(v)) v = A.serbest.varsayilanSayi;
+      v = Y.sinirla(v, A.serbest.enAz, A.serbest.enCok);
+      if (kaynak !== 'kay') kay.value = String(v);
+      if (kaynak !== 'kutu') kutu.value = String(v);
+      kay.style.setProperty('--oran', ((v - A.serbest.enAz) / (A.serbest.enCok - A.serbest.enAz) * 100) + '%');
+      return v;
+    };
+    kay.min = String(A.serbest.enAz); kay.max = String(A.serbest.enCok);
+    kutu.min = String(A.serbest.enAz); kutu.max = String(A.serbest.enCok);
+    kay.addEventListener('input', () => {
+      const v = sayiAyarla(kay.value, 'kay');
+      if (O.Ses) O.Ses.kaydirici(v / A.serbest.enCok);
+    });
+    kutu.addEventListener('input', () => {
+      if (kutu.value === '') return;
+      sayiAyarla(kutu.value, 'kutu');
+    });
+    kutu.addEventListener('change', () => sayiAyarla(kutu.value));
+    kutu.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); SB.panelBasla(); } });
+
+    // hız seçenekleri
+    document.querySelectorAll('#serbestHiz .secenek').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#serbestHiz .secenek').forEach((x) => x.classList.toggle('secili', x === b));
+        O.Arayuz.pop(b);
+      });
+    });
+    sonsuz.addEventListener('change', () => { if (O.Ses) O.Ses.kaydirici(sonsuz.checked ? 0.8 : 0.3); });
+
+    U.$('serbestBasla').addEventListener('click', () => SB.panelBasla());
+    U.$('serbestKapat').addEventListener('click', () => O.Cekirdek.menuyeDon());
+
+    SB._sayiAyarla = sayiAyarla;
+    sayiAyarla(sa.sayi);
+    sonsuz.checked = !!sa.sonsuz;
+    document.querySelectorAll('#serbestHiz .secenek').forEach((x) => x.classList.toggle('secili', x.getAttribute('data-hiz') === sa.hiz));
+  };
+
+  SB.panelAc = function () {
+    const sa = O.Kayit.veri.serbest.sonAyar;
+    SB._sayiAyarla(sa.sayi);
+    O.Arayuz.$('serbestSonsuz').checked = !!sa.sonsuz;
+    document.querySelectorAll('#serbestHiz .secenek').forEach((x) => x.classList.toggle('secili', x.getAttribute('data-hiz') === sa.hiz));
+    O.Arayuz.ekranGoster('serbest');
+  };
+
+  SB.panelBasla = function () {
+    const U = O.Arayuz;
+    const sayi = SB._sayiAyarla(U.$('serbestSayi').value);
+    const secili = document.querySelector('#serbestHiz .secenek.secili');
+    const ayar = {
+      sayi,
+      sonsuz: U.$('serbestSonsuz').checked,
+      hiz: secili ? secili.getAttribute('data-hiz') : 'sakin',
+    };
+    O.Kayit.veri.serbest.sonAyar = ayar;
+    O.Kayit.kaydet();
+    U.ekranGizle('serbest', { sessiz: true });
+    SB.baslat(ayar);
+  };
+
+  /* ---------- Oyun ---------- */
+  SB.baslat = function (ayar) {
+    const M = O.Masaustu;
+    SB.aktif = true;
+    SB.ayar = ayar;
+    SB.toplam = 0; SB.kutuSayisi = 0; SB.enBuyukKombo = 0; SB.sure = 0;
+    SB.basladi = false; SB.bitti = false;
+    SB.gelisKuyrugu = 0; SB.gelisBirikim = 0;
+    SB.donumNo = 0;
+    SB.sov = null;
+    SB.tumZamanBas = O.Kayit.veri.serbest.tumZamanToplam;
+
+    O.Efekt.temizle();
+    M.temizle();
+    M.girisKilit = false;
+    M.komboCarpan = 1.25;
+    M.hizAyarla(A.serbest.hizlar[ayar.hiz] || A.serbest.hizlar.sakin);
+    O.Cop.kur([O.Cop.olustur({ kose: 'sagAlt', kapasite: Infinity, bosaltirkenKabul: true })]);
+    M.modOlay = SB.olay;
+    M.doldur(ayar.sayi, { giris: true });
+
+    O.Cekirdek.oyunaGec(SB);
+    SB.sayacKur();
+    if (O.Ses) O.Ses.pencereAc();
+  };
+
+  SB.sayacKur = function () {
+    const U = O.Arayuz;
+    const etiket = U.$('gcSayacEtiket');
+    const deger = U.$('gcSayacDeger');
+    const alt = U.$('gcSayacAlt');
+    if (SB.ayar.sonsuz) {
+      etiket.textContent = MT.gcToplam;
+      alt.textContent = Y.doldur(MT.gcTumZamanlar, { sayi: Y.sayi(O.Kayit.veri.serbest.tumZamanToplam) });
+      alt.hidden = false;
+    } else {
+      etiket.textContent = MT.gcKalan;
+      alt.hidden = true;
+    }
+    if (!SB.sayac) SB.sayac = U.yuvarlayici(deger, 0);
+    SB.sayac.ayarla(SB.ayar.sonsuz ? 0 : SB.ayar.sayi, true);
+  };
+
+  SB.kalan = function () {
+    return O.Masaustu.simgeler.length + O.Masaustu.ucanlar.length;
+  };
+
+  SB.guncelle = function (dt) {
+    if (!SB.aktif) return;
+    if (SB.basladi && !SB.bitti) SB.sure += dt;
+    // sonsuz mod: atılanların yerine yenileri birkaç saniyeye yayılarak gelir
+    if (SB.ayar.sonsuz && SB.gelisKuyrugu > 0) {
+      const hiz = Math.max(A.serbest.gelisHiziMin, SB.gelisKuyrugu / A.serbest.gelisSuresi);
+      SB.gelisBirikim += hiz * dt;
+      while (SB.gelisBirikim >= 1 && SB.gelisKuyrugu > 0) {
+        SB.gelisBirikim -= 1;
+        SB.gelisKuyrugu--;
+        O.Masaustu.kenardanEkle(SB.gelisStil);
+      }
+      if (SB.gelisKuyrugu === 0) SB.gelisBirikim = 0;
+    }
+    if (SB.sov) sovGuncelle(dt);
+  };
+
+  /* Masaüstünden gelen olaylar */
+  SB.olay = function (ad, a, b) {
+    if (!SB.aktif) return;
+    if (ad === 'kutuBasladi') {
+      SB.basladi = true;
+    } else if (ad === 'kutuBirakildi') {
+      SB.basladi = true;
+      SB.kutuSayisi++;
+      if (SB.ayar.sonsuz) {
+        SB.gelisKuyrugu += a;
+        // gelişler bazen kenarlardan, bazen yukarıdan yağarak
+        SB.gelisStil = Math.random() < 0.6 ? 'kenar' : 'yagmur';
+      }
+    } else if (ad === 'simgeIndi') {
+      SB.toplam++;
+      O.Kayit.veri.serbest.tumZamanToplam++;
+      if (SB.ayar.sonsuz) {
+        SB.sayac.ayarla(SB.toplam);
+        donumKontrol();
+      } else {
+        SB.sayac.ayarla(SB.kalan());
+      }
+    } else if (ad === 'zincirBitti') {
+      if (a.inen > SB.enBuyukKombo) SB.enBuyukKombo = a.inen;
+      if (a.inen > O.Kayit.veri.serbest.enBuyukKombo) O.Kayit.veri.serbest.enBuyukKombo = a.inen;
+      O.Kayit.kaydet();
+      if (SB.ayar.sonsuz) {
+        O.Arayuz.$('gcSayacAlt').textContent = Y.doldur(MT.gcTumZamanlar, { sayi: Y.sayi(O.Kayit.veri.serbest.tumZamanToplam) });
+      } else if (!SB.bitti && SB.kalan() === 0) {
+        SB.bitisSovu();
+      }
+    }
+  };
+
+  function donumKontrol() {
+    const liste = A.serbest.donumNoktalari;
+    while (SB.donumNo < liste.length && SB.toplam >= liste[SB.donumNo]) {
+      const n = liste[SB.donumNo];
+      SB.donumNo++;
+      donumKutla(n, SB.donumNo);
+    }
+  }
+
+  /* Dönüm noktası kutlaması: kısa ama gösterişli, oyunu durdurmaz */
+  function donumKutla(n, sira) {
+    const M = O.Masaustu, E = O.Efekt;
+    O.Arayuz.afis(Y.doldur(MT.donumBaslik, { sayi: Y.sayi(n) }), Y.sec(MT.donumAltlar), { sinif: 'afis-donum' });
+    const adet = Math.min(6, 2 + sira);
+    for (let i = 0; i < adet; i++) {
+      E.fisek(Y.rast(M.W * 0.15, M.W * 0.85), Y.rast(M.H * 0.12, M.H * 0.4), { gecikme: i * 0.22 });
+    }
+    E.sars(0.15);
+    if (O.Ses) O.Ses.donumNoktasi();
+  }
+
+  /* ---------- BİTİŞ ŞOVU ---------- */
+  SB.bitisSovu = function () {
+    SB.bitti = true;
+    O.Masaustu.girisKilit = true;
+    O.Masaustu.kutu.aktif = false;
+    const sayi = SB.ayar.sayi;
+    const kayit = O.Kayit.veri.serbest;
+    const anahtar = String(sayi);
+    const eski = kayit.rekorlar[anahtar];
+    const yeniRekor = !(eski > 0) || SB.sure < eski;
+    if (yeniRekor) kayit.rekorlar[anahtar] = Math.round(SB.sure * 1000) / 1000;
+    O.Kayit.kaydet();
+    SB.sov = {
+      t: 0, adim: 0,
+      tekVurus: SB.kutuSayisi === 1 && sayi >= 2,
+      yeniRekor, eskiRekor: eski,
+    };
+    O.Efekt.don(120);
+  };
+
+  function sovGuncelle(dt) {
+    const s = SB.sov;
+    const M = O.Masaustu, E = O.Efekt, C = O.Cop;
+    s.t += dt;
+    const cop = C.kutular[0];
+    const ag = C.agiz(cop);
+    // 0.0–0.55 sn: bir an sessizlik (sadece çöp kutusu derin bir nefes alır)
+    if (s.adim === 0) {
+      s.adim = 1;
+      cop.mutlu = 0;
+    }
+    if (s.adim === 1 && s.t > 0.55) {
+      s.adim = 2;
+      // masaüstü "tertemiz" parıltıyla aydınlanır
+      E.parilt(1.2);
+      if (O.Ses) O.Ses.parilti();
+      for (let i = 0; i < 40; i++) {
+        E.ekle(E.TIP.YILDIZ, Y.rast(0, M.W), Y.rast(0, M.H), Y.rast(-10, 10), Y.rast(-30, -5), Y.rast(0.6, 1.4), Y.rast(4, 9), '#ffffff', 0, 0.5);
+      }
+    }
+    // çöp kutusu şişer…
+    if (s.adim >= 2 && s.adim < 4 && s.t > 0.9) {
+      cop.olX.d = Y.lerp(cop.olX.d, 1.32, Math.min(1, dt * 6));
+      cop.olY.d = Y.lerp(cop.olY.d, 1.38, Math.min(1, dt * 6));
+      cop.egim.d = Math.sin(s.t * 40) * 0.08;
+      if (s.adim === 2) s.adim = 3;
+    }
+    // …ve konfeti gibi patlar
+    if (s.adim === 3 && s.t > 1.55) {
+      s.adim = 4;
+      cop.olX.h = -9; cop.olY.h = -12; cop.mutlu = 2.5; cop.sayi = 0;
+      E.konfeti(ag.x, ag.y, 260, { yayilma: 2.2, hizMin: 400, hizMax: 1000 });
+      E.patlat(ag.x, ag.y, 140, { tip: E.TIP.KIVILCIM, hizMin: 200, hizMax: 700, omurMin: 0.6, omurMax: 1.3 });
+      E.halka(ag.x, ag.y, { r1: 320, sure: 0.7, renk: '#ffffff', kalinlik: 6 });
+      E.halka(ag.x, ag.y, { r1: 200, sure: 0.55, renk: '#ffd166', kalinlik: 4 });
+      E.sars(0.7);
+      E.don(70);
+      if (O.Ses) { O.Ses.patlama(E.pan(ag.x)); O.Ses.zaferMelodisi(); }
+      // havai fişekler
+      for (let i = 0; i < 7; i++) E.fisek(Y.rast(M.W * 0.12, M.W * 0.88), Y.rast(M.H * 0.1, M.H * 0.38), { gecikme: 0.2 + i * 0.28 });
+      bitisEkraniGoster(s);
+    }
+    // gökyüzünden yavaşça konfeti yağmaya devam etsin
+    if (s.adim === 4 && s.t < 6 && !E.azaltilmis()) {
+      s.yagmur = (s.yagmur || 0) + dt;
+      while (s.yagmur > 0.03) {
+        s.yagmur -= 0.03;
+        E.ekle(E.TIP.KONFETI, Y.rast(0, M.W), -10, Y.rast(-30, 30), Y.rast(40, 120), Y.rast(3, 5), Y.rast(5, 8), Y.sec(E.palet), 60, 0.4);
+      }
+    }
+  }
+
+  function bitisEkraniGoster(s) {
+    const U = O.Arayuz;
+    const el = U.$('ekran-bitis');
+    // başlık harf harf zıplasın
+    const baslik = U.$('bitisBaslik');
+    baslik.textContent = '';
+    Array.from(MT.bitisBaslik).forEach((h, i) => {
+      const sp = document.createElement('span');
+      sp.className = 'harf';
+      sp.style.animationDelay = (i * 0.045) + 's';
+      sp.textContent = h === ' ' ? ' ' : h;
+      baslik.appendChild(sp);
+    });
+    U.$('bitisTekVurus').hidden = !s.tekVurus;
+    // istatistikler
+    const satirlar = [
+      [MT.bitisSure, Y.sure(SB.sure)],
+      [MT.bitisKlasor, Y.sayi(SB.toplam)],
+      [MT.bitisEnBuyukKombo, 'x' + Y.sayi(SB.enBuyukKombo)],
+      [MT.bitisKutuSayisi, Y.sayi(SB.kutuSayisi)],
+      [MT.bitisRekor, Y.sure(O.Kayit.veri.serbest.rekorlar[String(SB.ayar.sayi)])],
+    ];
+    const tablo = U.$('bitisIstatistik');
+    tablo.textContent = '';
+    satirlar.forEach(([ad, deger], i) => {
+      const sat = document.createElement('div');
+      sat.className = 'ist-satir';
+      sat.style.animationDelay = (1.1 + i * 0.16) + 's';
+      const a = document.createElement('span'); a.className = 'ist-ad'; a.textContent = ad;
+      const d = document.createElement('span'); d.className = 'ist-deger'; d.textContent = deger;
+      sat.appendChild(a); sat.appendChild(d);
+      if (i === 4 && s.yeniRekor) {
+        const r = document.createElement('span'); r.className = 'rekor-rozet'; r.textContent = MT.bitisYeniRekor;
+        sat.appendChild(r);
+      }
+      tablo.appendChild(sat);
+    });
+    // istatistik satırları belirdikçe tıkırtı
+    satirlar.forEach((_, i) => setTimeout(() => { if (SB.bitti && O.Ses) O.Ses.sayacTik(i); }, (1.1 + i * 0.16) * 1000 + 300));
+    if (s.yeniRekor) setTimeout(() => { if (SB.bitti && O.Ses) O.Ses.yeniRekor(); }, (1.1 + 4 * 0.16) * 1000 + 450);
+    U.ekranGoster('bitis', { sessiz: true, odaksiz: true });
+    setTimeout(() => { const t = U.$('bitisTekrar'); if (t && SB.bitti) try { t.focus({ preventScroll: true }); } catch (e) { /* */ } }, 2200);
+    el.classList.toggle('tek-vurus', s.tekVurus);
+  }
+
+  SB.tekrar = function () {
+    O.Arayuz.ekranGizle('bitis', { sessiz: true });
+    SB.baslat(SB.ayar);
+  };
+
+  SB.durdur = function () {
+    SB.aktif = false;
+    SB.sov = null;
+    SB.bitti = false;
+    O.Masaustu.modOlay = null;
+    O.Kayit.kaydet();
+  };
+})();
