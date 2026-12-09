@@ -25,6 +25,7 @@
           sesKapali: false,
           efektSes: O.AYARLAR.ses.efektSes,
           muzikSes: O.AYARLAR.ses.muzikSes,
+          muzikAcik: true,
           sarsinti: !azaltilmis,
           azaltilmisHareket: azaltilmis,
         },

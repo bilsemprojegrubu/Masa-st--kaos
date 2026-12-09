@@ -245,6 +245,7 @@
       yeniRekor, eskiRekor: eski,
     };
     O.Efekt.don(120);
+    if (O.Ses) O.Ses.muzikKis(6.5, 0.0); // önce bir an sessizlik, sonra kutlama öne çıksın
   };
 
   function sovGuncelle(dt) {
@@ -305,12 +306,21 @@
     // başlık harf harf zıplasın
     const baslik = U.$('bitisBaslik');
     baslik.textContent = '';
-    Array.from(MT.bitisBaslik).forEach((h, i) => {
-      const sp = document.createElement('span');
-      sp.className = 'harf';
-      sp.style.animationDelay = (i * 0.045) + 's';
-      sp.textContent = h === ' ' ? ' ' : h;
-      baslik.appendChild(sp);
+    // kelimeler bölünmesin: her kelime kendi kutusunda, satır yalnız kelime arasında kırılır
+    let sira = 0;
+    MT.bitisBaslik.split(' ').forEach((kelime, k) => {
+      if (k > 0) baslik.appendChild(document.createTextNode(' '));
+      const kk = document.createElement('span');
+      kk.className = 'kelime';
+      Array.from(kelime).forEach((h) => {
+        const sp = document.createElement('span');
+        sp.className = 'harf';
+        sp.style.animationDelay = (sira++ * 0.045) + 's';
+        sp.textContent = h;
+        kk.appendChild(sp);
+      });
+      baslik.appendChild(kk);
+      sira++;
     });
     U.$('bitisTekVurus').hidden = !s.tekVurus;
     // istatistikler
@@ -343,6 +353,21 @@
     setTimeout(() => { const t = U.$('bitisTekrar'); if (t && SB.bitti) try { t.focus({ preventScroll: true }); } catch (e) { /* */ } }, 2200);
     el.classList.toggle('tek-vurus', s.tekVurus);
   }
+
+  /* ---------- Efekt galerisi için ---------- */
+  SB.sovDemo = function (sayi) {
+    SB.aktif = true;
+    SB.ayar = { sayi: sayi || 50, sonsuz: false, hiz: 'sakin' };
+    SB.toplam = SB.ayar.sayi; SB.kutuSayisi = 1; SB.enBuyukKombo = SB.ayar.sayi; SB.sure = 4.2;
+    SB.bitti = false;
+    SB.bitisSovu();
+  };
+  SB.sovKapat = function () {
+    SB.aktif = false; SB.sov = null; SB.bitti = false;
+    O.Masaustu.girisKilit = false;
+    O.Arayuz.ekranGizle('bitis', { sessiz: true });
+  };
+  SB.donumDemo = function (n) { donumKutla(n || 1000, 3); };
 
   SB.tekrar = function () {
     O.Arayuz.ekranGizle('bitis', { sessiz: true });

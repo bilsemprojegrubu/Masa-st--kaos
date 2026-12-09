@@ -42,6 +42,7 @@
     K.girisBagla();
     K.tuslariBagla();
     O.Serbest.panelHazirla();
+    O.Arayuz.ayarlarHazirla();
     K.sesTusuGuncelle();
 
     K.menuyeDon(true);
@@ -137,7 +138,7 @@
   };
 
   K.duraklat = function () {
-    if (K.durum !== 'oyun' || K.duraklatildi) return;
+    if (K.galeri || K.durum !== 'oyun' || K.duraklatildi) return;
     if (K.mod && K.mod.bitti) return;
     K.duraklatildi = true;
     document.body.classList.add('duraklatildi');
@@ -265,6 +266,7 @@
       if (e.key === 'Escape') {
         e.preventDefault();
         if (document.getElementById('sagMenu').classList.contains('acik')) { document.getElementById('sagMenu').classList.remove('acik'); return; }
+        if (U.acikEkran === 'ayarlar') { U.ayarlarKapat(); return; }
         if (K.durum === 'oyun') { if (K.duraklatildi) K.devam(); else K.duraklat(); }
         else if (U.acikEkran === 'serbest') K.menuyeDon();
         return;
@@ -280,6 +282,8 @@
     });
 
     U.$('menuSerbest').addEventListener('click', () => O.Serbest.panelAc());
+    U.$('menuAyarlar').addEventListener('click', () => U.ayarlarAc());
+    U.$('duraklatAyarlar').addEventListener('click', () => U.ayarlarAc());
     U.$('gcMenu').addEventListener('click', () => K.duraklat());
     U.$('gcDuraklat').addEventListener('click', () => K.duraklat());
     U.$('gcSes').addEventListener('click', () => {
@@ -288,6 +292,7 @@
       O.Kayit.kaydet();
       if (O.Ses) { O.Ses.baslat(); O.Ses.ayarlariUygula(); }
       K.sesTusuGuncelle();
+      if (U.ayarlarYaz) U.ayarlarYaz();
       U.pop(U.$('gcSes'));
     });
     U.$('duraklatDevam').addEventListener('click', () => K.devam());
@@ -361,7 +366,35 @@
     E.ustCiz(c, K.W, K.H);
   };
 
-  /* Sayfa yüklenince başla */
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', K.baslat);
-  else K.baslat();
+  /* ---------- Efekt galerisi için başlatma ----------
+     araclar/efekt-galerisi.html aynı oyun motorunu kullanır; kayıt yapılmaz. */
+  K.galeriBaslat = function (mod) {
+    K.galeri = true;
+    O.Kayit.yukle();
+    O.Kayit.kaydet = () => false;
+    O.Kayit.hemenKaydet = () => false;
+    K.tuval = document.getElementById('sahne');
+    K.c = K.tuval.getContext('2d', { alpha: false });
+    O.Arayuz.metinleriYerlestir();
+    O.Arayuz.tusSesleri();
+    K.mod = mod;
+    K.durum = 'oyun';
+    document.body.classList.add('oyunda');
+    K.boyutla();
+    window.addEventListener('resize', K.boyutla);
+    K.girisBagla();
+    window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if ((e.key === 'e' || e.key === 'E') && !e.repeat) O.Cop.bosalt(O.Cop.kutular[0]);
+      if (e.key === ' ') e.preventDefault();
+    });
+    K.sonZaman = performance.now();
+    requestAnimationFrame(K.dongu);
+  };
+
+  /* Sayfa yüklenince başla (galeri sayfası kendisi başlatır) */
+  if (!window.OYUN_GALERI) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', K.baslat);
+    else K.baslat();
+  }
 })();

@@ -21,6 +21,8 @@
     zincirler: {},     // kombo merdiveni: zincir no -> kaçıncı nota
     sonNota: 0,
     kisik: false,
+    _carpan: 1,        // o an çalan sesin düzey çarpanı (efekt galerisi ayarı)
+    _perde: 0,         // o an çalan sesin perde kayması (yarım ses)
   };
 
   /* ---------- Kurulum (ilk tıklamada çağrılır, tarayıcı kuralı) ---------- */
@@ -45,6 +47,9 @@
       S.ana = c.createGain();
       S.efekt = c.createGain();
       S.muzik = c.createGain();
+      S.muzikGir = c.createGain();     // müzik notaları buraya girer
+      S.muzikKisma = c.createGain();   // kutlamalarda müziği geri çeker
+      S.muzikGir.connect(S.muzikKisma); S.muzikKisma.connect(S.muzik);
       S.efekt.connect(S.ana);
       S.muzik.connect(S.ana);
       S.ana.connect(kmp); kmp.connect(kirp); kirp.connect(c.destination);
@@ -63,6 +68,7 @@
       S.yankiGir.connect(yanki); yanki.connect(S.efekt);
 
       S.ayarlariUygula();
+      S.muzikKontrol();
     } catch (e) {
       S.ctx = null;
     }
@@ -89,7 +95,8 @@
     S.ana.gain.cancelScheduledValues(t);
     S.ana.gain.setTargetAtTime(kapali || S.kisik ? 0 : A.ses.anaSes, t, 0.05);
     S.efekt.gain.setTargetAtTime(a ? a.efektSes : A.ses.efektSes, t, 0.05);
-    S.muzik.gain.setTargetAtTime(a ? a.muzikSes : A.ses.muzikSes, t, 0.05);
+    S.muzik.gain.setTargetAtTime(a ? (a.muzikAcik === false ? 0 : a.muzikSes) : A.ses.muzikSes, t, 0.05);
+    S.muzikKontrol();
   };
 
   /* Sekme arka plana geçince sesi kıs */
@@ -124,19 +131,22 @@
 
   /* Temel ton: o = {frek, frek2, kayma, tip, sure, atak, ses, pan, gecikme, yanki, filtre, detune, oncelik, bus} */
   function ton(o) {
-    if (!hazir(o.oncelik)) return;
+    if (o.muzik ? !(S.ctx && S.ctx.state === 'running') : !hazir(o.oncelik)) return;
     const c = S.ctx;
+    const pk = o.muzik ? 1 : Math.pow(2, S._perde / 12);
+    const sk = o.muzik ? 1 : S._carpan;
+    if (sk <= 0.001) return;
     const t0 = c.currentTime + (o.gecikme || 0);
     const atak = o.atak !== undefined ? o.atak : 0.005;
     const sure = o.sure || 0.1;
     const osc = c.createOscillator();
     osc.type = o.tip || 'sine';
-    osc.frequency.setValueAtTime(o.frek, t0);
-    if (o.frek2) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.frek2), t0 + (o.kayma || sure));
+    osc.frequency.setValueAtTime(o.frek * pk, t0);
+    if (o.frek2) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.frek2 * pk), t0 + (o.kayma || sure));
     if (o.detune) osc.detune.setValueAtTime(o.detune, t0);
     const g = c.createGain();
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(o.ses || 0.2, t0 + atak);
+    g.gain.linearRampToValueAtTime((o.ses || 0.2) * sk, t0 + atak);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + atak + sure);
     let son = osc;
     if (o.filtre) {
@@ -149,21 +159,24 @@
     }
     son.connect(g);
     const cikis = panAyarla(g, o.pan);
-    cikis.connect(o.bus || S.efekt);
+    cikis.connect(o.muzik ? S.muzikGir : (o.bus || S.efekt));
     if (o.yanki) {
       const yg = c.createGain(); yg.gain.value = o.yanki;
       cikis.connect(yg); yg.connect(S.yankiGir);
     }
     osc.start(t0);
     osc.stop(t0 + atak + sure + 0.05);
-    S.aktif++;
-    osc.onended = () => { S.aktif--; try { cikis.disconnect(); } catch (e) { /* */ } };
+    if (!o.muzik) S.aktif++;
+    osc.onended = () => { if (!o.muzik) S.aktif--; try { cikis.disconnect(); } catch (e) { /* */ } };
   }
 
   /* Hışırtı: o = {sure, atak, ses, pan, gecikme, filtre:{tip, frek, frek2, Q}, yanki, oncelik} */
   function gurultu(o) {
     if (!hazir(o.oncelik)) return;
     const c = S.ctx;
+    const pk = Math.pow(2, S._perde / 12);
+    const sk = S._carpan;
+    if (sk <= 0.001) return;
     const t0 = c.currentTime + (o.gecikme || 0);
     const atak = o.atak !== undefined ? o.atak : 0.005;
     const sure = o.sure || 0.1;
@@ -172,12 +185,12 @@
     const f = c.createBiquadFilter();
     const fo = o.filtre || { tip: 'lowpass', frek: 2000 };
     f.type = fo.tip || 'lowpass';
-    f.frequency.setValueAtTime(fo.frek, t0);
-    if (fo.frek2) f.frequency.exponentialRampToValueAtTime(fo.frek2, t0 + atak + sure);
+    f.frequency.setValueAtTime(Math.min(20000, fo.frek * pk), t0);
+    if (fo.frek2) f.frequency.exponentialRampToValueAtTime(Math.min(20000, fo.frek2 * pk), t0 + atak + sure);
     f.Q.value = fo.Q || 0.8;
     const g = c.createGain();
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(o.ses || 0.1, t0 + atak);
+    g.gain.linearRampToValueAtTime((o.ses || 0.1) * sk, t0 + atak);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + atak + sure);
     kaynak.connect(f); f.connect(g);
     const cikis = panAyarla(g, o.pan);
@@ -287,6 +300,7 @@
       [72, 76, 79, 84, 88, 91, 96],
     ];
     const dizi = diziler[Y.sinirla(kademe, 0, 3)];
+    if (kademe >= 2) S.muzikKis(1.0 + kademe * 0.5, kademe >= 3 ? 0.1 : 0.3);
     const adim = [0.06, 0.055, 0.048, 0.042][kademe];
     dizi.forEach((m, i) => nota(m, { gecikme: i * adim, ses: 0.11 + kademe * 0.015, sure: 0.35 + kademe * 0.08, pan: pan * 0.5, oncelik: true }));
     const sonu = dizi.length * adim;
@@ -346,6 +360,7 @@
 
   /* Dönüm noktası (sonsuz mod): yükselen akor */
   S.donumNoktasi = function () {
+    S.muzikKis(2.2, 0.2);
     [60, 64, 67, 72, 76, 79, 84].forEach((m, i) => nota(m, { gecikme: i * 0.05, ses: 0.1, sure: 0.5, oncelik: true }));
     dolgu([60, 64, 67, 72], { gecikme: 0.3, sure: 1.4, ses: 0.07 });
     ton({ frek: Y.notaFrek(36), sure: 0.8, atak: 0.01, ses: 0.2, oncelik: true });
@@ -441,4 +456,124 @@
     if (!kisitla('kaydirici', 35)) return;
     ton({ frek: 500 + oran * 900, sure: 0.03, atak: 0.002, ses: 0.035 });
   };
+  /* ================= ARKA PLAN MÜZİĞİ =================
+     Kodla üretilen, sakin, Do majör bir müzik. Akorlar: Do – La minör – Fa – Sol.
+     Yumuşak bir dolgu, alçak bas ve ara sıra çalan müzik kutusu notaları. */
+  const MZ = { calisiyor: false, zamanlayici: null, sonraki: 0, adim: 0 };
+  const AKORLAR = [
+    { kok: 36, notalar: [48, 55, 60, 64], tepe: [72, 76, 79, 84, 88] },   // Do
+    { kok: 33, notalar: [45, 52, 57, 60], tepe: [69, 72, 76, 81, 84] },   // La minör
+    { kok: 29, notalar: [41, 48, 53, 57], tepe: [69, 72, 77, 81, 84] },   // Fa
+    { kok: 31, notalar: [43, 50, 55, 59], tepe: [67, 71, 74, 79, 83] },   // Sol
+  ];
+  const TEMPO = 72;                 // vuruş/dakika
+  const SEKIZLIK = 60 / TEMPO / 2;  // bir sekizlik notanın süresi
+  const OLCU = 8;                   // bir ölçüde 8 sekizlik
+  const AKOR_OLCU = 2;              // her akor 2 ölçü sürer
+
+  function muzikIstenir() {
+    const a = O.Kayit && O.Kayit.veri ? O.Kayit.veri.ayarlar : null;
+    return !!(a && a.muzikAcik !== false && a.muzikSes > 0.001 && !a.sesKapali);
+  }
+
+  S.muzikKontrol = function () {
+    if (!S.ctx) return;
+    if (muzikIstenir()) S.muzikBaslat(); else S.muzikDurdur();
+  };
+
+  S.muzikBaslat = function () {
+    if (!S.ctx || MZ.calisiyor) return;
+    MZ.calisiyor = true;
+    MZ.sonraki = S.ctx.currentTime + 0.3;
+    MZ.adim = 0;
+    MZ.zamanlayici = setInterval(muzikPlanla, 90);
+  };
+
+  S.muzikDurdur = function () {
+    MZ.calisiyor = false;
+    if (MZ.zamanlayici) clearInterval(MZ.zamanlayici);
+    MZ.zamanlayici = null;
+  };
+
+  function muzikPlanla() {
+    if (!S.ctx || S.ctx.state !== 'running') return;
+    const simdi = S.ctx.currentTime;
+    if (document.hidden || MZ.sonraki < simdi - 1) { MZ.sonraki = simdi + 0.2; return; }
+    while (MZ.sonraki < simdi + 0.4) {
+      muzikAdim(MZ.adim, MZ.sonraki - simdi);
+      MZ.adim++;
+      MZ.sonraki += SEKIZLIK;
+    }
+  }
+
+  function muzikAdim(adim, gec) {
+    const olcuIci = adim % OLCU;
+    const olcuNo = Math.floor(adim / OLCU);
+    const akor = AKORLAR[Math.floor(olcuNo / AKOR_OLCU) % AKORLAR.length];
+    const akorBasi = olcuIci === 0 && olcuNo % AKOR_OLCU === 0;
+    if (akorBasi) {
+      // yumuşak dolgu (pad)
+      const sure = SEKIZLIK * OLCU * AKOR_OLCU;
+      for (const m of akor.notalar) {
+        for (const sap of [-6, 6]) {
+          ton({ muzik: true, frek: Y.notaFrek(m), tip: 'triangle', sure: sure * 0.9, atak: 1.4, ses: 0.028, gecikme: gec, detune: sap,
+            filtre: { tip: 'lowpass', frek: 950, Q: 0.4 } });
+        }
+      }
+    }
+    // bas: ölçünün 1. ve 5. sekizliği
+    if (olcuIci === 0 || olcuIci === 5) {
+      ton({ muzik: true, frek: Y.notaFrek(akor.kok + 12), tip: 'sine', sure: SEKIZLIK * 3, atak: 0.03, ses: olcuIci === 0 ? 0.16 : 0.1, gecikme: gec });
+    }
+    // müzik kutusu: seyrek, akor notalarından
+    const olasilik = olcuIci % 2 === 0 ? 0.42 : 0.16;
+    if (Math.random() < olasilik) {
+      const m = Y.sec(akor.tepe);
+      const f = Y.notaFrek(m);
+      ton({ muzik: true, frek: f, tip: 'sine', sure: 0.9, atak: 0.006, ses: 0.05, gecikme: gec });
+      ton({ muzik: true, frek: f * 2, tip: 'sine', sure: 0.25, atak: 0.003, ses: 0.012, gecikme: gec });
+    }
+    // çok hafif "şıkırtı" ritmi
+    if (olcuIci === 2 || olcuIci === 6) {
+      ton({ muzik: true, frek: 7000 + Math.random() * 1500, tip: 'triangle', sure: 0.03, atak: 0.002, ses: 0.006, gecikme: gec });
+    }
+  }
+
+  /* Büyük kutlamalarda müzik kısa süre geri çekilir, kutlama sesi öne çıkar */
+  S.muzikKis = function (sure, seviye) {
+    if (!S.ctx || !S.muzikKisma) return;
+    const t = S.ctx.currentTime;
+    const g = S.muzikKisma.gain;
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(seviye === undefined ? 0.15 : seviye, t, 0.06);
+    g.setTargetAtTime(1, t + (sure || 2), 0.6);
+  };
+
+  /* Kapak sesleri */
+  S.kapakAc = function (pan) {
+    if (!kisitla('kapak', 120)) return;
+    ton({ frek: 520, frek2: 760, kayma: 0.05, sure: 0.05, atak: 0.003, ses: 0.035, tip: 'triangle', pan });
+  };
+  S.kapakKapan = function (pan) {
+    if (!kisitla('kapak', 120)) return;
+    ton({ frek: 300, frek2: 170, kayma: 0.05, sure: 0.06, atak: 0.002, ses: 0.07, tip: 'triangle', pan });
+    gurultu({ sure: 0.025, atak: 0.001, ses: 0.035, filtre: { tip: 'bandpass', frek: 1500, Q: 2 }, pan });
+  };
+
+  /* ---------- Her sesin kendi düzeyi ve perdesi ----------
+     ayarlar.js -> ses.efektAyar içinde, örnek: copGiris: { ses: 1.2, perde: 2 }
+     (efekt galerisinden kolayca ayarlanır) */
+  const SARMALANMAZ = ['baslat', 'ayarlariUygula', 'kis', 'muzikKontrol', 'muzikBaslat', 'muzikDurdur', 'muzikKis'];
+  Object.keys(S).forEach((ad) => {
+    const f = S[ad];
+    if (typeof f !== 'function' || SARMALANMAZ.indexOf(ad) >= 0) return;
+    S[ad] = function () {
+      const a = A.ses.efektAyar && A.ses.efektAyar[ad];
+      if (!a) return f.apply(this, arguments);
+      const oc = S._carpan, op = S._perde;
+      S._carpan = a.ses !== undefined ? a.ses : 1;
+      S._perde = a.perde !== undefined ? a.perde : 0;
+      try { return f.apply(this, arguments); } finally { S._carpan = oc; S._perde = op; }
+    };
+  });
 })();

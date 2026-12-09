@@ -124,6 +124,17 @@
       if (C.gelen) kapakHedef = A.cop.kapakAcikAci;
       else if (C.secimVar) kapakHedef = A.cop.kapakAcikAci * 0.35;
       if (b.bosaltiliyor) kapakHedef = A.cop.kapakAcikAci * 1.3;
+      // kapak sesi: açılırken hafif "tık", kapanırken "tak"
+      const acik = kapakHedef < -0.5;
+      if (acik !== !!b.kapakAcik) {
+        b.kapakAcik = acik;
+        if (O.Ses) { if (acik) O.Ses.kapakAc(O.Efekt.pan(b.x)); else b.kapakSesBekle = 0.28; }
+      }
+      if (b.kapakSesBekle > 0) {
+        // kapak gerçekten yerine oturunca "tak"
+        b.kapakSesBekle -= dt;
+        if (b.kapakSesBekle <= 0 && !b.kapakAcik && O.Ses) { O.Ses.kapakKapan(O.Efekt.pan(b.x)); b.olY.h -= 0.8; }
+      }
       Y.yay(b.kapak, kapakHedef, 260, 13, dt);
       Y.yay(b.olX, 1, 380, 11, dt);
       Y.yay(b.olY, 1, 380, 11, dt);

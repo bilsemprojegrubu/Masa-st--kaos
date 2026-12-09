@@ -217,6 +217,18 @@ kbd {
 .anahtar-yazi b { font-size: 16px; }
 .anahtar-yazi small { font-size: 13px; color: var(--yazi-soluk); font-weight: 600; line-height: 1.35; }
 
+/* ---------------- AYARLAR ---------------- */
+.menu-alt-tuslar { display: flex; gap: 10px; justify-content: center; margin-top: 4px; }
+.tus-kucuk { display: flex; align-items: center; gap: 8px; padding: 10px 18px; font-size: 15px; --renk: rgba(58, 50, 128, 0.92); }
+.tus-kucuk svg { width: 20px; height: 20px; }
+.tus-kucuk:hover svg { animation: don 1.2s linear infinite; }
+@keyframes don { to { transform: rotate(360deg); } }
+#ekran-ayarlar .pencere-icerik { gap: 8px; max-height: 80vh; overflow-y: auto; }
+#ekran-ayarlar .anahtar-satir { margin: 0; }
+.kaydirici-satir { display: grid; grid-template-columns: 130px 1fr 48px; align-items: center; gap: 10px; padding: 4px 12px; font-weight: 700; font-size: 15px; }
+.kaydirici-satir.soluk { opacity: 0.4; pointer-events: none; }
+.kaydirici-deger { text-align: right; font-weight: 900; font-variant-numeric: tabular-nums; }
+
 /* ---------------- GÖREV ÇUBUĞU ---------------- */
 #gorevCubugu {
   position: fixed; left: 0; right: 0; bottom: 0; height: var(--gc-yuk);
@@ -321,6 +333,7 @@ body.oyunda #gorevCubugu { transform: none; }
   text-shadow: 0 4px 0 #ff9f1c, 0 8px 0 #e85d04, 0 16px 32px rgba(0,0,0,0.45);
   padding: 0 20px;
 }
+.bitis-baslik .kelime { display: inline-block; white-space: nowrap; }
 .bitis-baslik .harf { display: inline-block; opacity: 0; }
 .bitis-ekran.acik .bitis-baslik .harf { animation: bitisHarf 0.75s var(--zipla) both; }
 @keyframes bitisHarf {

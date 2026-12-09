@@ -34,12 +34,35 @@ Tarayıcıda çalışan, kurulum gerektirmeyen bir oyun.
   100, 500, 1.000, 5.000… klasörde kutlama olur. Çıkmak için **Esc**.
 - Sonsuz mod kapalıyken bütün klasörleri atınca **bitiş şovu** başlar ve süren kaydedilir.
 
-## 3. Testler
+### Ayarlar
+Ana menüdeki **Ayarlar** tuşuyla (ya da oyunda Esc → Ayarlar) açılır:
+- **Sesler açık/kapalı**, **efekt sesleri** düzeyi, **müzik** açık/kapalı ve **müzik düzeyi**.
+- **Ekran sarsıntısı:** büyük kombolarda ekran hafifçe sallanır; istemezsen kapat.
+- **Azaltılmış hareket ve parlama:** daha az parçacık, sarsıntı ve parıltı. Bilgisayarında
+  "azaltılmış hareket" açıksa bu seçenek kendiliğinden açık gelir.
+Ayarların hatırlanır; oyunu kapatıp açınca aynen kalır.
+
+## 3. Efekt galerisi (oyunun "hissini" ayarlamak için)
+
+`araclar/efekt-galerisi.html` dosyasına çift tıkla.
+- Soldaki listede oyundaki **her animasyon ve ses** var. **▶** tuşuna basınca o efekt tek başına oynar.
+  Sağdaki masaüstünde normal oyundaki gibi kutu çizip çöpe de atabilirsin.
+- Her efektin altındaki **kaydırıcılarla** süreyi, büyüklüğü, sarsıntıyı… değiştirip hemen tekrar dene.
+- **🔊 Ses ayarı** kısmını açınca her sesin **düzeyini** ve **perdesini** (incelik/kalınlık) ayrı ayrı ayarlayabilirsin.
+- Değiştirdiğin kaydırıcının adı renklenir. Beğendiğin hâle gelince **Ayarları kopyala**'ya bas.
+  Çıkan yazı sana `js/ayarlar.js` içinde hangi sayıyı neyle değiştireceğini satır satır söyler.
+  Ses ayarları için hazır bir `efektAyar: {...},` satırı verir; `ayarlar.js`'deki `efektAyar: {},`
+  satırının yerine yapıştırman yeterli.
+- **Sıfırla** her şeyi ilk hâline döndürür. Galeride yaptığın değişiklikler oyuna kendiliğinden geçmez;
+  sayfayı yenileyince kaybolur. Kalıcı olsun istersen yukarıdaki gibi `ayarlar.js`'ye yaz.
+- Sol üstteki **☰** tuşu paneli gizler, böylece efektleri tam ekranda izleyebilirsin.
+
+## 4. Testler
 
 `testler/testler.html` dosyasına çift tıkla. Bütün testler kendiliğinden çalışır;
 hepsi yeşilse her şey yolunda.
 
-## 4. Yazıları ve ayarları değiştirmek
+## 5. Yazıları ve ayarları değiştirmek
 
 - **Oyundaki bütün yazılar:** `js/metinler.js`
   Tırnak içindeki yazıyı değiştir, dosyayı kaydet, oyunu yenile (F5).
@@ -50,7 +73,7 @@ hepsi yeşilse her şey yolunda.
 - **Bütün sayı ayarları (hızlar, süreler, renkler):** `js/ayarlar.js`
   Her satırın yanında ne işe yaradığı yazıyor.
 
-## 5. Dosyalar
+## 6. Dosyalar
 
 | Dosya | Ne işe yarar |
 |---|---|
@@ -70,8 +93,10 @@ hepsi yeşilse her şey yolunda.
 | `js/kayit.js` | İlerlemenin tarayıcıya kaydedilmesi |
 | `js/yardimci.js` | Küçük yardımcı fonksiyonlar |
 | `testler/testler.html` | Otomatik testler |
+| `araclar/efekt-galerisi.html` | Efekt galerisi: her ses ve animasyonu tek tek dene ve ayarla |
+| `araclar/galeri.js` | Efekt galerisinin listesi ve kaydırıcıları |
 
-## 6. Gizlilik (kısaca)
+## 7. Gizlilik (kısaca)
 
 Oyun hiçbir kişisel bilgi toplamaz. İlerlemen sadece **senin tarayıcında** saklanır.
 Reklam, takip ya da gerçek parayla satın alma yoktur.

@@ -84,6 +84,22 @@ Oyun.METIN = {
   ],
   komboEtiket: 'KOMBO',
 
+  /* ---- Ayarlar ---- */
+  menuAyarlar: 'Ayarlar',
+  ayarlarBaslik: 'Ayarlar',
+  ayarSesBolum: 'Ses',
+  ayarTumSes: 'Sesler açık',
+  ayarEfektSes: 'Efekt sesleri',
+  ayarMuzik: 'Müzik',
+  ayarMuzikSes: 'Müzik düzeyi',
+  ayarGorselBolum: 'Görüntü',
+  ayarSarsinti: 'Ekran sarsıntısı',
+  ayarSarsintiAciklama: 'Büyük kombolarda ekran hafifçe sallanır.',
+  ayarAzHareket: 'Azaltılmış hareket ve parlama',
+  ayarAzHareketAciklama: 'Daha az parçacık, sarsıntı ve parıltı. Gözü yoranlar için.',
+  ayarDene: 'Dene',
+  geri: 'Geri',
+
   /* ---- Kayıt ---- */
   kayitBozuk: 'Kayıt dosyan okunamadı, o yüzden temiz bir sayfa açtık. Eski kayıt silinmedi, yedek olarak saklanıyor.',
   kayitYok: 'Tarayıcın kayıt yapmaya izin vermiyor. Oyun yine oynanır ama ilerleme saklanmaz.',

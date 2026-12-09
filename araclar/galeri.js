@@ -1,0 +1,370 @@
+/* =====================================================================
+   Masaüstü Kaosu – EFEKT GALERİSİ
+   Oyundaki her animasyonu ve sesi tek başına oynatmak, kaydırıcılarla
+   ayarlamak ve beğenilen ayarları ayarlar.js'ye taşımak için.
+   Yeni bir efekt eklenince bu listeye de eklenir.
+   ===================================================================== */
+(function () {
+  'use strict';
+  const O = window.Oyun, A = O.AYARLAR, Y = O.Y;
+  const M = O.Masaustu, E = O.Efekt;
+  const S = () => O.Ses;
+
+  /* ---------- Galeri "modu": masaüstünde hep birkaç simge olsun ---------- */
+  const G = O.Galeri = {
+    hedef: 60,
+    birikim: 0,
+    guncelle(dt) {
+      const eksik = G.hedef - (M.simgeler.length + M.ucanlar.length);
+      if (eksik > 0 && !G.bekle) {
+        G.birikim += dt * Math.max(25, eksik / 2);
+        while (G.birikim >= 1 && M.simgeler.length + M.ucanlar.length < G.hedef) { G.birikim -= 1; M.kenardanEkle(Math.random() < 0.5 ? 'kenar' : 'yagmur'); }
+      } else G.birikim = 0;
+      if (O.Serbest.sov) O.Serbest.guncelle(dt);
+    },
+    olay() { /* galeride sayaç yok */ },
+  };
+
+  /* ---------- Başlat ---------- */
+  O.Cekirdek.galeriBaslat(G);
+  M.modOlay = G.olay;
+  M.komboCarpan = 1.25;
+  M.hizAyarla(A.serbest.hizlar.sakin);
+  O.Cop.kur([O.Cop.olustur({ kose: 'sagAlt', kapasite: Infinity, bosaltirkenKabul: true })]);
+  M.doldur(G.hedef, { giris: true });
+
+  document.getElementById('bitisTekrar').addEventListener('click', () => { O.Serbest.sovKapat(); setTimeout(() => O.Serbest.sovDemo(), 200); });
+  document.getElementById('bitisMenu').addEventListener('click', () => O.Serbest.sovKapat());
+
+  /* ---------- Yardımcılar ---------- */
+  /* oyun alanının ortası (panel açıksa panelin sağında kalan bölüm) */
+  const solBosluk = () => (document.body.classList.contains('panel-gizli') ? 0 : 400);
+  const merkez = () => ({ x: solBosluk() + (M.W - solBosluk()) / 2, y: M.H * 0.45 });
+  function copuDoldur(n) { const b = O.Cop.kutular[0]; if (b.sayi < n) b.sayi = n; }
+  function simgeHazirla(n) {
+    if (M.simgeler.length < n) M.doldur(n - M.simgeler.length, { giris: false });
+  }
+  function firlat(n) {
+    G.bekle = true;
+    simgeHazirla(n);
+    const liste = M.simgeler.slice().sort(() => Math.random() - 0.5).slice(0, n);
+    liste.forEach((s) => { s.secili = true; s.gelisGecikme = 0; s.gelis = 1; });
+    M.firlat(liste);
+    setTimeout(() => { G.bekle = false; }, 2500);
+  }
+  /* Otomatik kutu çizimi: kutu yavaşça açılır, simgeler seçilir, bırakılır */
+  function kutuDemo() {
+    simgeHazirla(40);
+    const x0 = Math.max(430, M.W * 0.38), y0 = M.H * 0.22;
+    const x1 = M.W * 0.78, y1 = M.H * 0.7;
+    M.kutuBaslat(x0, y0);
+    const sure = 900, bas = performance.now();
+    const adim = () => {
+      const t = Math.min(1, (performance.now() - bas) / sure);
+      const e = Y.e.icDisSin(t);
+      M.fare.x = Y.lerp(x0, x1, e); M.fare.y = Y.lerp(y0, y1, e); M.fare.icerde = true;
+      M.surukle(M.fare.x, M.fare.y);
+      if (t < 1) requestAnimationFrame(adim);
+      else setTimeout(() => M.birak(), 250);
+    };
+    requestAnimationFrame(adim);
+  }
+  function merdivenDemo(adet) {
+    const b = O.Cop.kutular[0];
+    const no = 'galeri' + Date.now();
+    const a = O.Cop.agiz(b);
+    for (let i = 0; i < adet; i++) {
+      setTimeout(() => {
+        S().copGiris(no, E.pan(a.x));
+        O.Cop.al(b, null);
+        E.patlat(a.x, a.y, 5, { tip: E.TIP.TOZ, hizMin: 30, hizMax: 110, yayilma: Math.PI, aci: -Math.PI / 2, omurMin: 0.25, omurMax: 0.5, renkler: ['#ffffff'], yercekim: 120 });
+      }, i * Math.max(A.ses.notaAraligiMs, 70));
+    }
+  }
+
+  /* ---------- Efekt listesi ----------
+     tuslar: [etiket, fonksiyon]
+     kay: [etiket, ayar yolu, en az, en çok, adım]
+     ses: oyundaki ses fonksiyonlarının adları (her biri için düzey + perde kaydırıcısı) */
+  const LISTE = [
+    { bolum: 'Seçim kutusu ve çöpe uçuş' },
+    {
+      ad: 'Kutu çiz ve at', aciklama: 'Kutu açılır, simgeler zıplayarak seçilir, bırakınca hazırlık hareketiyle çöpe uçarlar.',
+      tuslar: [['▶ Oynat', kutuDemo]],
+      kay: [['Kutu açılma süresi', 'secim.acilisSure', 0.02, 0.4, 0.01], ['Hazırlık süresi', 'ucus.hazirlikSure', 0, 0.2, 0.005], ['Hazırlık mesafesi', 'ucus.hazirlikMesafe', 0, 40, 1],
+        ['Uçuş yayı', 'ucus.yayYukseklik', 0, 0.9, 0.01], ['En kısa uçuş', 'ucus.sureMin', 0.15, 1.2, 0.01], ['En uzun uçuş', 'ucus.sureMaks', 0.3, 1.8, 0.01],
+        ['Dönme (en çok tur)', 'ucus.donusMaks', 0, 4, 0.1], ['Çöpte küçülme', 'ucus.sonOlcek', 0.05, 1, 0.01]],
+      ses: ['kutuBasla', 'secim', 'secimBirak', 'firlat', 'bosKutu'],
+    },
+    {
+      ad: 'Zincirleme uçuş', aciklama: 'Çok simge birden atılınca art arda "şırıl şırıl" akarlar.',
+      tuslar: [['×1', () => firlat(1)], ['×10', () => firlat(10)], ['×50', () => firlat(50)], ['×200', () => firlat(200)], ['×1000', () => firlat(1000)]],
+      kay: [['İki simge arası', 'ucus.zincirAralikMaks', 0.005, 0.12, 0.001], ['Akış en çok', 'ucus.zincirToplamMaks', 0.5, 5, 0.1]],
+      ses: ['firlat'],
+    },
+    {
+      ad: 'Çöpe giriş (kombo merdiveni)', aciklama: 'Oyunun imza sesi: art arda giren her simgede nota bir basamak yükselir.',
+      tuslar: [['▶ 8 nota', () => merdivenDemo(8)], ['▶ 20 nota', () => merdivenDemo(20)]],
+      kay: [['Notalar arası (ms)', 'ses.notaAraligiMs', 10, 120, 1]],
+      ses: ['copGiris'],
+    },
+
+    { bolum: 'Kombo' },
+    ...[0, 1, 2, 3].map((k) => ({
+      ad: ['Küçük', 'Orta', 'Büyük', 'Dev'][k] + ' kombo', aciklama: 'Kombo için gereken simge: ' + A.kombo.kademeler[k],
+      tuslar: [['▶ Oynat', () => { const m = merkez(); M.komboKutla(A.kombo.kademeler[k], m.x, m.y); }]],
+      kay: [['Gereken simge', 'kombo.kademeler.' + k, 2, 400, 1], ['Sarsıntı', 'kombo.sarsinti.' + k, 0, 1, 0.01], ['Kısa donma (ms)', 'kombo.donmaMs.' + k, 0, 150, 1], ['Parçacık', 'kombo.parcacik.' + k, 0, 400, 1]],
+      ses: ['kombo'],
+    })),
+
+    { bolum: 'Çöp kutusu' },
+    {
+      ad: 'Çöpü boşalt', aciklama: 'Kutu sallanır, kâğıtlar yağmur gibi fışkırır, sonunda temiz bir çın.',
+      tuslar: [['▶ Oynat', () => { copuDoldur(60); const b = O.Cop.kutular[0]; b.bosaltmaSuresi = A.serbest.bosaltmaSuresi; O.Cop.bosalt(b); }]],
+      kay: [['Süre', 'serbest.bosaltmaSuresi', 0.5, 4, 0.1]],
+      ses: ['copBosalt'],
+    },
+    {
+      ad: 'Yutkunma ve kapak', aciklama: 'Çöp her simgede yutkunur; kapak simge gelirken açılır, sonra kapanır.',
+      tuslar: [['▶ Yutkun', () => { const b = O.Cop.kutular[0]; O.Cop.al(b, null); }], ['▶ Kapak', () => { O.Cop.gelenVar(true); setTimeout(() => O.Cop.gelenVar(false), 600); }],
+        ['▶ Zıpla', () => { const b = O.Cop.kutular[0]; b.zipla.h -= 90 * M.olcek; b.mutlu = 1; }]],
+      ses: ['kapakAc', 'kapakKapan'],
+    },
+    {
+      ad: 'Boş çöpü boşaltmak', aciklama: 'Boş kutu boşaltılmaya çalışılınca küçük bir silkelenme.',
+      tuslar: [['▶ Oynat', () => { O.Cop.kutular[0].sayi = 0; O.Cop.bosalt(O.Cop.kutular[0]); }]],
+      ses: ['arayuzTik'],
+    },
+
+    { bolum: 'Kutlamalar' },
+    {
+      ad: 'Bitiş şovu', aciklama: 'Sessizlik → parıltı → çöp şişip konfeti gibi patlar → zafer melodisi → istatistikler.',
+      tuslar: [['▶ Oynat', () => { O.Serbest.sovKapat(); O.Serbest.sovDemo(); }]],
+      ses: ['parilti', 'patlama', 'zaferMelodisi', 'yeniRekor'],
+    },
+    {
+      ad: 'Dönüm noktası', aciklama: 'Sonsuz modda 100, 500, 1.000… klasörde çıkan kutlama.',
+      tuslar: [['▶ 1.000', () => O.Serbest.donumDemo(1000)], ['▶ 50.000', () => O.Serbest.donumDemo(50000)]],
+      ses: ['donumNoktasi'],
+    },
+    {
+      ad: 'Havai fişek', aciklama: 'Aşağıdan fırlar, tepede patlar.',
+      tuslar: [['▶ 1', () => E.fisek(merkez().x, M.H * 0.25)], ['▶ 5', () => { for (let i = 0; i < 5; i++) E.fisek(Y.rast(solBosluk() + 60, M.W - 50), Y.rast(M.H * 0.1, M.H * 0.4), { gecikme: i * 0.25 }); }]],
+      ses: ['fisekKalkis', 'fisekPatlama'],
+    },
+    {
+      ad: 'Temizlik parıltısı', aciklama: 'Ekranı çapraz geçen yumuşak ışık (yanıp sönme yok).',
+      tuslar: [['▶ Oynat', () => { E.parilt(1.2); S().parilti(); }]],
+      ses: ['parilti'],
+    },
+    {
+      ad: 'Yeni rekor', aciklama: 'Kişisel rekor kırılınca kısa bir zafer.',
+      tuslar: [['▶ Oynat', () => { const m = merkez(); E.yazi(O.METIN.bitisYeniRekor, m.x, m.y, { boyut: 46, renk: '#ffd166', sure: 1.4 }); E.patlat(m.x, m.y, 80, { renkler: ['#ffd166', '#ffffff', '#ff9f1c'] }); S().yeniRekor(); }]],
+      ses: ['yeniRekor'],
+    },
+
+    { bolum: 'Ekran efektleri' },
+    {
+      ad: 'Ekran sarsıntısı', aciklama: 'Büyüklüğü olayın büyüklüğüne bağlı. Ayarlardan kapatılabilir.',
+      tuslar: [['Hafif', () => E.sars(0.2)], ['Orta', () => E.sars(0.45)], ['Güçlü', () => E.sars(0.9)]],
+      kay: [['En güçlü (piksel)', 'efekt.sarsintiMaks', 0, 40, 1], ['Sönme hızı', 'efekt.sarsintiSonme', 0.5, 5, 0.1]],
+    },
+    {
+      ad: 'Kısa donma (hit-stop)', aciklama: 'Büyük anlarda oyun bir an durur; vuruş hissini güçlendirir.',
+      tuslar: [['40 ms', () => E.don(40)], ['80 ms', () => E.don(80)], ['200 ms', () => E.don(200)]],
+    },
+    {
+      ad: 'Parçacıklar', aciklama: 'Toz, kıvılcım, konfeti, kâğıt, yıldız. Hepsinde yerçekimi, sürtünme ve solma var.',
+      tuslar: [
+        ['Toz', () => { const m = merkez(); E.patlat(m.x, m.y, 30, { tip: E.TIP.TOZ, renkler: ['#ffffff', '#e6ecff'], hizMax: 150, yercekim: 80 }); }],
+        ['Kıvılcım', () => { const m = merkez(); E.patlat(m.x, m.y, 80); }],
+        ['Konfeti', () => { const m = merkez(); E.konfeti(m.x, m.y + 150, 120); }],
+        ['Kâğıt', () => { const m = merkez(); for (let i = 0; i < 30; i++) E.ekle(E.TIP.KAGIT, m.x, m.y, Y.rast(-200, 200), Y.rast(-600, -300), 1.6, Y.rast(6, 10), '#fff', 760, 1.2); }],
+        ['Yıldız', () => { const m = merkez(); E.patlat(m.x, m.y, 24, { tip: E.TIP.YILDIZ, renkler: ['#ffffff', '#fff3b0'], boyutMin: 5, boyutMax: 9, yercekim: 30 }); }],
+      ],
+    },
+
+    { bolum: 'Simgeler' },
+    {
+      ad: 'Simgeler belirsin', aciklama: 'Oyun başında simgeler "pıt pıt" belirir.',
+      tuslar: [['▶ 30 simge', () => { M.doldur(30, { giris: true }); }]],
+      kay: [['Belirme süresi', 'simge.gelisSure', 0.1, 1.5, 0.01], ['Yayılma', 'simge.gelisYayilma', 0, 3, 0.05]],
+      ses: ['gelis'],
+    },
+    {
+      ad: 'Duvara ve birbirine çarpma', aciklama: 'Simgeler kenara ya da birbirine çarpınca hafifçe ezilip seker.',
+      tuslar: [['▶ Hızlandır', () => { M.simgeler.forEach((s) => { s.vx *= 8; s.vy *= 8; }); }]],
+      kay: [['Ezilme miktarı', 'fizik.duvarEzilme', 0, 0.5, 0.01], ['Normale dönüş', 'fizik.hizToparlanma', 0.2, 5, 0.1], ['Simge sayısı', 'galeri.hedef', 0, 400, 1]],
+      ses: ['duvar', 'carpisma'],
+    },
+
+    { bolum: 'Arayüz' },
+    {
+      ad: 'Tuş sesleri', aciklama: 'Tuşların üstüne gelince ve tıklayınca yumuşak sesler.',
+      tuslar: [['Üzerine gel', () => S().arayuzUzeri()], ['Tıkla', () => S().arayuzTik()], ['Kaydırıcı', () => S().kaydirici(Math.random())], ['Sayı tık', () => S().sayacTik(3)]],
+      ses: ['arayuzUzeri', 'arayuzTik', 'kaydirici', 'sayacTik'],
+    },
+    {
+      ad: 'Pencere aç / kapa', aciklama: 'Pencereler zıplayarak açılır: "dıt-dıt".',
+      tuslar: [['Aç', () => S().pencereAc()], ['Kapa', () => S().pencereKapat()], ['Duraklat', () => S().duraklat()], ['Devam', () => S().devam()]],
+      ses: ['pencereAc', 'pencereKapat', 'duraklat', 'devam'],
+    },
+
+    { bolum: 'Müzik' },
+    {
+      ad: 'Arka plan müziği', aciklama: 'Kodla üretilen sakin müzik. Büyük kutlamalarda kendiliğinden kısılır.',
+      tuslar: [['Aç/Kapa', () => { const a = O.Kayit.veri.ayarlar; a.muzikAcik = !(a.muzikAcik !== false); S().ayarlariUygula(); bilgi('Müzik ' + (a.muzikAcik ? 'açık' : 'kapalı')); }],
+        ['Kısma dene', () => { S().muzikKis(2, 0.1); bilgi('Müzik 2 saniye geri çekildi'); }]],
+      kay: [['Müzik düzeyi', 'kayit.muzikSes', 0, 1, 0.01], ['Efekt düzeyi', 'kayit.efektSes', 0, 1, 0.01]],
+    },
+  ];
+
+  /* ---------- Ayar yolları ---------- */
+  function kok(yol) {
+    if (yol.indexOf('galeri.') === 0) return { nesne: G, yol: yol.slice(7) };
+    if (yol.indexOf('kayit.') === 0) return { nesne: O.Kayit.veri.ayarlar, yol: yol.slice(6) };
+    return { nesne: A, yol };
+  }
+  function oku(yol) { const k = kok(yol); return k.yol.split('.').reduce((o, p) => (o ? o[p] : undefined), k.nesne); }
+  function yaz(yol, v) {
+    const k = kok(yol); const p = k.yol.split('.');
+    let o = k.nesne; for (let i = 0; i < p.length - 1; i++) o = o[p[i]];
+    o[p[p.length - 1]] = v;
+    if (yol.indexOf('kayit.') === 0 && O.Ses) O.Ses.ayarlariUygula();
+  }
+  const ILK = JSON.parse(JSON.stringify(A));
+
+  /* ---------- Paneli kur ---------- */
+  const liste = document.getElementById('gListe');
+  const kaydiricilar = [];
+
+  function kaydiriciEkle(kap, etiket, yol, min, max, adim, yazici) {
+    const sat = document.createElement('label'); sat.className = 'g-kay';
+    const ad = document.createElement('span'); ad.textContent = etiket;
+    const inp = document.createElement('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.step = adim;
+    const dg = document.createElement('span'); dg.className = 'deger';
+    sat.appendChild(ad); sat.appendChild(inp); sat.appendChild(dg);
+    kap.appendChild(sat);
+    const ilk = yazici ? yazici.oku() : oku(yol);
+    const guncelle = () => {
+      const v = yazici ? yazici.oku() : oku(yol);
+      inp.value = String(v);
+      dg.textContent = Math.abs(v) >= 10 || adim >= 1 ? String(Math.round(v * 100) / 100) : Number(v).toFixed(adim < 0.01 ? 3 : 2);
+      sat.classList.toggle('degisti', v !== ilk);
+    };
+    inp.addEventListener('input', () => {
+      const v = Number(inp.value);
+      if (yazici) yazici.yaz(v); else yaz(yol, v);
+      guncelle();
+    });
+    guncelle();
+    kaydiricilar.push(guncelle);
+  }
+
+  function sesAyar(ad) {
+    A.ses.efektAyar = A.ses.efektAyar || {};
+    return {
+      oku: (k) => { const a = A.ses.efektAyar[ad]; return a && a[k] !== undefined ? a[k] : (k === 'ses' ? 1 : 0); },
+      yaz: (k, v) => { const a = A.ses.efektAyar[ad] || (A.ses.efektAyar[ad] = { ses: 1, perde: 0 }); a[k] = v; },
+    };
+  }
+
+  for (const oge of LISTE) {
+    if (oge.bolum) {
+      const b = document.createElement('div'); b.className = 'g-bolum'; b.textContent = oge.bolum; liste.appendChild(b);
+      continue;
+    }
+    const kart = document.createElement('div'); kart.className = 'g-kart';
+    const ust = document.createElement('div'); ust.className = 'g-kart-ust';
+    const ad = document.createElement('div'); ad.className = 'g-kart-ad'; ad.textContent = oge.ad;
+    const tuslar = document.createElement('div'); tuslar.className = 'g-kart-tuslar';
+    (oge.tuslar || []).forEach(([et, f]) => {
+      const t = document.createElement('button'); t.className = 'g-tus oynat'; t.textContent = et; t.setAttribute('data-sessiz', '');
+      t.addEventListener('click', () => { if (O.Ses) O.Ses.baslat(); f(); });
+      tuslar.appendChild(t);
+    });
+    ust.appendChild(ad); ust.appendChild(tuslar); kart.appendChild(ust);
+    if (oge.aciklama) { const p = document.createElement('div'); p.className = 'g-aciklama'; p.textContent = oge.aciklama; kart.appendChild(p); }
+    (oge.kay || []).forEach(([et, yol, mn, mx, ad2]) => kaydiriciEkle(kart, et, yol, mn, mx, ad2));
+    if (oge.ses && oge.ses.length) {
+      const d = document.createElement('details'); d.className = 'g-ses';
+      const sm = document.createElement('summary'); sm.textContent = '🔊 Ses ayarı (' + oge.ses.length + ' ses)';
+      d.appendChild(sm);
+      oge.ses.forEach((sad) => {
+        const baslik = document.createElement('div'); baslik.className = 'g-ses-ad'; baslik.textContent = sad;
+        d.appendChild(baslik);
+        const sa = sesAyar(sad);
+        kaydiriciEkle(d, 'Düzey (×)', null, 0, 2, 0.05, { oku: () => sa.oku('ses'), yaz: (v) => sa.yaz('ses', v) });
+        kaydiriciEkle(d, 'Perde (yarım ses)', null, -12, 12, 1, { oku: () => sa.oku('perde'), yaz: (v) => sa.yaz('perde', v) });
+      });
+      kart.appendChild(d);
+    }
+    liste.appendChild(kart);
+  }
+
+  /* ---------- Üst tuşlar ---------- */
+  function bilgi(m) { const b = document.getElementById('gBilgi'); b.textContent = m; clearTimeout(bilgi._z); bilgi._z = setTimeout(() => { b.textContent = ''; }, 4000); }
+
+  function degisiklikler(simdi, ilk, yol, cikti) {
+    for (const k of Object.keys(simdi)) {
+      if (k === 'efektAyar') continue;
+      const a = simdi[k], b = ilk ? ilk[k] : undefined;
+      if (Array.isArray(a)) { if (JSON.stringify(a) !== JSON.stringify(b)) cikti.push({ yol: yol + k, deger: '[' + a.join(', ') + ']', eski: b ? '[' + b.join(', ') + ']' : '-' }); }
+      else if (a && typeof a === 'object') degisiklikler(a, b, yol + k + '.', cikti);
+      else if (a !== b) cikti.push({ yol: yol + k, deger: JSON.stringify(a), eski: JSON.stringify(b) });
+    }
+  }
+
+  document.getElementById('kopyalaTus').addEventListener('click', () => {
+    const d = [];
+    degisiklikler(A, ILK, '', d);
+    const ses = {};
+    for (const [ad, v] of Object.entries(A.ses.efektAyar || {})) {
+      if (Math.abs(v.ses - 1) > 0.001 || v.perde !== 0) ses[ad] = { ses: Math.round(v.ses * 100) / 100, perde: v.perde };
+    }
+    let m = '// ===== Efekt galerisinden kopyalanan ayarlar =====\n';
+    if (!d.length && !Object.keys(ses).length) m += '// Hiçbir ayar değişmedi.\n';
+    if (d.length) {
+      m += '// js/ayarlar.js dosyasını aç. Aşağıdaki her satır için o bölümü bul ve sayıyı değiştir:\n';
+      for (const x of d) {
+        const p = x.yol.split('.');
+        m += '//   ' + p.slice(0, -1).join(' → ') + ' bölümünde  ' + p[p.length - 1] + ': ' + x.deger + ',   (eskisi: ' + x.eski + ')\n';
+      }
+    }
+    if (Object.keys(ses).length) {
+      m += '//\n// "efektAyar: {}," satırını (ya da var olan efektAyar satırını) tamamen bununla değiştir:\n';
+      m += '    efektAyar: { ' + Object.entries(ses).map(([k, v]) => k + ': { ses: ' + v.ses + ', perde: ' + v.perde + ' }').join(', ') + ' },\n';
+    }
+    const kutu = document.getElementById('kopyaKutu');
+    kutu.value = m; kutu.style.display = 'block';
+    const yedek = () => { kutu.focus(); kutu.select(); try { document.execCommand('copy'); bilgi('Kopyalandı ✔ (aşağıda da görebilirsin)'); } catch (e) { bilgi('Aşağıdaki yazıyı seçip kopyala.'); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(m).then(() => bilgi('Kopyalandı ✔ (aşağıda da görebilirsin)'), yedek);
+    else yedek();
+  });
+
+  document.getElementById('sifirlaTus').addEventListener('click', () => {
+    (function geriAl(hedef, kaynak) {
+      for (const k of Object.keys(kaynak)) {
+        if (Array.isArray(kaynak[k])) hedef[k] = kaynak[k].slice();
+        else if (kaynak[k] && typeof kaynak[k] === 'object') { if (!hedef[k]) hedef[k] = {}; geriAl(hedef[k], kaynak[k]); }
+        else hedef[k] = kaynak[k];
+      }
+    })(A, ILK);
+    A.ses.efektAyar = JSON.parse(JSON.stringify(ILK.ses.efektAyar || {}));
+    kaydiricilar.forEach((f) => f());
+    bilgi('Bütün ayarlar ilk hâline döndü.');
+  });
+
+  const sesTus = document.getElementById('sesTus');
+  sesTus.addEventListener('click', () => {
+    const a = O.Kayit.veri.ayarlar; a.sesKapali = !a.sesKapali;
+    if (O.Ses) { O.Ses.baslat(); O.Ses.ayarlariUygula(); }
+    sesTus.textContent = a.sesKapali ? '🔇 Ses kapalı' : '🔊 Ses açık';
+  });
+  document.getElementById('gizleTus').addEventListener('click', () => {
+    const gizli = document.getElementById('galeri').classList.toggle('gizli');
+    document.body.classList.toggle('panel-gizli', gizli);
+  });
+
+  window.GALERI_LISTE = LISTE;
+})();

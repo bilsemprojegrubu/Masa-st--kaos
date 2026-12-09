@@ -126,6 +126,59 @@
     setTimeout(() => el.remove(), (o.sure || 2600) + 700);
   };
 
+  /* ---------- Ayarlar ekranı ---------- */
+  U.ayarlarHazirla = function () {
+    const a = () => O.Kayit.veri.ayarlar;
+    const tumSes = U.$('ayarTumSes'), efekt = U.$('ayarEfektSes'), muzik = U.$('ayarMuzik'), muzikSes = U.$('ayarMuzikSes');
+    const sars = U.$('ayarSarsinti'), az = U.$('ayarAzHareket');
+    const yaz = () => {
+      const v = a();
+      tumSes.checked = !v.sesKapali;
+      efekt.value = String(Math.round(v.efektSes * 100));
+      muzik.checked = v.muzikAcik !== false;
+      muzikSes.value = String(Math.round(v.muzikSes * 100));
+      sars.checked = !!v.sarsinti;
+      az.checked = !!v.azaltilmisHareket;
+      [efekt, muzikSes].forEach((k) => {
+        k.style.setProperty('--oran', k.value + '%');
+        U.$(k.id + 'Deger').textContent = k.value;
+      });
+      efekt.parentElement.classList.toggle('soluk', v.sesKapali);
+      muzikSes.parentElement.classList.toggle('soluk', v.sesKapali || v.muzikAcik === false);
+      O.Cekirdek.sesTusuGuncelle && O.Cekirdek.sesTusuGuncelle();
+    };
+    const uygula = () => {
+      O.Kayit.kaydet();
+      if (O.Ses) { O.Ses.baslat(); O.Ses.ayarlariUygula(); }
+      document.body.classList.toggle('az-hareket', !!a().azaltilmisHareket);
+      yaz();
+    };
+    tumSes.addEventListener('change', () => { a().sesKapali = !tumSes.checked; uygula(); });
+    efekt.addEventListener('input', () => { a().efektSes = Number(efekt.value) / 100; uygula(); if (O.Ses) O.Ses.secim(Number(efekt.value) / 3, 0); });
+    muzik.addEventListener('change', () => { a().muzikAcik = muzik.checked; uygula(); });
+    muzikSes.addEventListener('input', () => { a().muzikSes = Number(muzikSes.value) / 100; uygula(); });
+    sars.addEventListener('change', () => {
+      a().sarsinti = sars.checked; uygula();
+      if (sars.checked) { O.Efekt.sars(0.45); }
+    });
+    az.addEventListener('change', () => { a().azaltilmisHareket = az.checked; uygula(); });
+    const kapat = () => {
+      U.ekranGizle('ayarlar');
+      const geri = U._ayarlarDonus || 'menu';
+      U.ekranGoster(geri, { sessiz: true, odaksiz: geri === 'menu' });
+    };
+    U.$('ayarlarGeri').addEventListener('click', kapat);
+    U.$('ayarlarKapat').addEventListener('click', kapat);
+    U.ayarlarKapat = kapat;
+    U.ayarlarYaz = yaz;
+  };
+
+  U.ayarlarAc = function () {
+    U._ayarlarDonus = U.acikEkran && U.acikEkran !== 'ayarlar' ? U.acikEkran : 'menu';
+    U.ayarlarYaz();
+    U.ekranGoster('ayarlar');
+  };
+
   /* Küçük bilgi penceresi (oyunun kendi penceresi; tarayıcının alert'i değil) */
   U.bilgi = function (metin, tusMetni, sonra) {
     const el = U.$('ekran-bilgi');

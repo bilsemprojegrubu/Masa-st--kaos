@@ -549,28 +549,41 @@
     const i = M.zincirler.indexOf(z);
     if (i >= 0) M.zincirler.splice(i, 1);
     if (M.gosterge && M.gosterge.zincir === z) M.gosterge.bitti = true;
-    const kademe = komboKademe(z.inen);
-    if (kademe >= 0) {
-      const E = O.Efekt;
-      const K = A.kombo;
-      const a = O.Cop.agiz(O.Cop.kutular[0]);
-      const tx = Y.sinirla(z.x, 140, M.W - 140), ty = Y.sinirla(z.y, 90, M.H - 60);
-      const soz = Y.sec(O.METIN.komboSozleri[kademe]);
-      const boyut = (30 + kademe * 11) * Math.min(1.25, M.olcek) * (M.komboCarpan > 1 ? 1.08 : 1);
-      E.yazi('x' + Y.sayi(z.inen) + ' ' + O.METIN.komboEtiket, tx, ty, {
-        boyut, renk: A.tema.kombo[kademe], sure: 1.1 + kademe * 0.25, vy: -36, egim: Y.rast(-0.06, 0.06), alt: soz,
-      });
-      const adet = Math.round(K.parcacik[kademe] * M.komboCarpan);
-      E.patlat(tx, ty, adet, { tip: E.TIP.KIVILCIM, hizMin: 120, hizMax: 380 + kademe * 90, omurMin: 0.5, omurMax: 1.1, boyutMin: 2, boyutMax: 4.5, yercekim: 200 });
-      E.halka(tx, ty, { r1: 90 + kademe * 50, sure: 0.5 + kademe * 0.08, renk: A.tema.kombo[kademe], kalinlik: 3 + kademe });
-      if (kademe >= 2) E.konfeti(a.x, a.y, Math.round((40 + kademe * 30) * M.komboCarpan), { yayilma: 1.2 });
-      if (kademe >= 3) E.halka(tx, ty, { r1: 260, sure: 0.8, renk: '#ffffff', kalinlik: 6 });
-      E.sars(K.sarsinti[kademe] * (M.komboCarpan > 1 ? 1.1 : 1));
-      if (K.donmaMs[kademe]) E.don(K.donmaMs[kademe]);
-      if (O.Ses) O.Ses.kombo(kademe, O.Efekt.pan(tx));
-    }
+    const kademe = M.komboKutla(z.inen, z.x, z.y);
     if (M.modOlay) M.modOlay('zincirBitti', z, kademe);
   }
+
+  /* Kombo kutlaması: büyük yazı, parçacık, halka, sarsıntı, kısa donma, fanfar.
+     Kombo büyüdükçe her şey büyür. (Efekt galerisi de bunu kullanır.) */
+  M.komboKutla = function (n, x, y) {
+    const kademe = komboKademe(n);
+    if (kademe < 0) return kademe;
+    const E = O.Efekt;
+    const K = A.kombo;
+    const cop = O.Cop.kutular[0];
+    const a = cop ? O.Cop.agiz(cop) : { x: M.W - 60, y: M.H - 80 };
+    const tx = Y.sinirla(x, 140, M.W - 140), ty = Y.sinirla(y, 90, M.H - 60);
+    const soz = Y.sec(O.METIN.komboSozleri[kademe]);
+    const boyut = (30 + kademe * 11) * Math.min(1.25, M.olcek) * (M.komboCarpan > 1 ? 1.08 : 1);
+    E.yazi('x' + Y.sayi(n) + ' ' + O.METIN.komboEtiket, tx, ty, {
+      boyut, renk: A.tema.kombo[kademe], sure: 1.1 + kademe * 0.25, vy: -36, egim: Y.rast(-0.06, 0.06), alt: soz,
+    });
+    const adet = Math.round(K.parcacik[kademe] * M.komboCarpan);
+    E.patlat(tx, ty, adet, { tip: E.TIP.KIVILCIM, hizMin: 120, hizMax: 380 + kademe * 90, omurMin: 0.5, omurMax: 1.1, boyutMin: 2, boyutMax: 4.5, yercekim: 200 });
+    if (kademe >= 1) E.patlat(tx, ty, 8 + kademe * 6, { tip: E.TIP.YILDIZ, hizMin: 60, hizMax: 220, omurMin: 0.6, omurMax: 1.1, boyutMin: 5, boyutMax: 9, renkler: ['#ffffff', A.tema.kombo[kademe]], yercekim: 60 });
+    E.halka(tx, ty, { r1: 90 + kademe * 50, sure: 0.5 + kademe * 0.08, renk: A.tema.kombo[kademe], kalinlik: 3 + kademe });
+    if (kademe >= 2) E.konfeti(a.x, a.y, Math.round((40 + kademe * 30) * M.komboCarpan), { yayilma: 1.2 });
+    if (kademe >= 3) E.halka(tx, ty, { r1: 260, sure: 0.8, renk: '#ffffff', kalinlik: 6 });
+    E.sars(K.sarsinti[kademe] * (M.komboCarpan > 1 ? 1.1 : 1));
+    if (K.donmaMs[kademe]) E.don(K.donmaMs[kademe]);
+    // çöp kutusu da sevinsin
+    if (cop) {
+      cop.mutlu = Math.max(cop.mutlu, 0.5 + kademe * 0.35);
+      if (kademe >= 1) { cop.zipla.h -= (90 + kademe * 60) * M.olcek; cop.olY.h += 1.5 + kademe; }
+    }
+    if (O.Ses) O.Ses.kombo(kademe, O.Efekt.pan(tx));
+    return kademe;
+  };
 
   /* ---------- Çizim ---------- */
   M.ciz = function (c, dpr, sx, sy) {
@@ -711,8 +724,20 @@
     c.strokeStyle = 'rgba(140, 210, 255, 0.28)';
     c.lineWidth = 5;
     c.strokeRect(rx - 1, ry - 1, rw + 2, rh + 2);
-    c.strokeStyle = T.secimKenar;
-    c.lineWidth = 1.5;
+    // kutudaki simge sayısı kombo kademesine ulaştıkça kutu renklenir ve parlar:
+    // oyuncu bırakmadan "bu büyük kombo olacak" diye hisseder
+    const kk = k.aktif ? komboKademe(k.sayi) : -1;
+    if (kk >= 0) {
+      const nabiz = kk >= 2 && !O.Efekt.azaltilmis() ? 0.5 + 0.5 * Math.sin(M.zaman * 9) : 1;
+      c.save();
+      c.globalAlpha = alfa * (0.35 + 0.15 * kk) * (0.7 + 0.3 * nabiz);
+      c.strokeStyle = A.tema.kombo[kk];
+      c.lineWidth = 4 + kk * 3;
+      c.strokeRect(rx - 2, ry - 2, rw + 4, rh + 4);
+      c.restore();
+    }
+    c.strokeStyle = kk >= 1 ? A.tema.kombo[kk] : T.secimKenar;
+    c.lineWidth = 1.5 + Math.max(0, kk) * 0.5;
     c.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
     // kenarda akan parıltı
     if (!O.Efekt.azaltilmis()) {

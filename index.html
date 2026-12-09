@@ -35,6 +35,12 @@
           </span>
         </button>
       </div>
+      <div class="menu-alt-tuslar">
+        <button id="menuAyarlar" class="tus tus-kucuk">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M19.4 13.5l1.6 1.2-2 3.4-1.9-.7a7.6 7.6 0 0 1-2 1.2L14.8 21h-4l-.3-2.4a7.6 7.6 0 0 1-2-1.2l-1.9.7-2-3.4 1.6-1.2a7.7 7.7 0 0 1 0-2.6L4.6 9.7l2-3.4 1.9.7a7.6 7.6 0 0 1 2-1.2L10.8 3h4l.3 2.4a7.6 7.6 0 0 1 2 1.2l1.9-.7 2 3.4-1.6 1.2a7.7 7.7 0 0 1 0 2.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span data-metin="menuAyarlar"></span>
+        </button>
+      </div>
       <p class="menu-ipucu">
         <span class="ipucu-anim" aria-hidden="true"><i class="ia-kutu"></i><i class="ia-imlec"></i></span>
         <span data-metin="menuIpucu"></span>
@@ -89,7 +95,55 @@
         <p class="pencere-alt" data-metin="duraklatAlt"></p>
         <button id="duraklatDevam" class="tus tus-birincil tus-genis" data-odak data-metin="devam"></button>
         <button id="duraklatBastan" class="tus tus-genis" data-metin="yenidenBasla"></button>
+        <button id="duraklatAyarlar" class="tus tus-genis" data-metin="menuAyarlar"></button>
         <button id="duraklatMenu" class="tus tus-genis" data-metin="anaMenu"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ AYARLAR ============ -->
+  <section id="ekran-ayarlar" class="ekran pencereli" aria-hidden="true">
+    <div class="pencere" role="dialog" aria-modal="true" aria-labelledby="ayarlarBaslikYazi">
+      <div class="pencere-baslik">
+        <span class="pb-nokta" aria-hidden="true"></span>
+        <span id="ayarlarBaslikYazi" data-metin="ayarlarBaslik"></span>
+        <button id="ayarlarKapat" class="pb-kapat" data-baslik="geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="pencere-icerik">
+        <div class="alan-baslik" data-metin="ayarSesBolum"></div>
+        <label class="anahtar-satir">
+          <input type="checkbox" id="ayarTumSes">
+          <span class="anahtar" aria-hidden="true"></span>
+          <span class="anahtar-yazi"><b data-metin="ayarTumSes"></b></span>
+        </label>
+        <div class="kaydirici-satir">
+          <label for="ayarEfektSes" data-metin="ayarEfektSes"></label>
+          <input type="range" id="ayarEfektSes" class="kaydirici" min="0" max="100" step="1">
+          <span id="ayarEfektSesDeger" class="kaydirici-deger"></span>
+        </div>
+        <label class="anahtar-satir">
+          <input type="checkbox" id="ayarMuzik">
+          <span class="anahtar" aria-hidden="true"></span>
+          <span class="anahtar-yazi"><b data-metin="ayarMuzik"></b></span>
+        </label>
+        <div class="kaydirici-satir">
+          <label for="ayarMuzikSes" data-metin="ayarMuzikSes"></label>
+          <input type="range" id="ayarMuzikSes" class="kaydirici" min="0" max="100" step="1">
+          <span id="ayarMuzikSesDeger" class="kaydirici-deger"></span>
+        </div>
+
+        <div class="alan-baslik" data-metin="ayarGorselBolum"></div>
+        <label class="anahtar-satir">
+          <input type="checkbox" id="ayarSarsinti">
+          <span class="anahtar" aria-hidden="true"></span>
+          <span class="anahtar-yazi"><b data-metin="ayarSarsinti"></b><small data-metin="ayarSarsintiAciklama"></small></span>
+        </label>
+        <label class="anahtar-satir">
+          <input type="checkbox" id="ayarAzHareket">
+          <span class="anahtar" aria-hidden="true"></span>
+          <span class="anahtar-yazi"><b data-metin="ayarAzHareket"></b><small data-metin="ayarAzHareketAciklama"></small></span>
+        </label>
+        <button id="ayarlarGeri" class="tus tus-birincil tus-genis" data-odak data-metin="geri"></button>
       </div>
     </div>
   </section>

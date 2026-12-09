@@ -177,5 +177,9 @@ Oyun.AYARLAR = {
     // Kombo merdiveni: Do majör pentatonik (Do Re Mi Sol La) – MIDI nota numaraları
     komboMerdiveni: [67, 69, 72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96],
     merdivenDongu: 5,          // merdivenin tepesine varınca son kaç notada dolaşılır
+    // Her sesin kendi düzeyi (ses: 1 = normal) ve perdesi (perde: 0 = normal, +12 = bir oktav tiz).
+    // Efekt galerisinde (araclar/efekt-galerisi.html) beğendiğin ayarı "Ayarları kopyala" ile alıp buraya yapıştır.
+    // Örnek: efektAyar: { copGiris: { ses: 1.2, perde: 2 }, firlat: { ses: 0.8, perde: 0 } },
+    efektAyar: {},
   },
 };
