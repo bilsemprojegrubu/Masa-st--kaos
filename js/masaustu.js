@@ -19,6 +19,8 @@
     olcek: 1,
     hedefHiz: 20,           // yüzme hızı (piksel/sn)
     carpismaAcik: true,
+    carpismaIzinli: true,   // oyuncu ayarı: simgeler birbirine çarpsın mı
+    carpismaR: 0,
     zaman: 0,
     kutu: { aktif: false, x0: 0, y0: 0, x1: 0, y1: 0, t: 0, solma: 0, sayi: 0, sx0: 0, sy0: 0, sx1: 0, sy1: 0, parT: 0 },
     basili: null,
@@ -279,10 +281,14 @@
 
     // çok simge varken çarpışma kapanır (akıcılık için)
     const { ik } = SG.olculer();
-    const r = ik * F.carpismaYaricap;
-    const doluluk = (liste.length * (r * 2) * (r * 2)) / Math.max(1, M.W * M.H);
-    M.carpismaAcik = doluluk < F.carpismaDolulukSiniri;
-    if (M.carpismaAcik && liste.length > 1) carpismalar(r);
+    // simge çoğaldıkça çarpışma çemberi küçülür; çok kalabalıkta çarpışma kapanır
+    const alan = Math.max(1, M.W * M.H);
+    let r = ik * F.carpismaYaricap;
+    const n = liste.length;
+    if (n > 0 && n * 4 * r * r > F.carpismaDolulukSiniri * alan) r = Math.sqrt(F.carpismaDolulukSiniri * alan / n) / 2;
+    M.carpismaR = r;
+    M.carpismaAcik = M.carpismaIzinli && n > 1 && n <= F.carpismaMaksSimge && r >= ik * F.carpismaMinYaricap;
+    if (M.carpismaAcik) carpismalar(r);
 
     if (O.Ses) {
       if (duvarSes > 0 && liste.length < 150) O.Ses.duvar(O.Efekt.pan(duvarX) * 0.6);

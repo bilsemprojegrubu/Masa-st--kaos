@@ -119,6 +119,7 @@
     M.komboCarpan = 1;
     M.girisKilit = true;
     M.hizAyarla(A.serbest.hizlar.sakin);
+    M.carpismaIzinli = true;
     O.Cop.kur([]);
     M.doldur(A.serbest.menuSimgeSayisi, { giris: true });
     O.Arayuz.ekranGoster('menu', { sessiz: !!ilk, odaksiz: true });

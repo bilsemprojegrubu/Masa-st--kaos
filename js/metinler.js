@@ -22,6 +22,8 @@ Oyun.METIN = {
   serbestKlasorSayisi: 'Klasör sayısı',
   serbestSonsuz: 'Sonsuz mod',
   serbestSonsuzAciklama: 'Attığın her klasörün yerine yenisi gelir. Oyun hiç bitmez.',
+  serbestCarpisma: 'Birbirine çarpsınlar',
+  serbestCarpismaAciklama: 'Simgeler kenarlardan olduğu gibi birbirlerinden de seker. (Çok kalabalıkta kendiliğinden kapanır.)',
   serbestHiz: 'Yüzme hızı',
   hizDurgun: 'Durgun',
   hizSakin: 'Sakin',

@@ -88,8 +88,11 @@ Oyun.AYARLAR = {
   fizik: {
     adim: 1 / 120,               // oyun her saniye 120 kez hesaplanır (yavaş bilgisayarda da aynı hız)
     maksAdimSayisi: 10,          // bir karede en fazla kaç hesap adımı (takılmada donmayı önler)
-    carpismaDolulukSiniri: 0.30, // simgeler ekranın bu oranından fazlasını kaplarsa birbirine çarpma kapanır
-    carpismaYaricap: 0.66,       // çarpışma çemberinin, simge boyutuna oranı
+    carpismaYaricap: 0.66,       // çarpışma çemberinin, simge boyutuna oranı (az simge varken)
+    carpismaDolulukSiniri: 0.42, // çarpışma çemberleri ekranın bu oranından fazlasını kaplamasın:
+                                 // simge çoğaldıkça çember küçülür (biraz iç içe girerler ama yine sekerler)
+    carpismaMinYaricap: 0.3,     // çember bundan daha küçülmek zorunda kalırsa çarpışma kapanır (çok kalabalık)
+    carpismaMaksSimge: 650,      // bundan fazla simgede birbirine çarpma kapalı (1000'de sekme karmaşa olur)
     hizToparlanma: 1.4,          // çarpışmadan sonra simgenin normal hızına dönme çabukluğu
     yaySertlik: 430,             // seçilme/büyüme yaylanmasının sertliği
     yaySonum: 15,                // yaylanmanın ne çabuk durulduğu

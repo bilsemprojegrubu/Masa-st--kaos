@@ -69,6 +69,9 @@
       });
     });
     sonsuz.addEventListener('change', () => { if (O.Ses) O.Ses.kaydirici(sonsuz.checked ? 0.8 : 0.3); });
+    const carp = U.$('serbestCarpisma');
+    carp.addEventListener('change', () => { if (O.Ses) O.Ses.kaydirici(carp.checked ? 0.8 : 0.3); });
+    carp.checked = sa.carpisma !== false;
 
     U.$('serbestBasla').addEventListener('click', () => SB.panelBasla());
     U.$('serbestKapat').addEventListener('click', () => O.Cekirdek.menuyeDon());
@@ -83,6 +86,7 @@
     const sa = O.Kayit.veri.serbest.sonAyar;
     SB._sayiAyarla(sa.sayi);
     O.Arayuz.$('serbestSonsuz').checked = !!sa.sonsuz;
+    O.Arayuz.$('serbestCarpisma').checked = sa.carpisma !== false;
     document.querySelectorAll('#serbestHiz .secenek').forEach((x) => x.classList.toggle('secili', x.getAttribute('data-hiz') === sa.hiz));
     O.Arayuz.ekranGoster('serbest');
   };
@@ -94,6 +98,7 @@
     const ayar = {
       sayi,
       sonsuz: U.$('serbestSonsuz').checked,
+      carpisma: U.$('serbestCarpisma').checked,
       hiz: secili ? secili.getAttribute('data-hiz') : 'sakin',
     };
     O.Kayit.veri.serbest.sonAyar = ayar;
@@ -119,6 +124,7 @@
     M.girisKilit = false;
     M.komboCarpan = 1.25;
     M.hizAyarla(A.serbest.hizlar[ayar.hiz] || A.serbest.hizlar.sakin);
+    M.carpismaIzinli = ayar.carpisma !== false;
     O.Cop.kur([O.Cop.olustur({ kose: 'sagAlt', kapasite: Infinity, bosaltirkenKabul: true })]);
     M.modOlay = SB.olay;
     M.doldur(ayar.sayi, { giris: true });

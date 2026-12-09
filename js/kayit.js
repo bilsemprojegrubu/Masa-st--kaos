@@ -29,7 +29,7 @@
           azaltilmisHareket: azaltilmis,
         },
         serbest: {
-          sonAyar: { sayi: O.AYARLAR.serbest.varsayilanSayi, sonsuz: false, hiz: 'sakin' },
+          sonAyar: { sayi: O.AYARLAR.serbest.varsayilanSayi, sonsuz: false, hiz: 'sakin', carpisma: true },
           rekorlar: {},          // klasör sayısına göre en hızlı temizleme (saniye)
           tumZamanToplam: 0,     // Serbest Mod'da bugüne kadar atılan klasör
           enBuyukKombo: 0,
