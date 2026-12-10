@@ -7,7 +7,7 @@ Tarayıcıda çalışan, kurulum gerektirmeyen bir oyun.
 
 ---
 
-**İnternetten oyna:** https://bilsemprojegrubu.github.io/masaustu-kaosu/
+**İnternetten oyna:** https://bilsemprojegrubu.github.io/Masa-st--kaos/
 
 ## 1. Oyunu çalıştırmak
 
