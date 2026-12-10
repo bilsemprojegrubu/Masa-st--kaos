@@ -7,6 +7,8 @@ Tarayıcıda çalışan, kurulum gerektirmeyen bir oyun.
 
 ---
 
+**İnternetten oyna:** https://bilsemprojegrubu.github.io/masaustu-kaosu/
+
 ## 1. Oyunu çalıştırmak
 
 1. `masaustu-kaosu` klasörünü aç.

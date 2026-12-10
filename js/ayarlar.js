@@ -11,7 +11,7 @@ window.Oyun = window.Oyun || {};
 Oyun.AYARLAR = {
   /* Oyunun yayınlandığı internet adresi (paylaşma bağlantıları bunu kullanır).
      GitHub Pages'e yükleyince kendi adresinle değiştir. */
-  siteAdresi: 'https://kullaniciadi.github.io/masaustu-kaosu/',
+  siteAdresi: 'https://bilsemprojegrubu.github.io/masaustu-kaosu/',
 
   /* Geliştirici modu şifresinin özeti (SHA-256). Şifrenin kendisi hiçbir yerde yazmaz.
      Değiştirmek için araclar/sifre-ozeti.html sayfasını kullan. */
