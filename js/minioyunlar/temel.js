@@ -374,6 +374,7 @@
 
   /* ---------- Tuşlar ---------- */
   MO.tuslariBagla = function () {
+    if (!$('miniGirisTus')) return; // pencere olmayan sayfalar (ör. test sayfası)
     $('miniGirisTus').addEventListener('click', () => MO.basla());
     $('miniSonuc').addEventListener('click', () => { const a = MO.aktif; if (a && a.durum === 'sonuc' && a.sonucT > 0.5) MO.kapat(false); });
   };

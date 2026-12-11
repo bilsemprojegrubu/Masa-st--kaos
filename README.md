@@ -30,8 +30,8 @@ Menüdeki **Nasıl oynanır?** tuşu kuralları kısaca gösterir.
   (Kutuyu büyütmek için Gelişim Mağazası sonraki aşamada gelecek.)
 - Çöp kutusu **20** simge alır. Dolunca simgeler geri seker: boşalt!
 - **Simge çeşitleri:**
-  - ⭐ **Önemli dosya** (altın çerçeveli): atma! Atarsan puan kaybedersin; masaüstünde koruyarak bitirirsen ek puan.
-    Fırlattığın anda her şey bir an ağır çekime girer.
+  - ⭐ **Önemli dosya** (altın çerçeveli): atma! Masaüstünde koruyarak bitirirsen ek puan.
+    Fırlattığın anda her şey bir an ağır çekime girer. Yine de atarsan bir **kurtarma mini oyunu** açılır (aşağıda).
   - 👟 **Kaçan çöp** (2. bölümden): fare yaklaşınca kaçar. Köşeye sıkıştır.
   - ✂️ **Bölünen çöp** (3. bölümden): uzun süre atılmazsa titrer ve ikiye bölünür.
   - 🦠 **Virüs** (4. bölümden): **çift tıkla**, patlasın. Çöpe atarsan çöp kutusu birkaç saniye bozulur.
@@ -43,6 +43,23 @@ Menüdeki **Nasıl oynanır?** tuşu kuralları kısaca gösterir.
 - **1. bölüm öğreticidir:** az ve iri simge, ekranda kısa ipuçları.
 - Bölüm sonunda puanlar tek tek sayılır ve **gelişim puanı** kazanırsın. Bu puanlar birikir;
   sonraki aşamada Gelişim Mağazası'nda harcanacak.
+
+### Kurtarma mini oyunları
+Önemli bir dosyayı çöpe atınca o dosyanın kendi mini oyunu açılır (30–45 saniye).
+Bu sırada masaüstü yarım hızla dolmaya devam eder. Kazanırsan dosya çöpten masaüstüne geri uçar
+ve **+100 puan** alırsın; kaybedersen biri seni "yakalar" (komik bir sahne) ve **−100 puan**.
+
+| Dosya | Mini oyun | Nasıl oynanır |
+|---|---|---|
+| aile_fotoğrafları.jpg | Fotoğrafı Kurtar | Soluk çizgilerin üstünden geçerek fotoğrafı yeniden çiz |
+| ödev.docx | Ödevi Yeniden Yap | 3 soru (8. sınıf, karışık dersler), en az 2 doğru. Yanlışta öğretici açıklama çıkar |
+| çalma_listem.mp3 | Ritmi Tut | Notalar inerken **D F J K** tuşlarına bas; kaçırırsan şarkı bozulur |
+| oyun_kaydı.sav | Kaydı Birleştir | 3×3 yapbozun parçalarını sürükleyip yerine koy |
+| şifreler.txt | Şifreyi Hatırla | Kısa süre görünen şifreyi aklında tut ve yaz (4, 6, 8 harf) |
+| sunum_yarın.pptx | Slaytları Diz | Hikâyenin 5 slaytını doğru sıraya koy (sürükle ya da 1–5 tuşları) |
+| sistem_dosyası.dll | Bilgisayarı Kurtar | Ekranda çıkan tuşa süresi dolmadan bas, 12 kez |
+
+Matematik soruları her seferinde yeniden üretilir; diğer dersler `data/sorular.js` dosyasındadır.
 
 ### Ortak kontroller
 - Masaüstünde **boş bir yere bas**, fareyi **sürükle**: bir seçim kutusu çıkar.
@@ -119,6 +136,10 @@ hepsi yeşilse her şey yolunda.
 | `js/cop.js` | Çöp kutusu |
 | `js/serbest.js` | Serbest Mod ve bitiş şovu |
 | `js/kaos.js` | Kaos Modu: dalgalar, doluluk, özel simgeler, güçler, öğretici, bölüm sonu |
+| `js/minioyunlar/temel.js` | Mini oyun penceresi, süre, karakterler, sonuç sahnesi |
+| `js/minioyunlar/*.js` | Yedi mini oyun (foto, odev, ritim, kayit, sifre, sunum, sistem) |
+| `js/sorular.js` | Soru motoru: matematik soru üreteçleri ve soru seçimi |
+| `data/sorular.js` | Elle yazılmış sorular (Fen, Türkçe, İnkılap, İngilizce) |
 | `js/simgeler.js` | Simgelerin kodla çizilmesi |
 | `js/arkaplan.js` | Masaüstü duvar kağıdı |
 | `js/ses.js` | Bütün sesler (kodla üretilir, hazır ses dosyası yok) |

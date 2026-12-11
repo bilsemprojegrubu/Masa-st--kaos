@@ -264,7 +264,7 @@ Oyun.AYARLAR = {
       dusmeSure: 1.5,          // nota yukarıdan çizgiye kaç saniyede iner
       mukemmel: 0.07,          // ± saniye: "Harika!"
       iyi: 0.15,               // ± saniye: "İyi"
-      kacirmaBozulma: 0.13,    // kaçan her nota şarkıyı bu kadar bozar (1 = tamamen bozuk)
+      kacirmaBozulma: 0.11,    // kaçan her nota şarkıyı bu kadar bozar (1 = tamamen bozuk)
       vurusOnarma: 0.025,      // tutturulan her nota bozulmayı bu kadar azaltır
       tuslar: ['d', 'f', 'j', 'k'],
     },

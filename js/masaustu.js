@@ -60,10 +60,17 @@
   }
   M.sinirlar = sinirlar;
 
+  /* Önemli dosya adı: masaüstünde zaten olmayan birini seç (aynı dosyadan iki tane görünmesin) */
+  function onemliAdSec() {
+    const tum = O.METIN.onemliDosyalar;
+    const mevcut = new Set(M.simgeler.filter((x) => x.tur === 'onemli').map((x) => x.ad));
+    const bos = tum.filter((a) => !mevcut.has(a));
+    return Y.sec(bos.length ? bos : tum);
+  }
   M.yeniSimge = function (o) {
     o = o || {};
     const tur = o.tur || 'cop';
-    const ad = o.ad || (tur === 'onemli' ? Y.sec(O.METIN.onemliDosyalar) : tur === 'virus' ? Y.sec(O.METIN.virusAdlari) : adSec());
+    const ad = o.ad || (tur === 'onemli' ? onemliAdSec() : tur === 'virus' ? Y.sec(O.METIN.virusAdlari) : adSec());
     const aci = Math.random() * Math.PI * 2;
     const hizCarpan = Y.rast(0.7, 1.3);
     const s = {

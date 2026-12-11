@@ -28,6 +28,18 @@
     cizEkran: (c, W, H) => KS.cizEkran(c, W, H),
   };
   const KS = O.Kaos;
+
+  /* Mini oyun yardımcıları (galeride puan/kayıt yok, sadece görüntü ve ses) */
+  const MO = O.MiniOyun;
+  function miniAc(id) { MO.baslat(id, { bitince: () => {} }); }
+  function miniBaslamis(id, sonra) {
+    if (!MO.aktif || MO.aktif.id !== id || MO.aktif.durum === 'sonuc') miniAc(id);
+    const dene = () => { if (!MO.aktif || MO.aktif.id !== id) return; if (MO.aktif.durum === 'giris') MO.basla(); if (MO.aktif.durum === 'oyun') sonra(MO.aktif.oyun); };
+    setTimeout(dene, 450);
+  }
+  function miniDemo(id, f) { miniBaslamis(id, f); }
+  const odevNo = () => Math.min(2, document.querySelectorAll('.odev-puanlar i.d, .odev-puanlar i.y').length);
+  function miniSonuc(id, basarili) { miniBaslamis(id, () => setTimeout(() => MO.bitir(basarili), 300)); }
   KS.galeri = true;
   KS.durum = 'dalga';
   O.Masaustu.kacisAcik = true;
@@ -281,6 +293,57 @@
       ad: 'Bölüm kaybı', aciklama: 'Masaüstü taşar: simgeler yağmur gibi ekranı doldurur, komik "vah vah" sesi, hafif bir teselli.',
       tuslar: [['▶ Oynat', () => KS.demo.kaybet()]],
       ses: ['tasma', 'bolumKaybi'],
+    },
+
+    { bolum: 'Mini oyunlar (önemli dosyayı kurtar)' },
+    {
+      ad: 'Mini oyun penceresi', aciklama: 'Önemli dosya çöpe gidince ortada açılan pencere: süre çubuğu, yaklaşan karakter, giriş kartı, "KURTARILDI!" damgası ya da komik "yakalandın" sahnesi.',
+      tuslar: [['Açılış', () => S().miniAc()], ['Başla', () => S().miniBasla()], ['Saat tik', () => S().saatTik(false)], ['Son saniye', () => S().saatTik(true)], ['Başarı', () => S().miniBasari()], ['Başarısız', () => S().miniBasarisiz()]],
+      kay: [['Masaüstü dolma hızı', 'mini.dolulukHizi', 0, 1, 0.05], ['Sonuç ekranı süresi', 'mini.sonucSure', 1, 6, 0.1]],
+      ses: ['miniAc', 'miniBasla', 'saatTik', 'miniBasari', 'miniBasarisiz', 'bagir', 'dosyaDondu'],
+    },
+    {
+      ad: 'Fotoğrafı Kurtar', aciklama: 'aile_fotoğrafları.jpg: soluk çizgilerin üstünden geçerek fotoğrafı yeniden çiz. Annen yaklaşırken ayak sesleri sıklaşır.',
+      tuslar: [['▶ Aç', () => miniAc('foto')], ['Otomatik çiz %50', () => miniDemo('foto', (o) => o.otomatikCiz(0.5))], ['▶ Başarı', () => miniSonuc('foto', true)], ['▶ Yakalandın', () => miniSonuc('foto', false)]],
+      kay: [['Kazanma eşiği', 'mini.foto.hedef', 0.3, 1, 0.01], ['Süre (sn)', 'mini.sureler.foto', 15, 60, 1]],
+      ses: ['firca', 'ayakSesi', 'bagir'],
+    },
+    {
+      ad: 'Ödevi Yeniden Yap', aciklama: 'ödev.docx: 3 soru (8. sınıf, 5 ders karışık), en az 2 doğru. Yanlışta öğretici açıklama çıkar, okunurken süre durur.',
+      tuslar: [['▶ Aç', () => miniAc('odev')], ['Doğru cevapla', () => miniDemo('odev', (o) => { const no = odevNo(); o.cevapla(o.sorular()[no].dogru); })],
+        ['Yanlış cevapla', () => miniDemo('odev', (o) => { const no = odevNo(); o.cevapla((o.sorular()[no].dogru + 1) % 4); })],
+        ['Doğru sesi', () => S().dogru(1 + Math.floor(Math.random() * 4))], ['Yanlış sesi', () => S().yanlis()]],
+      kay: [['Açıklama süresi', 'mini.odev.aciklamaSure', 1, 6, 0.1], ['Süre (sn)', 'mini.sureler.odev', 20, 90, 1]],
+      ses: ['dogru', 'yanlis', 'slaytKay'],
+    },
+    {
+      ad: 'Ritmi Tut', aciklama: 'çalma_listem.mp3: notalar inerken D F J K. Kaçan notalar şarkıyı bozar: görüntü dalgalanır, kenarlarda renk kayar.',
+      tuslar: [['▶ Aç', () => miniAc('ritim')], ['Nota (4 kulvar)', () => [0, 1, 2, 3].forEach((k) => setTimeout(() => S().ritimNota(k, k === 3), k * 160))], ['Kaçırma', () => S().ritimKacir(1)], ['Davul', () => { S().ritimVurus(true); setTimeout(() => S().ritimVurus(false), 270); }]],
+      kay: [['Hız (BPM)', 'mini.ritim.bpm', 70, 160, 1], ['Düşme süresi', 'mini.ritim.dusmeSure', 0.8, 3, 0.05], ['Kaçırma bozulması', 'mini.ritim.kacirmaBozulma', 0.02, 0.3, 0.01]],
+      ses: ['ritimNota', 'ritimKacir', 'ritimVurus'],
+    },
+    {
+      ad: 'Kaydı Birleştir', aciklama: 'oyun_kaydı.sav: 9 parçalık yapboz. Doğru yere yaklaşınca parça "tık" diye oturur. Kardeşin kapıyı çaldıkça pencere titrer.',
+      tuslar: [['▶ Aç', () => miniAc('kayit')], ['3 parça yerleştir', () => miniDemo('kayit', (o) => o.hepsiniYerlestir(3))], ['Kapı', () => S().kapiVur(0.8)], ['Oturdu', () => S().parcaOturdu(Math.floor(Math.random() * 8))]],
+      kay: [['Yapışma mesafesi', 'mini.kayit.yapisma', 10, 80, 1]],
+      ses: ['parcaAl', 'parcaBirak', 'parcaOturdu', 'kapiVur'],
+    },
+    {
+      ad: 'Şifreyi Hatırla', aciklama: 'şifreler.txt: şifre kısa süre görünür, kartlar dönüp gizlenir, sen yazarsın. 3 tur, her turda uzar. Sonunda güvenlik hatırlatması.',
+      tuslar: [['▶ Aç', () => miniAc('sifre')], ['Göster', () => S().sifreGoster()], ['Gizle', () => S().sifreGizle()], ['Harf', () => S().harf()]],
+      kay: [['Gösterme taban süresi', 'mini.sifre.gosterTaban', 0.5, 4, 0.1], ['Harf başına süre', 'mini.sifre.gosterHarfBasi', 0.1, 1, 0.05]],
+      ses: ['sifreGoster', 'sifreGizle', 'harf'],
+    },
+    {
+      ad: 'Slaytları Diz', aciklama: 'sunum_yarın.pptx: 5 slaytı doğru sıraya koy. Sürükle-bırak, tıkla-tıkla ya da 1–5 tuşları. Kartlar yer değiştirirken kayar.',
+      tuslar: [['▶ Aç', () => miniAc('sunum')], ['Rastgele değiştir', () => miniDemo('sunum', (o) => o.degistir(Math.floor(Math.random() * 5), Math.floor(Math.random() * 5)))], ['Çöz', () => miniDemo('sunum', (o) => o.coz())]],
+      ses: ['slaytKay', 'onarildi'],
+    },
+    {
+      ad: 'Bilgisayarı Kurtar', aciklama: 'sistem_dosyası.dll: özgün turuncu "Hay aksi!" ekranı. Çıkan tuşa halka bitmeden bas. Hiçbir şey saniyede 3\'ten hızlı yanıp sönmez.',
+      tuslar: [['▶ Aç', () => miniAc('sistem')], ['Doğru tuş', () => miniDemo('sistem', (o) => o.bas(o.hedef()))], ['Hata bip', () => S().hataBip()], ['Onarıldı', () => S().onarildi()]],
+      kay: [['Gereken basış', 'mini.sistem.gereken', 4, 30, 1], ['İlk tuş süresi', 'mini.sistem.tusSure.0', 0.6, 4, 0.1], ['Son tuş süresi', 'mini.sistem.tusSure.1', 0.4, 3, 0.1]],
+      ses: ['hataBip', 'onarildi'],
     },
 
     { bolum: 'Ekran efektleri' },

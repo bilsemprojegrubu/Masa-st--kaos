@@ -1,0 +1,226 @@
+/* =====================================================================
+   Mini oyun: KAYDI BİRLEŞTİR (oyun_kaydı.sav)
+   Kardeşinin oyun kaydının resmi 9 parçaya bölünmüş. Parçaları
+   sürükleyip tahtadaki doğru yerine bırak; doğru yere yaklaşınca
+   "tık" diye oturur. Tahtada resmin çok soluk bir gölgesi ipucu verir.
+   Bu sırada kardeşin kapıyı çalıyor; çaldıkça daha sabırsızlanıyor.
+   ===================================================================== */
+(function () {
+  'use strict';
+  const O = window.Oyun;
+  const Y = O.Y;
+  const R = 360;   // resmin kaynak boyu
+
+  /* Özgün bir "oyun ekranı" resmi çiz: gökyüzü, tepeler, kale, kahraman, altınlar */
+  function resimCiz(boyut) {
+    const c = document.createElement('canvas');
+    c.width = c.height = boyut;
+    const x = c.getContext('2d');
+    x.scale(boyut / R, boyut / R);
+    // gökyüzü
+    const g = x.createLinearGradient(0, 0, 0, R);
+    g.addColorStop(0, '#5ec8ff'); g.addColorStop(0.6, '#bfeaff'); g.addColorStop(1, '#fff3c4');
+    x.fillStyle = g; x.fillRect(0, 0, R, R);
+    // güneş
+    x.fillStyle = '#ffd166';
+    x.beginPath(); x.arc(70, 78, 30, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#ffd166'; x.lineWidth = 5; x.lineCap = 'round';
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; x.beginPath(); x.moveTo(70 + Math.cos(a) * 40, 78 + Math.sin(a) * 40); x.lineTo(70 + Math.cos(a) * 52, 78 + Math.sin(a) * 52); x.stroke(); }
+    // bulutlar
+    x.fillStyle = '#fff';
+    [[200, 60, 1], [300, 110, 0.8], [150, 140, 0.7]].forEach(([bx, by, s]) => {
+      x.beginPath(); x.arc(bx, by, 18 * s, 0, 7); x.arc(bx + 22 * s, by - 8 * s, 22 * s, 0, 7); x.arc(bx + 46 * s, by, 17 * s, 0, 7); x.fill();
+    });
+    // tepeler
+    x.fillStyle = '#6fd08c';
+    x.beginPath(); x.moveTo(0, 270); x.quadraticCurveTo(90, 190, 190, 260); x.quadraticCurveTo(270, 200, 360, 240); x.lineTo(360, 360); x.lineTo(0, 360); x.fill();
+    x.fillStyle = '#3fae6a';
+    x.beginPath(); x.moveTo(0, 310); x.quadraticCurveTo(120, 260, 230, 305); x.quadraticCurveTo(300, 285, 360, 300); x.lineTo(360, 360); x.lineTo(0, 360); x.fill();
+    // kale (sağ tepede)
+    x.fillStyle = '#a7a3c9';
+    x.fillRect(250, 160, 80, 70);
+    x.fillRect(240, 130, 24, 100); x.fillRect(316, 130, 24, 100);
+    x.fillStyle = '#8a85b3';
+    for (let i = 0; i < 3; i++) { x.fillRect(240 + i * 9, 122, 6, 10); x.fillRect(316 + i * 9, 122, 6, 10); }
+    x.fillStyle = '#5b4b8a';
+    x.beginPath(); x.moveTo(278, 230); x.lineTo(278, 200); x.arc(290, 200, 12, Math.PI, 0); x.lineTo(302, 230); x.fill();
+    x.strokeStyle = '#5b4b8a'; x.lineWidth = 3;
+    x.beginPath(); x.moveTo(328, 130); x.lineTo(328, 96); x.stroke();
+    x.fillStyle = '#ef476f';
+    x.beginPath(); x.moveTo(328, 96); x.lineTo(350, 104); x.lineTo(328, 112); x.fill();
+    // yol
+    x.fillStyle = '#f2d49b';
+    x.beginPath(); x.moveTo(110, 360); x.quadraticCurveTo(170, 290, 290, 232); x.lineTo(300, 236); x.quadraticCurveTo(200, 300, 160, 360); x.fill();
+    // altınlar
+    for (let i = 0; i < 5; i++) {
+      const ax = 120 + i * 30, ay = 200 - Math.sin(i / 4 * Math.PI) * 26;
+      x.fillStyle = '#ffb703'; x.beginPath(); x.arc(ax, ay, 9, 0, 7); x.fill();
+      x.fillStyle = '#ffe08a'; x.beginPath(); x.arc(ax - 2, ay - 2, 4, 0, 7); x.fill();
+    }
+    // kahraman (yuvarlak, pelerinli, sevimli)
+    x.fillStyle = '#ef476f';
+    x.beginPath(); x.moveTo(86, 262); x.lineTo(60, 300); x.lineTo(104, 296); x.fill();
+    x.fillStyle = '#ff9f1c';
+    x.beginPath(); x.arc(92, 270, 22, 0, 7); x.fill();
+    x.fillStyle = '#fff';
+    x.beginPath(); x.arc(85, 266, 6, 0, 7); x.arc(100, 266, 6, 0, 7); x.fill();
+    x.fillStyle = '#241d5c';
+    x.beginPath(); x.arc(87, 267, 3, 0, 7); x.arc(102, 267, 3, 0, 7); x.fill();
+    x.strokeStyle = '#241d5c'; x.lineWidth = 2.5;
+    x.beginPath(); x.arc(93, 276, 6, 0.2, Math.PI - 0.2); x.stroke();
+    x.fillStyle = '#7b2cbf';
+    x.fillRect(78, 290, 9, 10); x.fillRect(98, 290, 9, 10);
+    // arayüz: kalpler, seviye, kayıt çubuğu
+    x.fillStyle = 'rgba(20,14,60,0.55)';
+    Y.yuvarlakDik(x, 10, 10, 104, 30, 10); x.fill();
+    Y.yuvarlakDik(x, 236, 10, 114, 30, 10); x.fill();
+    for (let i = 0; i < 3; i++) {
+      const hx = 30 + i * 30, hy = 26;
+      x.fillStyle = i < 2 ? '#ff4d6d' : 'rgba(255,255,255,0.35)';
+      x.beginPath(); x.moveTo(hx, hy + 8); x.bezierCurveTo(hx - 14, hy - 2, hx - 6, hy - 12, hx, hy - 4); x.bezierCurveTo(hx + 6, hy - 12, hx + 14, hy - 2, hx, hy + 8); x.fill();
+    }
+    x.fillStyle = '#fff'; x.font = '900 16px ' + O.AYARLAR.tema.yaziTipi; x.textBaseline = 'middle'; x.textAlign = 'center';
+    x.fillText('SEVİYE 7', 293, 26);
+    x.fillStyle = 'rgba(20,14,60,0.55)';
+    Y.yuvarlakDik(x, 196, 318, 150, 30, 10); x.fill();
+    x.fillStyle = '#06d6a0';
+    Y.yuvarlakDik(x, 204, 326, 134 * 0.87, 14, 7); x.fill();
+    x.fillStyle = '#fff'; x.font = '900 11px ' + O.AYARLAR.tema.yaziTipi;
+    x.fillText('KAYIT %87', 271, 333);
+    return c;
+  }
+
+  O.MiniOyun.kaydet({
+    id: 'kayit',
+    dosya: 'oyun_kaydı.sav',
+    karakter: 'kardes',
+    tehditSes: 'kapi',
+    kur(api) {
+      const AY = api.ayar;
+      const N = AY.izgara;
+      const kap = document.createElement('div');
+      kap.className = 'kayit-kap';
+      api.kap.appendChild(kap);
+      const W = api.kap.clientWidth - 32 || 640;
+      const P = Math.round(Y.sinirla(Math.floor(W / 7.2), 58, 92));   // parça boyu (px)
+      const TAHTA = P * N;
+      const YUK = TAHTA + 24;
+      kap.style.height = YUK + 'px';
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const resim = resimCiz(Math.round(TAHTA * dpr));
+
+      // tahta: soluk gölge resim + ızgara
+      const tahta = document.createElement('div');
+      tahta.className = 'kayit-tahta';
+      tahta.style.width = tahta.style.height = TAHTA + 'px';
+      tahta.style.left = '12px'; tahta.style.top = '12px';
+      const golge = resimCiz(Math.round(TAHTA * dpr));
+      golge.className = 'kayit-golge';
+      tahta.appendChild(golge);
+      for (let i = 0; i < N * N; i++) {
+        const h = document.createElement('i');
+        h.style.left = (i % N) * P + 'px'; h.style.top = Math.floor(i / N) * P + 'px';
+        h.style.width = h.style.height = P + 'px';
+        tahta.appendChild(h);
+      }
+      kap.appendChild(tahta);
+      const tepsiSol = TAHTA + 40;
+      const tepsiGen = Math.max(P * 2, W - tepsiSol - 8);
+
+      // parçalar
+      const parcalar = [];
+      const sira = Array.from({ length: N * N }, (_, i) => i);
+      for (let i = sira.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sira[i], sira[j]] = [sira[j], sira[i]]; }
+      const sut = Math.max(1, Math.floor(tepsiGen / (P + 10)));
+      sira.forEach((dogruYer, k) => {
+        const c = document.createElement('canvas');
+        const pp = Math.round(P * dpr);
+        c.width = c.height = pp;
+        c.getContext('2d').drawImage(resim, (dogruYer % N) * pp, Math.floor(dogruYer / N) * pp, pp, pp, 0, 0, pp, pp);
+        c.className = 'kayit-parca';
+        c.style.width = c.style.height = P + 'px';
+        const satir = Math.floor(k / sut), sutun = k % sut;
+        const sx = tepsiSol + sutun * ((tepsiGen - P) / Math.max(1, sut - 1) || 0) + Y.rast(-6, 6);
+        const sy = 8 + satir * ((YUK - P - 16) / Math.max(1, Math.ceil(N * N / sut) - 1)) + Y.rast(-4, 4);
+        const parca = { c, dogruYer, x: sx, y: sy, aci: Y.rast(-9, 9), yerinde: false };
+        konumla(parca);
+        c.style.setProperty('--gecikme', (k * 0.04).toFixed(2) + 's');
+        kap.appendChild(c);
+        parcalar.push(parca);
+        c.addEventListener('pointerdown', (e) => tut(e, parca));
+      });
+
+      function konumla(p) {
+        p.c.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) rotate(' + p.aci.toFixed(1) + 'deg)';
+      }
+
+      let surukle = null, ust = 10, yerlesen = 0, bitti = false;
+      function tut(e, p) {
+        if (!api.oynaniyor() || p.yerinde || e.button !== 0) return;
+        e.preventDefault();
+        try { p.c.setPointerCapture(e.pointerId); } catch (er) { /* */ }
+        const kr = kap.getBoundingClientRect();
+        surukle = { p, dx: e.clientX - kr.left - p.x, dy: e.clientY - kr.top - p.y };
+        p.aci = 0;
+        p.c.classList.add('tutuldu');
+        p.c.style.zIndex = ++ust;
+        konumla(p);
+        if (O.Ses) O.Ses.parcaAl();
+      }
+      function hareket(e) {
+        if (!surukle) return;
+        const kr = kap.getBoundingClientRect();
+        const p = surukle.p;
+        p.x = Y.sinirla(e.clientX - kr.left - surukle.dx, -P * 0.3, kr.width - P * 0.7);
+        p.y = Y.sinirla(e.clientY - kr.top - surukle.dy, -P * 0.3, YUK - P * 0.5);
+        konumla(p);
+      }
+      function birak() {
+        if (!surukle) return;
+        const p = surukle.p;
+        surukle = null;
+        p.c.classList.remove('tutuldu');
+        const hx = 12 + (p.dogruYer % N) * P, hy = 12 + Math.floor(p.dogruYer / N) * P;
+        if (Math.hypot(p.x - hx, p.y - hy) <= AY.yapisma && api.oynaniyor()) yerlestir(p, hx, hy);
+        else { p.aci = Y.rast(-5, 5); konumla(p); if (O.Ses) O.Ses.parcaBirak(); }
+      }
+      function yerlestir(p, hx, hy) {
+        p.x = hx; p.y = hy; p.aci = 0; p.yerinde = true;
+        konumla(p);
+        p.c.classList.add('yerinde');
+        p.c.style.zIndex = 1;
+        yerlesen++;
+        if (O.Ses) O.Ses.parcaOturdu(yerlesen);
+        const kr = api.kap.getBoundingClientRect(), r = kap.getBoundingClientRect();
+        api.parilti(r.left - kr.left + hx + P / 2, r.top - kr.top + hy + P / 2, '#ffd166');
+        if (yerlesen === N * N && !bitti) {
+          bitti = true;
+          tahta.classList.add('tamam');
+          kap.classList.add('tamam');
+          setTimeout(() => api.bitir(true), 650);
+        }
+      }
+      kap.addEventListener('pointermove', hareket);
+      kap.addEventListener('pointerup', birak);
+      kap.addEventListener('pointercancel', birak);
+
+      return {
+        basla() { kap.classList.add('basladi'); },
+        sureBitti: () => yerlesen === N * N,
+        // test ve galeri için
+        parcalar: () => parcalar,
+        yerlesen: () => yerlesen,
+        hepsiniYerlestir(adet) {
+          let k = 0;
+          for (const p of parcalar) {
+            if (p.yerinde) continue;
+            if (adet !== undefined && k >= adet) break;
+            k++;
+            yerlestir(p, 12 + (p.dogruYer % N) * P, 12 + Math.floor(p.dogruYer / N) * P);
+          }
+        },
+        hedef: (p) => ({ x: 12 + (p.dogruYer % N) * P, y: 12 + Math.floor(p.dogruYer / N) * P, P }),
+      };
+    },
+  });
+})();

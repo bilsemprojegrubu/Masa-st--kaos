@@ -28,6 +28,17 @@
   <script src="../js/kayit.js"></script>
   <script src="../js/simgeler.js"></script>
   <script src="../js/kaos.js"></script>
+  <script src="../js/ses.js"></script>
+  <script src="../js/minioyunlar/temel.js"></script>
+  <script src="../data/sorular.js"></script>
+  <script src="../js/sorular.js"></script>
+  <script src="../js/minioyunlar/foto.js"></script>
+  <script src="../js/minioyunlar/odev.js"></script>
+  <script src="../js/minioyunlar/ritim.js"></script>
+  <script src="../js/minioyunlar/kayit.js"></script>
+  <script src="../js/minioyunlar/sifre.js"></script>
+  <script src="../js/minioyunlar/sunum.js"></script>
+  <script src="../js/minioyunlar/sistem.js"></script>
   <script>
   (function () {
     'use strict';
@@ -231,6 +242,61 @@
       for (const t of ['hepsiniSec', 'yavaslat', 'buyukKutu']) if (!M.guc[t] || !M.guc[t].ad) return t + ' gücünün adı eksik';
       for (const t of ['kacan', 'bolunen', 'virus']) if (!M.yeniTur[t]) return t + ' tanıtımı eksik';
       if (M.onemliDosyalar.length < 5) return 'önemli dosya listesi kısa';
+    });
+
+
+    grup('Mini oyunlar (Aşama 4)');
+    const MO = O.MiniOyun;
+    test('Mini: 7 önemli dosyanın her birinin kendi mini oyunu var', () => {
+      const ids = new Set();
+      for (const ad of O.METIN.onemliDosyalar) {
+        const id = MO.dosyadan(ad);
+        if (!id) return ad + ' için mini oyun yok';
+        if (typeof MO.oyunlar[id].kur !== 'function') return id + ' kurulamıyor';
+        ids.add(id);
+      }
+      esit(ids.size, 7, 'farklı mini oyun sayısı');
+    });
+    test('Mini: her mini oyunun süresi 30–45 saniye', () => {
+      for (const id in MO.oyunlar) {
+        const s = O.AYARLAR.mini.sureler[id];
+        if (!(s >= 30 && s <= 45)) return id + ' süresi ' + s;
+      }
+    });
+    test('Mini: her mini oyunun bütün metinleri yerinde', () => {
+      for (const id in MO.oyunlar) {
+        const m = O.METIN.mini.oyunlar[id];
+        if (!m) return id + ' metinleri yok';
+        for (const k of ['baslik', 'ipucu', 'soz', 'sozAdsiz', 'basariSoz']) if (typeof m[k] !== 'string') return id + '.' + k + ' eksik';
+      }
+    });
+    test('Mini: ad uzatma ("Ali" → "ALİİİ", "Ece" → "ECEEE")', () => {
+      esit(MO.adUzat('Ali'), 'ALİİİ');
+      esit(MO.adUzat('Ece'), 'ECEEE');
+      esit(MO.adUzat('Zğr'), 'ZĞR!');
+    });
+    test('Soru: elle yazılan sorular geçerli, doğru cevap seçeneklerde', () => {
+      for (const q of O.SORULAR) {
+        if (!q.d || !q.s || !q.a || !Array.isArray(q.c) || q.c.length !== 4) return 'eksik alan: ' + q.s;
+        if (new Set(q.c.map(String)).size !== 4) return 'aynı şık iki kez: ' + q.s;
+        if (!O.Sorular.DERSLER[q.d]) return 'bilinmeyen ders: ' + q.d;
+      }
+      for (let i = 0; i < 200; i++) for (const q of O.Sorular.sec(3)) if (!O.Sorular.gecerliMi(q)) return 'karıştırınca bozuldu: ' + q.soru;
+      if (O.SORULAR.length < 30) return 'soru sayısı az';
+    });
+    test('Soru: üretilen matematik soruları 500 denemede hep geçerli', () => {
+      for (let i = 0; i < 500; i++) {
+        const q = O.Sorular.matematikUret();
+        if (!O.Sorular.gecerliMi(q)) return 'geçersiz: ' + (q && q.soru);
+        if (new Set(q.secenekler).size !== q.secenekler.length) return 'aynı şık iki kez: ' + q.soru;
+      }
+    });
+    test('Soru: 3 soru farklı derslerden geliyor', () => {
+      for (let i = 0; i < 100; i++) {
+        const s = O.Sorular.sec(3);
+        esit(s.length, 3);
+        if (new Set(s.map((q) => q.ders)).size !== 3) return 'aynı ders iki kez geldi';
+      }
     });
 
     Y.Depo = gercekDepo;
