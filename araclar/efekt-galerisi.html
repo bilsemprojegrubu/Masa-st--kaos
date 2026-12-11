@@ -53,6 +53,8 @@
     #ekran-bolumsonu, #ekran-bolumkaybi { left: 400px; transition: opacity 0.25s ease, left 0.35s cubic-bezier(0.22,1,0.36,1); }
     body.panel-gizli #ekran-bolumsonu, body.panel-gizli #ekran-bolumkaybi { left: 0; }
     .ipucu-balon { left: calc(50% + 200px); bottom: 30px; }
+    .mini-katman { left: 400px; padding-bottom: 0; transition: opacity 0.25s ease, background 0.3s ease, left 0.35s cubic-bezier(0.22,1,0.36,1); }
+    body.panel-gizli .mini-katman { left: 0; }
     body.panel-gizli .ipucu-balon { left: 50%; }
     .g-guc-cubuk { position: fixed; right: 150px; bottom: 16px; z-index: 12; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 14px; background: rgba(20,14,58,0.85); border: 1px solid rgba(190,170,255,0.3); font: 800 12px var(--yazi-tipi); color: #b9b2e6; }
     body:not(.panel-gizli) .bitis-baslik { font-size: clamp(36px, 5.2vw, 80px); }
@@ -94,6 +96,54 @@
       </div>
     </div>
   </section>
+
+  <!-- ============ MİNİ OYUN PENCERESİ ============ -->
+  <div id="mini" class="mini-katman" aria-hidden="true">
+    <div id="miniPencere" class="pencere mini-pencere" role="dialog" aria-modal="true" aria-labelledby="miniBaslik">
+      <div class="pencere-baslik">
+        <span id="miniIkon" class="mini-ikon" aria-hidden="true"></span>
+        <span id="miniBaslik"></span>
+        <span id="miniDosya" class="mini-dosya-adi"></span>
+      </div>
+      <div class="mini-ust">
+        <div id="miniSure" class="mini-sure">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 9v4l2.5 2M9.5 2.5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <b id="miniSureYazi">0</b>
+          <div class="mini-cubuk"><i id="miniSureCubuk"></i></div>
+        </div>
+        <div id="miniTehdit" class="mini-tehdit">
+          <span id="miniTehditEtiket" class="mini-tehdit-etiket"></span>
+          <div class="mini-cubuk mini-tehdit-yol"><i id="miniTehditCubuk"></i><span id="miniTehditKafa" class="mini-kafa" aria-hidden="true"></span></div>
+          <span class="mini-kapi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2" fill="#a0673a"/><rect x="7.5" y="5" width="9" height="6" rx="1" fill="#c98a55"/><rect x="7.5" y="13" width="9" height="6" rx="1" fill="#c98a55"/><circle cx="15.5" cy="12" r="1.3" fill="#ffd166"/></svg></span>
+        </div>
+      </div>
+      <div id="miniIcerik" class="mini-icerik"></div>
+      <div id="miniAlt" class="mini-alt"></div>
+
+      <!-- Giriş: ne yapacağını tek cümleyle söyler -->
+      <div id="miniGiris" class="mini-giris">
+        <div class="mini-giris-kart">
+          <div id="miniGirisBaslik" class="mini-giris-baslik"></div>
+          <p id="miniGirisIpucu" class="mini-giris-ipucu"></p>
+          <button id="miniGirisTus" class="tus tus-birincil"></button>
+          <div id="miniHazir" class="mini-hazir"></div>
+        </div>
+      </div>
+
+      <!-- Sonuç: kurtarıldı ya da komik "yakalandın" sahnesi -->
+      <div id="miniSonuc" class="mini-sonuc">
+        <div id="miniDamga" class="mini-damga"></div>
+        <div class="mini-sahne">
+          <div id="miniSonucKarakter" class="mini-karakter"></div>
+          <div id="miniSonucBalon" class="mini-balon"></div>
+        </div>
+        <div id="miniSonucAlt" class="mini-sonuc-alt"></div>
+        <div id="miniSonucPuan" class="mini-sonuc-puan"></div>
+        <div id="miniSonucNot" class="mini-sonuc-not" hidden></div>
+        <div id="miniSonucGec" class="mini-sonuc-gec"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- Kaos Modu parçaları (bölüm sonu, kaybı, ipucu, güç yuvası) -->
   <section id="ekran-bolumsonu" class="ekran pencereli bolumsonu-ekran" aria-hidden="true">
@@ -145,6 +195,11 @@
   <script src="../js/arayuz.js"></script>
   <script src="../js/serbest.js"></script>
   <script src="../js/kaos.js"></script>
+  <script src="../js/minioyunlar/temel.js"></script>
+  <script src="../data/sorular.js"></script>
+  <script src="../js/sorular.js"></script>
+  <script src="../js/minioyunlar/foto.js"></script>
+  <script src="../js/minioyunlar/odev.js"></script>
   <script src="../js/cekirdek.js"></script>
   <script src="galeri.js"></script>
 </body>

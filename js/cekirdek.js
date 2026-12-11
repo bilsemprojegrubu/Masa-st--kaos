@@ -381,6 +381,7 @@
     O.Cop.guncelle(dt);
     O.Efekt.guncelle(dt);
     if (K.mod && K.mod.guncelle) K.mod.guncelle(dt);
+    if (O.MiniOyun && O.MiniOyun.aktif) O.MiniOyun.guncelle(dt);
   };
 
   K.ciz = function (gercekDt) {
@@ -403,6 +404,7 @@
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     M.kutuCiz(c, dpr, gercekDt);
     if (K.mod && K.mod.cizEkran) K.mod.cizEkran(c, K.W, K.H);
+    if (O.MiniOyun && O.MiniOyun.aktif) O.MiniOyun.ciz();
     E.ustCiz(c, K.W, K.H);
   };
 

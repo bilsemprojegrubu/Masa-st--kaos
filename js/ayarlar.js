@@ -182,7 +182,6 @@ Oyun.AYARLAR = {
     puanBolunen: 15,           // bölünen çöp
     puanVirusPatlat: 40,       // virüsü çift tıklayıp patlatmak
     komboArtis: 0.15,          // tek kutuda n çöp: puan = taban × n × (1 + komboArtis × (n−1))
-    cezaOnemli: 150,           // önemli dosya çöpe atılınca kaybedilen puan
     komboKademeler: [3, 6, 12, 25], // Kaos'ta küçük/orta/büyük/dev kombo (kutu küçük olduğu için Serbest'ten düşük)
 
     // ---- Bölüm sonu gelişim puanı (Bölüm 5.1) ----
@@ -238,6 +237,40 @@ Oyun.AYARLAR = {
 
     // ---- Bölüm kaybı ----
     tasmaSimge: 70,            // kaybedince ekrana "taşan" simge sayısı (gösteri için)
+  },
+
+  /* ---------------- MİNİ OYUNLAR (önemli dosya çöpe gidince) ---------------- */
+  mini: {
+    acilisGecikme: 0.9,        // önemli dosya çöpe girdikten kaç saniye sonra pencere açılsın
+    dolulukHizi: 0.5,          // mini oyun sırasında masaüstü bu oranda (yarı hızda) dolar
+    puanBasari: 100,           // kurtarınca kazanılan bonus puan
+    puanCeza: 150,             // kurtaramayınca kaybedilen puan
+    gpBasari: 15,              // kurtarılan her dosya için bölüm sonunda ek gelişim puanı
+    sonSaniyeler: 5,           // son kaç saniyede saat tıklasın
+    sonucSure: 2.8,            // başarı / yakalandın sahnesi kaç saniye kalsın (tıklayınca geçer)
+    otomatikBasla: 1.8,        // ilk kez değilse giriş ekranı kaç saniye sonra kendiliğinden başlasın
+    sureler: {                 // her mini oyunun süresi (saniye, 30–45 arası)
+      foto: 35, odev: 45, ritim: 32, kayit: 40, sifre: 40, sunum: 40, sistem: 30,
+    },
+    foto: {
+      hedef: 0.72,             // kazanmak için gereken benzerlik (0–1)
+      yakinlik: 14,            // çizginin bu kadar piksel yakınından geçmek "üstünden geçmek" sayılır
+      isabetPayi: 22,          // bundan uzaktaki mürekkep "çizgi dışı" sayılır
+      ornekAralik: 6,          // çizgiler kaç pikselde bir örneklensin
+    },
+    odev: { soruSayisi: 3, gereken: 2, aciklamaSure: 2.4 },
+    ritim: {
+      bpm: 112,                // şarkının hızı
+      dusmeSure: 1.5,          // nota yukarıdan çizgiye kaç saniyede iner
+      mukemmel: 0.07,          // ± saniye: "Harika!"
+      iyi: 0.15,               // ± saniye: "İyi"
+      kacirmaBozulma: 0.13,    // kaçan her nota şarkıyı bu kadar bozar (1 = tamamen bozuk)
+      vurusOnarma: 0.025,      // tutturulan her nota bozulmayı bu kadar azaltır
+      tuslar: ['d', 'f', 'j', 'k'],
+    },
+    kayit: { izgara: 3, yapisma: 34 }, // 3×3 yapboz; parça doğru yerin bu kadar pikseline bırakılınca yerine oturur
+    sifre: { uzunluklar: [4, 6, 8], gosterTaban: 1.6, gosterHarfBasi: 0.35 },
+    sistem: { gereken: 12, tusSure: [2.0, 1.1], yanlisGeri: 1, tuslar: ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'] },
   },
 
   /* ---------------- EFEKTLER ---------------- */
