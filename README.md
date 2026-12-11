@@ -59,7 +59,20 @@ ve **+100 puan** alırsın; kaybedersen biri seni "yakalar" (komik bir sahne) ve
 | sunum_yarın.pptx | Slaytları Diz | Hikâyenin 5 slaytını doğru sıraya koy (sürükle ya da 1–5 tuşları) |
 | sistem_dosyası.dll | Bilgisayarı Kurtar | Ekranda çıkan tuşa süresi dolmadan bas, 12 kez |
 
-Matematik soruları her seferinde yeniden üretilir; diğer dersler `data/sorular.js` dosyasındadır.
+### Ödev soruları (soru havuzu)
+- **Matematik:** 47 şablondan her seferinde yeni sayılarla **üretilir** (üslü ve kareköklü ifadeler,
+  çarpanlar ve katlar, olasılık, cebirsel ifadeler ve özdeşlikler, doğrusal denklemler, eşitsizlikler,
+  üçgenler, dönüşüm geometrisi, benzerlik, geometrik cisimler). Yanlış şıklar öğrencilerin sık yaptığı
+  hatalardan gelir (ör. (−2)⁴ ile −2⁴'ü karıştırmak, √a + √b'yi √(a+b) sanmak).
+- **Fen, Türkçe, İnkılap, İngilizce:** `data/sorular.js` içinde **453 elle yazılmış soru**. Her soru yazıldıktan
+  sonra ayrıca bağımsız olarak tek tek kontrol edildi.
+- Zorluk Kaos bölümleriyle artar (1. bölümde çoğu kolay, 13. bölümden sonra yaklaşık yarısı zor).
+  Oranlar `js/ayarlar.js` → `sorular.zorluk`.
+- Aynı oyun oturumunda aynı soru tekrar gelmez.
+- **Bütün soruları görmek için:** `araclar/soru-gozatici.html`. Derse, zorluğa, konuya göre süz, ara,
+  “Cevapları göster”i kapatıp kendini dene. Sorunlu bir soru olursa kırmızı görünür.
+- **Soru eklemek:** `data/sorular.js` dosyasında bir satırı kopyala, değiştir. Doğru cevap her zaman
+  şıkların **ilki** olmalı (oyun karıştırır). Sonra soru gözatıcısına ve testlere bak.
 
 ### Ortak kontroller
 - Masaüstünde **boş bir yere bas**, fareyi **sürükle**: bir seçim kutusu çıkar.
@@ -138,8 +151,8 @@ hepsi yeşilse her şey yolunda.
 | `js/kaos.js` | Kaos Modu: dalgalar, doluluk, özel simgeler, güçler, öğretici, bölüm sonu |
 | `js/minioyunlar/temel.js` | Mini oyun penceresi, süre, karakterler, sonuç sahnesi |
 | `js/minioyunlar/*.js` | Yedi mini oyun (foto, odev, ritim, kayit, sifre, sunum, sistem) |
-| `js/sorular.js` | Soru motoru: matematik soru üreteçleri ve soru seçimi |
-| `data/sorular.js` | Elle yazılmış sorular (Fen, Türkçe, İnkılap, İngilizce) |
+| `js/sorular.js` | Soru motoru: 47 matematik şablonu, zorluk, tekrar etmeme, soru seçimi |
+| `data/sorular.js` | 453 elle yazılmış soru (Fen, Türkçe, İnkılap, İngilizce) |
 | `js/simgeler.js` | Simgelerin kodla çizilmesi |
 | `js/arkaplan.js` | Masaüstü duvar kağıdı |
 | `js/ses.js` | Bütün sesler (kodla üretilir, hazır ses dosyası yok) |
@@ -150,6 +163,7 @@ hepsi yeşilse her şey yolunda.
 | `testler/testler.html` | Otomatik testler |
 | `araclar/efekt-galerisi.html` | Efekt galerisi: her ses ve animasyonu tek tek dene ve ayarla |
 | `araclar/galeri.js` | Efekt galerisinin listesi ve kaydırıcıları |
+| `araclar/soru-gozatici.html` | Bütün soruları okuma, süzme ve kendini deneme sayfası |
 
 ## 7. Gizlilik (kısaca)
 

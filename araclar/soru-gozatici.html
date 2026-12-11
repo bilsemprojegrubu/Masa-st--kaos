@@ -98,10 +98,11 @@
 
     /* Aynı soru iki kez yazılmış mı? */
     const gorulen = {};
-    elSorular.forEach((q) => { const k = q.ders + '|' + q.soru.trim().toLocaleLowerCase('tr-TR'); gorulen[k] = (gorulen[k] || 0) + 1; });
+    const anahtar = (q) => q.ders + '|' + q.soru.trim().toLocaleLowerCase('tr-TR') + '|' + q.cevap; // aynı kök + aynı cevap
+    elSorular.forEach((q) => { const k = anahtar(q); gorulen[k] = (gorulen[k] || 0) + 1; });
     const sorunBul = (q) => {
       let s = S.sorun(q);
-      if (!s && q.kimlik.startsWith('el') && gorulen[q.ders + '|' + q.soru.trim().toLocaleLowerCase('tr-TR')] > 1) s = 'aynı soru iki kez yazılmış';
+      if (!s && q.kimlik.startsWith('el') && gorulen[anahtar(q)] > 1) s = 'aynı soru iki kez yazılmış';
       if (!s && q.kimlik.startsWith('el') && !q.aciklama) s = 'açıklama yok';
       return s;
     };

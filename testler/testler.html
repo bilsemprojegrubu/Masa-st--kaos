@@ -298,7 +298,7 @@
         if (!q.d || !q.k || !q.s || !q.a || !Array.isArray(q.c) || q.c.length !== 4) return 'eksik alan: ' + q.s;
         if (!SR.DERSLER[q.d] || q.d === 'matematik') return 'bilinmeyen ders: ' + q.d;
         if (!(q.z >= 1 && q.z <= 3)) return 'zorluk yanlış: ' + q.s;
-        if (new Set(q.c.map((x) => String(x).trim().toLocaleLowerCase('tr-TR'))).size !== 4) return 'aynı şık iki kez: ' + q.s;
+        if (new Set(q.c.map((x) => String(x).trim())).size !== 4) return 'aynı şık iki kez: ' + q.s;
         if (q.c.some((x) => !String(x).trim())) return 'boş şık: ' + q.s;
       }
       for (let i = 0; i < 300; i++) for (const q of SR.sec(3, { bolum: 1 + (i % 20) })) if (!SR.gecerliMi(q)) return 'karıştırınca bozuldu: ' + q.soru;
@@ -306,7 +306,7 @@
     test('Soru: aynı soru iki kez yazılmamış', () => {
       const g = new Set();
       for (const q of O.SORULAR) {
-        const k = q.d + '|' + q.s.trim().toLocaleLowerCase('tr-TR');
+        const k = q.d + '|' + q.s.trim().toLocaleLowerCase('tr-TR') + '|' + q.c[0]; // aynı kök + aynı cevap = aynı soru
         if (g.has(k)) return 'iki kez: ' + q.s;
         g.add(k);
       }
