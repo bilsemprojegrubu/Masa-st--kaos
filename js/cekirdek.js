@@ -43,6 +43,7 @@
 
     K.girisBagla();
     K.tuslariBagla();
+    K.tamEkranIlkTik();
     O.Serbest.panelHazirla();
     O.Kaos.tuslariBagla();
     O.Magaza.tuslariBagla();
@@ -289,6 +290,37 @@
     window.addEventListener('blur', () => { if (basiliId !== null) { basiliId = null; M.birak(); } K.duraklat(); });
   };
 
+  /* ---------- Tam ekran ----------
+     Tarayıcılar sayfa açılır açılmaz tam ekrana geçmeye izin vermez; bir tıklama ya da tuş gerekir.
+     Bu yüzden ilk tıklamada (ayar açıksa) tam ekrana geçeriz. F tuşu her an aç/kapat yapar. */
+  K.tamEkranAcik = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  K.tamEkranAyarla = function (ac) {
+    try {
+      const kok = document.documentElement;
+      if (ac && !K.tamEkranAcik()) {
+        const f = kok.requestFullscreen || kok.webkitRequestFullscreen;
+        if (f) { const s = f.call(kok); if (s && s.catch) s.catch(() => {}); }
+      } else if (!ac && K.tamEkranAcik()) {
+        const f = document.exitFullscreen || document.webkitExitFullscreen;
+        if (f) { const s = f.call(document); if (s && s.catch) s.catch(() => {}); }
+      }
+    } catch (e) { /* tarayıcı izin vermedi: oyun yine oynanır */ }
+  };
+  K.tamEkranDegistir = function () { K.tamEkranAyarla(!K.tamEkranAcik()); };
+  K.tamEkranIlkTik = function () {
+    let yapildi = false;
+    const dene = () => {
+      if (yapildi) return;
+      yapildi = true;
+      window.removeEventListener('pointerdown', dene, true);
+      window.removeEventListener('keydown', dene, true);
+      const a = O.Kayit.veri && O.Kayit.veri.ayarlar;
+      if (a && a.tamEkran !== false) K.tamEkranAyarla(true);
+    };
+    window.addEventListener('pointerdown', dene, true);
+    window.addEventListener('keydown', dene, true);
+  };
+
   /* ---------- Klavye ve tuşlar ---------- */
   K.tuslariBagla = function () {
     const U = O.Arayuz;
@@ -304,6 +336,7 @@
         return;
       }
       if (yaziAlani) return;
+      if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) { K.tamEkranDegistir(); return; }
       if (K.durum === 'oyun') {
         // tarayıcının normal işlevlerini engelle (boşluk sayfayı kaydırmasın, Ctrl+A her şeyi seçmesin)
         if (e.key === ' ' || ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A'))) e.preventDefault();

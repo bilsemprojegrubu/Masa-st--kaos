@@ -138,7 +138,7 @@
   U.ayarlarHazirla = function () {
     const a = () => O.Kayit.veri.ayarlar;
     const tumSes = U.$('ayarTumSes'), efekt = U.$('ayarEfektSes'), muzik = U.$('ayarMuzik'), muzikSes = U.$('ayarMuzikSes');
-    const sars = U.$('ayarSarsinti'), az = U.$('ayarAzHareket');
+    const sars = U.$('ayarSarsinti'), az = U.$('ayarAzHareket'), tam = U.$('ayarTamEkran');
     const yaz = () => {
       const v = a();
       tumSes.checked = !v.sesKapali;
@@ -147,6 +147,7 @@
       muzikSes.value = String(Math.round(v.muzikSes * 100));
       sars.checked = !!v.sarsinti;
       az.checked = !!v.azaltilmisHareket;
+      tam.checked = v.tamEkran !== false;
       [efekt, muzikSes].forEach((k) => {
         k.style.setProperty('--oran', k.value + '%');
         U.$(k.id + 'Deger').textContent = k.value;
@@ -170,6 +171,10 @@
       if (sars.checked) { O.Efekt.sars(0.45); }
     });
     az.addEventListener('change', () => { a().azaltilmisHareket = az.checked; uygula(); });
+    tam.addEventListener('change', () => {
+      a().tamEkran = tam.checked; uygula();
+      if (O.Cekirdek.tamEkranAyarla) O.Cekirdek.tamEkranAyarla(tam.checked); // bu tıklama izin verir
+    });
     const kapat = () => {
       U.ekranGizle('ayarlar');
       const geri = U._ayarlarDonus || 'menu';

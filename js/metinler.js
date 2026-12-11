@@ -191,6 +191,8 @@ Oyun.METIN = {
   ayarSarsintiAciklama: 'Büyük kombolarda ekran hafifçe sallanır.',
   ayarAzHareket: 'Azaltılmış hareket ve parlama',
   ayarAzHareketAciklama: 'Daha az parçacık, sarsıntı ve parıltı. Gözü yoranlar için.',
+  ayarTamEkran: 'Tam ekran',
+  ayarTamEkranAciklama: 'Oyun ilk tıklamada tam ekrana geçer. İstediğin an F tuşuyla aç/kapat. (Tarayıcılar kendiliğinden tam ekrana izin vermez, bir tıklama gerekir.)',
   ayarDene: 'Dene',
   geri: 'Geri',
 

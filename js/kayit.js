@@ -30,6 +30,7 @@
           muzikAcik: true,
           sarsinti: !azaltilmis,
           azaltilmisHareket: azaltilmis,
+          tamEkran: true,        // ilk tıklamada tam ekrana geç
         },
         serbest: {
           sonAyar: { sayi: O.AYARLAR.serbest.varsayilanSayi, sonsuz: false, hiz: 'sakin', carpisma: true },
