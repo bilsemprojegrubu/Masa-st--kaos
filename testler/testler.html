@@ -275,27 +275,79 @@
       esit(MO.adUzat('Ece'), 'ECEEE');
       esit(MO.adUzat('Zğr'), 'ZĞR!');
     });
-    test('Soru: elle yazılan sorular geçerli, doğru cevap seçeneklerde', () => {
+    grup('Soru havuzu (Aşama 5)');
+    const SR = O.Sorular;
+    test('Soru: her matematik şablonu 1000 kez çalıştı, hepsi kurallara uygun (tek doğru, farklı şıklar, makul sayılar)', () => {
+      for (let i = 0; i < SR.URETECLER.length; i++) {
+        for (let k = 0; k < 1000; k++) {
+          const q = SR.matematikUret(i);
+          const s = SR.sorun(q);
+          if (s) return (i + 1) + '. şablon (' + SR.URETECLER[i].k + '): ' + s + ' → ' + q.soru + ' | ' + q.secenekler.join(' ; ');
+        }
+      }
+    });
+    test('Soru: matematik şablonları bütün LGS konularını kapsıyor', () => {
+      const konular = new Set(SR.URETECLER.map((u) => u.k));
+      for (const k of ['Üslü İfadeler', 'Kareköklü İfadeler', 'Çarpanlar ve Katlar', 'Olasılık', 'Cebirsel İfadeler', 'Özdeşlikler', 'Doğrusal Denklemler', 'Eşitsizlikler', 'Üçgenler', 'Dönüşüm Geometrisi', 'Eşlik ve Benzerlik', 'Geometrik Cisimler']) {
+        if (!konular.has(k)) return k + ' şablonu yok';
+      }
+      for (const u of SR.URETECLER) if (!(u.z >= 1 && u.z <= 3)) return u.k + ' zorluğu yanlış';
+    });
+    test('Soru: elle yazılan her sorunun alanları tam, 4 farklı şıkkı ve açıklaması var', () => {
       for (const q of O.SORULAR) {
-        if (!q.d || !q.s || !q.a || !Array.isArray(q.c) || q.c.length !== 4) return 'eksik alan: ' + q.s;
-        if (new Set(q.c.map(String)).size !== 4) return 'aynı şık iki kez: ' + q.s;
-        if (!O.Sorular.DERSLER[q.d]) return 'bilinmeyen ders: ' + q.d;
+        if (!q.d || !q.k || !q.s || !q.a || !Array.isArray(q.c) || q.c.length !== 4) return 'eksik alan: ' + q.s;
+        if (!SR.DERSLER[q.d] || q.d === 'matematik') return 'bilinmeyen ders: ' + q.d;
+        if (!(q.z >= 1 && q.z <= 3)) return 'zorluk yanlış: ' + q.s;
+        if (new Set(q.c.map((x) => String(x).trim().toLocaleLowerCase('tr-TR'))).size !== 4) return 'aynı şık iki kez: ' + q.s;
+        if (q.c.some((x) => !String(x).trim())) return 'boş şık: ' + q.s;
       }
-      for (let i = 0; i < 200; i++) for (const q of O.Sorular.sec(3)) if (!O.Sorular.gecerliMi(q)) return 'karıştırınca bozuldu: ' + q.soru;
-      if (O.SORULAR.length < 30) return 'soru sayısı az';
+      for (let i = 0; i < 300; i++) for (const q of SR.sec(3, { bolum: 1 + (i % 20) })) if (!SR.gecerliMi(q)) return 'karıştırınca bozuldu: ' + q.soru;
     });
-    test('Soru: üretilen matematik soruları 500 denemede hep geçerli', () => {
-      for (let i = 0; i < 500; i++) {
-        const q = O.Sorular.matematikUret();
-        if (!O.Sorular.gecerliMi(q)) return 'geçersiz: ' + (q && q.soru);
-        if (new Set(q.secenekler).size !== q.secenekler.length) return 'aynı şık iki kez: ' + q.soru;
+    test('Soru: aynı soru iki kez yazılmamış', () => {
+      const g = new Set();
+      for (const q of O.SORULAR) {
+        const k = q.d + '|' + q.s.trim().toLocaleLowerCase('tr-TR');
+        if (g.has(k)) return 'iki kez: ' + q.s;
+        g.add(k);
       }
     });
-    test('Soru: 3 soru farklı derslerden geliyor', () => {
+    test('Soru: toplam en az 500 farklı soru var (elle yazılan + üretilen)', () => {
+      const uretilen = new Set();
+      for (let i = 0; i < SR.URETECLER.length; i++) for (let k = 0; k < 60; k++) uretilen.add(SR.matematikUret(i).soru);
+      const toplam = O.SORULAR.length + uretilen.size;
+      if (toplam < 500) return 'toplam ' + toplam;
+      if (O.SORULAR.length < 400) return 'elle yazılan soru az: ' + O.SORULAR.length;
+    });
+    test('Soru: her derste 3 zorluk seviyesi de var', () => {
+      for (const d of ['fen', 'turkce', 'inkilap', 'ingilizce']) for (const z of [1, 2, 3]) {
+        if (!O.SORULAR.some((q) => q.d === d && q.z === z)) return d + ' dersinde ' + z + '. zorluk yok';
+      }
+    });
+    test('Soru: 3 soru hep farklı derslerden geliyor', () => {
       for (let i = 0; i < 100; i++) {
-        const s = O.Sorular.sec(3);
+        const s = SR.sec(3);
         esit(s.length, 3);
         if (new Set(s.map((q) => q.ders)).size !== 3) return 'aynı ders iki kez geldi';
+      }
+    });
+    test('Soru: zorluk bölümle artıyor', () => {
+      const ort = (b) => { let t = 0; for (let i = 0; i < 3000; i++) t += SR.zorlukSec(b); return t / 3000; };
+      const b1 = ort(1), b5 = ort(5), b10 = ort(10), b20 = ort(20);
+      if (!(b1 < b5 && b5 < b10 && b10 < b20)) return [b1, b5, b10, b20].map((x) => x.toFixed(2)).join(' → ');
+      if (b1 > 1.3) return '1. bölüm fazla zor: ' + b1.toFixed(2);
+    });
+    test('Soru: aynı oturumda elle yazılan bir soru tekrar gelmiyor', () => {
+      const fen = O.SORULAR.filter((q) => q.d === 'fen').length;
+      SR.oturumuSifirla();
+      const gorulen = new Set();
+      // fen sorusu sayısının yarısı kadar fen sorusu iste; hiçbiri tekrar etmemeli
+      let say = 0;
+      for (let i = 0; i < 400 && say < Math.floor(fen / 2); i++) {
+        for (const q of SR.sec(3, { bolum: 1 + (i % 15) })) {
+          if (q.ders !== 'fen') continue;
+          if (gorulen.has(q.kimlik)) return 'tekrar geldi: ' + q.soru;
+          gorulen.add(q.kimlik); say++;
+        }
       }
     });
 

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masaüstü Kaosu – Soru Gözatıcı</title>
+  <link rel="stylesheet" href="../css/stil.css">
+  <style>
+    html, body { overflow: auto; height: auto; }
+    body { background: radial-gradient(ellipse at top, #3b2c8f, #1a1440 60%) fixed; color: #fff; padding: 0 0 60px; user-select: text; }
+    .sg-ust { position: sticky; top: 0; z-index: 5; background: rgba(22, 17, 60, 0.97); border-bottom: 1px solid rgba(255,255,255,0.1); padding: 14px 20px 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+    .sg-ust h1 { margin: 0 0 4px; font-size: 22px; font-weight: 900; }
+    .sg-ust p { margin: 0 0 10px; color: #b9b2e6; font-size: 14px; line-height: 1.4; max-width: 900px; }
+    .sg-ozet { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+    .sg-rozet { --r: #555; background: var(--r); border-radius: 20px; padding: 4px 11px; font-weight: 900; font-size: 13px; box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+    .sg-rozet.toplam { background: #ffc857; color: #3a2600; }
+    .sg-rozet.kotu { background: #ff4d6d; }
+    .sg-suz { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .sg-suz select, .sg-suz input[type=search] {
+      font: 700 14px var(--yazi-tipi); color: #fff; background: #2d2670; border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px; padding: 7px 10px;
+    }
+    .sg-suz input[type=search] { min-width: 220px; }
+    .sg-suz label { font-weight: 700; font-size: 14px; display: flex; gap: 6px; align-items: center; cursor: pointer; }
+    .sg-tus { border: none; cursor: pointer; border-radius: 10px; padding: 8px 12px; font: 800 13px var(--yazi-tipi); color: #fff; background: #2ec4b6; box-shadow: 0 3px 0 #178f84; }
+    .sg-tus:active { transform: translateY(2px); box-shadow: 0 1px 0 #178f84; }
+    .sg-sayi { margin-left: auto; color: #b9b2e6; font-weight: 700; font-size: 14px; }
+    .sg-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 12px; padding: 16px 20px; }
+    .sg-kart { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.09); border-radius: 14px; padding: 12px 14px; }
+    .sg-kart.sorunlu { border-color: #ff4d6d; box-shadow: 0 0 0 2px rgba(255,77,109,0.4); }
+    .sg-kart-ust { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .sg-ders { --r: #555; background: var(--r); border-radius: 20px; padding: 2px 9px; font-weight: 900; font-size: 12px; }
+    .sg-konu { font-weight: 700; font-size: 13px; color: #cfc9ff; }
+    .sg-zor { margin-left: auto; font-size: 13px; color: #ffc857; letter-spacing: 1px; }
+    .sg-no { font-size: 12px; color: #8a83c2; }
+    .sg-soru { font-weight: 800; font-size: 15px; line-height: 1.4; margin: 0 0 8px; }
+    .sg-siklar { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 0 0 8px; padding: 0; list-style: none; }
+    .sg-siklar li { background: rgba(255,255,255,0.07); border-radius: 8px; padding: 5px 9px; font-size: 14px; }
+    .sg-siklar li b { color: #8a83c2; margin-right: 6px; }
+    .cevapli .sg-siklar li.dogru { background: #06d6a0; color: #06281d; font-weight: 800; }
+    .cevapli .sg-siklar li.dogru b { color: #06281d; }
+    .sg-aciklama { font-size: 13px; color: #cfc9ff; line-height: 1.4; display: none; }
+    .cevapli .sg-aciklama { display: block; }
+    .sg-sorun { color: #ff8fa3; font-weight: 800; font-size: 13px; margin-top: 6px; }
+    .sg-yeni { margin-left: 6px; padding: 3px 8px; font-size: 12px; }
+    .sg-bos { padding: 40px; text-align: center; color: #b9b2e6; font-size: 16px; }
+    /* kendini dene: şıkka tıklayınca doğru/yanlış */
+    .sg-kart:not(.cevapli) .sg-siklar li { cursor: pointer; }
+    .sg-kart:not(.cevapli) .sg-siklar li:hover { background: rgba(255,255,255,0.14); }
+    .sg-siklar li.yanlis { background: #ff4d6d; color: #fff; }
+    @media (max-width: 520px) { .sg-liste { grid-template-columns: 1fr; } .sg-siklar { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="sg-ust">
+    <h1>📚 Soru Gözatıcı</h1>
+    <p>“Ödevi Yeniden Yap” mini oyunundaki bütün sorular burada. Matematik soruları her seferinde yeniden üretilir:
+      her şablondan bir örnek görürsün, <b>↻</b> ile yenisini üret. Sorunlu bir soru olursa kırmızı çerçeveyle görünür.
+      “Cevapları göster”i kapatıp kendini de deneyebilirsin: bir şıkka tıkla.</p>
+    <div class="sg-ozet" id="ozet"></div>
+    <div class="sg-suz">
+      <select id="ders"><option value="">Bütün dersler</option></select>
+      <select id="zorluk">
+        <option value="">Bütün zorluklar</option>
+        <option value="1">★ Kolay</option>
+        <option value="2">★★ Orta</option>
+        <option value="3">★★★ Zor</option>
+      </select>
+      <select id="konu"><option value="">Bütün konular</option></select>
+      <input type="search" id="ara" placeholder="Soru içinde ara…">
+      <label><input type="checkbox" id="cevaplar" checked> Cevapları göster</label>
+      <button class="sg-tus" id="yenile" type="button">↻ Bütün matematik sorularını yeniden üret</button>
+      <span class="sg-sayi" id="sayi"></span>
+    </div>
+  </div>
+  <div class="sg-liste" id="liste"></div>
+
+  <script src="../js/ayarlar.js"></script>
+  <script src="../js/metinler.js"></script>
+  <script src="../js/yardimci.js"></script>
+  <script src="../data/sorular.js"></script>
+  <script src="../js/sorular.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const O = window.Oyun, S = O.Sorular;
+    const $ = (id) => document.getElementById(id);
+    const HARF = ['A', 'B', 'C', 'D'];
+    const ZOR = ['', '★', '★★', '★★★'];
+
+    /* Bütün soruları aynı biçime getir: elle yazılanlar karıştırılmadan (doğru şık A'da değil, yerinde) */
+    function elle(h, i) {
+      const sira = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+      return { kimlik: 'el' + i, ders: h.d, konu: h.k || '', zorluk: h.z || 1, soru: h.s, secenekler: sira.map((j) => h.c[j]), dogru: sira.indexOf(0), cevap: h.c[0], aciklama: h.a || '' };
+    }
+    const elSorular = (O.SORULAR || []).map(elle);
+    let matSorular = S.URETECLER.map((_, i) => S.matematikUret(i));
+
+    /* Aynı soru iki kez yazılmış mı? */
+    const gorulen = {};
+    elSorular.forEach((q) => { const k = q.ders + '|' + q.soru.trim().toLocaleLowerCase('tr-TR'); gorulen[k] = (gorulen[k] || 0) + 1; });
+    const sorunBul = (q) => {
+      let s = S.sorun(q);
+      if (!s && q.kimlik.startsWith('el') && gorulen[q.ders + '|' + q.soru.trim().toLocaleLowerCase('tr-TR')] > 1) s = 'aynı soru iki kez yazılmış';
+      if (!s && q.kimlik.startsWith('el') && !q.aciklama) s = 'açıklama yok';
+      return s;
+    };
+
+    /* Özet rozetleri */
+    function ozet() {
+      const say = {};
+      elSorular.forEach((q) => { say[q.ders] = (say[q.ders] || 0) + 1; });
+      const sorunlu = elSorular.concat(matSorular).filter((q) => sorunBul(q)).length;
+      let h = '<span class="sg-rozet toplam">Elle yazılan: ' + elSorular.length + '</span>' +
+        '<span class="sg-rozet" style="--r:' + S.DERSLER.matematik.renk + '">Matematik: ' + S.URETECLER.length + ' şablon (sınırsız soru)</span>';
+      for (const d in S.DERSLER) if (d !== 'matematik') h += '<span class="sg-rozet" style="--r:' + S.DERSLER[d].renk + '">' + S.DERSLER[d].ad + ': ' + (say[d] || 0) + '</span>';
+      h += sorunlu ? '<span class="sg-rozet kotu">Sorunlu: ' + sorunlu + '</span>' : '<span class="sg-rozet" style="--r:#06d6a0;color:#06281d">Sorunlu soru yok ✔</span>';
+      $('ozet').innerHTML = h;
+    }
+
+    /* Süzgeç seçenekleri */
+    for (const d in S.DERSLER) $('ders').insertAdjacentHTML('beforeend', '<option value="' + d + '">' + S.DERSLER[d].ad + '</option>');
+    function konulariDoldur() {
+      const d = $('ders').value, sec = $('konu').value;
+      const set = new Set(elSorular.concat(matSorular).filter((q) => !d || q.ders === d).map((q) => q.konu).filter(Boolean));
+      $('konu').innerHTML = '<option value="">Bütün konular</option>' + Array.from(set).sort((a, b) => a.localeCompare(b, 'tr')).map((k) => '<option' + (k === sec ? ' selected' : '') + '>' + kac(k) + '</option>').join('');
+    }
+    const kac = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    function kart(q, no) {
+      const ders = S.DERSLER[q.ders] || { ad: q.ders, renk: '#555' };
+      const sorun = sorunBul(q);
+      const mat = q.kimlik.startsWith('mat');
+      return '<div class="sg-kart' + (sorun ? ' sorunlu' : '') + ($('cevaplar').checked ? ' cevapli' : '') + '" data-k="' + q.kimlik + '">' +
+        '<div class="sg-kart-ust"><span class="sg-ders" style="--r:' + ders.renk + '">' + ders.ad + '</span>' +
+        '<span class="sg-konu">' + kac(q.konu) + '</span>' +
+        (mat ? '<button class="sg-tus sg-yeni" type="button" data-yeni="' + q.kimlik.slice(3) + '">↻</button>' : '') +
+        '<span class="sg-zor" title="Zorluk">' + ZOR[q.zorluk] + '</span><span class="sg-no">#' + no + '</span></div>' +
+        '<p class="sg-soru">' + kac(q.soru) + '</p>' +
+        '<ul class="sg-siklar">' + q.secenekler.map((s, i) => '<li data-i="' + i + '" class="' + (i === q.dogru ? 'dogru' : '') + '"><b>' + HARF[i] + '</b>' + kac(s) + '</li>').join('') + '</ul>' +
+        '<div class="sg-aciklama">💡 ' + kac(q.aciklama) + '</div>' +
+        (sorun ? '<div class="sg-sorun">⚠ ' + kac(sorun) + '</div>' : '') +
+        '</div>';
+    }
+
+    function goster() {
+      const d = $('ders').value, z = +$('zorluk').value, k = $('konu').value;
+      const ara = $('ara').value.trim().toLocaleLowerCase('tr-TR');
+      const hepsi = matSorular.concat(elSorular);
+      const l = hepsi.filter((q) => (!d || q.ders === d) && (!z || q.zorluk === z) && (!k || q.konu === k) &&
+        (!ara || (q.soru + ' ' + q.secenekler.join(' ') + ' ' + q.aciklama).toLocaleLowerCase('tr-TR').indexOf(ara) >= 0));
+      $('liste').innerHTML = l.length ? l.map((q, i) => kart(q, i + 1)).join('') : '<div class="sg-bos">Bu süzgeçle soru bulunamadı.</div>';
+      $('sayi').textContent = l.length + ' soru gösteriliyor';
+      ozet();
+    }
+
+    ['ders', 'zorluk', 'konu', 'cevaplar'].forEach((id) => $(id).addEventListener('change', () => { if (id === 'ders') konulariDoldur(); goster(); }));
+    $('ara').addEventListener('input', goster);
+    $('yenile').addEventListener('click', () => { matSorular = S.URETECLER.map((_, i) => S.matematikUret(i)); goster(); });
+    $('liste').addEventListener('click', (e) => {
+      const yeni = e.target.closest('[data-yeni]');
+      if (yeni) {
+        const i = +yeni.dataset.yeni;
+        matSorular[i] = S.matematikUret(i);
+        const eski = yeni.closest('.sg-kart');
+        eski.outerHTML = kart(matSorular[i], eski.querySelector('.sg-no').textContent.slice(1));
+        return;
+      }
+      // kendini dene
+      const li = e.target.closest('.sg-siklar li');
+      const k = li && li.closest('.sg-kart');
+      if (!li || k.classList.contains('cevapli')) return;
+      if (!li.classList.contains('dogru')) li.classList.add('yanlis');
+      k.classList.add('cevapli');
+    });
+
+    konulariDoldur();
+    goster();
+  })();
+  </script>
+</body>
+</html>

@@ -19,7 +19,7 @@
     giris: (m) => m.giris,
     kur(api) {
       const AY = api.ayar, MT = api.metin;
-      const sorular = O.Sorular.sec(AY.soruSayisi);
+      const sorular = O.Sorular.sec(AY.soruSayisi, { bolum: (O.Kaos && O.Kaos.bolum) || 1 });
       let no = 0, dogruSay = 0, yanlisSay = 0, seri = 0;
       let durum = 'bekle';   // bekle → soru → cevaplandi → aciklama → bitti
       let aciklamaT = 0, gecT = 0;
@@ -29,7 +29,7 @@
       kap.className = 'odev-kap';
       kap.innerHTML =
         '<div class="odev-ust">' +
-          '<span class="odev-no"></span><span class="odev-ders"></span>' +
+          '<span class="odev-no"></span><span class="odev-ders"></span><span class="odev-konu"></span>' +
           '<span class="odev-puanlar">' + sorular.map(() => '<i></i>').join('') + '</span>' +
         '</div>' +
         '<div class="odev-kagit">' +
@@ -57,6 +57,7 @@
         const d = $('.odev-ders');
         d.textContent = ders.ad;
         d.style.setProperty('--r', ders.renk);
+        $('.odev-konu').textContent = q.konu || '';
         $('.odev-soru').textContent = q.soru;
         siklar.forEach((b, i) => {
           b.className = 'odev-sik';

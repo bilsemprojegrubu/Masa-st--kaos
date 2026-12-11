@@ -38,6 +38,14 @@
     setTimeout(dene, 450);
   }
   function miniDemo(id, f) { miniBaslamis(id, f); }
+  /* Ödevi belli bir bölümün zorluğuyla aç */
+  function odevZorluk(bolum) {
+    const eski = O.Kaos.bolum;
+    O.Kaos.bolum = bolum;
+    if (MO.aktif) MO.kapat(true);
+    miniAc('odev');
+    O.Kaos.bolum = eski;
+  }
   const odevNo = () => Math.min(2, document.querySelectorAll('.odev-puanlar i.d, .odev-puanlar i.y').length);
   function miniSonuc(id, basarili) { miniBaslamis(id, () => setTimeout(() => MO.bitir(basarili), 300)); }
   KS.galeri = true;
@@ -309,8 +317,8 @@
       ses: ['firca', 'ayakSesi', 'bagir'],
     },
     {
-      ad: 'Ödevi Yeniden Yap', aciklama: 'ödev.docx: 3 soru (8. sınıf, 5 ders karışık), en az 2 doğru. Yanlışta öğretici açıklama çıkar, okunurken süre durur.',
-      tuslar: [['▶ Aç', () => miniAc('odev')], ['Doğru cevapla', () => miniDemo('odev', (o) => { const no = odevNo(); o.cevapla(o.sorular()[no].dogru); })],
+      ad: 'Ödevi Yeniden Yap', aciklama: 'ödev.docx: 3 soru (8. sınıf, 5 ders karışık), en az 2 doğru. Yanlışta öğretici açıklama çıkar, okunurken süre durur. Sorular bölüm ilerledikçe zorlaşır: “Kolay sorular” 1. bölüm, “Zor sorular” 16. bölüm gibi açar.',
+      tuslar: [['▶ Aç', () => miniAc('odev')], ['Kolay sorular', () => odevZorluk(1)], ['Zor sorular', () => odevZorluk(16)], ['📚 Bütün sorular', () => window.open('soru-gozatici.html', '_blank')], ['Doğru cevapla', () => miniDemo('odev', (o) => { const no = odevNo(); o.cevapla(o.sorular()[no].dogru); })],
         ['Yanlış cevapla', () => miniDemo('odev', (o) => { const no = odevNo(); o.cevapla((o.sorular()[no].dogru + 1) % 4); })],
         ['Doğru sesi', () => S().dogru(1 + Math.floor(Math.random() * 4))], ['Yanlış sesi', () => S().yanlis()]],
       kay: [['Açıklama süresi', 'mini.odev.aciklamaSure', 1, 6, 0.1], ['Süre (sn)', 'mini.sureler.odev', 20, 90, 1]],

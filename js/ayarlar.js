@@ -240,6 +240,15 @@ Oyun.AYARLAR = {
   },
 
   /* ---------------- MİNİ OYUNLAR (önemli dosya çöpe gidince) ---------------- */
+  sorular: {
+    // Ödev sorularının zorluğu bölümle artar. [bu bölümden itibaren, [kolay, orta, zor] ağırlıkları]
+    zorluk: [
+      [1, [0.85, 0.15, 0]],
+      [4, [0.5, 0.42, 0.08]],
+      [8, [0.25, 0.5, 0.25]],
+      [13, [0.12, 0.43, 0.45]],
+    ],
+  },
   mini: {
     acilisGecikme: 0.9,        // önemli dosya çöpe girdikten kaç saniye sonra pencere açılsın
     dolulukHizi: 0.5,          // mini oyun sırasında masaüstü bu oranda (yarı hızda) dolar
