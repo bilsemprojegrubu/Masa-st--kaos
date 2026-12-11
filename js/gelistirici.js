@@ -188,7 +188,7 @@
     satir(kap, tusEkle(kap, MT.sinavGec, () => { const k = KAOS(); k.yukseltmeler.kutu = O.Gelisim.enYuksek('kutu'); k.sinavGecildi = true; bildir(); yenile(); }));
     satir(kap, tusEkle(kap, MT.sinirsizGit, () => { const k = KAOS(); k.yukseltmeler.kutu = O.Gelisim.enYuksek('kutu'); k.sinavGecildi = true; k.sinirsiz = true; bildir(); yenile(); }));
     // sonraki aşamalar
-    satir(kap, tusEkle(kap, MT.dogusGit, () => bildir(MT.dogusYok)));
+    satir(kap, tusEkle(kap, MT.dogusGit, () => { const k = O.Kayit.veri.kaos; k.sinirsiz = true; k.sinavGecildi = true; O.Cekirdek.menuYaz(); O.Arayuz.ekranGizle('gelpanel', { sessiz: true }); O.Magaza.ac('menu'); }));
     satir(kap, tusEkle(kap, MT.basarimTetikle, () => bildir(MT.basarimYok)));
     // mini oyun
     const sec = document.createElement('select');

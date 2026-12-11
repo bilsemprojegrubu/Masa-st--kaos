@@ -759,6 +759,58 @@
     nota(91, { gecikme: 0.3, ses: 0.07, sure: 0.4, oncelik: true });
   };
 
+  /* ================= YENİDEN DOĞUŞ SESLERİ ================= */
+
+  /* Onay zinciri tıkı: adım ilerledikçe gerilim artar (yükselen ton + alçak vuruş). adim 0..1 arası oran */
+  S.dogusTik = function (oran) {
+    const o = Y.sinirla(oran || 0, 0, 1);
+    ton({ frek: 330 + o * 420 + sapma(15), frek2: 260 + o * 300, kayma: 0.07, sure: 0.1, atak: 0.003, ses: 0.09, tip: 'triangle', oncelik: true });
+    if (o > 0.4) ton({ frek: 70 + o * 30, sure: 0.16, atak: 0.003, ses: 0.1 * o, oncelik: true });
+    if (o > 0.7) nota(60 + Math.round(o * 12), { gecikme: 0.06, ses: 0.05, sure: 0.3, oncelik: true, yanki: 0.4 });
+  };
+  /* "Evet" tuşu kaçarken: komik "vip!" */
+  S.dogusKac = function () {
+    if (!kisitla('dogusKac', 90)) return;
+    ton({ frek: 500, frek2: 1300, kayma: 0.08, sure: 0.1, atak: 0.003, ses: 0.07, tip: 'square', filtre: { tip: 'lowpass', frek: 2200 }, oncelik: true });
+  };
+  /* "Hayır" ya da iptal: ferah, sevimli iki nota */
+  S.dogusIptal = function () {
+    nota(72, { ses: 0.1, sure: 0.35, oncelik: true, yanki: 0.4 });
+    nota(79, { gecikme: 0.12, ses: 0.1, sure: 0.6, oncelik: true, yanki: 0.5 });
+  };
+  /* Doğuş: yükselen gerilim, çekim, sessizlik */
+  S.dogusCekim = function (sure) {
+    sure = sure || 1.4;
+    S.muzikKis(sure + 3, 0.0);
+    ton({ frek: 60, frek2: 220, kayma: sure, sure, atak: 0.2, ses: 0.18, tip: 'sawtooth', filtre: { tip: 'lowpass', frek: 500, frek2: 2400 }, oncelik: true });
+    gurultu({ sure, atak: sure * 0.8, ses: 0.1, filtre: { tip: 'bandpass', frek: 400, frek2: 3000, Q: 1.2 }, oncelik: true });
+    for (let i = 0; i < 12; i++) ton({ frek: 400 + i * 80, frek2: 120, kayma: 0.25, sure: 0.2, atak: 0.003, ses: 0.03, gecikme: i * sure / 12, pan: Y.rast(-0.8, 0.8), oncelik: true });
+  };
+  /* Açılış: parlak "ding" ve yükselen akor */
+  S.dogusAcilis = function () {
+    [60, 67, 72, 76, 79, 84].forEach((m, i) => nota(m, { gecikme: i * 0.11, ses: 0.1, sure: 0.9, oncelik: true, yanki: 0.6 }));
+    dolgu([48, 55, 60, 64, 67], { sure: 2.4, ses: 0.1, parlaklik: 3000 });
+    gurultu({ sure: 0.5, atak: 0.02, ses: 0.05, filtre: { tip: 'highpass', frek: 5000 }, oncelik: true });
+  };
+  /* Yıldız toplama: kısa "çın" (sırayla yükselir) */
+  S.dogusYildiz = function (i) {
+    nota(88 + Math.min(8, i || 0), { ses: 0.1, sure: 0.5, pan: Y.rast(-0.5, 0.5), oncelik: true, yanki: 0.5 });
+  };
+  /* Süpürge yardımcısı: hışırtı + minik "tıp tıp" */
+  S.supurge = function (pan) {
+    if (!kisitla('supurge', 120)) return;
+    gurultu({ sure: 0.14, atak: 0.02, ses: 0.05, pan, filtre: { tip: 'bandpass', frek: 1800, Q: 0.8 }, oncelik: true });
+    ton({ frek: 700, frek2: 900, kayma: 0.05, sure: 0.06, atak: 0.003, ses: 0.04, pan, tip: 'triangle', gecikme: 0.12, oncelik: true });
+  };
+  /* Bomba klasör: patlama; Mıknatıs: çekici "vıııp" */
+  S.bomba = function (pan) {
+    gurultu({ sure: 0.35, atak: 0.002, ses: 0.18, pan, filtre: { tip: 'lowpass', frek: 3000, frek2: 200, Q: 0.7 }, oncelik: true });
+    ton({ frek: 120, frek2: 40, kayma: 0.25, sure: 0.35, atak: 0.002, ses: 0.22, pan, oncelik: true });
+  };
+  S.miknatis = function (pan) {
+    ton({ frek: 200, frek2: 900, kayma: 0.35, sure: 0.4, atak: 0.01, ses: 0.09, pan, tip: 'sine', yanki: 0.3, oncelik: true });
+  };
+
   /* ================= GELİŞİM MAĞAZASI SESLERİ ================= */
 
   /* Satın alma: "kasa" sesi. Mekanik tık, sonra iki parlak zil ("ka-çing!"). basamak yükseldikçe zil de tizleşir. */

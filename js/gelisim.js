@@ -37,7 +37,9 @@
 
   /* ---------- Oyuna etkisi ---------- */
   G.sinirsiz = () => !!veri().sinirsiz;
-  G.kutuCm = () => (G.sinirsiz() ? 0 : G.deger('kutu', G.seviye('kutu')));
+  /* Hızlı Başlangıç (kalıcı): kutu en az o boyutta başlar; Son Sınav gerçek seviyeyi kullanır */
+  const hizliCm = () => (O.Dogus && O.Kayit && O.Kayit.veri ? O.Dogus.hizliBaslaCm() : 0);
+  G.kutuCm = () => (G.sinirsiz() ? 0 : Math.max(G.deger('kutu', G.seviye('kutu')), hizliCm()));
   G.copSayisi = () => G.deger('copSayisi', G.seviye('copSayisi'));
   G.kapasite = () => G.deger('kapasite', G.seviye('kapasite'));
   G.bosaltmaSuresi = () => G.deger('bosaltma', G.seviye('bosaltma'));
@@ -49,7 +51,10 @@
   /* Kutu kademesi (kutuKademeleriCm listesindeki sıra). Büyük Kutu gücü +1 verir ama Sınırsız'a geçirmez. */
   G.kutuKademe = (buyukKutu) => {
     if (G.sinirsiz()) return GA.sinirsizBasamak;
-    return Math.min(G.enYuksek('kutu'), G.seviye('kutu') + (buyukKutu ? KA.buyukKutuKademe : 0));
+    let taban = G.seviye('kutu');
+    const h = hizliCm();
+    if (h > 0) for (let i = 0; i < KA.kutuKademeleriCm.length; i++) if (KA.kutuKademeleriCm[i] >= h) { taban = Math.max(taban, i); break; }
+    return Math.min(G.enYuksek('kutu'), taban + (buyukKutu ? KA.buyukKutuKademe : 0));
   };
 
   /* ---------- Satın alma ---------- */

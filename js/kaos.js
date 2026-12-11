@@ -69,12 +69,18 @@
       virus: tur(KA.virusOran, KA.virusBaslar),
       onemli: Math.floor(egri(KA.onemliDalga, n)) + (O.Gelisim ? O.Gelisim.onemliEk() : 0),
       ogretici: n === 1,
+      bomba: O.Dogus && n >= 2 && O.Dogus.icerikAcik('bomba') ? A.dogus.bombaOran : 0,
+      miknatis: O.Dogus && n >= 2 && O.Dogus.icerikAcik('miknatis') ? A.dogus.miknatisOran : 0,
     };
   };
 
   /* Yeni simgenin türünü bölümün olasılıklarına göre seç */
   KS.turSec = function (p, r) {
     r = r === undefined ? Math.random() : r;
+    if (r < (p.bomba || 0)) return 'bomba';
+    r -= (p.bomba || 0);
+    if (r < (p.miknatis || 0)) return 'miknatis';
+    r -= (p.miknatis || 0);
     if (r < p.virus) return 'virus';
     r -= p.virus;
     if (r < p.kacan) return 'kacan';
@@ -85,7 +91,7 @@
 
   /* Tek kutudaki çöplerin puanı: taban × (1 + artış × (n − 1)) */
   KS.zincirPuani = function (taban, n) {
-    return Math.round(taban * (1 + KA.komboArtis * Math.max(0, n - 1)));
+    return Math.round(taban * (1 + (KA.komboArtis + (O.Dogus ? O.Dogus.komboEk() : 0)) * Math.max(0, n - 1)));
   };
 
   /* Bölüm sonu gelişim puanı kalemleri (Bölüm 5.1) */
@@ -99,7 +105,13 @@
     k.push({ id: 'temiz', etiket: Y.doldur(MT.bsKalemTemiz, { oran: Math.round(bos * 100) }), deger: Math.round(bos * KA.gpTemizMaks) });
     if (v.kurtarilan > 0) k.push({ id: 'kurtarilan', etiket: Y.doldur(MT.bsKalemKurtarilan, { sayi: v.kurtarilan }), deger: v.kurtarilan * O.AYARLAR.mini.gpBasari });
     if (v.kaybedilen > 0) k.push({ id: 'kaybedilen', etiket: Y.doldur(MT.bsKalemKaybedilen, { sayi: v.kaybedilen }), deger: -v.kaybedilen * KA.gpKaybedilen });
-    const toplam = Math.max(0, k.reduce((t, x) => t + x.deger, 0));
+    let toplam = Math.max(0, k.reduce((t, x) => t + x.deger, 0));
+    // Doğuş bonusu: Altın Puan + tırmanış çarpanı (kısa tırmanış)
+    const D = O.Dogus;
+    if (D && D.sayi() > 0 && toplam > 0) {
+      const c = D.gpCarpan(), ek = Math.round(toplam * c) - toplam;
+      if (ek !== 0) { k.push({ id: 'dogus', etiket: Y.doldur(MT.bsKalemDogus, { carpan: String(Math.round(c * 100) / 100).replace('.', ',') }), deger: ek }); toplam += ek; }
+    }
     return { kalemler: k, toplam };
   };
   KS.teselliHesapla = function (v) {
@@ -126,6 +138,7 @@
     O.Cop.kur(liste);
     O.Masaustu.ucusCarpani = G.ucusCarpani();
     O.Masaustu.secimYavas = G.secimYavas();
+    O.Masaustu.uyariIsigi = !!(O.Dogus && !KS.sinavmi && O.Dogus.uyariIsigi());
   };
 
   /* ---------- Başlat ---------- */
@@ -136,12 +149,16 @@
     const sinav = !!(secenek && secenek.sinav);
     KS.sinavmi = sinav;
     // Son Sınav: çok kalabalık, çok hızlı, çok sayıda önemli dosya; önemli dosya atılırsa sınav biter
-    const p = KS.p = sinav ? Object.assign(KS.parametre(20), A.gelisim.sinav.parametre, { ogretici: false, sinav: true }) : KS.parametre(bolum);
+    const p = KS.p = sinav ? Object.assign(KS.parametre(20), A.gelisim.sinav.parametre, { ogretici: false, sinav: true, bomba: 0, miknatis: 0 }) : KS.parametre(bolum);
+    if (!sinav && O.Dogus && O.Dogus.kaosPlusAktif()) {
+      const kp = A.dogus.kaosPlus;
+      p.baslangic = Math.round(p.baslangic * kp.baslangic); p.gelisHizi *= kp.gelisHizi; p.hiz *= kp.hiz; p.onemli += kp.onemliEk;
+    }
     Object.assign(KS, {
       aktif: true, bitti: false, bolum, durum: 'giris', dalga: 0, dalgaT: 0, molaT: 0, girisT: 0,
       gelisBirikim: 0, sonrakiGrup: 1, onemliZamanlari: [],
       puan: 0, atilan: 0, enBuyukKombo: 0, kaybedilen: 0, patlatilan: 0, kurtarilan: 0, miniKuyruk: [],
-      guclar: [], yavasT: 0, buyukT: 0, nabiz: 0, kalpT: 0, zamanlayicilar: [],
+      guclar: [], geriYuklenen: 0, supurge: null, supurgeT: 0, yavasT: 0, buyukT: 0, nabiz: 0, kalpT: 0, zamanlayicilar: [],
       ipucuAktif: null, ipucuKuyruk: [], ipucuGorulen: {}, tanitim: null, sonUyari: {}, gp: null,
       ogretici: !sinav && p.ogretici && !kayit.ogreticiBitti,
     });
@@ -149,7 +166,7 @@
     O.Cekirdek.yavasT = 0;
     ipucuGizle(true);
     U.afislerTemizle();
-    document.querySelectorAll('.guc-ucan').forEach((el) => el.remove());
+    document.querySelectorAll('.guc-ucan, .geri-soru').forEach((el) => el.remove());
     U.ekranGizle('bolumsonu', { sessiz: true });
     U.ekranGizle('bolumkaybi', { sessiz: true });
 
@@ -173,6 +190,10 @@
     M.doldur(p.baslangic, { giris: true, turSec: () => KS.turSec(p), hazirla: hazirla });
 
     gorevCubuguKur();
+    // Kalıcı avantaj: Güçle Başla (Son Sınav'da yok)
+    if (!sinav && O.Dogus && O.Dogus.gucleBasla() > 0) {
+      for (let i = 0; i < O.Dogus.gucleBasla(); i++) zamanla(0.8 + i * 0.5, () => KS.gucVer(gucSec(), { x: M.W * 0.5, y: M.H * 0.5 }));
+    }
     // bölüm adı afişi
     U.afis(Y.doldur(MT.bolumBaslik, { bolum }), Y.doldur(MT.bolumAlt, { dalga: p.dalgaSayisi }), { sinif: 'afis-bolum', sure: 2200 });
     if (sinav) {
@@ -194,6 +215,8 @@
     const M = O.Masaustu;
     if (O.MiniOyun) O.MiniOyun.kapat(true);
     KS.miniKuyruk = [];
+    document.querySelectorAll('.geri-soru').forEach((e) => e.remove());
+    O.Masaustu.uyariIsigi = false;
     KS.aktif = false; KS.bitti = false; KS.sinavmi = false;
     M.kutuSinir = 0; M.kacisAcik = false; M.komboKademeleri = null; M.zamanOlcek = 1; M.kutuSinirRenk = null;
     KS.simgeCarpani = 1;
@@ -255,6 +278,58 @@
   }
 
   /* ---------- Güncelleme ---------- */
+  /* Kalıcı avantajlar: Otomatik Boşaltma ve Süpürge Yardımcısı */
+  function kaliciGuncelle(dt) {
+    const D = O.Dogus; if (!D || KS.sinavmi) return;
+    const oto = D.otoBosalt();
+    if (oto > 0) {
+      for (const b of O.Cop.kutular) {
+        if (b.sayi >= b.kapasite && !b.bosaltiliyor) { b._otoT = (b._otoT || 0) + dt; if (b._otoT >= oto) { b._otoT = 0; O.Cop.bosalt(b); } }
+        else b._otoT = 0;
+      }
+    }
+    const sup = D.supurge();
+    if (sup && (KS.durum === 'dalga' || KS.durum === 'mola') && !(O.MiniOyun && O.MiniOyun.aktif)) supurgeGuncelle(dt, sup);
+  }
+  function supurgeGuncelle(dt, sup) {
+    const M = O.Masaustu, E = O.Efekt, S = KS.supurge;
+    if (!S) {
+      KS.supurgeT += dt;
+      if (KS.supurgeT < sup.aralik) return;
+      const aday = M.simgeler.filter((x) => (x.tur === 'cop' || x.tur === 'bolunen') && !x.secili && !x.yol && x.gelisGecikme <= 0 && x.gelis >= 1);
+      if (!aday.length) return;
+      KS.supurgeT = 0;
+      const hedef = Y.sec(aday);
+      KS.supurge = { x: hedef.x < M.W / 2 ? -60 : M.W + 60, y: hedef.y, hedef, durum: 'gel', t: 0, yon: hedef.x < M.W / 2 ? 1 : -1 };
+      return;
+    }
+    S.t += dt;
+    const h = S.hedef;
+    if (M.simgeler.indexOf(h) < 0 || h.secili || h.yol) { S.durum = 'git'; S.t = 0; }
+    if (S.durum === 'gel') {
+      const dx = h.x - S.x, dy = h.y + 26 * M.olcek - S.y, d = Math.hypot(dx, dy), v = A.dogus.supurgeHiz * M.olcek;
+      S.x += dx / (d || 1) * Math.min(d, v * dt); S.y += dy / (d || 1) * Math.min(d, v * dt);
+      S.yon = dx >= 0 ? 1 : -1;
+      if (d < 8) { S.durum = 'sup'; S.t = 0; if (O.Ses) O.Ses.supurge(E.pan(S.x)); }
+    } else if (S.durum === 'sup') {
+      if (S.t >= A.dogus.supurgeBeklemeSure) {
+        const i = M.simgeler.indexOf(h);
+        if (i >= 0) {
+          M.simgeler.splice(i, 1); KS.atilan++; O.Kayit.veri.kaos.tirmanisAtilan++;
+          O.Kayit.veri.kaos.istatistik.atilanCop++;
+          E.patlat(h.x, h.y, 16, { tip: E.TIP.YILDIZ, hizMin: 60, hizMax: 220, omurMin: 0.3, omurMax: 0.7, boyutMin: 3, boyutMax: 6, renkler: ['#ffffff', '#9be7ff', '#ffe08a'] });
+          puanEkle(KA.puanCop);
+          E.yazi('+' + KA.puanCop, h.x, h.y - 30 * M.olcek, { boyut: 20, renk: '#9be7ff', sure: 0.9, vy: -50 });
+        }
+        S.durum = 'git'; S.t = 0;
+        S.yon = S.x < M.W / 2 ? -1 : 1;
+      }
+    } else {
+      S.x += S.yon * A.dogus.supurgeHiz * 1.3 * M.olcek * dt;
+      if (S.t > 3 || S.x < -90 || S.x > M.W + 90) KS.supurge = null;
+    }
+  }
+
   KS.guncelle = function (dt) {
     if (!KS.aktif) return;
     const M = O.Masaustu, p = KS.p;
@@ -266,6 +341,8 @@
     }
     gucZamanlari(dt);
     ozelSimgeler(dt);
+    kaliciGuncelle(dt);
+    if (!KS.galeri && !KS.sinavmi && (KS.durum === 'dalga' || KS.durum === 'mola')) O.Kayit.veri.kaos.oynananSure += dt;
     if (KS.tanitim) { KS.tanitim.t -= dt; if (KS.tanitim.t <= 0 || M.simgeler.indexOf(KS.tanitim.s) < 0) KS.tanitim = null; }
 
     // yavaşlatınca yeni simgeler de yavaş gelir; mini oyun açıkken masaüstü yarı hızda dolar
@@ -329,6 +406,17 @@
     const M = O.Masaustu, E = O.Efekt;
     const liste = M.simgeler;
     const az = E.azaltilmis();
+    // Mıknatıs Dosya: yakındaki simgeleri (önemli dosyalar hariç) kendine çeker
+    for (const m of liste) {
+      if (m.tur !== 'miknatis' || m.yol || m.secili || m.gelisGecikme > 0) continue;
+      const R = A.dogus.miknatisYaricap * M.olcek;
+      for (const o of liste) {
+        if (o === m || o.tur === 'onemli' || o.yol || o.secili || o.gelisGecikme > 0) continue;
+        const dx = m.x - o.x, dy = m.y - o.y, d = Math.hypot(dx, dy);
+        if (d < R && d > 20 * M.olcek) { const k = A.dogus.miknatisKuvvet * dt * (1 - d / R); o.vx += dx / d * k; o.vy += dy / d * k; }
+      }
+      if (!az && Math.random() < dt * 4) E.halka(m.x, m.y, { r1: R * 0.5, sure: 0.7, renk: 'rgba(230,57,70,0.5)', kalinlik: 2 });
+    }
     for (let i = liste.length - 1; i >= 0; i--) {
       const s = liste[i];
       if (s.tur === 'bolunen' && !s.secili && !s.yol && s.gelisGecikme <= 0 && KS.durum !== 'bitti') {
@@ -390,7 +478,10 @@
         const ag = O.Cop.agiz(cop);
         E.yazi(MT.virusCopte, ag.x - 40 * M.olcek, ag.y - cop.h * 0.9, { boyut: 22, renk: A.tema.virus, sure: 1.6, vy: -30 });
       } else {
-        KS.atilan++;
+        if (O.Dogus) O.Dogus.atilmaEfekti(O.Cop.agiz(cop).x, O.Cop.agiz(cop).y);
+        if (s.tur === 'bomba') { E.halka(s.x, s.y, { r1: 90 * M.olcek, sure: 0.4, renk: '#ff9f1c', kalinlik: 4 }); if (O.Ses) O.Ses.bomba(E.pan(s.x)); }
+        else if (s.tur === 'miknatis' && O.Ses) O.Ses.miknatis(E.pan(s.x));
+        KS.atilan++; O.Kayit.veri.kaos.tirmanisAtilan++;
         z.puanTaban = (z.puanTaban || 0) + (s.tur === 'kacan' ? KA.puanKacan : s.tur === 'bolunen' ? KA.puanBolunen : KA.puanCop);
         O.Kayit.veri.kaos.istatistik.atilanCop++;
       }
@@ -455,12 +546,44 @@
     if (O.Ses) O.Ses.onemliAtildi(E.pan(ag.x));
     if (miniYok) return;
     if (KS.sinavmi) { zamanla(0.5, kaybet); return; } // Son Sınav: geri yükleme yok, sınav biter
+    const D = O.Dogus;
+    if (D && D.geriYukleHak() > KS.geriYuklenen && !KS.galeri) { geriSor(s.ad); return; }
     if (O.MiniOyun && O.MiniOyun.dosyadan(s.ad)) {
       KS.miniKuyruk.push(s.ad);
       zamanla(O.AYARLAR.mini.acilisGecikme, miniSiradaki);
     } else miniBitti(false, s.ad); // mini oyunu olmayan bir dosya: doğrudan ceza
   }
   KS.onemliGitti = onemliGitti;
+
+  /* Kalıcı avantaj: Geri Yükle. Birkaç saniye içinde karar verilir; yoksa her zamanki mini oyun açılır. */
+  function normalAkis(ad) {
+    if (O.MiniOyun && O.MiniOyun.dosyadan(ad)) { KS.miniKuyruk.push(ad); zamanla(O.AYARLAR.mini.acilisGecikme, miniSiradaki); }
+    else miniBitti(false, ad);
+  }
+  function geriSor(ad) {
+    const T = MT.dogusUI, sure = A.dogus.geriYukleSoruSure;
+    const kap = document.createElement('div');
+    kap.className = 'geri-soru';
+    const kalan = O.Dogus.geriYukleHak() - KS.geriYuklenen;
+    kap.innerHTML = '<b></b><p></p><div class="geri-tuslar"><button class="tus tus-birincil" data-odak></button><button class="tus tus-kucuk"></button></div><i class="geri-bar"></i>';
+    kap.querySelector('b').textContent = T.geriYukleBaslik;
+    kap.querySelector('p').textContent = Y.doldur(T.geriYukleSoru, { hak: kalan });
+    const [evet, hayir] = kap.querySelectorAll('button');
+    evet.textContent = T.geriYukleEvet; hayir.textContent = T.geriYukleHayir;
+    kap.querySelector('.geri-bar').style.animationDuration = sure + 's';
+    document.body.appendChild(kap);
+    let bitti = false;
+    const karar = (geri) => {
+      if (bitti) return; bitti = true; kap.remove();
+      if (!KS.aktif) return;
+      if (geri) { KS.geriYuklenen++; if (O.Ses) O.Ses.dogusIptal(); miniBitti(true, ad, true); }
+      else normalAkis(ad);
+    };
+    evet.addEventListener('click', () => karar(true));
+    hayir.addEventListener('click', () => karar(false));
+    zamanla(sure, () => karar(false));
+  }
+  KS.geriSor = geriSor;
 
   /* Sıradaki mini oyunu aç */
   function miniSiradaki() {
@@ -478,14 +601,13 @@
   }
 
   /* Mini oyun bitti: kurtarıldıysa dosya çöpten masaüstüne geri uçar */
-  function miniBitti(basarili, ad) {
+  function miniBitti(basarili, ad, puansiz) {
     const M = O.Masaustu, E = O.Efekt, AM = O.AYARLAR.mini;
     if (KS.durum === 'dalga' || KS.durum === 'mola' || KS.galeri) M.girisKilit = false;
     const cop = O.Cop.hedefSec(M.W, M.H);
     const ag = cop ? O.Cop.agiz(cop) : { x: M.W / 2, y: M.H / 2 };
     if (basarili) {
-      KS.kurtarilan++;
-      puanEkle(AM.puanBasari);
+      if (!puansiz) { KS.kurtarilan++; puanEkle(AM.puanBasari); }
       // dosya çöpten fırlayıp masaüstünde boş bir yere konar
       const sn = M.sinirlar();
       const s = M.kenardanEkle('kenar', { tur: 'onemli', hx: Y.rast(sn.minX + 80, sn.maxX - 200), hy: Y.rast(sn.minY + 40, sn.maxY - 80), sure: 0.9 });
@@ -495,7 +617,7 @@
       s.yeniOnemli = 3;
       E.konfeti(M.W / 2, M.H * 0.8, 70);
       E.halka(ag.x, ag.y, { r1: 120 * M.olcek, sure: 0.5, renk: '#06d6a0', kalinlik: 5 });
-      E.yazi('+' + AM.puanBasari, ag.x - 30 * M.olcek, ag.y - (cop ? cop.h : 60), { boyut: 30, renk: '#8ff0c9', sure: 1.2, vy: -60 });
+      if (!puansiz) E.yazi('+' + AM.puanBasari, ag.x - 30 * M.olcek, ag.y - (cop ? cop.h : 60), { boyut: 30, renk: '#8ff0c9', sure: 1.2, vy: -60 });
       if (O.Ses) O.Ses.dosyaDondu();
       if (cop) { cop.zipla.h -= 120 * M.olcek; cop.mutlu = 1; }
     } else {
@@ -733,6 +855,7 @@
     k.gelisimPuani += gp.toplam;
     k.toplamGelisim += gp.toplam;
     k.bolum = KS.bolum + 1;
+    if (O.Gelisim.sinirsiz() && !KS.galeri) k.sinirsizSonrasi++;
     k.enYuksekBolum = Math.max(k.enYuksekBolum, k.bolum);
     if (KS.bolum === 1) k.ogreticiBitti = true;
     k.istatistik.bitirilenBolum++;
@@ -967,9 +1090,37 @@
 
   /* ---------- Çizim ---------- */
   /* Simgelerin üstüne: kaçanın ter damlası, bölünenin geri sayım halkası, önemli dosya vurgusu */
+  /* Süpürge Yardımcısı: yuvarlak, sevimli, gözlü minik karakter */
+  function supurgeCiz(c) {
+    const S = KS.supurge; if (!S) return;
+    const M = O.Masaustu, z = M.zaman, o = M.olcek;
+    const sal = Math.sin(z * 14) * (S.durum === 'sup' ? 0.5 : 0.18);
+    c.save();
+    c.translate(S.x, S.y - 10 * o + Math.sin(z * 9) * 1.5 * o);
+    c.scale(o * S.yon, o);
+    // gölge
+    c.fillStyle = 'rgba(0,0,0,0.22)'; c.beginPath(); c.ellipse(0, 24, 15, 4, 0, 0, 6.3); c.fill();
+    // süpürge sapı + fırça
+    c.save(); c.rotate(sal); c.strokeStyle = '#b8864b'; c.lineWidth = 3; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(10, -6); c.lineTo(20, 22); c.stroke();
+    c.fillStyle = '#ffd166'; c.beginPath(); c.moveTo(14, 20); c.lineTo(30, 20); c.lineTo(32, 28); c.lineTo(12, 28); c.closePath(); c.fill();
+    c.restore();
+    // gövde
+    c.fillStyle = '#5fd0ff'; c.strokeStyle = '#2b8fc4'; c.lineWidth = 2;
+    c.beginPath(); c.ellipse(0, 6, 14, 17, 0, 0, 6.3); c.fill(); c.stroke();
+    // gözler
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(-4, 0, 4.2, 0, 6.3); c.arc(5, 0, 4.2, 0, 6.3); c.fill();
+    c.fillStyle = '#24214a'; c.beginPath(); c.arc(-3, 0.5, 2, 0, 6.3); c.arc(6, 0.5, 2, 0, 6.3); c.fill();
+    // gülümseme + yanak
+    c.strokeStyle = '#24214a'; c.lineWidth = 1.6; c.beginPath(); c.arc(1, 7, 4, 0.2, 2.9); c.stroke();
+    c.fillStyle = 'rgba(255,120,150,0.5)'; c.beginPath(); c.arc(-9, 6, 2.6, 0, 6.3); c.arc(11, 6, 2.6, 0, 6.3); c.fill();
+    c.restore();
+  }
+
   KS.cizSimgeUstu = function (c) {
     if (!KS.aktif && !KS.galeri) return;
     const M = O.Masaustu;
+    supurgeCiz(c);
     const { ik } = O.Simgeler.olculer();
     const z = M.zaman;
     for (const s of M.simgeler) {
@@ -1092,6 +1243,17 @@
   };
 
   KS.demo = {
+    supurge: () => {
+      KS.durum = 'dalga'; KS.supurge = null; KS.supurgeT = 999; let t = 0;
+      const id = setInterval(() => { t += 0.016; supurgeGuncelle(0.016, { aralik: 0, adet: 3 }); if (t > 9) { clearInterval(id); KS.supurge = null; } }, 16);
+    },
+    ekle: (tur) => {
+      const M = O.Masaustu, s = M.yeniSimge({ tur, x: M.W * Y.rast(0.35, 0.65), y: M.H * Y.rast(0.3, 0.6) });
+      s.gelis = 1; s.vx = s.vy = 0; M.simgeler.push(s);
+      if (tur === 'bomba' && O.Ses) O.Ses.bomba(0);
+      if (tur === 'miknatis' && O.Ses) O.Ses.miknatis(0);
+    },
+    geriSor: () => { KS.aktif = true; const g = KS.galeri; KS.galeri = true; geriSor('ödev.docx'); KS.aktif = false; KS.galeri = g; },
     bolumSonu: () => {
       KS.bolum = 4; KS.bitti = true;
       KS.gp = KS.gpHesapla({ bolum: 4, puan: 1830, enBuyukKombo: 14, korunan: 3, doluluk: 0.22, kaybedilen: 1 });

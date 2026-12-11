@@ -64,7 +64,7 @@
 
   /* Önemli dosya adı: masaüstünde zaten olmayan birini seç (aynı dosyadan iki tane görünmesin) */
   function onemliAdSec() {
-    const tum = O.METIN.onemliDosyalar;
+    const tum = O.METIN.onemliDosyalar.concat(O.Dogus && O.Kayit.veri && O.Dogus.icerikAcik('gunluk') ? ['günlük.txt'] : []); // 3. doğuştan sonra günlük.txt de gelir
     const mevcut = new Set(M.simgeler.filter((x) => x.tur === 'onemli').map((x) => x.ad));
     const bos = tum.filter((a) => !mevcut.has(a));
     return Y.sec(bos.length ? bos : tum);
@@ -72,11 +72,11 @@
   M.yeniSimge = function (o) {
     o = o || {};
     const tur = o.tur || 'cop';
-    const ad = o.ad || (tur === 'onemli' ? onemliAdSec() : tur === 'virus' ? Y.sec(O.METIN.virusAdlari) : adSec());
+    const ad = o.ad || (tur === 'onemli' ? onemliAdSec() : tur === 'virus' ? Y.sec(O.METIN.virusAdlari) : tur === 'bomba' ? 'bomba klasör' : tur === 'miknatis' ? 'mıknatıs' : adSec());
     const aci = Math.random() * Math.PI * 2;
     const hizCarpan = Y.rast(0.7, 1.3);
     const s = {
-      id: ++M.idSayac, ad, tip: o.tip || (tur === 'virus' ? 'virus' : SG.tipBul(ad)),
+      id: ++M.idSayac, ad, tip: o.tip || (tur === 'virus' ? 'virus' : tur === 'bomba' || tur === 'miknatis' ? 'klasor' : SG.tipBul(ad)),
       x: o.x || 0, y: o.y || 0,
       vx: Math.cos(aci) * M.hedefHiz * hizCarpan, vy: Math.sin(aci) * M.hedefHiz * hizCarpan,
       hizCarpan,
@@ -483,17 +483,38 @@
     const buyuk = (x1 - x0) >= A.secim.minKutu || (y1 - y0) >= A.secim.minKutu;
     const { ik } = SG.olculer();
     const yari = ik * 0.5;
-    let sayi = 0, yeniSecilen = 0;
-    for (const s of M.simgeler) {
+    let sayi = 0, yeniSecilen = 0, onemliVar = false;
+    const liste = M.simgeler;
+    const ic = M._icFlag || (M._icFlag = []);
+    ic.length = liste.length;
+    let bombaVar = false;
+    for (let i = 0; i < liste.length; i++) {
+      const s = liste[i];
+      ic[i] = s.gelisGecikme <= 0 && buyuk && s.x + yari >= x0 && s.x - yari <= x1 && s.y + yari >= y0 && s.y - yari <= y1;
+      if (ic[i] && s.tur === 'bomba') bombaVar = true;
+    }
+    // Bomba Klasör: seçilince çevresindekileri de toplar (yanındaki önemli dosyayı da sürükler)
+    if (bombaVar) {
+      const R = A.dogus.bombaYaricap * M.olcek;
+      for (let i = 0; i < liste.length; i++) {
+        if (!(ic[i] && liste[i].tur === 'bomba')) continue;
+        for (let j = 0; j < liste.length; j++) {
+          if (!ic[j] && liste[j].gelisGecikme <= 0 && !liste[j].yol && Math.hypot(liste[j].x - liste[i].x, liste[j].y - liste[i].y) <= R) ic[j] = true;
+        }
+      }
+    }
+    for (let i = 0; i < liste.length; i++) {
+      const s = liste[i];
       if (s.gelisGecikme > 0) continue;
-      const icinde = buyuk && s.x + yari >= x0 && s.x - yari <= x1 && s.y + yari >= y0 && s.y - yari <= y1;
+      const icinde = ic[i];
       if (icinde) {
         sayi++;
+        if (s.tur === 'onemli') onemliVar = true;
         if (!s.secili) {
           s.secili = true; s.ol.h += 4.5;
           yeniSecilen++;
           if (O.Ses) O.Ses.secim(sayi, O.Efekt.pan(s.x));
-          if (yeniSecilen <= 6 && !O.Efekt.azaltilmis()) O.Efekt.ekle(O.Efekt.TIP.YILDIZ, s.x + Y.rast(-ik * 0.4, ik * 0.4), s.y - ik * 0.4, 0, -30, 0.4, 4, '#ffffff', 0, 2);
+          if (yeniSecilen <= 6 && !O.Efekt.azaltilmis()) O.Efekt.ekle(O.Efekt.TIP.YILDIZ, s.x + Y.rast(-yari * 0.8, yari * 0.8), s.y - yari * 0.8, 0, -30, 0.4, 4, '#ffffff', 0, 2);
         }
       } else if (s.secili) {
         s.secili = false; s.ol.h -= 2;
@@ -502,6 +523,7 @@
     }
     if (sayi > k.sayi && k.sayi >= 0) k.sayiPop = 1;
     k.sayi = sayi;
+    k.onemliIcinde = onemliVar;
   };
 
   /* ---------- Çöpe uçuş ---------- */
@@ -855,9 +877,17 @@
       c.strokeRect(rx - 2, ry - 2, rw + 4, rh + 4);
       c.restore();
     }
-    c.strokeStyle = kk >= 1 ? A.tema.kombo[kk] : T.secimKenar;
+    const ozelRenk = O.Dogus && O.Kayit.veri ? O.Dogus.kutuRenk(M.zaman) : null;
+    c.strokeStyle = kk >= 1 ? A.tema.kombo[kk] : (ozelRenk || T.secimKenar);
     c.lineWidth = 1.5 + Math.max(0, kk) * 0.5;
     c.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
+    // Yıldız tozu / ateş izi (Doğuş ödülü): kutu köşelerinden minik parçacıklar
+    if (ozelRenk && k.aktif && !O.Efekt.azaltilmis() && Math.random() < 0.5) {
+      const kind = O.Dogus.secili('kutu');
+      const px = Math.random() < 0.5 ? rx + Math.random() * rw : (Math.random() < 0.5 ? rx : rx + rw), py = Math.random() < 0.5 ? ry + Math.random() * rh : (Math.random() < 0.5 ? ry : ry + rh);
+      if (kind === 'ates') O.Efekt.ekle(O.Efekt.TIP.KIVILCIM, px, py, Y.rast(-20, 20), Y.rast(-70, -20), 0.5, 3, Math.random() < 0.5 ? '#ff7a2f' : '#ffd166', -20, 2);
+      else if (kind === 'yildizToz') O.Efekt.ekle(O.Efekt.TIP.YILDIZ, px, py, Y.rast(-15, 15), Y.rast(-25, 10), 0.6, 4, '#fff3b0', 0, 2);
+    }
     // kenarda akan parıltı
     if (!O.Efekt.azaltilmis()) {
       c.setLineDash([10, 22]);
@@ -866,6 +896,13 @@
       c.lineWidth = 1.5;
       c.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
       c.setLineDash([]);
+    }
+    // Uyarı Işığı (kalıcı avantaj): kutu önemli bir dosyayı içine alınca kenar kırmızı yanar (engellemez)
+    if (M.uyariIsigi && k.aktif && k.onemliIcinde) {
+      const nb = O.Efekt.azaltilmis() ? 1 : 0.65 + 0.35 * Math.sin(M.zaman * 6);
+      c.save(); c.globalAlpha = alfa * nb; c.strokeStyle = '#ff2d55'; c.lineWidth = 5;
+      c.shadowColor = 'rgba(255, 45, 85, 0.9)'; c.shadowBlur = 14;
+      c.strokeRect(rx - 1, ry - 1, rw + 2, rh + 2); c.restore();
     }
     // sınıra dayanan kenar kısa bir an kırmızı yanar
     if (k.aktif && (k.sinirYanX > 0 || k.sinirYanY > 0)) {

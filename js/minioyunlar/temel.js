@@ -121,7 +121,7 @@
     const t = MO.oyunlar[id];
     if (!t) return false;
     const m = MT.oyunlar[id];
-    const sure = A.mini.sureler[id] || 35;
+    const sure = (A.mini.sureler[id] || 35) + (O.Dogus && O.Kayit.veri && !(O.Kaos && O.Kaos.galeri) ? O.Dogus.miniEk() : 0);
     const km = kayitMini();
     const ilk = !km.gorulen[id];
     const a = MO.aktif = {

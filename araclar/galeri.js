@@ -49,6 +49,11 @@
     for (const id of O.AYARLAR.gelisim.sira) k.yukseltmeler[id] = Math.min(seviye, O.Gelisim.enYuksek(id));
     O.Magaza.ac('menu');
   }
+  function dogusHazir(yildiz) {
+    if (!O.Kayit.veri) O.Kayit.veri = O.Kayit.varsayilan();
+    const k = O.Kayit.veri.kaos; k.sinirsiz = true; k.sinavGecildi = true; k.sinirsizSonrasi = 12; k.oynananSure = 7300; k.tirmanisAtilan = 4321; k.bolum = 14;
+    if (yildiz) k.dogus.yildiz = yildiz;
+  }
   /* Ödevi belli bir bölümün zorluğuyla aç */
   function odevZorluk(bolum) {
     const eski = O.Kaos.bolum;
@@ -314,6 +319,37 @@
       ses: ['tasma', 'bolumKaybi'],
     },
 
+    { bolum: 'Yeniden Doğuş' },
+    {
+      ad: 'Kalıcı Mağaza', aciklama: 'Doğuş Yıldızıyla alınan avantajlar ve görünüm ödülleri. Sekmelerle değiş, bir şey satın al.',
+      tuslar: [['▶ Aç (20 ★)', () => { dogusHazir(20); O.DogusEkrani.sekme = 'avantaj'; O.DogusEkrani.kaliciAc('menu'); }], ['Görünüm sekmesi', () => { dogusHazir(60); O.DogusEkrani.sekme = 'gorunum'; O.DogusEkrani.kaliciAc('menu'); }]],
+      ses: ['kasa', 'yetmez'],
+    },
+    {
+      ad: 'Onay zinciri', aciklama: 'Yeniden Başlat: ciddi ilk pencere, sonra giderek saçmalaşan 10–20 mesaj. "Evet" bazen kaçar ama birkaç saniyede yakalanır. "Hayır" büyür ve parlar.',
+      tuslar: [['▶ Başlat', () => { dogusHazir(0); O.DogusEkrani.zincirAc(); }]],
+      ses: ['dogusTik', 'dogusKac', 'dogusIptal'],
+    },
+    {
+      ad: 'Doğuş animasyonu', aciklama: 'Masaüstü titrer, simgeler ortaya çekilir, ekran kararır, "yeniden başlatılıyor", parlayarak açılış, yıldızlar uçar.',
+      tuslar: [['▶ Oynat (7 ★)', () => { dogusHazir(0); O.Kayit.veri.kaos.dogus.sayi = 1; O.Kayit.veri.kaos.dogus.yildiz = 7; O.DogusEkrani.animasyon({ ok: true, yildiz: 7, sayi: 1, yeni: ['geceTemasi'] }); }]],
+      ses: ['dogusCekim', 'dogusAcilis', 'dogusYildiz'],
+    },
+    {
+      ad: 'Süpürge Yardımcısı', aciklama: 'Minik, sevimli bir süpürge karakteri kenardan gelir, bir çöpü süpürüp çıkar. Önemli dosyalara dokunmaz.',
+      tuslar: [['▶ Oynat', () => KS.demo.supurge()]],
+      ses: ['supurge'],
+    },
+    {
+      ad: 'Bomba Klasör ve Mıknatıs', aciklama: 'Bomba Klasör seçilince çevresindekileri toplar; Mıknatıs yakındaki simgeleri çeker.',
+      tuslar: [['Bomba ekle', () => KS.demo.ekle('bomba')], ['Mıknatıs ekle', () => KS.demo.ekle('miknatis')]],
+      ses: ['bomba', 'miknatis'],
+    },
+    {
+      ad: 'Geri Yükle', aciklama: 'Önemli dosya çöpe gidince birkaç saniyelik "geri yükle?" sorusu çıkar.',
+      tuslar: [['▶ Sor', () => { dogusHazir(0); O.Kayit.veri.kaos.dogus.kalici.geriYukle = 2; KS.demo.geriSor(); }]],
+    },
+
     { bolum: 'Gelişim Mağazası' },
     {
       ad: 'Mağaza ekranı', aciklama: 'Gelişim Mağazası: yükseltme kartları, önizlemeler, Sınırsız Kutu ilerleme çizgisi ve kilitli "???" kartı.',
@@ -385,6 +421,11 @@
       tuslar: [['▶ Aç', () => miniAc('sistem')], ['Doğru tuş', () => miniDemo('sistem', (o) => o.bas(o.hedef()))], ['Hata bip', () => S().hataBip()], ['Onarıldı', () => S().onarildi()]],
       kay: [['Gereken basış', 'mini.sistem.gereken', 4, 30, 1], ['İlk tuş süresi', 'mini.sistem.tusSure.0', 0.6, 4, 0.1], ['Son tuş süresi', 'mini.sistem.tusSure.1', 0.4, 3, 0.1]],
       ses: ['hataBip', 'onarildi'],
+    },
+
+    {
+      ad: 'Günlüğü Sakla', aciklama: 'günlük.txt (3. doğuştan sonra): kardeş içeri girmeden günlüğü saklayacağın yere taşı. Kardeşin baktığı yer kırmızı çerçeveyle belli.',
+      tuslar: [['▶ Aç', () => miniAc('gunluk')]],
     },
 
     { bolum: 'Ekran efektleri' },

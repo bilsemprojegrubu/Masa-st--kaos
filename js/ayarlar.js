@@ -271,6 +271,63 @@ Oyun.AYARLAR = {
     satinAlmaGecikme: 0.12,    // satın alma animasyonunda sayaç sayma süresi (sn, sadece his için)
   },
 
+  /* ---------------- YENİDEN DOĞUŞ ("Yeniden Başlat", Aşama 7) ---------------- */
+  dogus: {
+    yildizTaban: 3,            // her doğuşta sabit Doğuş Yıldızı
+    yildizBolumBasi: 5,        // Sınırsız Kutu'dan sonra doğmadan önce oynanan her bu kadar bölüm için +1 yıldız
+    kaosPlusCarpan: 2,         // Kaos+ açıkken kazanılan yıldız çarpanı
+    kaosPlusBaslar: 5,         // Kaos+ zorluğu bu doğuştan sonra açılır
+    // Her tırmanışın (doğuşlar arası) puan kazanç çarpanı: 0. tırmanış 1×, 1. doğuştan sonra 1,5× ...
+    // En fazla son değer kullanılır. Kalıcı Mağaza'nın Altın Puan'ı (+%100) bunun üstüne biner,
+    // yani en iyi hâlinde tırmanış ilk tırmanışın yaklaşık dörtte biri sürer (uzman için yaklaşık 4 saat):
+    // "birkaç saatin altına asla inmez". Son Sınav her tırmanışta yeniden geçilmelidir.
+    tirmanisCarpani: [1, 1.5, 1.8, 2, 2],
+    // Onay zinciri
+    zincirMin: 10, zincirMax: 20,   // kaç kez onaylamak gerekir (rastgele)
+    evetKacma: 0.45,           // "Evet" tuşunun bir tıklamada kaçma/küçülme/ışınlanma olasılığı (zincirin ortasında en yüksek)
+    evetEnAzTikSure: 2.5,      // "Evet" kaçsa da en geç bu kadar saniye içinde tıklanabilir olur
+    // Unvanlar: doğuş sayısı bu eşiğe ulaşınca yeni unvan
+    unvanEsikleri: [0, 1, 3, 5, 8],
+    // Doğuş animasyonu süreleri (sn)
+    anim: { titre: 1.1, cekim: 1.4, karar: 0.6, yeniden: 2.8, acilis: 1.2, yildiz: 2.0 },
+    // Kalıcı Mağaza (Doğuş Yıldızı ile). fiyat[i] = (i+1). kademenin yıldız bedeli. Tavanlar bilerek düşüktür:
+    // avantajlar oyuncuya yardım eder ama oyunu onun yerine oynamaz; önemli dosya gerilimi hep kalır.
+    kalici: {
+      altinPuan:   { fiyat: [2, 3, 5, 8], artis: 0.25 },                 // bölüm sonu puanı her kademede +%25 (en çok +%100)
+      hizliBasla:  { fiyat: [2, 4, 6, 10], cm: [3, 4, 6, 8] },           // yeni turda kutu bu boyutta başlar (en çok 8×8 cm)
+      geriYukle:   { fiyat: [3, 6], hak: [1, 2] },                       // bölüm başına geri yükleme hakkı (en çok 2)
+      uyariIsigi:  { fiyat: [3] },                                       // kutu önemli dosyayı içine alınca kenar kırmızı yanar
+      otoBosalt:   { fiyat: [4, 8], sure: [1, 0.5] },                    // 1: kendiliğinden boşalır; 2: iki kat hızlı
+      supurge:     { fiyat: [4, 8, 14], aralik: [26, 19, 13], adet: [3, 5, 8] }, // ara sıra gelen süpürge: aralık (sn), topladığı çöp
+      miniSure:    { fiyat: [2, 4, 7], ek: [5, 10, 15] },                // mini oyunlarda ek süre (sn)
+      gucleBasla:  { fiyat: [3, 8], adet: [1, 2] },                      // her bölüme bu kadar rastgele güçle başla
+      komboUstali: { fiyat: [3, 5, 9], artis: [0.03, 0.06, 0.1] },       // kombo çarpanı artışına eklenen
+    },
+    kaliciSira: ['altinPuan', 'hizliBasla', 'geriYukle', 'uyariIsigi', 'otoBosalt', 'supurge', 'miniSure', 'gucleBasla', 'komboUstali'],
+    // Yeni içerikler doğuş sayısına bağlıdır
+    icerik: { geceTemasi: 1, bomba: 1, miknatis: 2, gunluk: 3, kaosPlus: 5 },
+    bombaYaricap: 95,          // Bomba Klasör: seçilince çevresindeki simgeleri de toplar (piksel, ekran ölçeğiyle)
+    bombaOran: 0.05,           // yeni çöpün Bomba Klasör olma olasılığı
+    miknatisYaricap: 190,      // Mıknatıs Dosya: yakındaki simgeleri çeker
+    miknatisKuvvet: 120,       // çekim ivmesi
+    miknatisOran: 0.04,
+    // Kaos+ zorluğu: daha zor (simge sayısı, hız, önemli dosya)
+    kaosPlus: { baslangic: 1.25, gelisHizi: 1.3, hiz: 1.2, onemliEk: 1 },
+    // Süpürge Yardımcısı
+    supurgeHiz: 330,           // süpürge hızı (piksel/sn)
+    supurgeBeklemeSure: 0.5,   // bir çöpü süpürürken bekleme (sn)
+    // Geri Yükle: kutu hakkı olan oyuncuya sorulur
+    geriYukleSoruSure: 6,      // seçim penceresi kendiliğinden "mini oyun"a döner (sn)
+    // Görünüş ödülleri: yıldız bedelleri (tavan yok, sadece güzellik). Yeni görünüşler eklemek için bu listeye ekle.
+    gorunum: {
+      cop:   { altin: 3, roket: 5, karadelik: 8, canavar: 8 },
+      tema:  { gece: 0, okyanus: 4, orman: 4 },          // gece: 1. doğuşta ücretsiz
+      kutu:  { gokkusagi: 3, ates: 4, yildizToz: 4 },
+      simge: { neon: 4, pastel: 3, retro: 4 },
+      efekt: { kalp: 3, yildiz: 3, konfeti: 3 },
+    },
+  },
+
   /* ---------------- GELİŞTİRİCİ MODU (Aşama 6) ---------------- */
   gelistirici: {
     // Şifrenin KENDİSİ hiçbir yere yazılmaz; sadece "onek + şifre" metninin SHA-256 özeti burada durur.

@@ -27,6 +27,8 @@
   <script src="../js/yardimci.js"></script>
   <script src="../js/kayit.js"></script>
   <script src="../js/simgeler.js"></script>
+  <script src="../js/dogusmesajlari.js"></script>
+  <script src="../js/dogus.js"></script>
   <script src="../js/gelisim.js"></script>
   <script src="../js/kaos.js"></script>
   <script src="../js/gelistirici.js"></script>
@@ -467,7 +469,7 @@
     test('Eski sürüm (1) kayıt yeni sürüme çevrilir', () => {
       const eski = { kayitSurumu: 1, kaos: { bolum: 5, gelisimPuani: 70 } };
       const v = KK.coz(JSON.stringify(eski));
-      esit(v.kayitSurumu, 2); esit(v.kaos.bolum, 5); esit(v.kaos.sinirsiz, false); esit(v.kaos.sinavDeneme, 0);
+      esit(v.kayitSurumu, 3); esit(v.kaos.dogus.sayi, 0); esit(v.kaos.bolum, 5); esit(v.kaos.sinirsiz, false); esit(v.kaos.sinavDeneme, 0);
     });
     test('Bozuk kayıt metni null döner, çökmez', () => {
       esit(KK.coz('{bozuk json'), null); esit(KK.coz('[]'), null); esit(KK.coz('{"x":1}'), null);
@@ -490,6 +492,86 @@
     });
     test('Geliştirici kaydı normal kayıttan ayrı bir anahtarda', () => {
       if (O.AYARLAR.gelistirici.kayitAnahtari === KK.ANAHTAR) return 'aynı anahtar';
+    });
+
+    grup('Yeniden Doğuş');
+    const D = O.Dogus, DA = O.AYARLAR.dogus;
+    test('Doğuş: Sınırsız Kutu yokken kapalı, varken açık', () => {
+      const k = temizKayit(); esit(D.acik(), false); k.sinirsiz = true; esit(D.acik(), true);
+    });
+    test('Doğuş: yıldız = 3 + Sınırsız sonrası her 5 bölüm için 1', () => {
+      const k = temizKayit(); k.sinirsiz = true;
+      esit(D.kazanilacakYildiz(), 3); k.sinirsizSonrasi = 4; esit(D.kazanilacakYildiz(), 3);
+      k.sinirsizSonrasi = 5; esit(D.kazanilacakYildiz(), 4); k.sinirsizSonrasi = 23; esit(D.kazanilacakYildiz(), 7);
+    });
+    test('Doğuş: yükseltmeler, puan ve bölüm sıfırlanır, yıldız ve kalıcılar kalır', () => {
+      const k = temizKayit(); k.sinirsiz = true; k.sinavGecildi = true; k.gelisimPuani = 999; k.bolum = 30; k.yukseltmeler.kutu = 5; k.sinirsizSonrasi = 10;
+      k.dogus.kalici.altinPuan = 2; k.dogus.yildiz = 4;
+      const r = D.dogus();
+      esit(r.ok, true); esit(r.yildiz, 5);
+      esit(k.gelisimPuani, 0); esit(k.bolum, 1); esit(k.yukseltmeler.kutu, 0); esit(k.sinirsiz, false); esit(k.sinirsizSonrasi, 0);
+      esit(k.dogus.yildiz, 9); esit(k.dogus.kalici.altinPuan, 2); esit(k.dogus.sayi, 1);
+    });
+    test('Doğuş: Sınırsız Kutu yokken doğulamaz', () => { temizKayit(); esit(D.dogus().ok, false); });
+    test('Doğuş: ilk doğuşta gece teması ve Bomba Klasör açılır, 2. doğuşta Mıknatıs', () => {
+      const k = temizKayit(); k.sinirsiz = true;
+      const r1 = D.dogus(); if (r1.yeni.indexOf('geceTemasi') < 0 || r1.yeni.indexOf('bomba') < 0) return 'ilk doğuşta eksik';
+      esit(D.secili('tema'), 'gece'); esit(D.icerikAcik('miknatis'), false);
+      k.sinirsiz = true; const r2 = D.dogus(); if (r2.yeni.indexOf('miknatis') < 0) return 'miknatis gelmedi';
+    });
+    test('Doğuş: Kaos+ 5. doğuştan önce açık değil, açıkken yıldız iki kat', () => {
+      const k = temizKayit(); k.sinirsiz = true; esit(D.kaosPlusAcik(), false);
+      k.dogus.sayi = DA.icerik.kaosPlus; k.dogus.kaosPlus = true; esit(D.kaosPlusAktif(), true); esit(D.kazanilacakYildiz(), 3 * DA.kaosPlusCarpan);
+    });
+    test('Kalıcı Mağaza: yıldız yetmezse alınmaz, yetince alınır, tavanda durur', () => {
+      const k = temizKayit(); k.dogus.yildiz = 1;
+      esit(D.kaliciAl('altinPuan').ok, false); esit(k.dogus.kalici.altinPuan, undefined);
+      k.dogus.yildiz = 1000;
+      for (let i = 0; i < 9; i++) D.kaliciAl('altinPuan');
+      esit(D.kaliciSeviye('altinPuan'), DA.kalici.altinPuan.fiyat.length); esit(D.kaliciAl('altinPuan').neden, 'tamam');
+    });
+    test('Kalıcı Mağaza: bütün avantajların tavanı var', () => {
+      DA.kaliciSira.forEach((id) => { if (!(DA.kalici[id].fiyat.length >= 1 && DA.kalici[id].fiyat.length <= 4)) throw new Error(id + ' tavanı yok'); });
+      esit(D.altinPuanCarpani() <= 2, true);
+    });
+    test('Hızlı Başlangıç: kutu en az o boyutta başlar, Son Sınav gerçek seviyeyi kullanır', () => {
+      const k = temizKayit(); k.dogus.kalici.hizliBasla = 4;
+      esit(G.kutuCm(), 8); esit(G.seviye('kutu'), 0);
+    });
+    test('Altın Puan ve tırmanış çarpanı bölüm sonu puanına yansır', () => {
+      const k = temizKayit(); const v = { bolum: 5, puan: 3000, enBuyukKombo: 10, korunan: 0, doluluk: 0.3, kaybedilen: 0, kurtarilan: 0 };
+      const once = O.Kaos.gpHesapla(v).toplam;
+      k.dogus.sayi = 1; k.dogus.kalici.altinPuan = 4;
+      const sonra = O.Kaos.gpHesapla(v);
+      if (sonra.toplam <= once) return 'artmadı';
+      if (!sonra.kalemler.some((x) => x.id === 'dogus')) return 'Doğuş bonusu satırı yok';
+    });
+    test('Unvan eşikleri doğru: 0→Çaylak … 8→Efsane', () => {
+      const k = temizKayit();
+      [[0, 0], [1, 1], [2, 1], [3, 2], [5, 3], [8, 4], [20, 4]].forEach(([s, no]) => { k.dogus.sayi = s; esit(D.unvanNo(), no); });
+    });
+    test('Onay zinciri: 10–20 adım', () => {
+      temizKayit(); for (let i = 0; i < 40; i++) { const z = D.zincirBaslat(); if (z.adet < 10 || z.adet > 20) return 'adım sayısı ' + z.adet; }
+    });
+    test('Mesaj havuzu: en az 100 farklı mesaj, yer tutucular geçerli', () => {
+      const h = O.METIN.dogusZinciri.orta;
+      if (h.length < 100) return 'yalnızca ' + h.length; if (new Set(h).size !== h.length) return 'tekrar var';
+      const ok = ['ad', 'saat', 'atilan', 'dogus', 'yildiz', 'bolum'];
+      h.concat(O.METIN.dogusZinciri.son).forEach((m) => (m.match(/\{(\w+)\}/g) || []).forEach((y) => { if (ok.indexOf(y.slice(1, -1)) < 0) throw new Error('geçersiz yer tutucu ' + y); }));
+    });
+    test('Mesaj havuzu: görülen mesaj, havuz bitmeden tekrar gelmez', () => {
+      const k = temizKayit(); k.sinirsiz = true; D.zincirBaslat();
+      const goruldu = new Set(); const n = O.METIN.dogusZinciri.orta.length;
+      for (let i = 0; i < n; i++) { const m = D.mesajSec(i); if (goruldu.has(m.no)) return 'tekrar: ' + m.no; goruldu.add(m.no); }
+    });
+    test('Kayıt göçü 2→3: eski kayıt Doğuş alanlarını kazanır, ilerleme bozulmaz', () => {
+      const e = KK.varsayilan(); delete e.kaos.dogus; delete e.kaos.oynananSure; e.surum = 2; e.kaos.gelisimPuani = 321;
+      const b = KK.coz(JSON.stringify(e)); esit(b.kaos.gelisimPuani, 321); esit(b.kaos.dogus.sayi, 0); esit(b.kaos.oynananSure, 0);
+    });
+    test('Görünüm: satın almadan seçilemez, alınca seçilir', () => {
+      const k = temizKayit(); k.dogus.yildiz = 10;
+      esit(D.sec('cop', 'altin'), false); esit(D.gorunumAl('cop', 'altin').ok, true); esit(D.secili('cop'), 'altin');
+      k.dogus.yildiz = 0; esit(D.gorunumAl('cop', 'roket').ok, false);
     });
 
     Y.Depo = gercekDepo;

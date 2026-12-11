@@ -107,6 +107,7 @@
     const alanH = K.durum === 'oyun' ? H - E.gorevCubuguYuk : H;
     O.Masaustu.boyutla(W, alanH, O.Simgeler.olcek);
     O.Cop.yerlesim();
+    if (O.Dogus) O.Dogus.gorunumUygula();
     O.Arkaplan.ciz(W, H, dpr);
     document.documentElement.style.setProperty('--gc-yuk', E.gorevCubuguYuk + 'px');
     if (O.Cop._tusAcik) O.Cop.tusYerlestir();
@@ -148,6 +149,8 @@
       : O.METIN.menuKaosAciklama;
     const rozet = document.getElementById('menuSinirsizRozet');
     if (rozet) rozet.hidden = !k.sinirsiz;
+    const unv = document.getElementById('menuUnvan');
+    if (unv && O.Dogus) { unv.hidden = !(O.Dogus.sayi() > 0); unv.textContent = Y.doldur(O.METIN.dogusUI.unvanSatiri, { unvan: O.Dogus.unvan(), sayi: O.Dogus.sayi() }); }
     if (O.Magaza && O.Magaza.menuIsareti) O.Magaza.menuIsareti();
   };
 

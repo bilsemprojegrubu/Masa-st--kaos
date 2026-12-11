@@ -8,7 +8,7 @@
   const Y = O.Y;
 
   const K = O.Kayit = {
-    SURUM: 2,
+    SURUM: 3,
     ANAHTAR: 'masaustuKaosu.kayit',
     YEDEK_ANAHTAR: 'masaustuKaosu.kayit.bozukYedek',
     SON_IYI_ANAHTAR: 'masaustuKaosu.kayit.sonIyi', // en son sağlam açılan kaydın kopyası (bozulursa buradan dönülür)
@@ -51,6 +51,21 @@
           sinirsiz: false,       // Sınırsız Kutu satın alındı mı (kalıcı altın rozet)
           sinavGecildi: false,   // Son Sınav geçildi mi
           sinavDeneme: 0,        // Son Sınav kaç kez denendi
+          oynananSure: 0,        // bu tırmanışta Kaos'ta geçen süre (sn); doğuşta sıfırlanır
+          tirmanisAtilan: 0,     // bu tırmanışta atılan simge sayısı; doğuşta sıfırlanır
+          sinirsizSonrasi: 0,    // Sınırsız Kutu'dan sonra bitirilen bölüm sayısı (yıldız hesabı)
+          dogus: {
+            sayi: 0,             // kaç kez doğdu
+            yildiz: 0,           // harcanabilir Doğuş Yıldızı
+            toplamYildiz: 0,
+            kalici: {},          // Kalıcı Mağaza kademeleri { altinPuan: 2, ... } (doğuşta sıfırlanmaz)
+            sahip: {},           // satın alınan görünüşler { 'cop.altin': true, ... }
+            secili: { cop: '', tema: '', kutu: '', simge: '', efekt: '' }, // seçili görünüşler ('' = varsayılan)
+            gorulenMesaj: [],    // zincirde görülen mesaj numaraları (havuz bitmeden tekrar gelmez)
+            tamamlananZincir: 0, // zinciri sonuna kadar tamamlama sayısı
+            kaosPlus: false,     // Kaos+ zorluğu açık mı
+            enHizliTirmanis: 0,  // en kısa tırmanış süresi (sn), 0 = yok
+          },
           istatistik: { atilanCop: 0, enBuyukKombo: 0, patlatilanVirus: 0, kaybedilenOnemli: 0, bitirilenBolum: 0, kaybedilenBolum: 0 },
         },
       };
@@ -61,6 +76,8 @@
     donusturuculer: {
       // 1 -> 2: Sınırsız Kutu ve Son Sınav alanları eklendi (eksik alanları ayrıca birlestir() doldurur)
       1: (v) => { v.kaos = v.kaos || {}; v.kaos.sinirsiz = false; v.kaos.sinavGecildi = false; v.kaos.sinavDeneme = 0; v.kayitSurumu = 2; return v; },
+      // 2 -> 3: Yeniden Doğuş alanları eklendi (eksikleri birlestir() varsayılanlarla doldurur)
+      2: (v) => { v.kaos = v.kaos || {}; v.kayitSurumu = 3; return v; },
     },
 
     donustur(v) {

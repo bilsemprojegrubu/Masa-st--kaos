@@ -264,6 +264,7 @@
     }
     GA.sira.forEach(kartYenile);
     sinirsizYenile();
+    if (O.DogusEkrani && MG.dogus) O.DogusEkrani.kartYenile(MG.dogus.kok);
     cizgiYaz();
   }
 

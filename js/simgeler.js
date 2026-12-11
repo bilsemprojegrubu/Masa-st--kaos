@@ -378,6 +378,26 @@
       c.font = '900 ' + (8.6 * u) + 'px ' + A.tema.yaziTipi;
       c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText('×2', x, y + 0.6 * u);
+    } else if (tur === 'bomba') {
+      // Bomba Klasör: siyah bomba, turuncu fitil ve kıvılcım (sağ alt)
+      const x = 38 * u, y = 38 * u;
+      c.beginPath(); c.arc(x, y + 1.5 * u, 8.2 * u, 0, Math.PI * 2); c.fillStyle = '#2a2740'; c.fill();
+      c.lineWidth = 1.5 * u; c.strokeStyle = '#ffffff'; c.stroke();
+      c.beginPath(); c.arc(x - 2.6 * u, y - 1 * u, 2 * u, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,0.55)'; c.fill();
+      c.strokeStyle = '#d9a35b'; c.lineWidth = 1.8 * u; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(x + 3 * u, y - 5.8 * u); c.quadraticCurveTo(x + 6 * u, y - 10 * u, x + 8 * u, y - 9 * u); c.stroke();
+      yildiz(c, x + 8.4 * u, y - 9.4 * u, 3.6 * u); c.fillStyle = '#ff9f1c'; c.fill();
+      yildiz(c, x + 8.4 * u, y - 9.4 * u, 1.6 * u); c.fillStyle = '#fff3b0'; c.fill();
+    } else if (tur === 'miknatis') {
+      // Mıknatıs Dosya: kırmızı-beyaz at nalı mıknatıs (sağ alt)
+      const x = 38 * u, y = 38 * u, r = 7.5 * u;
+      c.lineCap = 'butt'; c.lineWidth = 5 * u;
+      c.strokeStyle = '#e63946';
+      c.beginPath(); c.arc(x, y, r, Math.PI, 0); c.lineTo(x + r, y + 5 * u); c.moveTo(x - r, y); c.lineTo(x - r, y + 5 * u); c.stroke();
+      c.strokeStyle = '#f1f1f8'; c.lineWidth = 5.2 * u;
+      c.beginPath(); c.moveTo(x - r, y + 5 * u); c.lineTo(x - r, y + 8.4 * u); c.moveTo(x + r, y + 5 * u); c.lineTo(x + r, y + 8.4 * u); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 1.1 * u; c.lineCap = 'round';
+      [[-1.2, -2.6], [1.2, -2.6]].forEach(([dx, dy]) => { c.beginPath(); c.moveTo(x + dx * 10 * u / 2 + (dx < 0 ? -9 : 9) * u, y - 14 * u); c.lineTo(x + dx * 10 * u / 2 + (dx < 0 ? -9 : 9) * u + dx * 2 * u, y - 11 * u); c.stroke(); });
     }
   }
   SG.isaretCiz = isaretCiz;
@@ -469,7 +489,7 @@
   /* Simge + yazı görüntüsü (önbellekli) */
   SG.al = function (tip, ad, tur) {
     if (tur === 'cop') tur = '';
-    const anahtar = (tur || '') + '|' + tip + '|' + ad;
+    const anahtar = (SG.paket || '') + '#' + (tur || '') + '|' + tip + '|' + ad;
     let s = SG.onbellek.get(anahtar);
     if (s) return s;
     const { ik, cw, ch, sy, ust } = olculer();
@@ -481,7 +501,9 @@
     // simge
     c.save();
     c.translate((cw - ik) / 2, ust);
+    if (SG.paket) c.filter = SG.paket;
     SG.ikonCiz(c, tip, ik);
+    c.filter = 'none';
     if (tur) isaretCiz(c, tur, ik);
     c.restore();
     // yazı

@@ -219,3 +219,15 @@ hepsi yeşilse her şey yolunda.
 
 Oyun hiçbir kişisel bilgi toplamaz. İlerlemen sadece **senin tarayıcında** saklanır.
 Reklam, takip ya da gerçek parayla satın alma yoktur.
+
+## Aşama 7 – Yeniden Doğuş
+
+- **Açılış:** Sadece Sınırsız Kutu alındıktan sonra. Gelişim Mağazası'ndaki "???" kartı "Yeniden Başlat" kartına dönüşür.
+- **Sıfırlanan:** Yükseltmeler, gelişim puanı, bölüm, Sınırsız Kutu. **Kalan:** Doğuş Yıldızı, Kalıcı Mağaza, görünüm ödülleri, unvan.
+- **Yıldız:** 3 + Sınırsız'dan sonra oynanan her 5 bölüm için +1 (Kaos+ açıksa ×2). Sayılar `js/ayarlar.js` → `dogus`.
+- **Onay zinciri:** 10–20 adım. Mesaj havuzu `js/dogusmesajlari.js` (130 orta mesaj, görülenler tekrar gelmez). Yer tutucular: `{ad} {saat} {atilan} {dogus} {yildiz} {bolum}`.
+- **Kalıcı Mağaza (tavanlı):** Altın Puan, Hızlı Başlangıç, Geri Yükle, Uyarı Işığı, Otomatik Boşaltma, Süpürge Yardımcısı, Ek Mini Oyun Süresi, Güçle Başla, Kombo Ustalığı.
+- **Yeni içerik:** 1. doğuş gece teması + Bomba Klasör, 2. Mıknatıs Dosya, 3. günlük.txt ("Günlüğü Sakla"), 5. Kaos+.
+- **Görünüm ödülleri (tavansız):** çöp kutusu renkleri, masaüstü temaları, seçim kutusu izleri, simge paketleri, atılma efektleri.
+- **Dosyalar:** `js/dogus.js` (mantık), `js/dogusekrani.js` (ekranlar ve animasyon), `css/dogus.css`.
+- Geliştirici panelindeki "Yeniden Doğuş'a git" düğmesi Sınırsız Kutu'yu verip Mağaza'yı açar.
