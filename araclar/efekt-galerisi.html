@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Masaüstü Kaosu – Efekt Galerisi</title>
   <link rel="stylesheet" href="../css/stil.css">
+  <link rel="stylesheet" href="../css/magaza.css">
   <style>
     /* ---- Galeri paneli ---- */
     #galeri {
@@ -50,8 +51,8 @@
     /* bitiş penceresi panelin değil, oyun alanının ortasında dursun */
     #ekran-bitis { left: 400px; transition: opacity 0.25s ease, left 0.35s cubic-bezier(0.22,1,0.36,1); }
     body.panel-gizli #ekran-bitis { left: 0; }
-    #ekran-bolumsonu, #ekran-bolumkaybi { left: 400px; transition: opacity 0.25s ease, left 0.35s cubic-bezier(0.22,1,0.36,1); }
-    body.panel-gizli #ekran-bolumsonu, body.panel-gizli #ekran-bolumkaybi { left: 0; }
+    #ekran-bolumsonu, #ekran-bolumkaybi, #ekran-magaza { left: 400px; transition: opacity 0.25s ease, left 0.35s cubic-bezier(0.22,1,0.36,1); }
+    body.panel-gizli #ekran-bolumsonu, body.panel-gizli #ekran-bolumkaybi, body.panel-gizli #ekran-magaza { left: 0; }
     .ipucu-balon { left: calc(50% + 200px); bottom: 30px; }
     .mini-katman { left: 400px; padding-bottom: 0; transition: opacity 0.25s ease, background 0.3s ease, left 0.35s cubic-bezier(0.22,1,0.36,1); }
     body.panel-gizli .mini-katman { left: 0; }
@@ -146,6 +147,31 @@
   </div>
 
   <!-- Kaos Modu parçaları (bölüm sonu, kaybı, ipucu, güç yuvası) -->
+  <!-- ============ GELİŞİM MAĞAZASI ============ -->
+  <section id="ekran-magaza" class="ekran pencereli magaza-ekran" aria-hidden="true">
+    <div class="pencere magaza-pencere" role="dialog" aria-modal="true" aria-labelledby="magazaBaslikYazi">
+      <div class="pencere-baslik">
+        <span class="pb-nokta" aria-hidden="true"></span>
+        <span id="magazaBaslikYazi" data-metin="magazaBaslik"></span>
+        <span id="magazaRozet" class="magaza-rozet" hidden></span>
+      </div>
+      <div class="magaza-ust">
+        <div class="magaza-bakiye">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#ffc857" stroke="#e0952a" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="none" stroke="#e0952a" stroke-width="1.6"/><path d="M12 8.5v7M9.8 10.6c0-1.1 1-1.6 2.2-1.6s2.2.5 2.2 1.5c0 2-4.4 1-4.4 3 0 1 1 1.6 2.2 1.6s2.2-.5 2.2-1.6" fill="none" stroke="#b86e00" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span class="magaza-bakiye-yazi" data-metin="magazaBakiye"></span>
+          <b id="magazaBakiye">0</b>
+        </div>
+        <p id="magazaCizgi" class="magaza-cizgi"></p>
+      </div>
+      <div id="magazaKartlar" class="magaza-kartlar"></div>
+      <p id="magazaNot" class="magaza-not"></p>
+      <div class="magaza-alt">
+        <button id="magazaBirincil" class="tus tus-birincil" data-odak></button>
+        <button id="magazaIkincil" class="tus"></button>
+      </div>
+    </div>
+  </section>
+
   <section id="ekran-bolumsonu" class="ekran pencereli bolumsonu-ekran" aria-hidden="true">
     <div class="pencere" role="dialog">
       <div class="pencere-baslik"><span class="pb-nokta" aria-hidden="true"></span><span id="bsBaslik"></span></div>
@@ -194,7 +220,9 @@
   <script src="../js/cop.js"></script>
   <script src="../js/arayuz.js"></script>
   <script src="../js/serbest.js"></script>
+  <script src="../js/gelisim.js"></script>
   <script src="../js/kaos.js"></script>
+  <script src="../js/magaza.js"></script>
   <script src="../js/minioyunlar/temel.js"></script>
   <script src="../data/sorular.js"></script>
   <script src="../js/sorular.js"></script>

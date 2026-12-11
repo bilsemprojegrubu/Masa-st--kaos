@@ -172,7 +172,7 @@ Oyun.AYARLAR = {
     bosaltmaSuresi: 3.0,       // çöpü boşaltma süresi (bu sırada çöp simge almaz)
     // Seçim kutusu boyut sınırı. Kademeler santimetre; 1 cm ≈ 38 piksel (96 DPI), ekran ölçeğiyle büyür/küçülür.
     // 0. kademe başlangıç (2×2 cm). Kademeler Gelişim Mağazası'nda (Aşama 6) alınacak.
-    kutuKademeleriCm: [2, 3, 4, 6, 8, 10, 13, 16, 20],
+    kutuKademeleriCm: [2, 3, 4, 6, 8, 10, 13, 16, 20, 0], // son kademe 0 = SINIRSIZ (Sınırsız Kutu satın alınınca)
     cmPiksel: 38,
     sinirSesAraligi: 0.22,     // kutu sınırına dayanınca "tık-tık" en sık kaç saniyede bir
 
@@ -237,6 +237,49 @@ Oyun.AYARLAR = {
 
     // ---- Bölüm kaybı ----
     tasmaSimge: 70,            // kaybedince ekrana "taşan" simge sayısı (gösteri için)
+  },
+
+  /* ---------------- GELİŞİM MAĞAZASI (Aşama 6) ---------------- */
+  gelisim: {
+    // Her yükseltme basamak basamak alınır. fiyat[i] = (i+1). basamağın gelişim puanı (GP) bedeli.
+    // Bölüm sonunda kazanılan GP: 50 + 25×bölüm + puan/10 + kombo×5 + korunan×10 + temizlik (en çok 60).
+    // 1. bölümü bitiren oyuncu yaklaşık 150–250 GP kazanır; bu yüzden ilk basamakların hepsi
+    // "bir bölümün kazancı" kadardır. Her bölümden sonra bir şey alınabilir.
+    yukseltmeler: {
+      kutu:      { fiyat: [50, 140, 350, 800, 1800, 4000, 9000, 20000], cm: [3, 4, 6, 8, 10, 13, 16, 20] }, // seçim kutusu (cm)
+      kapasite:  { fiyat: [80, 220, 600, 1500, 3500, 8000, 18000], deger: [25, 30, 40, 50, 65, 80, 100] }, // çöp kutusu kapasitesi
+      bosaltma:  { fiyat: [90, 250, 700, 1800, 4500, 11000], sure: [2.6, 2.2, 1.8, 1.4, 1.0, 0.7] },       // boşaltma süresi (sn)
+      hiz:       { fiyat: [100, 300, 800, 2200, 6000], ucus: [0.9, 0.8, 0.7, 0.62, 0.55], yavas: [0.85, 0.7, 0.55, 0.42, 0.3] }, // uçuş süresi çarpanı, kutu çizerken yakındaki simgelerin hız çarpanı
+      copSayisi: { fiyat: [400, 2500, 12000], adet: [2, 3, 4] },                                        // çöp kutusu sayısı (her biri kendi köşesinde)
+      yuva:      { fiyat: [600, 5000], adet: [2, 3] },                                                  // aynı anda taşınan güç sayısı
+    },
+    sira: ['kutu', 'kapasite', 'bosaltma', 'hiz', 'copSayisi', 'yuva'], // mağazada kartların sırası
+    koseler: ['sagAlt', 'solAlt', 'sagUst', 'solUst'],  // çöp kutularının köşeleri (sırayla)
+    onemliKutuArtis: 0.25,     // kutu basamağı başına, dalga başına gelen önemli dosya artışı (aşağı yuvarlanır)
+    sinirsizBasamak: 9,        // kutu kademesi listesinde "Sınırsız" kademesinin sırası (kutuKademeleriCm uzunluğu)
+    sinirsizFiyat: 900000,     // Sınırsız Kutu: GP bedeli (denge hesabı: araclar/denge.html)
+    // Son Sınav: 20×20 basamağı alınınca açılır. Çok kalabalık, çok hızlı; önemli dosya atılırsa kaybedilir.
+    sinav: {
+      parametre: { baslangic: 110, gelisHizi: 2.6, hiz: 46, boyut: 0.8, kacan: 0.2, bolunen: 0.18, virus: 0.12, onemli: 7, dalgaSayisi: 3, dalgaSure: 32 },
+    },
+    // BALANS NOTU (araclar/denge.html aynı hesabı yapar ve bu sayıları kendisi üretir):
+    //  • Bir bölüm ≈ 100 sn oynanır; mini oyunlar ve ekranlarla ≈ 2,5–3,5 dk sürer.
+    //  • Bir bölümün ortalama kazancı ≈ 150 + 40×bölüm GP (1. bölümde ≈ 200, 20. bölümde ≈ 1000, 40. bölümde ≈ 1500).
+    //  • Bütün küçük yükseltmelerin toplamı ≈ 116 bin GP. Sınırsız Kutu bunun yaklaşık 7-8 katı (900 bin GP).
+    //  • Sınırsız Kutu'ya ulaşma süresi (tahmin): yeni başlayan ≈ 100 saat, ortalama ≈ 60 saat,
+    //    iyi oyuncu ≈ 30 saat, uzman ≈ 16 saat. Son Sınav 20×20 kutu alınınca açılır (ortalama oyuncuda ≈ 5. saat).
+    satinAlmaGecikme: 0.12,    // satın alma animasyonunda sayaç sayma süresi (sn, sadece his için)
+  },
+
+  /* ---------------- GELİŞTİRİCİ MODU (Aşama 6) ---------------- */
+  gelistirici: {
+    // Şifrenin KENDİSİ hiçbir yere yazılmaz; sadece "onek + şifre" metninin SHA-256 özeti burada durur.
+    // Yeni şifre için araclar/sifre-ozeti.html sayfasını aç, çıkan özeti aşağıya yapıştır.
+    sifreOzeti: '50556d2b14df7fa11e262a598b3d62f36eb2e5d1a8e01598a022621fd397c869',
+    onek: 'masaustu-kaosu-gelistirici:',
+    beklemeArtis: 2,           // her yanlış denemede bekleme (sn): 1. yanlış 2 sn, 2. yanlış 4 sn ...
+    enCokYanlis: 5,            // bu kadar yanlıştan sonra bu oturumda kilitlenir
+    kayitAnahtari: 'masaustuKaosu.gelistirici', // geliştirici modunun ayrı kaydı (normal kayda dokunmaz)
   },
 
   /* ---------------- MİNİ OYUNLAR (önemli dosya çöpe gidince) ---------------- */

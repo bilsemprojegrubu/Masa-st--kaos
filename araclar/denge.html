@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Denge hesaplayıcı – Masaüstü Kaosu</title>
+<style>
+  body { font-family: system-ui, "Segoe UI", sans-serif; background: #15123a; color: #f4f1ff; margin: 0; padding: 24px; }
+  main { max-width: 980px; margin: 0 auto; }
+  h1, h2 { margin-bottom: 6px; }
+  p.not { color: #b9b2e6; margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 22px; }
+  th, td { padding: 8px 12px; border-bottom: 1px solid #3a3380; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: #ffc857; }
+  .kutu { background: #221d55; border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; }
+  label { display: inline-block; margin-right: 14px; }
+  input { width: 110px; padding: 6px; border-radius: 8px; border: 2px solid #5a4fcf; background: #15123a; color: #fff; }
+  .buyuk { font-size: 28px; font-weight: 900; color: #8ff0c9; }
+  .kotu { color: #ff8fa3; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Denge hesaplayıcı</h1>
+  <p class="not">Farklı oyuncu tiplerinin Sınırsız Kutu'ya kaç saatte ulaşacağını tahmin eder. Fiyatları aşağıdan değiştirip sonucu hemen gör. (Fiyatların asıl yeri: <code>js/ayarlar.js → gelisim</code>.)</p>
+
+  <div class="kutu">
+    <label>Sınırsız Kutu fiyatı (GP): <input id="fiyat" type="number" step="10000"></label>
+    <label>Küçük yükseltme fiyatı çarpanı: <input id="carpan" type="number" step="0.1" value="1"></label>
+    <button id="hesapla">Hesapla</button>
+    <p class="not">Hedef: iyi oyuncu 20 saatten çok, ortalama oyuncu 40 saatten çok sürsün ("onlarca saat").</p>
+  </div>
+
+  <h2>Oyuncu tiplerine göre süre</h2>
+  <table id="sonuc"></table>
+
+  <h2>Bölüm başına kazanç (ortalama oyuncu, 2×2 kutuyla)</h2>
+  <table id="bolumler"></table>
+
+  <h2>Fiyat toplamları</h2>
+  <div id="toplam" class="kutu"></div>
+</main>
+<script src="../js/ayarlar.js"></script>
+<script src="../js/metinler.js"></script>
+<script src="../js/yardimci.js"></script>
+<script src="../js/kaos.js"></script>
+<script src="../js/gelisim.js"></script>
+<script>
+  const O = window.Oyun, G = O.Gelisim, GA = O.AYARLAR.gelisim;
+  const $ = (id) => document.getElementById(id);
+  const sayi = (n) => Math.round(n).toLocaleString('tr-TR');
+  const sure = (saat) => saat >= 1 ? saat.toFixed(1).replace('.', ',') + ' saat' : Math.round(saat * 60) + ' dk';
+  $('fiyat').value = GA.sinirsizFiyat;
+
+  function hesapla() {
+    const sinirsiz = Number($('fiyat').value) || GA.sinirsizFiyat;
+    const carpan = Number($('carpan').value) || 1;
+    const fiyatlar = JSON.parse(JSON.stringify(GA.yukseltmeler));
+    for (const id in fiyatlar) fiyatlar[id].fiyat = fiyatlar[id].fiyat.map((f) => Math.round(f * carpan));
+    let h = '<tr><th>Oyuncu</th><th>Kutu 20×20</th><th>Son Sınav geçildi</th><th>Sınırsız Kutu</th><th>Ulaştığı bölüm</th></tr>';
+    for (const k in G.OYUNCULAR) {
+      const o = G.OYUNCULAR[k];
+      const r = G.simule(o, { fiyatlar, sinirsizFiyat: sinirsiz });
+      const ad = (a) => { const x = r.olaylar.find((e) => e.ad.indexOf(a) === 0); return x ? sure(x.saat) : '–'; };
+      h += '<tr><td>' + o.ad + '</td><td>' + ad('Kutu') + '</td><td>' + ad('Son') + '</td><td class="buyuk">' + sure(r.saat) + '</td><td>' + r.bolum + '</td></tr>';
+    }
+    $('sonuc').innerHTML = h;
+
+    let b = '<tr><th>Bölüm</th><th>Kazanç (GP)</th><th>Süre</th><th>Mağazadan en ucuz şey</th><th>Bir bölümde alınır mı?</th></tr>';
+    const ucuz = GA.sira.map((id) => fiyatlar[id].fiyat[0]);
+    const enUcuz = Math.min(...ucuz);
+    for (const n of [1, 2, 3, 5, 10, 20, 40, 80]) {
+      const r = G.bolumTahmin(n, 2, G.OYUNCULAR.orta, 0);
+      b += '<tr><td>' + n + '</td><td>' + sayi(r.gp) + '</td><td>' + Math.round(r.sure / 60 * 10) / 10 + ' dk</td><td>' + sayi(enUcuz) + '</td><td class="' + (r.gp >= enUcuz ? '' : 'kotu') + '">' + (r.gp >= enUcuz ? 'evet' : 'hayır') + '</td></tr>';
+    }
+    $('bolumler').innerHTML = b;
+
+    let t = '';
+    let hepsi = 0;
+    GA.sira.forEach((id) => { const top = fiyatlar[id].fiyat.reduce((a, c) => a + c, 0); hepsi += top; t += id + ': <b>' + sayi(top) + '</b> GP (' + fiyatlar[id].fiyat.length + ' basamak)<br>'; });
+    t += '<br>Bütün küçük yükseltmeler: <b>' + sayi(hepsi) + '</b> GP<br>Sınırsız Kutu: <b>' + sayi(sinirsiz) + '</b> GP (küçüklerin ' + (sinirsiz / hepsi).toFixed(1).replace('.', ',') + ' katı)';
+    $('toplam').innerHTML = t;
+  }
+  $('hesapla').onclick = hesapla;
+  hesapla();
+</script>
+</body>
+</html>

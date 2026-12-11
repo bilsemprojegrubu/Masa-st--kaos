@@ -27,7 +27,9 @@
   <script src="../js/yardimci.js"></script>
   <script src="../js/kayit.js"></script>
   <script src="../js/simgeler.js"></script>
+  <script src="../js/gelisim.js"></script>
   <script src="../js/kaos.js"></script>
+  <script src="../js/gelistirici.js"></script>
   <script src="../js/ses.js"></script>
   <script src="../js/minioyunlar/temel.js"></script>
   <script src="../data/sorular.js"></script>
@@ -234,7 +236,8 @@
     test('Kaos: kutu kademeleri büyüyerek gidiyor (2 cm\'den başlıyor)', () => {
       const k = KA.kutuKademeleriCm;
       esit(k[0], 2);
-      for (let i = 1; i < k.length; i++) if (k[i] <= k[i - 1]) return i + '. kademe küçük';
+      esit(k[k.length - 1], 0); // son kademe 0 = Sınırsız
+      for (let i = 1; i < k.length - 1; i++) if (k[i] <= k[i - 1]) return i + '. kademe küçük';
     });
     test('Kaos: bütün metinler yerinde', () => {
       const M = O.METIN;
@@ -349,6 +352,144 @@
           gorulen.add(q.kimlik); say++;
         }
       }
+    });
+
+
+    /* ================= AŞAMA 6: Gelişim, kayıt, geliştirici ================= */
+    grup('Gelişim Mağazası');
+    const G = O.Gelisim, GA = O.AYARLAR.gelisim, KK = O.Kayit;
+    function temizKayit() { KK.veri = KK.varsayilan(); return KK.veri.kaos; }
+    test('Mağaza: her yükseltmenin fiyatları artıyor ve değer listesiyle aynı uzunlukta', () => {
+      const alan = { kutu: 'cm', kapasite: 'deger', bosaltma: 'sure', hiz: 'ucus', copSayisi: 'adet', yuva: 'adet' };
+      for (const id of GA.sira) {
+        const t = GA.yukseltmeler[id];
+        if (t.fiyat.length !== t[alan[id]].length) return id + ': fiyat ve değer sayısı farklı';
+        for (let i = 1; i < t.fiyat.length; i++) if (t.fiyat[i] <= t.fiyat[i - 1]) return id + ': fiyat artmıyor';
+      }
+    });
+    test('Mağaza: kutu 3 → 20 cm, kapasite 20\'den büyüyor, boşaltma kısalıyor, çöp kutusu 2-4, yuva 2-3', () => {
+      const y = GA.yukseltmeler;
+      esit(y.kutu.cm.join(','), '3,4,6,8,10,13,16,20');
+      esit(y.copSayisi.adet.join(','), '2,3,4'); esit(y.yuva.adet.join(','), '2,3');
+      if (y.kapasite.deger[0] <= O.AYARLAR.kaos.copKapasite) return 'kapasite artmıyor';
+      if (y.bosaltma.sure[0] >= O.AYARLAR.kaos.bosaltmaSuresi) return 'boşaltma kısalmıyor';
+    });
+    test('Mağaza: ilk kutu basamağı 1. bölümden sonra rahatça alınır; her bölümden sonra bir şey alınabilir', () => {
+      const oy = G.OYUNCULAR.orta;
+      const enUcuz = Math.min(...GA.sira.map((id) => GA.yukseltmeler[id].fiyat[0]));
+      if (GA.yukseltmeler.kutu.fiyat[0] > G.bolumTahmin(1, 2, oy, 0).gp / 2) return 'ilk kutu basamağı pahalı';
+      for (let b = 1; b <= 60; b++) if (G.bolumTahmin(b, 2, oy, 0).gp < enUcuz) return b + '. bölümde en ucuz şey alınamıyor';
+    });
+    test('Mağaza: satın alma puanı düşürür, basamağı artırır; yetmezse reddeder', () => {
+      let k = temizKayit(); k.gelisimPuani = 60;
+      let r = G.satinAl('kutu');
+      esit(r.ok, true); esit(k.gelisimPuani, 10); esit(G.seviye('kutu'), 1); esit(G.kutuCm(), 3);
+      r = G.satinAl('kutu');
+      esit(r.ok, false); esit(r.neden, 'puan'); esit(G.seviye('kutu'), 1); esit(k.gelisimPuani, 10);
+    });
+    test('Mağaza: son basamaktan sonra alınamaz', () => {
+      const k = temizKayit(); k.gelisimPuani = 1e9;
+      for (let i = 0; i < 20; i++) G.satinAl('yuva');
+      esit(G.seviye('yuva'), 2); esit(G.yuvaSayisi(), 3); esit(G.satinAl('yuva').neden, 'tamam');
+    });
+    test('Mağaza: yükseltmeler oyuna doğru değer verir', () => {
+      const k = temizKayit();
+      esit(G.copSayisi(), 1); esit(G.kapasite(), 20); esit(G.bosaltmaSuresi(), 3); esit(G.ucusCarpani(), 1); esit(G.yuvaSayisi(), 1);
+      k.yukseltmeler.copSayisi = 3; k.yukseltmeler.kapasite = 2; k.yukseltmeler.bosaltma = 6; k.yukseltmeler.hiz = 5;
+      esit(G.copSayisi(), 4); esit(G.kapasite(), 30); esit(G.bosaltmaSuresi(), 0.7);
+      if (!(G.ucusCarpani() < 1 && G.secimYavas() < 1)) return 'hız etkisi yok';
+    });
+    test('Mağaza: çöp kutuları için 4 ayrı köşe var', () => {
+      esit(new Set(GA.koseler).size, 4);
+      if (GA.koseler.length < GA.yukseltmeler.copSayisi.adet[2]) return 'köşe sayısı yetmiyor';
+    });
+    test('Mağaza: önemli dosya sayısı kutu basamağıyla artıyor', () => {
+      const k = temizKayit();
+      const once = O.Kaos.parametre(10).onemli;
+      k.yukseltmeler.kutu = 8;
+      if (O.Kaos.parametre(10).onemli <= once) return 'artmadı';
+    });
+    test('Kutu kademesi: Büyük Kutu gücü Sınırsız\'a geçirmez, Sınırsız alınca sınır kalkar', () => {
+      const k = temizKayit(); k.yukseltmeler.kutu = 8;
+      esit(G.kutuKademe(true), 8);
+      k.sinirsiz = true; esit(G.kutuCm(), 0); esit(O.AYARLAR.kaos.kutuKademeleriCm[G.kutuKademe(false)], 0);
+    });
+    test('Sınırsız Kutu: kutu, Son Sınav ve puan üçü birden gerekir', () => {
+      const k = temizKayit(); k.gelisimPuani = GA.sinirsizFiyat * 2;
+      esit(G.sinirsizAlinabilir().neden, 'kutu'); esit(G.sinavDurumu(), 'kilitli');
+      k.yukseltmeler.kutu = 8; esit(G.sinavDurumu(), 'acik'); esit(G.sinirsizAlinabilir().neden, 'sinav');
+      k.sinavGecildi = true; esit(G.sinavDurumu(), 'gecildi');
+      k.gelisimPuani = GA.sinirsizFiyat - 1; esit(G.sinirsizAlinabilir().neden, 'puan');
+      k.gelisimPuani = GA.sinirsizFiyat; esit(G.sinirsizAlinabilir().ok, true);
+    });
+    test('Sınırsız Kutu: alınca puan düşer, kalıcı olur', () => {
+      const k = temizKayit(); k.yukseltmeler.kutu = 8; k.sinavGecildi = true; k.gelisimPuani = GA.sinirsizFiyat + 5;
+      esit(G.sinirsizAl().ok, true); esit(k.gelisimPuani, 5); esit(k.sinirsiz, true);
+      esit(G.sinirsizAl().neden, 'alindi');
+    });
+    test('Sınırsız Kutu: fiyat, bütün küçük yükseltmelerin toplamından çok büyük', () => {
+      let top = 0; for (const id of GA.sira) top += GA.yukseltmeler[id].fiyat.reduce((a, b) => a + b, 0);
+      if (GA.sinirsizFiyat < top * 4) return 'fiyat ' + GA.sinirsizFiyat + ', toplam ' + top;
+    });
+    test('Denge: iyi oyuncu 20 saatten, ortalama oyuncu 40 saatten çok oynamalı', () => {
+      const iyi = G.simule(G.OYUNCULAR.iyi).saat, orta = G.simule(G.OYUNCULAR.orta).saat, uzman = G.simule(G.OYUNCULAR.uzman).saat;
+      if (iyi < 20) return 'iyi oyuncu ' + iyi.toFixed(1) + ' saat';
+      if (orta < 40) return 'orta oyuncu ' + orta.toFixed(1) + ' saat';
+      if (uzman < 10) return 'uzman ' + uzman.toFixed(1) + ' saat';
+    });
+    test('Son Sınav: çok kalabalık ve çok sayıda önemli dosya', () => {
+      const p = GA.sinav.parametre;
+      if (p.baslangic < 100 || p.onemli < 5) return 'yeterince zor değil';
+    });
+
+    grup('Kayıt: dışa / içe aktarma');
+    test('Dışa aktarılan kod geri yüklenince aynı kayıt gelir', () => {
+      const k = temizKayit(); k.gelisimPuani = 4321; k.bolum = 17; k.yukseltmeler.kutu = 3;
+      const kod = KK.kodaCevir();
+      KK.sifirla(); esit(KK.veri.kaos.gelisimPuani, 0);
+      const r = KK.koduYukle(kod);
+      esit(r.ok, true); esit(KK.veri.kaos.gelisimPuani, 4321); esit(KK.veri.kaos.bolum, 17); esit(KK.veri.kaos.yukseltmeler.kutu, 3);
+    });
+    test('Elle değiştirilmiş kod reddedilir (sağlama hatası)', () => {
+      temizKayit(); const kod = KK.kodaCevir();
+      const p = kod.split('-'); p[1] = p[1].slice(0, 10) + (p[1][10] === 'A' ? 'B' : 'A') + p[1].slice(11);
+      esit(KK.koddanOku(p.join('-')).neden, 'bozuk');
+    });
+    test('Boş, saçma ve eksik kodlar çökertmez', () => {
+      esit(KK.koddanOku('').neden, 'bos'); esit(KK.koddanOku('merhaba dünya').neden, 'bicim');
+      esit(KK.koddanOku('MK2-abc').neden, 'bicim'); esit(KK.koddanOku('MK2-!!!-00000000').neden, 'bozuk');
+      esit(KK.koddanOku(null).neden, 'bos');
+    });
+    test('İçe aktarma kaybedilen kaydı bozmaz: geçersiz kodda mevcut kayıt kalır', () => {
+      const k = temizKayit(); k.gelisimPuani = 99;
+      KK.koduYukle('MK2-bozuk-12345678'); esit(KK.veri.kaos.gelisimPuani, 99);
+    });
+    test('Eski sürüm (1) kayıt yeni sürüme çevrilir', () => {
+      const eski = { kayitSurumu: 1, kaos: { bolum: 5, gelisimPuani: 70 } };
+      const v = KK.coz(JSON.stringify(eski));
+      esit(v.kayitSurumu, 2); esit(v.kaos.bolum, 5); esit(v.kaos.sinirsiz, false); esit(v.kaos.sinavDeneme, 0);
+    });
+    test('Bozuk kayıt metni null döner, çökmez', () => {
+      esit(KK.coz('{bozuk json'), null); esit(KK.coz('[]'), null); esit(KK.coz('{"x":1}'), null);
+    });
+    test('İlerleme sıfırlanınca varsayılana döner', () => {
+      const k = temizKayit(); k.gelisimPuani = 500; KK.sifirla(); esit(KK.veri.kaos.gelisimPuani, 0); esit(KK.veri.kaos.bolum, 1);
+    });
+
+    grup('Geliştirici modu');
+    test('SHA-256 yedek işlevi bilinen değeri veriyor', () => {
+      esit(O.Gelistirici.sha256Saf('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+      esit(O.Gelistirici.sha256Saf(''), 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
+    });
+    test('Şifre özeti ayarlarda tek yerde, 64 haneli onaltılık', () => {
+      if (!/^[0-9a-f]{64}$/.test(O.AYARLAR.gelistirici.sifreOzeti)) return 'özet biçimi hatalı';
+    });
+    test('Yanlış şifre kabul edilmez (özet eşleşmez)', () => {
+      const oz = O.Gelistirici.sha256Saf(O.AYARLAR.gelistirici.onek + 'kesinlikle-yanlis');
+      if (oz === O.AYARLAR.gelistirici.sifreOzeti) return 'yanlış şifre eşleşti';
+    });
+    test('Geliştirici kaydı normal kayıttan ayrı bir anahtarda', () => {
+      if (O.AYARLAR.gelistirici.kayitAnahtari === KK.ANAHTAR) return 'aynı anahtar';
     });
 
     Y.Depo = gercekDepo;

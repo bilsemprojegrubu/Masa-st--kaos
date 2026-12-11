@@ -9,6 +9,8 @@
   const O = window.Oyun, A = O.AYARLAR, Y = O.Y;
   const M = O.Masaustu, E = O.Efekt;
   const S = () => O.Ses;
+  // Galeri gerçek oyun kaydına ASLA dokunmaz: kaydı ayrı bir (sahte) anahtara yazar
+  O.Kayit.ANAHTAR = 'masaustuKaosu.galeriSahte';
 
   /* ---------- Galeri "modu": masaüstünde hep birkaç simge olsun ---------- */
   const G = O.Galeri = {
@@ -38,6 +40,15 @@
     setTimeout(dene, 450);
   }
   function miniDemo(id, f) { miniBaslamis(id, f); }
+
+  /* Mağaza gösterimi: sahte (kalıcı olmayan) puanla aç */
+  function magazaAc(puan, seviye) {
+    if (!O.Kayit.veri) O.Kayit.veri = O.Kayit.varsayilan();
+    const k = O.Kayit.veri.kaos;
+    k.gelisimPuani = puan;
+    for (const id of O.AYARLAR.gelisim.sira) k.yukseltmeler[id] = Math.min(seviye, O.Gelisim.enYuksek(id));
+    O.Magaza.ac('menu');
+  }
   /* Ödevi belli bir bölümün zorluğuyla aç */
   function odevZorluk(bolum) {
     const eski = O.Kaos.bolum;
@@ -301,6 +312,28 @@
       ad: 'Bölüm kaybı', aciklama: 'Masaüstü taşar: simgeler yağmur gibi ekranı doldurur, komik "vah vah" sesi, hafif bir teselli.',
       tuslar: [['▶ Oynat', () => KS.demo.kaybet()]],
       ses: ['tasma', 'bolumKaybi'],
+    },
+
+    { bolum: 'Gelişim Mağazası' },
+    {
+      ad: 'Mağaza ekranı', aciklama: 'Gelişim Mağazası: yükseltme kartları, önizlemeler, Sınırsız Kutu ilerleme çizgisi ve kilitli "???" kartı.',
+      tuslar: [['▶ Aç (420 GP)', () => magazaAc(420, 0)], ['Zengin (50.000 GP)', () => magazaAc(50000, 3)], ['Kapat', () => O.Magaza.kapat()]],
+      ses: ['kartUzeri', 'yetmez'],
+    },
+    {
+      ad: 'Satın alma', aciklama: 'Altın paralar karta uçar, kart parlar, konfeti patlar, "kasa" sesi çalar. Basamak yükseldikçe zil tizleşir.',
+      tuslar: [['▶ Kutuyu satın al', () => { magazaAc(5000, 0); setTimeout(() => O.Magaza.al('kutu'), 700); }], ['Yetmeyince (sallanır)', () => { magazaAc(10, 0); setTimeout(() => O.Magaza.al('kutu'), 700); }]],
+      ses: ['kasa', 'yetmez'],
+    },
+    {
+      ad: 'Sınırsız Kutu', aciklama: 'Oyunun en büyük kutlaması: altın afiş, havai fişekler, konfeti, yükselen akorlar.',
+      tuslar: [['▶ Kutlamayı oynat', () => { magazaAc(900000, 0); O.Magaza.sinirsizKutla(); }]],
+      ses: ['sinirsizKutlama'],
+    },
+    {
+      ad: 'Son Sınav', aciklama: 'Başlangıç afişi ve gergin üç vuruş; geçilince zafer melodisi; yeni "kilit açıldı" sesi.',
+      tuslar: [['Başlangıç', () => { O.Arayuz.afis(O.METIN.sinav.baslik, O.METIN.sinav.alt, { sinif: 'afis-son afis-dalga', sure: 2600 }); S().sinavBasla(); }], ['Geçildi', () => { O.Arayuz.afis(O.METIN.sinav.gecildiBaslik, O.METIN.sinav.gecildiAlt, { sinif: 'afis-tamam', sure: 3000 }); S().sinavGecti(); }]],
+      ses: ['sinavBasla', 'sinavGecti', 'kilitAcildi'],
     },
 
     { bolum: 'Mini oyunlar (önemli dosyayı kurtar)' },

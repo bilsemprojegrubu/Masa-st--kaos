@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Şifre özeti aracı – Masaüstü Kaosu</title>
+<style>
+  body { font-family: system-ui, "Segoe UI", sans-serif; background: #15123a; color: #f4f1ff; margin: 0; padding: 24px; }
+  main { max-width: 680px; margin: 0 auto; }
+  h1 { margin-top: 0; }
+  input { width: 100%; padding: 12px; font-size: 18px; border-radius: 10px; border: 2px solid #5a4fcf; background: #221d55; color: #fff; box-sizing: border-box; }
+  button { margin-top: 10px; padding: 10px 18px; font-size: 16px; border: 0; border-radius: 10px; background: #2ec4b6; color: #fff; font-weight: 800; cursor: pointer; }
+  code { display: block; word-break: break-all; padding: 12px; background: #000; border-radius: 10px; margin-top: 10px; color: #8ff0c9; user-select: all; }
+  .uyari { background: #3b2a12; border-left: 5px solid #ffc857; padding: 10px 14px; border-radius: 8px; }
+  ol li { margin: 6px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Geliştirici şifresi özeti</h1>
+  <p>Oyundaki geliştirici modunun şifresini değiştirmek için: yeni şifreni yaz, çıkan <b>özeti</b> (uzun harf-rakam dizisi) <code style="display:inline;padding:2px 6px">js/ayarlar.js</code> dosyasındaki <b>sifreOzeti</b> satırına yapıştır.</p>
+  <div class="uyari">Şifrenin kendisini <b>hiçbir dosyaya yazma</b>, bu sayfa da onu hiçbir yere göndermez. Her şey senin bilgisayarında hesaplanır.</div>
+  <p><label for="s">Yeni şifre:</label></p>
+  <input id="s" type="text" autocomplete="off" spellcheck="false" placeholder="Şifreni yaz">
+  <button id="t">Özeti hesapla</button>
+  <p>Çıkan özet:</p>
+  <code id="o">–</code>
+  <button id="k">Özeti kopyala</button> <span id="d"></span>
+  <h2>Adım adım</h2>
+  <ol>
+    <li>Yukarıya yeni şifreni yaz ve <b>Özeti hesapla</b>'ya bas.</li>
+    <li><b>Özeti kopyala</b>'ya bas.</li>
+    <li><code style="display:inline;padding:2px 6px">js/ayarlar.js</code> dosyasını bir metin düzenleyicide aç ve <b>sifreOzeti:</b> yazan satırı bul.</li>
+    <li>Tırnak içindeki eski özeti sil, yenisini yapıştır, dosyayı kaydet.</li>
+    <li>Oyunu <code style="display:inline;padding:2px 6px">index.html?gelistirici=1</code> adresiyle aç ve yeni şifreyi dene.</li>
+  </ol>
+  <p class="uyari">Bu şifre meraklıları uzak tutar ama gerçek bir kasa değildir: oyunun kodu herkese açıktır, kısa ya da tahmin edilebilir şifreler denenerek bulunabilir. Uzun ve tahmin edilmesi zor bir şifre seç.</p>
+</main>
+<script src="../js/ayarlar.js"></script>
+<script src="../js/metinler.js"></script>
+<script src="../js/yardimci.js"></script>
+<script src="../js/gelistirici.js"></script>
+<script>
+  // Oyundaki geliştirici moduyla AYNI hesap: "onek + şifre" → SHA-256 (crypto.subtle yoksa küçük yedek işlev)
+  document.getElementById('t').onclick = async () => {
+    document.getElementById('o').textContent = await window.Oyun.Gelistirici.sifreOzeti(document.getElementById('s').value);
+  };
+  document.getElementById('k').onclick = () => {
+    const m = document.getElementById('o').textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(m) : Promise.reject()).then(() => document.getElementById('d').textContent = 'Kopyalandı!', () => document.getElementById('d').textContent = 'Elle seçip kopyala.');
+  };
+</script>
+</body>
+</html>

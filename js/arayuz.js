@@ -20,7 +20,9 @@
   U.metinleriYerlestir = function (kok) {
     (kok || document).querySelectorAll('[data-metin]').forEach((el) => {
       const k = el.getAttribute('data-metin');
-      if (typeof M[k] === 'string') el.textContent = M[k];
+      // "magaza.sinirsiz.rozet" gibi iç içe anahtarlar da çalışır
+      const v = k.indexOf('.') < 0 ? M[k] : k.split('.').reduce((o, a) => (o ? o[a] : undefined), M);
+      if (typeof v === 'string') el.textContent = v;
     });
     (kok || document).querySelectorAll('[data-baslik]').forEach((el) => {
       const k = el.getAttribute('data-baslik');

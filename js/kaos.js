@@ -67,7 +67,7 @@
       kacan: tur(KA.kacanOran, KA.kacanBaslar),
       bolunen: tur(KA.bolunenOran, KA.bolunenBaslar),
       virus: tur(KA.virusOran, KA.virusBaslar),
-      onemli: Math.floor(egri(KA.onemliDalga, n)),
+      onemli: Math.floor(egri(KA.onemliDalga, n)) + (O.Gelisim ? O.Gelisim.onemliEk() : 0),
       ogretici: n === 1,
     };
   };
@@ -107,30 +107,43 @@
   };
 
   /* Kutu sınırı (piksel): kademe Gelişim Mağazası'ndan, Büyük Kutu gücü +1 kademe */
-  KS.kutuKademe = function () {
-    const temel = O.Kayit.veri.kaos.yukseltmeler.kutu || 0;
-    return Math.min(KA.kutuKademeleriCm.length - 1, temel + (KS.buyukT > 0 ? KA.buyukKutuKademe : 0));
-  };
+  KS.kutuKademe = function () { return O.Gelisim.kutuKademe(KS.buyukT > 0); };
   KS.kutuSiniriHesapla = function () {
-    return KA.kutuKademeleriCm[KS.kutuKademe()] * KA.cmPiksel * O.Masaustu.olcek;
+    if (KS.sinavmi) return KA.kutuKademeleriCm[KA.kutuKademeleriCm.length - 2] * KA.cmPiksel * O.Masaustu.olcek; // Son Sınav: hep 20×20
+    return KA.kutuKademeleriCm[KS.kutuKademe()] * KA.cmPiksel * O.Masaustu.olcek; // 0 = sınırsız
   };
 
   /* Oyun zamanında çalışan küçük zamanlayıcı (duraklatınca o da durur) */
   function zamanla(sn, f) { KS.zamanlayicilar.push({ t: sn, f }); }
 
+  /* Çöp kutularını kur: sayı, kapasite ve boşaltma süresi Gelişim Mağazası'ndan gelir */
+  KS.kutulariKur = function () {
+    const G = O.Gelisim, liste = [];
+    const kap = G.kapasite(), sure = G.bosaltmaSuresi();
+    for (let i = 0; i < G.copSayisi(); i++) {
+      liste.push(O.Cop.olustur({ kose: A.gelisim.koseler[i], kapasite: kap, gorselKapasite: kap, bosaltirkenKabul: false, bosaltmaSuresi: sure }));
+    }
+    O.Cop.kur(liste);
+    O.Masaustu.ucusCarpani = G.ucusCarpani();
+    O.Masaustu.secimYavas = G.secimYavas();
+  };
+
   /* ---------- Başlat ---------- */
-  KS.baslat = function (bolum) {
+  KS.baslat = function (bolum, secenek) {
     const M = O.Masaustu, U = O.Arayuz, E = O.Efekt;
     const kayit = O.Kayit.veri.kaos;
     bolum = Math.max(1, Math.floor(bolum || kayit.bolum || 1));
-    const p = KS.p = KS.parametre(bolum);
+    const sinav = !!(secenek && secenek.sinav);
+    KS.sinavmi = sinav;
+    // Son Sınav: çok kalabalık, çok hızlı, çok sayıda önemli dosya; önemli dosya atılırsa sınav biter
+    const p = KS.p = sinav ? Object.assign(KS.parametre(20), A.gelisim.sinav.parametre, { ogretici: false, sinav: true }) : KS.parametre(bolum);
     Object.assign(KS, {
       aktif: true, bitti: false, bolum, durum: 'giris', dalga: 0, dalgaT: 0, molaT: 0, girisT: 0,
       gelisBirikim: 0, sonrakiGrup: 1, onemliZamanlari: [],
       puan: 0, atilan: 0, enBuyukKombo: 0, kaybedilen: 0, patlatilan: 0, kurtarilan: 0, miniKuyruk: [],
       guclar: [], yavasT: 0, buyukT: 0, nabiz: 0, kalpT: 0, zamanlayicilar: [],
       ipucuAktif: null, ipucuKuyruk: [], ipucuGorulen: {}, tanitim: null, sonUyari: {}, gp: null,
-      ogretici: p.ogretici && !kayit.ogreticiBitti,
+      ogretici: !sinav && p.ogretici && !kayit.ogreticiBitti,
     });
     KS.simgeCarpani = p.boyut;
     O.Cekirdek.yavasT = 0;
@@ -151,7 +164,7 @@
     M.zamanOlcek = 1;
     M.kutuSinirRenk = null;
     M.hizAyarla(p.hiz);
-    O.Cop.kur([O.Cop.olustur({ kose: 'sagAlt', kapasite: KA.copKapasite, gorselKapasite: KA.copKapasite, bosaltirkenKabul: false, bosaltmaSuresi: KA.bosaltmaSuresi })]);
+    KS.kutulariKur();
     M.modOlay = KS.olay;
 
     document.body.classList.add('mod-kaos');
@@ -162,8 +175,15 @@
     gorevCubuguKur();
     // bölüm adı afişi
     U.afis(Y.doldur(MT.bolumBaslik, { bolum }), Y.doldur(MT.bolumAlt, { dalga: p.dalgaSayisi }), { sinif: 'afis-bolum', sure: 2200 });
-    if (O.Ses) O.Ses.bolumBasla();
+    if (sinav) {
+      U.afislerTemizle();
+      U.afis(MT.sinav.baslik, MT.sinav.alt, { sinif: 'afis-son afis-dalga', sure: 2600 });
+      if (O.Ses) O.Ses.sinavBasla();
+    } else if (O.Ses) O.Ses.bolumBasla();
   };
+
+  /* Son Sınav'ı başlat (Mağaza'daki Sınırsız Kutu kartından) */
+  KS.sinavBaslat = function () { KS.baslat(20, { sinav: true }); };
 
   /* Yeni simgeye türüne özel hazırlık */
   function hazirla(s) {
@@ -174,7 +194,7 @@
     const M = O.Masaustu;
     if (O.MiniOyun) O.MiniOyun.kapat(true);
     KS.miniKuyruk = [];
-    KS.aktif = false; KS.bitti = false;
+    KS.aktif = false; KS.bitti = false; KS.sinavmi = false;
     M.kutuSinir = 0; M.kacisAcik = false; M.komboKademeleri = null; M.zamanOlcek = 1; M.kutuSinirRenk = null;
     KS.simgeCarpani = 1;
     KS.zamanlayicilar.length = 0;
@@ -380,7 +400,7 @@
       if (n > 0 && z.puanTaban) {
         const kazanc = KS.zincirPuani(z.puanTaban, n);
         puanEkle(kazanc);
-        const cop = O.Cop.kutular[0];
+        const cop = O.Cop.hedefSec(z.x, z.y);
         const ag = O.Cop.agiz(cop);
         E.yazi('+' + Y.sayi(kazanc), ag.x - 26 * M.olcek, ag.y - cop.h * 0.75, { boyut: 19 + Math.min(16, n * 1.2), renk: '#ffe08a', sure: 0.9, vy: -70 });
         if (O.Ses) O.Ses.puan(n >= 5);
@@ -434,6 +454,7 @@
     cop.egim.h += 5; cop.zipla.h -= 160 * M.olcek; cop.mutlu = 0;
     if (O.Ses) O.Ses.onemliAtildi(E.pan(ag.x));
     if (miniYok) return;
+    if (KS.sinavmi) { zamanla(0.5, kaybet); return; } // Son Sınav: geri yükleme yok, sınav biter
     if (O.MiniOyun && O.MiniOyun.dosyadan(s.ad)) {
       KS.miniKuyruk.push(s.ad);
       zamanla(O.AYARLAR.mini.acilisGecikme, miniSiradaki);
@@ -460,7 +481,7 @@
   function miniBitti(basarili, ad) {
     const M = O.Masaustu, E = O.Efekt, AM = O.AYARLAR.mini;
     if (KS.durum === 'dalga' || KS.durum === 'mola' || KS.galeri) M.girisKilit = false;
-    const cop = O.Cop.kutular[0];
+    const cop = O.Cop.hedefSec(M.W, M.H);
     const ag = cop ? O.Cop.agiz(cop) : { x: M.W / 2, y: M.H / 2 };
     if (basarili) {
       KS.kurtarilan++;
@@ -512,7 +533,7 @@
     for (const k of Object.keys(ag)) { r -= ag[k]; if (r <= 0) return k; }
     return 'yavaslat';
   }
-  KS.yuvaSayisi = function () { return KA.gucYuvasi + (O.Kayit.veri.kaos.yukseltmeler.yuva || 0); };
+  KS.yuvaSayisi = function () { return O.Gelisim.yuvaSayisi(); };
 
   /* Güç kazan: simge kaynaktan uçup görev çubuğundaki yuvaya girer */
   KS.gucVer = function (tur, kaynak) {
@@ -581,7 +602,7 @@
       KS.buyukT = KA.buyukKutuSure;
       M.kutuSinir = KS.kutuSiniriHesapla();
       M.kutuSinirRenk = A.tema.onemli;
-      const ag = O.Cop.agiz(O.Cop.kutular[0]);
+      const ag = O.Cop.agiz(O.Cop.hedefSec(M.fare.x, M.fare.y));
       E.halka(M.fare.icerde ? M.fare.x : ag.x, M.fare.icerde ? M.fare.y : ag.y, { r1: 160 * M.olcek, sure: 0.45, renk: A.tema.onemli, kalinlik: 5 });
     }
     KS.guclar.splice(i, 1);
@@ -686,7 +707,7 @@
   }
   function ogreticiKontrol() {
     if (!KS.ogretici) return;
-    const b = O.Cop.kutular[0];
+    const b = O.Cop.kutular.reduce((a, x) => (!a || x.sayi > a.sayi ? x : a), null);
     if (b && b.sayi >= Math.ceil(b.kapasite * 0.6) && !KS.ipucuGorulen.copDoluyor) ipucu('copDoluyor');
     if (KS.onemliVurgu > 0) KS.onemliVurgu -= 1 / 120;
   }
@@ -699,6 +720,7 @@
     KS.yavasT = 0; KS.buyukT = 0; M.kutuSinirRenk = null;
     ipucuGizle(true);
     O.Cop.tusGizle();
+    if (KS.sinavmi) { sinavGecildi(); return; }
     const korunanlar = M.simgeler.filter((s) => s.tur === 'onemli');
     const doluluk = M.simgeler.length / KA.dolulukSiniri;
     const gp = KS.gp = KS.gpHesapla({ bolum: KS.bolum, puan: KS.puan, enBuyukKombo: KS.enBuyukKombo, korunan: korunanlar.length, doluluk, kaybedilen: KS.kaybedilen, kurtarilan: KS.kurtarilan });
@@ -729,6 +751,19 @@
       if (O.Ses) O.Ses.puanKalem(i);
     }));
     zamanla(2.4 + korunanlar.length * 0.12, bolumSonuGoster);
+  }
+
+  /* Son Sınav geçildi: büyük kutlama, sonra Mağaza (Sınırsız Kutu kartı) açılır */
+  function sinavGecildi() {
+    const M = O.Masaustu, E = O.Efekt, U = O.Arayuz;
+    const k = O.Kayit.veri.kaos;
+    k.sinavGecildi = true; k.sinavDeneme++;
+    O.Kayit.hemenKaydet();
+    U.afis(MT.sinav.gecildiBaslik, MT.sinav.gecildiAlt, { sinif: 'afis-tamam', sure: 3000 });
+    E.parilt(1.5);
+    for (let i = 0; i < 8; i++) E.fisek(Y.rast(M.W * 0.1, M.W * 0.9), Y.rast(M.H * 0.1, M.H * 0.45), { gecikme: 0.2 + i * 0.22 });
+    if (O.Ses) O.Ses.sinavGecti();
+    zamanla(3.4, () => { if (!KS.aktif && !KS.galeri) return; KS.sinavmi = false; O.Magaza.ac('bolumsonu'); });
   }
 
   function bolumSonuGoster() {
@@ -806,11 +841,11 @@
     KS.yavasT = 0; KS.buyukT = 0; M.kutuSinirRenk = null;
     ipucuGizle(true);
     O.Cop.tusGizle();
-    const teselli = KS.teselliHesapla({ puan: KS.puan, enBuyukKombo: KS.enBuyukKombo });
+    const teselli = KS.sinavmi ? 0 : KS.teselliHesapla({ puan: KS.puan, enBuyukKombo: KS.enBuyukKombo });
     const k = O.Kayit.veri.kaos;
     k.gelisimPuani += teselli;
     k.toplamGelisim += teselli;
-    k.istatistik.kaybedilenBolum++;
+    if (KS.sinavmi) k.sinavDeneme++; else k.istatistik.kaybedilenBolum++;
     O.Kayit.hemenKaydet();
     // masaüstü taşar: simgeler yağmur gibi ekranı doldurur
     if (O.Ses) O.Ses.tasma();
@@ -828,10 +863,13 @@
     yag();
     zamanla(1.7, () => {
       if (O.Ses) O.Ses.bolumKaybi();
-      U.$('bkAlt').textContent = Y.sec(MT.bkAltlar);
+      if (U.$('bkBaslik')) U.$('bkBaslik').textContent = KS.sinavmi ? MT.sinav.kaybiBaslik : MT.bkBaslik;
+      U.$('bkAlt').textContent = Y.sec(KS.sinavmi ? MT.sinav.kaybiAlt : MT.bkAltlar);
       const ist = U.$('bkIstatistik');
       ist.textContent = '';
-      [[MT.bkPuan, Y.sayi(KS.puan)], [MT.bkAtilan, Y.sayi(KS.atilan)], [MT.bkDalga, KS.dalga + ' / ' + KS.p.dalgaSayisi], [MT.bkTeselli, '+' + Y.sayi(teselli)]].forEach(([a, b], i) => {
+      const satirlar = [[MT.bkPuan, Y.sayi(KS.puan)], [MT.bkAtilan, Y.sayi(KS.atilan)], [MT.bkDalga, KS.dalga + ' / ' + KS.p.dalgaSayisi]];
+      if (!KS.sinavmi) satirlar.push([MT.bkTeselli, '+' + Y.sayi(teselli)]);
+      satirlar.forEach(([a, b], i) => {
         const sat = document.createElement('div');
         sat.className = 'bitis-satir';
         sat.style.animationDelay = (0.25 + i * 0.12) + 's';
@@ -847,7 +885,7 @@
   /* ---------- Görev çubuğu ---------- */
   function gorevCubuguKur() {
     const U = O.Arayuz;
-    U.$('gckBolum').textContent = Y.doldur(MT.gcBolum, { bolum: KS.bolum });
+    U.$('gckBolum').textContent = KS.sinavmi ? MT.sinav.ad : Y.doldur(MT.gcBolum, { bolum: KS.bolum });
     if (!KS.puanSayac) KS.puanSayac = U.yuvarlayici(U.$('gckPuan'), 0);
     KS.puanSayac.ayarla(0, true);
     gucYuvalariCiz();
@@ -1021,7 +1059,7 @@
     }
     U.$('bsSonraki').addEventListener('click', () => { U.ekranGizle('bolumsonu', { sessiz: true }); KS.baslat(O.Kayit.veri.kaos.bolum); });
     U.$('bsMenu').addEventListener('click', () => O.Cekirdek.menuyeDon());
-    U.$('bkTekrar').addEventListener('click', () => { U.ekranGizle('bolumkaybi', { sessiz: true }); KS.baslat(KS.bolum); });
+    U.$('bkTekrar').addEventListener('click', () => { U.ekranGizle('bolumkaybi', { sessiz: true }); if (KS.sinavmi) KS.sinavBaslat(); else KS.baslat(KS.bolum); });
     U.$('bkMenu').addEventListener('click', () => O.Cekirdek.menuyeDon());
   };
 

@@ -33,6 +33,8 @@
     idSayac: 0,
     komboCarpan: 1,         // Serbest Mod'da kutlamalar biraz daha abartılı
     komboKademeleri: null,  // null: ayarlar.js'deki kombo kademeleri; Kaos kendi kademelerini verir
+    ucusCarpani: 1,         // Seçim hızı yükseltmesi: uçuş süresi çarpanı (< 1 = daha hızlı)
+    secimYavas: 1,          // Seçim hızı yükseltmesi: kutu çizerken kutunun yakınındaki simgelerin hız çarpanı
     kutuSinir: 0,           // seçim kutusunun en büyük kenarı (piksel); 0 = sınırsız (Serbest)
     zamanOlcek: 1,          // simgelerin zaman akışı (Yavaşlat gücü: < 1). Uçuşlar etkilenmez.
     kacisAcik: false,       // kaçan çöpler imleçten kaçsın mı (Kaos)
@@ -104,6 +106,7 @@
     M.kutu.aktif = false; M.kutu.solma = 0;
     M.basili = null;
     M.uzerindeki = null;
+    M.ucusCarpani = 1; M.secimYavas = 1; // yükseltmeler Kaos başlarken yeniden verilir
   };
 
   /* n simgeyi rastgele yerlere "pıt pıt" belirterek yerleştir */
@@ -248,6 +251,10 @@
     // kaçan çöplerin kaçtığı nokta: kutu çizilirken kutunun köşesi, değilse imleç
     const kacisVar = M.kacisAcik && (M.kutu.aktif || M.fare.icerde);
     const kx = M.kutu.aktif ? M.kutu.x1 : M.fare.x, ky = M.kutu.aktif ? M.kutu.y1 : M.fare.y;
+    const yavasKutu = M.kutu.aktif && M.secimYavas < 1;
+    const ykm = 70 * M.olcek; // yakınlık payı
+    const yx0 = Math.min(M.kutu.x0, M.kutu.x1) - ykm, yx1 = Math.max(M.kutu.x0, M.kutu.x1) + ykm;
+    const yy0 = Math.min(M.kutu.y0, M.kutu.y1) - ykm, yy1 = Math.max(M.kutu.y0, M.kutu.y1) + ykm;
     for (let i = 0; i < liste.length; i++) {
       const s = liste[i];
       if (s.tur === 'kacan' && s.icerde && !s.yol && s.gelisGecikme <= 0) kacis(s, dt, kacisVar, kx, ky);
@@ -286,7 +293,10 @@
           const a = Math.random() * Math.PI * 2; s.vx = Math.cos(a) * hedef; s.vy = Math.sin(a) * hedef;
         }
       }
-      s.x += s.vx * dt; s.y += s.vy * dt;
+      // Seçim hızı yükseltmesi: kutu çizilirken kutunun içindeki ve yakınındaki simgeler yavaşlar
+      let kd = 1;
+      if (yavasKutu && s.x > yx0 && s.x < yx1 && s.y > yy0 && s.y < yy1) kd = M.secimYavas;
+      s.x += s.vx * dt * kd; s.y += s.vy * dt * kd;
 
       if (s.icerde) {
         if (s.x < sn.minX) { s.x = sn.minX; s.vx = Math.abs(s.vx); s.ezX.h += F.duvarEzilme * Math.min(1, v / 40) * 18; duvarSes++; duvarX = s.x; }
@@ -534,7 +544,7 @@
       const yuk = d * U.yayYukseklik * Y.rast(0.7, 1.15);
       f.cx = (f.px + a.x) / 2 + Y.rast(-0.12, 0.12) * d;
       f.cy = Math.min(f.py, a.y) - yuk;
-      f.sure = Y.sinirla(U.sureMin + d * U.sureMesafe, U.sureMin, U.sureMaks) * Y.rast(0.92, 1.08);
+      f.sure = Y.sinirla(U.sureMin + d * U.sureMesafe, U.sureMin, U.sureMaks) * Y.rast(0.92, 1.08) * (M.ucusCarpani || 1);
       f.donus = Y.isaret() * Y.rast(U.donusMin, U.donusMaks) * Math.PI * 2;
       f.olcek = s.ol.d; f.aci = 0; f.uzama = 1; f.yon = 0;
       f.izN = 0; f.izI = 0; f.v = 0; f.etiket = 1;

@@ -74,6 +74,50 @@ ve **+100 puan** alırsın; kaybedersen biri seni "yakalar" (komik bir sahne) ve
 - **Soru eklemek:** `data/sorular.js` dosyasında bir satırı kopyala, değiştir. Doğru cevap her zaman
   şıkların **ilki** olmalı (oyun karıştırır). Sonra soru gözatıcısına ve testlere bak.
 
+### Gelişim Mağazası, Sınırsız Kutu ve Son Sınav
+Bölüm sonunda kazandığın **gelişim puanı (GP)** ile Mağaza'dan şunları alabilirsin (ana menüde de **Gelişim Mağazası** tuşu var):
+
+| Yükseltme | Ne yapar |
+|---|---|
+| Seçim kutusu | 2×2 cm → 3, 4, 6, 8, 10, 13, 16, 20 cm. İlk basamak çok ucuz (50 GP). Kutu büyüdükçe bölümlerde daha çok önemli dosya gelir. |
+| Çöp kutusu kapasitesi | 20 → 25, 30, 40, 50, 65, 80, 100 |
+| Boşaltma hızı | 3 sn → 2,6 … 0,7 sn |
+| Seçim hızı | Simgeler çöpe daha hızlı uçar; kutu çizerken yakındaki simgeler yavaşlar |
+| Ekstra çöp kutusu | 1 → 2, 3, 4 (her biri kendi köşesinde; simgeler en yakın boş kutuya uçar). **E** tuşu, fareye en yakın dolu kutuyu boşaltır |
+| Güç yuvası | 1 → 2 → 3 |
+
+Fiyatların hepsi `js/ayarlar.js` → `gelisim` bölümündedir.
+
+**Sınırsız Kutu** üç şart ister: kutu 20×20 cm olacak, **Son Sınav** geçilecek ve 900.000 GP birikecek. Mağaza her zaman "Sınırsız Kutu: Puan %34 · Son Sınav: kilitli/açık/geçildi" çizgisini gösterir. Alınca oyunun en büyük kutlaması başlar ve ana menüde kalıcı altın **Sınırsız** rozeti çıkar.
+
+**Son Sınav:** 20×20 kutu alınınca açılır. Çok kalabalık, çok hızlı, bütün simge türleri ve çok sayıda önemli dosya var; geri yükleme yok. Tek bir önemli dosya çöpe giderse sınav biter (puan kaybı yok, istediğin kadar tekrar denersin). Hiç önemli dosya atmadan bitirirsen geçersin.
+
+**Denge:** `araclar/denge.html` sayfası oyuncu tiplerinin Sınırsız Kutu'ya kaç saatte ulaşacağını hesaplar (iyi oyuncu ≈ 30 saat, ortalama ≈ 60 saat). Fiyatları değiştirip sonucu orada görebilirsin.
+
+### İlerlemeni yedekleme
+**Ayarlar → İlerleme** bölümünde:
+- **İlerlemeyi dışa aktar:** ilerlemen bir koda çevrilir. Kopyalayabilir ya da dosya olarak indirebilirsin.
+- **İlerlemeyi içe aktar:** kodu yapıştır (ya da dosyadan seç). Kodun sonunda küçük bir sağlama (checksum) vardır; elle değiştirilmiş ya da bozulmuş kodlar reddedilir. Bu bir kasa değildir, sadece yanlışlıkla bozulan kodları yakalar.
+- **İlerlemeyi sıfırla:** oyunun kendi onay penceresiyle sorar, geri alınamaz.
+
+Kayıt dosyası bozulursa oyun çökmez: temiz bir sayfayla açılır ve **son sağlam kopyadan geri yüklemeyi** önerir.
+
+### Geliştirici modu (sadece oyunu yapanlar için)
+Oyun adresinin sonuna `?gelistirici=1` ekle (örneğin `index.html?gelistirici=1`). Şifre penceresi açılır. Doğru şifreyle gizli panel açılır: puan ekle, bölüm atla / bölüme git, Son Sınav'ı aç ya da geçildi say, Sınırsız Kutu'yu ver, mini oyunu doğrudan aç, geliştirici kaydını sıfırla. (Yeniden Doğuş ve başarım düğmeleri sonraki aşamalarda çalışacak.)
+
+- Yanlış şifrede bekleme her denemede 2 sn artar; 5 yanlıştan sonra o oturumda kilitlenir.
+- Doğru şifre sadece o tarayıcı oturumunda hatırlanır.
+- Geliştirici modunun ilerlemesi **normal kayıttan ayrıdır**; normal kayda dokunulmaz. Çevrimiçi sayaca (Aşama 11) hiçbir şey gönderilmez.
+- **Şifrenin kendisi hiçbir yerde yazılı değildir.** `js/ayarlar.js` içinde sadece şifrenin SHA-256 özeti durur.
+
+**Şifreyi değiştirmek için (adım adım):**
+1. `araclar/sifre-ozeti.html` dosyasını aç.
+2. Yeni şifreni yaz ve **Özeti hesapla**'ya bas, sonra **Özeti kopyala**'ya bas.
+3. `js/ayarlar.js` dosyasında `sifreOzeti:` yazan satırı bul, tırnak içindeki eski özeti sil, yenisini yapıştır, kaydet.
+4. Oyunu `?gelistirici=1` ile aç ve yeni şifreyi dene.
+
+> **Uyarı:** Bu şifre meraklıları uzak tutar ama gerçek bir kasa değildir. Oyunun kodu herkese açıktır; kısa ya da tahmin edilebilir şifreler denenerek bulunabilir. Uzun, tahmin edilmesi zor bir şifre seç ve ona gerçekten önemli bir şey bağlama.
+
 ### Ortak kontroller
 - Masaüstünde **boş bir yere bas**, fareyi **sürükle**: bir seçim kutusu çıkar.
 - Kutunun içine giren simgeler seçilir. **Fareyi bırakınca** hepsi uçarak çöp kutusuna gider.
@@ -158,12 +202,18 @@ hepsi yeşilse her şey yolunda.
 | `js/ses.js` | Bütün sesler (kodla üretilir, hazır ses dosyası yok) |
 | `js/efektler.js` | Parçacıklar, sarsıntı, havai fişek |
 | `js/arayuz.js` | Pencereler, sayaçlar, afişler |
-| `js/kayit.js` | İlerlemenin tarayıcıya kaydedilmesi |
+| `js/kayit.js` | İlerlemenin tarayıcıya kaydedilmesi, dışa/içe aktarma, yedek |
+| `js/gelisim.js` | Yükseltmeler, fiyatlar, satın alma, Sınırsız Kutu ve Son Sınav koşulları, denge hesabı |
+| `js/magaza.js` + `css/magaza.css` | Gelişim Mağazası ekranı ve satın alma animasyonları |
+| `js/kayitekrani.js` | İlerleme dışa/içe aktar ve sıfırla pencereleri |
+| `js/gelistirici.js` | Geliştirici modu: şifre penceresi ve gizli panel |
 | `js/yardimci.js` | Küçük yardımcı fonksiyonlar |
 | `testler/testler.html` | Otomatik testler |
 | `araclar/efekt-galerisi.html` | Efekt galerisi: her ses ve animasyonu tek tek dene ve ayarla |
 | `araclar/galeri.js` | Efekt galerisinin listesi ve kaydırıcıları |
 | `araclar/soru-gozatici.html` | Bütün soruları okuma, süzme ve kendini deneme sayfası |
+| `araclar/denge.html` | Oyuncu tiplerine göre Sınırsız Kutu süresi ve fiyat hesabı |
+| `araclar/sifre-ozeti.html` | Geliştirici şifresinin özetini hesaplar |
 
 ## 7. Gizlilik (kısaca)
 

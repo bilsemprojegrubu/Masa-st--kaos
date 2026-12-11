@@ -45,12 +45,15 @@
     K.tuslariBagla();
     O.Serbest.panelHazirla();
     O.Kaos.tuslariBagla();
+    O.Magaza.tuslariBagla();
+    O.KayitEkrani.bagla();
+    O.Gelistirici.bagla();
     O.Arayuz.ayarlarHazirla();
     K.sesTusuGuncelle();
 
     K.menuyeDon(true);
 
-    if (O.Kayit.bozukBulundu) setTimeout(() => O.Arayuz.bilgi(O.METIN.kayitBozuk), 500);
+    if (O.Kayit.bozukBulundu) setTimeout(() => O.KayitEkrani.bozukOneri(), 500);
     else if (!O.Y.Depo.calisiyor) setTimeout(() => O.Arayuz.bilgi(O.METIN.kayitYok), 500);
 
     K.sonZaman = performance.now();
@@ -142,6 +145,9 @@
     el.textContent = k.bolum > 1 || k.gelisimPuani > 0
       ? Y.doldur(O.METIN.menuKaosBolum, { bolum: k.bolum, puan: Y.sayi(k.gelisimPuani) })
       : O.METIN.menuKaosAciklama;
+    const rozet = document.getElementById('menuSinirsizRozet');
+    if (rozet) rozet.hidden = !k.sinirsiz;
+    if (O.Magaza && O.Magaza.menuIsareti) O.Magaza.menuIsareti();
   };
 
   /* Genel ağır çekim: sure saniye boyunca her şey olcek hızında akar */
@@ -302,7 +308,7 @@
         // tarayıcının normal işlevlerini engelle (boşluk sayfayı kaydırmasın, Ctrl+A her şeyi seçmesin)
         if (e.key === ' ' || ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A'))) e.preventDefault();
         if (!K.duraklatildi && (e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey && !e.repeat) {
-          O.Cop.bosalt(O.Cop.kutular[0]);
+          O.Cop.bosalt(O.Cop.tusKutuSec());
         }
         // Kaos Modu güçleri
         if (!K.duraklatildi && K.mod === O.Kaos && !e.repeat) {
@@ -427,7 +433,7 @@
     K.girisBagla();
     window.addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-      if ((e.key === 'e' || e.key === 'E') && !e.repeat) O.Cop.bosalt(O.Cop.kutular[0]);
+      if ((e.key === 'e' || e.key === 'E') && !e.repeat) O.Cop.bosalt(O.Cop.tusKutuSec());
       if (e.key === ' ') e.preventDefault();
     });
     K.sonZaman = performance.now();

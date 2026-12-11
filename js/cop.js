@@ -81,6 +81,21 @@
     return en || C.kutular[0];
   };
 
+  /* E tuşu hangi kutuyu boşaltsın? Dolu olanlardan fareye en yakın olanı (fare ekranda değilse en dolu olanı).
+     Hepsi boşsa fareye en yakın olan: boş kutu silkelenir. */
+  C.tusKutuSec = function () {
+    const M = O.Masaustu;
+    if (C.kutular.length < 2) return C.kutular[0];
+    const dolu = C.kutular.filter((b) => b.sayi > 0 && !b.bosaltiliyor);
+    const havuz = dolu.length ? dolu : C.kutular;
+    if (M.fare && M.fare.icerde) {
+      let en = null, enD = Infinity;
+      for (const b of havuz) { const d = Math.hypot(b.x - M.fare.x, b.y - M.fare.y); if (d < enD) { enD = d; en = b; } }
+      return en;
+    }
+    return havuz.reduce((a, b) => (!a || b.sayi > a.sayi ? b : a), null);
+  };
+
   C.gelenVar = function (v) { C.gelen = v; };
 
   /* Simge çöpe girdi. Kabul etmezse false döner. */

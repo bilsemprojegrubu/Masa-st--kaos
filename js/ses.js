@@ -759,6 +759,72 @@
     nota(91, { gecikme: 0.3, ses: 0.07, sure: 0.4, oncelik: true });
   };
 
+  /* ================= GELİŞİM MAĞAZASI SESLERİ ================= */
+
+  /* Satın alma: "kasa" sesi. Mekanik tık, sonra iki parlak zil ("ka-çing!"). basamak yükseldikçe zil de tizleşir. */
+  S.kasa = function (basamak, pan) {
+    const b = Math.min(7, basamak || 0);
+    gurultu({ sure: 0.05, atak: 0.001, ses: 0.1, pan, filtre: { tip: 'highpass', frek: 2500 }, oncelik: true });
+    ton({ frek: 220, frek2: 110, kayma: 0.07, sure: 0.09, atak: 0.002, ses: 0.16, tip: 'triangle', pan, oncelik: true });
+    nota(84 + b, { gecikme: 0.08, ses: 0.13, sure: 0.5, pan, oncelik: true, yanki: 0.5 });
+    nota(91 + b, { gecikme: 0.19, ses: 0.12, sure: 0.9, pan, oncelik: true, yanki: 0.6 });
+    for (let i = 0; i < 5; i++) {
+      ton({ frek: Y.notaFrek(Y.sec([100, 103, 105, 108])), sure: 0.1, atak: 0.002, ses: 0.025, gecikme: 0.2 + i * 0.045, pan: Y.rast(-0.7, 0.7), yanki: 0.6, oncelik: true });
+    }
+  };
+
+  /* Puan yetmiyor: yumuşak "dıt" (kızdırmayan, kısa) */
+  S.yetmez = function () {
+    if (!kisitla('yetmez', 120)) return;
+    ton({ frek: 300, frek2: 220, kayma: 0.1, sure: 0.12, atak: 0.004, ses: 0.08, tip: 'triangle', oncelik: true });
+    ton({ frek: 230, frek2: 170, kayma: 0.1, sure: 0.12, atak: 0.004, ses: 0.06, tip: 'triangle', gecikme: 0.09, oncelik: true });
+  };
+
+  /* Kart üzerine gelince: hafif zil */
+  S.kartUzeri = function () {
+    if (!kisitla('kartUzeri', 70)) return;
+    ton({ frek: 1500 + sapma(60), frek2: 1750, kayma: 0.04, sure: 0.05, atak: 0.003, ses: 0.02, oncelik: true });
+  };
+
+  /* Sınırsız Kutu: oyunun en büyük kutlaması (yükselen akorlar, davul, havai fişek patlamaları) */
+  S.sinirsizKutlama = function () {
+    S.muzikKis(9, 0.0);
+    const gam = [60, 64, 67, 72, 76, 79, 84, 88, 91, 96];
+    gam.forEach((m, i) => nota(m, { gecikme: i * 0.09, ses: 0.11, sure: 0.6, oncelik: true, yanki: 0.5 }));
+    ton({ frek: Y.notaFrek(36), sure: 2.6, atak: 0.02, ses: 0.26, gecikme: 0.9, oncelik: true });
+    ton({ frek: Y.notaFrek(43), sure: 2.4, atak: 0.02, ses: 0.18, gecikme: 0.9, oncelik: true });
+    dolgu([48, 55, 60, 64, 67, 72, 76], { gecikme: 0.9, sure: 3.4, ses: 0.13, parlaklik: 3200 });
+    [[79, 1.3], [84, 1.55], [88, 1.8], [91, 2.05], [96, 2.4]].forEach(([m, t]) => nota(m, { gecikme: t, ses: 0.13, sure: 1.2, oncelik: true, yanki: 0.6 }));
+    for (let i = 0; i < 10; i++) {
+      const t = 1.0 + i * 0.32;
+      gurultu({ sure: 0.18, atak: 0.002, ses: 0.07, gecikme: t, pan: Y.rast(-0.8, 0.8), filtre: { tip: 'lowpass', frek: 2600, frek2: 300, Q: 0.7 }, oncelik: true });
+      ton({ frek: Y.notaFrek(Y.sec([96, 100, 103, 108, 112])), sure: 0.3, atak: 0.002, ses: 0.04, gecikme: t + 0.03, pan: Y.rast(-0.9, 0.9), yanki: 0.8, oncelik: true });
+    }
+  };
+
+  /* Son Sınav başlıyor: alçak, gergin üç vuruş */
+  S.sinavBasla = function () {
+    S.muzikKis(3, 0.05);
+    [0, 0.35, 0.7].forEach((t, i) => {
+      ton({ frek: Y.notaFrek(43 - i), frek2: Y.notaFrek(36 - i), kayma: 0.3, sure: 0.4, atak: 0.01, ses: 0.22, tip: 'sawtooth', gecikme: t, filtre: { tip: 'lowpass', frek: 700, Q: 2 }, oncelik: true });
+      gurultu({ sure: 0.12, atak: 0.002, ses: 0.08, gecikme: t, filtre: { tip: 'lowpass', frek: 900 }, oncelik: true });
+    });
+    nota(79, { gecikme: 1.05, ses: 0.1, sure: 0.8, oncelik: true });
+  };
+
+  /* Son Sınav geçildi: zafer melodisinin daha parlak hâli */
+  S.sinavGecti = function () {
+    S.zaferMelodisi();
+    [84, 88, 91, 96].forEach((m, i) => nota(m, { gecikme: 1.1 + i * 0.12, ses: 0.1, sure: 1.0, oncelik: true }));
+  };
+
+  /* Kilit açıldı: kısa "klik" ve yukarı iki nota */
+  S.kilitAcildi = function () {
+    gurultu({ sure: 0.04, atak: 0.001, ses: 0.1, filtre: { tip: 'highpass', frek: 3000 }, oncelik: true });
+    nota(79, { gecikme: 0.05, ses: 0.1, sure: 0.35, oncelik: true });
+    nota(86, { gecikme: 0.16, ses: 0.1, sure: 0.6, oncelik: true });
+  };
+
   /* ================= ARAYÜZ SESLERİ ================= */
   S.arayuzUzeri = function () {
     if (!kisitla('arayuzUzeri', 50)) return;

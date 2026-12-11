@@ -8,9 +8,11 @@
   const Y = O.Y;
 
   const K = O.Kayit = {
-    SURUM: 1,
+    SURUM: 2,
     ANAHTAR: 'masaustuKaosu.kayit',
     YEDEK_ANAHTAR: 'masaustuKaosu.kayit.bozukYedek',
+    SON_IYI_ANAHTAR: 'masaustuKaosu.kayit.sonIyi', // en son sağlam açılan kaydın kopyası (bozulursa buradan dönülür)
+    KOD_ONEK: 'MK2',
     veri: null,
     bozukBulundu: false,
     _zamanlayici: null,
@@ -45,6 +47,9 @@
           gorulenTurler: {},     // "Yeni: Virüs!" gibi tanıtımlar bir kez gösterilir
           mini: { oynanan: {}, kazanilan: {}, gorulen: {} }, // mini oyunlar: kaç kez oynandı / kazanıldı, ipucu görüldü mü
           yukseltmeler: { kutu: 0, copSayisi: 0, hiz: 0, kapasite: 0, bosaltma: 0, yuva: 0 },
+          sinirsiz: false,       // Sınırsız Kutu satın alındı mı (kalıcı altın rozet)
+          sinavGecildi: false,   // Son Sınav geçildi mi
+          sinavDeneme: 0,        // Son Sınav kaç kez denendi
           istatistik: { atilanCop: 0, enBuyukKombo: 0, patlatilanVirus: 0, kaybedilenOnemli: 0, bitirilenBolum: 0, kaybedilenBolum: 0 },
         },
       };
@@ -52,7 +57,10 @@
 
     /* Eski sürüm kayıtları yeni biçime çeviren adımlar.
        Örnek: 1 -> 2 geçişi eklenirse: 1: (v) => { v.yeniAlan = 0; v.kayitSurumu = 2; return v; } */
-    donusturuculer: {},
+    donusturuculer: {
+      // 1 -> 2: Sınırsız Kutu ve Son Sınav alanları eklendi (eksik alanları ayrıca birlestir() doldurur)
+      1: (v) => { v.kaos = v.kaos || {}; v.kaos.sinirsiz = false; v.kaos.sinavGecildi = false; v.kaos.sinavDeneme = 0; v.kayitSurumu = 2; return v; },
+    },
 
     donustur(v) {
       let guvenlik = 0;
@@ -102,6 +110,7 @@
       const v = K.coz(ham);
       if (v) {
         K.veri = v;
+        Y.Depo.yaz(K.SON_IYI_ANAHTAR, ham); // sağlam açıldı: bir kopyasını sakla
       } else {
         // Bozuk kayıt: silmiyoruz, yedek olarak ayırıyoruz
         Y.Depo.yaz(K.YEDEK_ANAHTAR, ham);
@@ -120,8 +129,62 @@
     hemenKaydet() {
       if (!K.veri) return false;
       try {
-        return Y.Depo.yaz(K.ANAHTAR, JSON.stringify(K.veri));
+        const metin = JSON.stringify(K.veri);
+        const ok = Y.Depo.yaz(K.ANAHTAR, metin);
+        // en az yarım dakikada bir "son sağlam kopya" da tazelenir (kayıt bozulursa buradan dönülür)
+        const simdi = Date.now();
+        if (ok && !K._normalAnahtar && simdi - (K._sonIyiZaman || 0) > 30000) { K._sonIyiZaman = simdi; Y.Depo.yaz(K.SON_IYI_ANAHTAR, metin); }
+        return ok;
       } catch (e) { return false; }
+    },
+
+    /* ---------- Dışa / içe aktarma ---------- */
+    // Kod biçimi: MK2-<yazı>-<sağlama>. Sağlama (checksum) kodun elle değiştirilip bozulmasını yakalar;
+    // bu bir kasa değil, sadece yanlışlıkla bozulan ya da kurcalanan kodları geri çevirir.
+    sagla(metin) {
+      let h = 0x811c9dc5;
+      const m = 'masaustu-kaosu|' + metin;
+      for (let i = 0; i < m.length; i++) { h ^= m.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+      return h.toString(16).padStart(8, '0');
+    },
+    metniKodla(json) {
+      const b = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return K.KOD_ONEK + '-' + b + '-' + K.sagla(b);
+    },
+    kodaCevir() {
+      K.hemenKaydet();
+      return K.metniKodla(JSON.stringify(K.veri));
+    },
+    /* Koddan kayıt oku: { ok:true, veri } ya da { ok:false, neden:'bos'|'biçim'|'bozuk' } */
+    koddanOku(kod) {
+      kod = (kod || '').replace(/\s+/g, '');
+      if (!kod) return { ok: false, neden: 'bos' };
+      const p = kod.split('-');
+      if (p.length < 3 || p[0] !== K.KOD_ONEK) return { ok: false, neden: 'bicim' };
+      const sag = p.pop(), b = p.slice(1).join('-');
+      if (K.sagla(b) !== sag) return { ok: false, neden: 'bozuk' };
+      try {
+        const json = decodeURIComponent(escape(atob(b.replace(/-/g, '+').replace(/_/g, '/'))));
+        const v = K.coz(json);
+        return v ? { ok: true, veri: v } : { ok: false, neden: 'bozuk' };
+      } catch (e) { return { ok: false, neden: 'bozuk' }; }
+    },
+    koduYukle(kod) {
+      const r = K.koddanOku(kod);
+      if (r.ok) { K.veri = r.veri; K.hemenKaydet(); }
+      return r;
+    },
+    /* Son sağlam kopyadan geri yükle (kayıt bozulduysa) */
+    sonIyiVar() { return !!Y.Depo.oku(K.SON_IYI_ANAHTAR); },
+    sonIyiyiYukle() {
+      const v = K.coz(Y.Depo.oku(K.SON_IYI_ANAHTAR));
+      if (!v) return false;
+      K.veri = v; K.bozukBulundu = false; K.hemenKaydet();
+      return true;
+    },
+    sifirla() {
+      K.veri = K.varsayilan();
+      K.hemenKaydet();
     },
   };
 })();
