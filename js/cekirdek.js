@@ -19,6 +19,8 @@
     birikim: 0,
     sonZaman: 0,
     fps: 60,
+    yavasT: 0,            // genel ağır çekim (ör. önemli dosya fırlatılınca "eyvah!" anı)
+    yavasOlcek: 1,
   };
 
   K.oynaniyor = () => K.durum === 'oyun' && !K.duraklatildi;
@@ -42,6 +44,7 @@
     K.girisBagla();
     K.tuslariBagla();
     O.Serbest.panelHazirla();
+    O.Kaos.tuslariBagla();
     O.Arayuz.ayarlarHazirla();
     K.sesTusuGuncelle();
 
@@ -94,7 +97,9 @@
     K.tuval.style.height = H + 'px';
     const E = A.ekran;
     const olcek = Y.sinirla(Math.min(W / E.tabanGen, H / E.tabanYuk), E.olcekMin, E.olcekMax);
-    O.Simgeler.ayarla(Math.round(olcek * 100) / 100, dpr);
+    // Kaos Modu'nda simge büyüklüğü bölüme göre değişir (1. bölümde iri, sonra küçülür)
+    const carpan = K.durum === 'oyun' && K.mod && K.mod.simgeCarpani ? K.mod.simgeCarpani : 1;
+    O.Simgeler.ayarla(Math.round(olcek * carpan * 100) / 100, dpr);
     const alanH = K.durum === 'oyun' ? H - E.gorevCubuguYuk : H;
     O.Masaustu.boyutla(W, alanH, O.Simgeler.olcek);
     O.Cop.yerlesim();
@@ -111,6 +116,7 @@
     K.duraklatildi = false;
     document.body.classList.remove('oyunda', 'duraklatildi');
     O.Cop.tusGizle();
+    O.Arayuz.afislerTemizle();
     K.boyutla();
     // menünün arkasında sakin yüzen simgeler
     const M = O.Masaustu;
@@ -123,7 +129,26 @@
     M.carpismaIzinli = true;
     O.Cop.kur([]);
     M.doldur(A.serbest.menuSimgeSayisi, { giris: true });
+    K.yavasT = 0;
+    K.menuYaz();
     O.Arayuz.ekranGoster('menu', { sessiz: !!ilk, odaksiz: true });
+  };
+
+  /* Menüdeki Kaos Modu tuşunun altında: hangi bölümdesin, kaç gelişim puanın var */
+  K.menuYaz = function () {
+    const el = document.getElementById('menuKaosAlt');
+    if (!el) return;
+    const k = O.Kayit.veri.kaos;
+    el.textContent = k.bolum > 1 || k.gelisimPuani > 0
+      ? Y.doldur(O.METIN.menuKaosBolum, { bolum: k.bolum, puan: Y.sayi(k.gelisimPuani) })
+      : O.METIN.menuKaosAciklama;
+  };
+
+  /* Genel ağır çekim: sure saniye boyunca her şey olcek hızında akar */
+  K.yavasla = function (sure, olcek) {
+    if (O.Kayit.veri && O.Kayit.veri.ayarlar.azaltilmisHareket) sure *= 0.6;
+    K.yavasT = Math.max(K.yavasT, sure);
+    K.yavasOlcek = olcek;
   };
 
   K.oyunaGec = function (mod) {
@@ -267,6 +292,7 @@
         e.preventDefault();
         if (document.getElementById('sagMenu').classList.contains('acik')) { document.getElementById('sagMenu').classList.remove('acik'); return; }
         if (U.acikEkran === 'ayarlar') { U.ayarlarKapat(); return; }
+        if (U.acikEkran === 'nasil') { U.ekranGoster('menu'); return; }
         if (K.durum === 'oyun') { if (K.duraklatildi) K.devam(); else K.duraklat(); }
         else if (U.acikEkran === 'serbest') K.menuyeDon();
         return;
@@ -278,10 +304,19 @@
         if (!K.duraklatildi && (e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey && !e.repeat) {
           O.Cop.bosalt(O.Cop.kutular[0]);
         }
+        // Kaos Modu güçleri
+        if (!K.duraklatildi && K.mod === O.Kaos && !e.repeat) {
+          if ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) O.Kaos.gucKullan('hepsiniSec');
+          else if (e.key === ' ' && !e.ctrlKey) O.Kaos.gucKullan('yavaslat');
+          else if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey) O.Kaos.gucKullan('buyukKutu');
+        }
       }
     });
 
     U.$('menuSerbest').addEventListener('click', () => O.Serbest.panelAc());
+    U.$('menuKaos').addEventListener('click', () => O.Kaos.baslat());
+    U.$('menuNasil').addEventListener('click', () => U.ekranGoster('nasil'));
+    U.$('nasilKapat').addEventListener('click', () => U.ekranGoster('menu'));
     U.$('menuAyarlar').addEventListener('click', () => U.ayarlarAc());
     U.$('duraklatAyarlar').addEventListener('click', () => U.ayarlarAc());
     U.$('gcMenu').addEventListener('click', () => K.duraklat());
@@ -299,6 +334,7 @@
     U.$('duraklatBastan').addEventListener('click', () => {
       O.Arayuz.ekranGizle('duraklat', { sessiz: true });
       if (K.mod === O.Serbest) O.Serbest.baslat(O.Serbest.ayar);
+      else if (K.mod === O.Kaos) { K.duraklatildi = false; document.body.classList.remove('duraklatildi'); O.Kaos.baslat(O.Kaos.bolum); }
     });
     U.$('duraklatMenu').addEventListener('click', () => K.menuyeDon());
     U.$('bitisTekrar').addEventListener('click', () => O.Serbest.tekrar());
@@ -320,7 +356,9 @@
       if (E.donma > 0) {
         E.donma -= gercekDt; // kısa donma: oyun bir an durur
       } else {
-        K.birikim += gercekDt;
+        let akis = gercekDt;
+        if (K.yavasT > 0) { K.yavasT -= gercekDt; akis *= K.yavasOlcek; }
+        K.birikim += akis;
         const adim = A.fizik.adim;
         let sayac = 0;
         while (K.birikim >= adim && sayac < A.fizik.maksAdimSayisi) {
@@ -356,6 +394,7 @@
     if (gercekDt > 0 && K.oynaniyor() && !M.kutu.aktif && !M.basili) M.uzerindeki = M.fare.icerde ? M.uzerindeBul(M.fare.x, M.fare.y) : null;
     else if (M.kutu.aktif) M.uzerindeki = null;
     M.ciz(c, dpr, sx, sy);
+    if (K.mod && K.mod.cizSimgeUstu) K.mod.cizSimgeUstu(c, dpr, sx, sy);
     O.Cop.cizArka(c, dpr, sx, sy);
     M.ucanCiz(c, dpr, sx, sy);
     O.Cop.cizOn(c, dpr, sx, sy);
@@ -363,6 +402,7 @@
     E.ciz(c, dpr);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     M.kutuCiz(c, dpr, gercekDt);
+    if (K.mod && K.mod.cizEkran) K.mod.cizEkran(c, K.W, K.H);
     E.ustCiz(c, K.W, K.H);
   };
 

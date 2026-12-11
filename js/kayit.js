@@ -35,6 +35,17 @@
           tumZamanToplam: 0,     // Serbest Mod'da bugüne kadar atılan klasör
           enBuyukKombo: 0,
         },
+        kaos: {
+          bolum: 1,              // oynanacak (açılmış) bölüm
+          enYuksekBolum: 1,      // ulaşılan en yüksek bölüm
+          gelisimPuani: 0,       // harcanabilir gelişim puanı (Mağaza: Aşama 6)
+          toplamGelisim: 0,      // bugüne kadar kazanılan toplam gelişim puanı
+          rekorPuan: 0,          // bir bölümde alınan en yüksek oyun puanı
+          ogreticiBitti: false,  // 1. bölüm (öğretici) bir kez bitirildi mi
+          gorulenTurler: {},     // "Yeni: Virüs!" gibi tanıtımlar bir kez gösterilir
+          yukseltmeler: { kutu: 0, copSayisi: 0, hiz: 0, kapasite: 0, bosaltma: 0, yuva: 0 },
+          istatistik: { atilanCop: 0, enBuyukKombo: 0, patlatilanVirus: 0, kaybedilenOnemli: 0, bitirilenBolum: 0, kaybedilenBolum: 0 },
+        },
       };
     },
 

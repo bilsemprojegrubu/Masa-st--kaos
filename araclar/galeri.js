@@ -21,9 +21,16 @@
         while (G.birikim >= 1 && M.simgeler.length + M.ucanlar.length < G.hedef) { G.birikim -= 1; M.kenardanEkle(Math.random() < 0.5 ? 'kenar' : 'yagmur'); }
       } else G.birikim = 0;
       if (O.Serbest.sov) O.Serbest.guncelle(dt);
+      KS.galeriGuncelle(dt);
     },
-    olay() { /* galeride sayaç yok */ },
+    olay(ad, a, b, c) { KS.galeriOlay(ad, a, b, c); }, // galeride sayaç yok; Kaos parçaları çalışsın
+    cizSimgeUstu: (c, d, x, y) => KS.cizSimgeUstu(c, d, x, y),
+    cizEkran: (c, W, H) => KS.cizEkran(c, W, H),
   };
+  const KS = O.Kaos;
+  KS.galeri = true;
+  KS.durum = 'dalga';
+  O.Masaustu.kacisAcik = true;
 
   /* ---------- Başlat ---------- */
   O.Cekirdek.galeriBaslat(G);
@@ -35,6 +42,12 @@
 
   document.getElementById('bitisTekrar').addEventListener('click', () => { O.Serbest.sovKapat(); setTimeout(() => O.Serbest.sovDemo(), 200); });
   document.getElementById('bitisMenu').addEventListener('click', () => O.Serbest.sovKapat());
+  document.getElementById('bsSonraki').addEventListener('click', () => { O.Arayuz.ekranGizle('bolumsonu'); KS.bitti = false; });
+  document.getElementById('bkTekrar').addEventListener('click', () => {
+    O.Arayuz.ekranGizle('bolumkaybi');
+    KS.durum = 'dalga'; KS.bitti = false; M.girisKilit = false;
+    M.simgeler.splice(G.hedef);
+  });
 
   /* ---------- Yardımcılar ---------- */
   /* oyun alanının ortası (panel açıksa panelin sağında kalan bölüm) */
@@ -80,6 +93,33 @@
         E.patlat(a.x, a.y, 5, { tip: E.TIP.TOZ, hizMin: 30, hizMax: 110, yayilma: Math.PI, aci: -Math.PI / 2, omurMin: 0.25, omurMax: 0.5, renkler: ['#ffffff'], yercekim: 120 });
       }, i * Math.max(A.ses.notaAraligiMs, 70));
     }
+  }
+
+  /* Kaos simgesi ekle: ekranın ortasına yağar */
+  function turEkle(tur, o) {
+    const m = merkez();
+    const s = M.kenardanEkle('yagmur', { tur, hx: m.x + Y.rast(-120, 120), hy: m.y + Y.rast(-60, 60), sure: 0.9 });
+    if (tur === 'bolunen') s.bolunT = (o && o.bolunT) || 5;
+    return s;
+  }
+  function turFirlat(tur) {
+    const s = M.simgeler.find((x) => x.tur === tur && x.icerde && !x.yol) || null;
+    if (!s) { turEkle(tur); setTimeout(() => turFirlat(tur), 1100); return; }
+    s.secili = true; s.gelisGecikme = 0;
+    M.modOlay('kutuBirakildi', 1, 0, [s]);
+    M.firlat([s]);
+  }
+  function sinirAyarla(acik) {
+    KS.galeriSinir = acik;
+    M.kutuSinir = acik ? KS.kutuSiniriHesapla() : 0;
+    bilgi(acik ? 'Kutu sınırı açık: masaüstünde büyük bir kutu çizmeyi dene.' : 'Kutu sınırı kapalı.');
+  }
+  function geriSekmeDemo() {
+    const b = O.Cop.kutular[0];
+    const eski = b.kapasite;
+    b.kapasite = 5; b.sayi = 5;
+    firlat(4);
+    setTimeout(() => { b.kapasite = eski; }, 2600);
   }
 
   /* ---------- Efekt listesi ----------
@@ -161,6 +201,86 @@
       ad: 'Yeni rekor', aciklama: 'Kişisel rekor kırılınca kısa bir zafer.',
       tuslar: [['▶ Oynat', () => { const m = merkez(); E.yazi(O.METIN.bitisYeniRekor, m.x, m.y, { boyut: 46, renk: '#ffd166', sure: 1.4 }); E.patlat(m.x, m.y, 80, { renkler: ['#ffd166', '#ffffff', '#ff9f1c'] }); S().yeniRekor(); }]],
       ses: ['yeniRekor'],
+    },
+
+    { bolum: 'Kaos Modu' },
+    {
+      ad: 'Kutu sınırı', aciklama: 'Kaos Modu\'nda kutu sınırsız büyümez. Sınıra gelince kenar kırmızı yanar, "tık" sesi gelir.',
+      tuslar: [['Sınırı aç', () => sinirAyarla(true)], ['Kapat', () => sinirAyarla(false)], ['▶ Oynat', () => { if (!KS.galeriSinir) sinirAyarla(true); kutuDemo(); }]],
+      kay: [['1 cm kaç piksel', 'kaos.cmPiksel', 20, 80, 1], ['İlk kademe (cm)', 'kaos.kutuKademeleriCm.0', 1, 10, 0.5]],
+      ses: ['kutuSinir'],
+    },
+    {
+      ad: 'Bölüm ve dalga afişi', aciklama: 'Bölüm başında ve her dalgada üstten kayan afiş. Son dalga kırmızı ve titrek.',
+      tuslar: [['Bölüm', () => { O.Arayuz.afis(Y.doldur(O.METIN.bolumBaslik, { bolum: 4 }), Y.doldur(O.METIN.bolumAlt, { dalga: 3 }), { sinif: 'afis-bolum', sure: 2200 }); S().bolumBasla(); }],
+        ['Dalga', () => KS.demo.dalga(false)], ['Son dalga', () => KS.demo.dalga(true)]],
+      ses: ['bolumBasla', 'dalgaBasla'],
+    },
+    {
+      ad: 'Kritik doluluk', aciklama: 'Masaüstü %80 dolunca kalp atışı duyulur, ekran kenarları kırmızı atar (yanıp sönmez, yavaşça nabız gibi).',
+      tuslar: [['▶ 4 saniye', () => KS.demo.kalp()]],
+      ses: ['kalpAtisi'],
+    },
+    {
+      ad: 'Virüs', aciklama: 'Çift tıklayınca patlar. Çöpe atılırsa çöp kutusu birkaç saniye bozulur, cızırdar, sonra kendini onarır.',
+      tuslar: [['Virüs ekle', () => turEkle('virus')], ['▶ Patlat', () => { const s = M.simgeler.find((x) => x.tur === 'virus'); if (s) KS.demo.virusPatlat(s); else bilgi('Önce virüs ekle.'); }], ['▶ Çöpe at', () => turFirlat('virus')]],
+      kay: [['Bozulma süresi', 'kaos.virusBozulma', 1, 10, 0.5], ['Çift tık aralığı', 'kaos.ciftTikSure', 0.2, 0.8, 0.01]],
+      ses: ['virusTik', 'virusPatla', 'virusCopte', 'cizirti', 'copOnarildi'],
+    },
+    {
+      ad: 'Önemli dosya', aciklama: 'Altın çerçeveli, yıldızlı. Fırlatınca her şey bir an ağır çekime girer ("eyvah!"), çöpe girerse kötü haber sesi.',
+      tuslar: [['Ekle', () => turEkle('onemli')], ['▶ Fırlat', () => turFirlat('onemli')], ['▶ Sadece ses/yazı', () => KS.demo.onemliGitti()]],
+      kay: [['Ağır çekim süresi', 'kaos.onemliYavasSure', 0, 2, 0.05], ['Ağır çekim hızı', 'kaos.onemliYavasOlcek', 0.05, 1, 0.05]],
+      ses: ['onemliAtildi'],
+    },
+    {
+      ad: 'Kaçan çöp', aciklama: 'Spor ayakkabılı. Fare yaklaşınca kaçar, arkasında toz bırakır, ter döker. Ekle ve fareyi üstüne götür.',
+      tuslar: [['Ekle', () => turEkle('kacan')], ['×5', () => { for (let i = 0; i < 5; i++) turEkle('kacan'); }]],
+      kay: [['Fark etme mesafesi', 'kaos.kacanMenzil', 40, 300, 5], ['Kaçış ivmesi', 'kaos.kacanIvme', 100, 2000, 50], ['En yüksek hız', 'kaos.kacanEnHiz', 50, 400, 5]],
+      ses: ['kacis'],
+    },
+    {
+      ad: 'Bölünen çöp', aciklama: 'Çatlak ve "×2" rozetli. Süresi bitmeye yakın titrer, tıklar, sonra ikiye bölünür.',
+      tuslar: [['Ekle (5 sn)', () => turEkle('bolunen', { bolunT: 5 })], ['▶ Hemen böl', () => { const s = M.simgeler.find((x) => x.tur === 'bolunen'); if (s) KS.demo.bol(s); else bilgi('Önce bölünen çöp ekle.'); }]],
+      kay: [['Uyarı süresi', 'kaos.bolunmeUyari', 0.5, 6, 0.5]],
+      ses: ['bolunmeTik', 'bolunme'],
+    },
+    {
+      ad: 'Güç kazan', aciklama: 'Güç simgesi ekrandan aşağıdaki yuvaya uçar ve yerine "tık" diye oturur.',
+      tuslar: [['Hepsini seç', () => KS.demo.gucKazan('hepsiniSec')], ['Yavaşlat', () => KS.demo.gucKazan('yavaslat')], ['Büyük kutu', () => KS.demo.gucKazan('buyukKutu')]],
+      ses: ['gucKazan', 'gucYuva'],
+    },
+    {
+      ad: 'Güç kullan', aciklama: 'Ctrl+A bütün çöpleri seçip fırlatır. Boşluk zamanı yavaşlatır (mavi ton). B kutuyu bir kademe büyütür (altın sınır).',
+      tuslar: [['▶ Ctrl+A', () => KS.demo.gucKullan('hepsiniSec')], ['▶ Yavaşlat', () => KS.demo.gucKullan('yavaslat')], ['▶ Büyük kutu', () => { if (!KS.galeriSinir) sinirAyarla(true); KS.demo.gucKullan('buyukKutu'); }]],
+      kay: [['Yavaşlatma süresi', 'kaos.yavaslatSure', 1, 12, 0.5], ['Yavaşlatma hızı', 'kaos.yavaslatOlcek', 0.1, 0.9, 0.05], ['Büyük kutu süresi', 'kaos.buyukKutuSure', 3, 30, 1]],
+      ses: ['gucKullan', 'yavaslatBitti', 'buyukKutuBitti'],
+    },
+    {
+      ad: 'Puan ve dolu çöp', aciklama: 'Atılan çöpler puan yazar. Çöp doluysa simgeler geri seker ("boing").',
+      tuslar: [['▶ +Puan', () => { const b = O.Cop.kutular[0]; const a = O.Cop.agiz(b); E.yazi('+120', a.x - 26, a.y - b.h * 0.75, { boyut: 30, renk: '#ffe08a', sure: 0.9, vy: -70 }); S().puan(true); }],
+        ['▶ Geri sekme', geriSekmeDemo]],
+      ses: ['puan', 'geriSekme'],
+    },
+    {
+      ad: 'Yeni simge türü', aciklama: 'Yeni bir tür ilk kez gelince kısa tanıtım afişi ve etrafında dönen halka.',
+      tuslar: [['Kaçan', () => KS.tanit('kacan')], ['Bölünen', () => KS.tanit('bolunen')], ['Virüs', () => KS.tanit('virus')]],
+      ses: ['yeniTur'],
+    },
+    {
+      ad: 'Öğretici ipucu', aciklama: '1. bölümde aşağıdan çıkan kısa ipucu balonları.',
+      tuslar: [['Kutu çiz', () => KS.demo.ipucu('kutuCiz')], ['Önemli', () => KS.demo.ipucu('onemli')], ['Güç', () => KS.demo.ipucu('guc')]],
+      ses: ['ipucu'],
+    },
+    {
+      ad: 'Bölüm tamam', aciklama: 'Afiş, parıltı, havai fişek ve zafer melodisi; ardından puanlar tek tek sayılır.',
+      tuslar: [['▶ Kutlama', () => KS.demo.tamam()], ['▶ Puan sayımı', () => KS.demo.bolumSonu()]],
+      ses: ['puanKalem', 'puanAkor', 'zaferMelodisi', 'yeniRekor'],
+    },
+    {
+      ad: 'Bölüm kaybı', aciklama: 'Masaüstü taşar: simgeler yağmur gibi ekranı doldurur, komik "vah vah" sesi, hafif bir teselli.',
+      tuslar: [['▶ Oynat', () => KS.demo.kaybet()]],
+      ses: ['tasma', 'bolumKaybi'],
     },
 
     { bolum: 'Ekran efektleri' },

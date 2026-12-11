@@ -17,8 +17,34 @@ Tarayıcıda çalışan, kurulum gerektirmeyen bir oyun.
 
 Öneri: Chrome, Edge ya da Firefox'un güncel sürümünü kullan.
 
-## 2. Nasıl oynanır (şimdilik: Serbest Mod)
+## 2. Nasıl oynanır
 
+Ana menüde iki mod var: **Kaos Modu** (asıl oyun) ve **Serbest Mod** (rahatlamak için).
+Menüdeki **Nasıl oynanır?** tuşu kuralları kısaca gösterir.
+
+### Kaos Modu
+- Masaüstü **dalga dalga** yeni simgelerle dolar. Her bölüm **3 dalga**dır; son dalgayı atlatınca bölüm biter.
+- Alttaki **Doluluk** çubuğu masaüstündeki simge sayısını gösterir. **250**'ye ulaşırsa masaüstü taşar
+  ve bölüm kaybedilir (dert değil, "Tekrar dene"!). %80'i geçince kalp atışı duyulur, ekran kenarları kırmızı atar.
+- Kutunun bir **sınırı** var: başta 2×2 cm. Sınıra gelince kenar kırmızı yanar.
+  (Kutuyu büyütmek için Gelişim Mağazası sonraki aşamada gelecek.)
+- Çöp kutusu **20** simge alır. Dolunca simgeler geri seker: boşalt!
+- **Simge çeşitleri:**
+  - ⭐ **Önemli dosya** (altın çerçeveli): atma! Atarsan puan kaybedersin; masaüstünde koruyarak bitirirsen ek puan.
+    Fırlattığın anda her şey bir an ağır çekime girer.
+  - 👟 **Kaçan çöp** (2. bölümden): fare yaklaşınca kaçar. Köşeye sıkıştır.
+  - ✂️ **Bölünen çöp** (3. bölümden): uzun süre atılmazsa titrer ve ikiye bölünür.
+  - 🦠 **Virüs** (4. bölümden): **çift tıkla**, patlasın. Çöpe atarsan çöp kutusu birkaç saniye bozulur.
+- **Güçler** (dalga sonlarında ve büyük kombolarda kazanılır, alttaki yuvada durur):
+  - **Ctrl+A**: masaüstündeki bütün çöpleri seçip fırlatır (önemli dosyalara ve virüslere dokunmaz).
+  - **Boşluk**: zamanı 5 saniye yavaşlatır.
+  - **B**: kutuyu 15 saniye bir kademe büyütür.
+  - Yuvadaki güce fareyle tıklayarak da kullanabilirsin.
+- **1. bölüm öğreticidir:** az ve iri simge, ekranda kısa ipuçları.
+- Bölüm sonunda puanlar tek tek sayılır ve **gelişim puanı** kazanırsın. Bu puanlar birikir;
+  sonraki aşamada Gelişim Mağazası'nda harcanacak.
+
+### Ortak kontroller
 - Masaüstünde **boş bir yere bas**, fareyi **sürükle**: bir seçim kutusu çıkar.
 - Kutunun içine giren simgeler seçilir. **Fareyi bırakınca** hepsi uçarak çöp kutusuna gider.
 - Tek bir simgeye tıklarsan sadece o simge çöpe gider.
@@ -29,9 +55,13 @@ Tarayıcıda çalışan, kurulum gerektirmeyen bir oyun.
   - klavyede **E** tuşuna bas.
 - **Esc**: oyunu duraklatır. Sekmeyi değiştirince oyun kendiliğinden durur.
 
+### Serbest Mod
+Süre ya da kaybetme yok. Klasörleri istediğin kadar at.
+
 ### Serbest Mod ayarları
 - **Klasör sayısı:** 1 ile 1000 arası.
 - **Yüzme hızı:** Durgun / Sakin / Hareketli.
+- **Simgeler birbirine çarpsın:** açıkken simgeler birbirinden seker.
 - **Sonsuz mod:** Attığın her klasörün yerine yenisi gelir; oyun hiç bitmez.
   100, 500, 1.000, 5.000… klasörde kutlama olur. Çıkmak için **Esc**.
 - Sonsuz mod kapalıyken bütün klasörleri atınca **bitiş şovu** başlar ve süren kaydedilir.
@@ -47,7 +77,8 @@ Ayarların hatırlanır; oyunu kapatıp açınca aynen kalır.
 ## 3. Efekt galerisi (oyunun "hissini" ayarlamak için)
 
 `araclar/efekt-galerisi.html` dosyasına çift tıkla.
-- Soldaki listede oyundaki **her animasyon ve ses** var. **▶** tuşuna basınca o efekt tek başına oynar.
+- Soldaki listede oyundaki **her animasyon ve ses** var. **Kaos Modu** bölümünde virüs, önemli dosya,
+  kaçan ve bölünen çöp, güçler, dalga afişi, kritik doluluk, bölüm sonu ve bölüm kaybı da var. **▶** tuşuna basınca o efekt tek başına oynar.
   Sağdaki masaüstünde normal oyundaki gibi kutu çizip çöpe de atabilirsin.
 - Her efektin altındaki **kaydırıcılarla** süreyi, büyüklüğü, sarsıntıyı… değiştirip hemen tekrar dene.
 - **🔊 Ses ayarı** kısmını açınca her sesin **düzeyini** ve **perdesini** (incelik/kalınlık) ayrı ayrı ayarlayabilirsin.
@@ -87,6 +118,7 @@ hepsi yeşilse her şey yolunda.
 | `js/masaustu.js` | Yüzen simgeler, seçim kutusu, çöpe uçuş |
 | `js/cop.js` | Çöp kutusu |
 | `js/serbest.js` | Serbest Mod ve bitiş şovu |
+| `js/kaos.js` | Kaos Modu: dalgalar, doluluk, özel simgeler, güçler, öğretici, bölüm sonu |
 | `js/simgeler.js` | Simgelerin kodla çizilmesi |
 | `js/arkaplan.js` | Masaüstü duvar kağıdı |
 | `js/ses.js` | Bütün sesler (kodla üretilir, hazır ses dosyası yok) |

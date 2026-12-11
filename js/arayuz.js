@@ -110,6 +110,12 @@
     el.classList.add(sinif);
   };
 
+  /* Bütün afişleri kaldır (menüye dönerken / bölüm yeniden başlarken) */
+  U.afislerTemizle = function () {
+    const kap = U.$('afisler');
+    if (kap) kap.textContent = '';
+  };
+
   /* Ekranın üstünde kayarak gelen afiş (oyunu durdurmaz) */
   U.afis = function (baslik, alt, o) {
     o = o || {};

@@ -27,6 +27,7 @@
   <script src="../js/yardimci.js"></script>
   <script src="../js/kayit.js"></script>
   <script src="../js/simgeler.js"></script>
+  <script src="../js/kaos.js"></script>
   <script>
   (function () {
     'use strict';
@@ -172,6 +173,64 @@
       const v = K.donustur({ kayitSurumu: 1 });
       K.SURUM = eskiSurum; K.donusturuculer = eskiDon;
       esit(v.kayitSurumu, 3); esit(v.b, 2);
+    });
+
+    /* ---- Kaos Modu ---- */
+    const KS = O.Kaos, KA = O.AYARLAR.kaos;
+    test('Kaos: 1. bölüm öğretici, kolay ve özel simgesiz', () => {
+      const p = KS.parametre(1);
+      esit(p.ogretici, true); esit(p.kacan, 0); esit(p.bolunen, 0); esit(p.virus, 0);
+      if (p.baslangic > 15) return 'başlangıç simgesi çok fazla: ' + p.baslangic;
+    });
+    test('Kaos: bölüm ilerledikçe zorluk artıyor ama sınırı aşmıyor', () => {
+      let once = KS.parametre(1);
+      for (let n = 2; n <= 200; n++) {
+        const p = KS.parametre(n);
+        if (p.baslangic < once.baslangic || p.gelisHizi < once.gelisHizi || p.hiz < once.hiz) return n + '. bölüm öncekinden kolay';
+        if (p.boyut > once.boyut) return n + '. bölümde simgeler büyüdü';
+        if (p.baslangic > KA.baslangicSimge[2] || p.hiz > KA.yuzmeHizi[2] || p.boyut < KA.simgeBoyut[2]) return n + '. bölüm sınırı aştı';
+        if (p.baslangic >= KA.dolulukSiniri * 0.6) return n + '. bölüm dolulukla başlıyor';
+        once = p;
+      }
+    });
+    test('Kaos: simge türleri doğru bölümde başlıyor', () => {
+      esit(KS.parametre(KA.kacanBaslar - 1).kacan, 0); if (!(KS.parametre(KA.kacanBaslar).kacan > 0)) return 'kaçan başlamadı';
+      esit(KS.parametre(KA.bolunenBaslar - 1).bolunen, 0); if (!(KS.parametre(KA.bolunenBaslar).bolunen > 0)) return 'bölünen başlamadı';
+      esit(KS.parametre(KA.virusBaslar - 1).virus, 0); if (!(KS.parametre(KA.virusBaslar).virus > 0)) return 'virüs başlamadı';
+      const p = KS.parametre(500);
+      if (p.kacan + p.bolunen + p.virus >= 0.7) return 'özel simgeler çöpten fazla';
+    });
+    test('Kaos: tür seçimi olasılıklara uyuyor', () => {
+      const p = { virus: 0.1, kacan: 0.2, bolunen: 0.3 };
+      esit(KS.turSec(p, 0.05), 'virus'); esit(KS.turSec(p, 0.15), 'kacan'); esit(KS.turSec(p, 0.35), 'bolunen'); esit(KS.turSec(p, 0.95), 'cop');
+    });
+    test('Kaos: tek kutuda daha çok çöp = daha çok puan', () => {
+      esit(KS.zincirPuani(10, 1), 10);
+      if (KS.zincirPuani(100, 10) <= 100) return 'kombo artışı yok';
+    });
+    test('Kaos: gelişim puanı hesabı', () => {
+      const g = KS.gpHesapla({ bolum: 1, puan: 500, enBuyukKombo: 4, korunan: 2, doluluk: 0.1, kaybedilen: 0 });
+      const bek = KA.gpBolumTaban + KA.gpBolumArtis + 50 + 4 * KA.gpKombo + 2 * KA.gpKorunan + Math.round(0.9 * KA.gpTemizMaks);
+      esit(g.toplam, bek);
+      const kotu = KS.gpHesapla({ bolum: 1, puan: 0, enBuyukKombo: 0, korunan: 0, doluluk: 1, kaybedilen: 50 });
+      esit(kotu.toplam, 0, 'gelişim puanı eksiye düşmemeli');
+      if (!(KS.teselliHesapla({ puan: 0, enBuyukKombo: 0 }) > 0)) return 'teselli puanı yok';
+    });
+    test('Kaos: kayıtta Kaos bölümü var, 1. bölümden başlıyor', () => {
+      const v = K.varsayilan();
+      esit(v.kaos.bolum, 1); esit(v.kaos.gelisimPuani, 0); esit(v.kaos.ogreticiBitti, false); esit(v.kaos.yukseltmeler.kutu, 0);
+    });
+    test('Kaos: kutu kademeleri büyüyerek gidiyor (2 cm\'den başlıyor)', () => {
+      const k = KA.kutuKademeleriCm;
+      esit(k[0], 2);
+      for (let i = 1; i < k.length; i++) if (k[i] <= k[i - 1]) return i + '. kademe küçük';
+    });
+    test('Kaos: bütün metinler yerinde', () => {
+      const M = O.METIN;
+      for (const k of ['menuKaos', 'gcDalga', 'dalgaBaslik', 'bolumBaslik', 'bkBaslik', 'bsBaslik', 'nasilBaslik']) if (typeof M[k] !== 'string') return k + ' eksik';
+      for (const t of ['hepsiniSec', 'yavaslat', 'buyukKutu']) if (!M.guc[t] || !M.guc[t].ad) return t + ' gücünün adı eksik';
+      for (const t of ['kacan', 'bolunen', 'virus']) if (!M.yeniTur[t]) return t + ' tanıtımı eksik';
+      if (M.onemliDosyalar.length < 5) return 'önemli dosya listesi kısa';
     });
 
     Y.Depo = gercekDepo;

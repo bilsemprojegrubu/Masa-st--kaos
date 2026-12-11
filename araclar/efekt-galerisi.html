@@ -50,6 +50,11 @@
     /* bitiş penceresi panelin değil, oyun alanının ortasında dursun */
     #ekran-bitis { left: 400px; transition: opacity 0.25s ease, left 0.35s cubic-bezier(0.22,1,0.36,1); }
     body.panel-gizli #ekran-bitis { left: 0; }
+    #ekran-bolumsonu, #ekran-bolumkaybi { left: 400px; transition: opacity 0.25s ease, left 0.35s cubic-bezier(0.22,1,0.36,1); }
+    body.panel-gizli #ekran-bolumsonu, body.panel-gizli #ekran-bolumkaybi { left: 0; }
+    .ipucu-balon { left: calc(50% + 200px); bottom: 30px; }
+    body.panel-gizli .ipucu-balon { left: 50%; }
+    .g-guc-cubuk { position: fixed; right: 150px; bottom: 16px; z-index: 12; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 14px; background: rgba(20,14,58,0.85); border: 1px solid rgba(190,170,255,0.3); font: 800 12px var(--yazi-tipi); color: #b9b2e6; }
     body:not(.panel-gizli) .bitis-baslik { font-size: clamp(36px, 5.2vw, 80px); }
     #kopyaKutu { width: 100%; height: 150px; margin-top: 8px; display: none; background: rgba(0,0,0,0.35); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; font: 12px monospace; user-select: text; }
     .g-bilgi { font-size: 12px; color: #4ade80; font-weight: 800; min-height: 16px; margin-top: 6px; }
@@ -90,6 +95,34 @@
     </div>
   </section>
 
+  <!-- Kaos Modu parçaları (bölüm sonu, kaybı, ipucu, güç yuvası) -->
+  <section id="ekran-bolumsonu" class="ekran pencereli bolumsonu-ekran" aria-hidden="true">
+    <div class="pencere" role="dialog">
+      <div class="pencere-baslik"><span class="pb-nokta" aria-hidden="true"></span><span id="bsBaslik"></span></div>
+      <div class="pencere-icerik">
+        <div class="alan-baslik" data-metin="bsPuanBaslik"></div>
+        <div id="bsKalemler" class="bs-kalemler"></div>
+        <div class="bs-toplam-satir"><span data-metin="bsToplam"></span><b id="bsToplam" class="bs-toplam">0</b></div>
+        <div id="bsRekor" class="bs-rekor" data-metin="bsYeniRekor" hidden></div>
+        <p id="bsBirikim" class="bs-birikim"></p>
+        <div class="bitis-tuslar"><button id="bsSonraki" class="tus tus-birincil" data-metin="kapat"></button></div>
+      </div>
+    </div>
+  </section>
+  <section id="ekran-bolumkaybi" class="ekran pencereli bolumkaybi-ekran" aria-hidden="true">
+    <div class="pencere pencere-dar kayip-pencere" role="alertdialog">
+      <div class="pencere-baslik"><span class="pb-nokta kirmizi" aria-hidden="true"></span><span data-metin="bkBaslik"></span></div>
+      <div class="pencere-icerik">
+        <div class="kayip-yuz" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#ffd166"/><circle cx="22" cy="27" r="4" fill="#2b2140"/><circle cx="42" cy="27" r="4" fill="#2b2140"/><circle cx="23.3" cy="25.6" r="1.3" fill="#fff"/><circle cx="43.3" cy="25.6" r="1.3" fill="#fff"/><path d="M21 45c6-6 16-6 22 0" fill="none" stroke="#2b2140" stroke-width="3.2" stroke-linecap="round"/><path class="kayip-ter" d="M50 14c3 5 4 7 4 9a4 4 0 0 1-8 0c0-2 1-4 4-9z" fill="#8fd3ff"/></svg></div>
+        <p id="bkAlt" class="pencere-alt"></p>
+        <div id="bkIstatistik" class="bitis-istatistik"></div>
+        <div class="bitis-tuslar"><button id="bkTekrar" class="tus tus-birincil" data-metin="kapat"></button></div>
+      </div>
+    </div>
+  </section>
+  <div id="ipucu" class="ipucu-balon" role="status"><span class="ipucu-isik" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="ipucuMetin"></span></div>
+  <div class="g-guc-cubuk">Güç yuvası <div id="gckGuclar" class="gck-guclar"></div></div>
+
   <button id="bosaltTusu" class="bosalt-tusu" data-sessiz>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span data-metin="copBosalt"></span><kbd data-metin="copBosaltKisayol"></kbd>
@@ -111,6 +144,7 @@
   <script src="../js/cop.js"></script>
   <script src="../js/arayuz.js"></script>
   <script src="../js/serbest.js"></script>
+  <script src="../js/kaos.js"></script>
   <script src="../js/cekirdek.js"></script>
   <script src="galeri.js"></script>
 </body>

@@ -39,6 +39,7 @@
     zip: 'arsiv', rar: 'arsiv', '7z': 'arsiv',
     pptx: 'sunum', ppt: 'sunum',
     xlsx: 'tablo', xls: 'tablo', csv: 'tablo',
+    sav: 'arsiv', dll: 'program', scr: 'program',
   };
 
   /* Dosya adından simge türünü bul */
@@ -258,10 +259,128 @@
     },
   };
 
+  /* Virüs: dikenli, yeşil, sevimli ama haylaz bir yaratık (Kaos Modu) */
+  CIZ.virus = function (c, u) {
+    golge(c, u);
+    const K = A.tema;
+    const cx = 24 * u, cy = 25 * u;
+    // dikenler (yuvarlak uçlu)
+    c.fillStyle = K.virusKoyu;
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + 0.2;
+      const x1 = cx + Math.cos(a) * 17 * u, y1 = cy + Math.sin(a) * 17 * u;
+      c.beginPath();
+      c.moveTo(cx + Math.cos(a - 0.22) * 12 * u, cy + Math.sin(a - 0.22) * 12 * u);
+      c.lineTo(x1, y1);
+      c.lineTo(cx + Math.cos(a + 0.22) * 12 * u, cy + Math.sin(a + 0.22) * 12 * u);
+      c.fill();
+      c.beginPath(); c.arc(x1, y1, 2.3 * u, 0, Math.PI * 2); c.fill();
+    }
+    // gövde
+    const g = c.createRadialGradient(cx - 4 * u, cy - 5 * u, 2 * u, cx, cy, 14 * u);
+    g.addColorStop(0, '#d8ff9c'); g.addColorStop(0.55, K.virus); g.addColorStop(1, K.virusKoyu);
+    c.fillStyle = g;
+    c.beginPath(); c.arc(cx, cy, 13.5 * u, 0, Math.PI * 2); c.fill();
+    // mor benekler
+    c.fillStyle = K.virusMor;
+    c.globalAlpha = 0.55;
+    [[-8, 6, 2.2], [9, 7, 1.7], [7, -9, 1.5], [-9, -6, 1.3]].forEach(([x, y, r]) => { c.beginPath(); c.arc(cx + x * u, cy + y * u, r * u, 0, Math.PI * 2); c.fill(); });
+    c.globalAlpha = 1;
+    // gözler: haylaz bakış
+    for (const sx of [-5, 5]) {
+      c.fillStyle = '#ffffff';
+      c.beginPath(); c.ellipse(cx + sx * u, cy - 2 * u, 3.6 * u, 4.2 * u, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#1b1035';
+      c.beginPath(); c.arc(cx + sx * u + 0.8 * u, cy - 1.4 * u, 2 * u, 0, Math.PI * 2); c.fill();
+    }
+    // kaşlar (içe çatık)
+    c.strokeStyle = '#1b1035'; c.lineWidth = 1.8 * u; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(cx - 9 * u, cy - 8.5 * u); c.lineTo(cx - 2.5 * u, cy - 6.2 * u); c.stroke();
+    c.beginPath(); c.moveTo(cx + 9 * u, cy - 8.5 * u); c.lineTo(cx + 2.5 * u, cy - 6.2 * u); c.stroke();
+    // sırıtış + iki diş
+    c.fillStyle = '#1b1035';
+    c.beginPath(); c.moveTo(cx - 6 * u, cy + 4.5 * u); c.quadraticCurveTo(cx, cy + 11 * u, cx + 6 * u, cy + 4.5 * u); c.closePath(); c.fill();
+    c.fillStyle = '#ffffff';
+    c.fillRect(cx - 2.8 * u, cy + 4.6 * u, 2.2 * u, 2.2 * u);
+    c.fillRect(cx + 0.6 * u, cy + 4.6 * u, 2.2 * u, 2.2 * u);
+  };
+
   SG.ikonCiz = function (c, tip, boyut) {
     const u = boyut / 48;
     (CIZ[tip] || CIZ.metin)(c, u);
   };
+
+  /* ---------- Kaos Modu işaretleri (renk körleri için şekil + işaret) ---------- */
+  function yildiz(c, x, y, r) {
+    c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const rr = i % 2 === 0 ? r : r * 0.45;
+      c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    c.closePath();
+  }
+  SG.yildizYol = yildiz;
+
+  function isaretCiz(c, tur, boyut) {
+    const u = boyut / 48;
+    const K = A.tema;
+    if (tur === 'onemli') {
+      // altın çerçeve
+      c.save();
+      c.shadowColor = 'rgba(255, 200, 61, 0.85)'; c.shadowBlur = 7 * u;
+      c.strokeStyle = K.onemli; c.lineWidth = 2.8 * u;
+      yd(c, 1.5 * u, 1.5 * u, 45 * u, 45 * u, 7 * u); c.stroke();
+      c.restore();
+      c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 0.9 * u;
+      yd(c, 3.2 * u, 3.2 * u, 41.6 * u, 41.6 * u, 5.5 * u); c.stroke();
+      // yıldız işareti (sağ üst)
+      yildiz(c, 41 * u, 7 * u, 8 * u);
+      c.fillStyle = K.onemli; c.fill();
+      c.lineWidth = 1.6 * u; c.strokeStyle = K.onemliKoyu; c.stroke();
+      yildiz(c, 39.6 * u, 5.6 * u, 3 * u);
+      c.fillStyle = 'rgba(255,255,255,0.75)'; c.fill();
+    } else if (tur === 'virus') {
+      // kırmızı uyarı üçgeni (sağ alt)
+      const x = 40 * u, y = 39 * u, r = 8 * u;
+      c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r * 0.95, y + r * 0.7); c.lineTo(x - r * 0.95, y + r * 0.7); c.closePath();
+      c.fillStyle = K.uyari; c.fill();
+      c.lineJoin = 'round'; c.lineWidth = 1.6 * u; c.strokeStyle = '#ffffff'; c.stroke();
+      c.fillStyle = '#ffffff';
+      c.fillRect(x - 0.9 * u, y - r * 0.45, 1.8 * u, r * 0.6);
+      c.fillRect(x - 0.9 * u, y + r * 0.3, 1.8 * u, 1.8 * u);
+    } else if (tur === 'kacan') {
+      // mavi spor ayakkabı (sol alt) + hız çizgileri
+      c.save(); c.translate(3 * u, 34 * u);
+      c.fillStyle = K.kacan;
+      c.beginPath();
+      c.moveTo(1 * u, 2 * u); c.lineTo(5 * u, 1 * u); c.lineTo(8 * u, 4 * u); c.quadraticCurveTo(14 * u, 5 * u, 15 * u, 8.5 * u);
+      c.lineTo(15 * u, 10 * u); c.lineTo(0, 10 * u); c.closePath(); c.fill();
+      c.fillStyle = '#ffffff'; c.fillRect(0, 8.6 * u, 15 * u, 1.8 * u);
+      c.strokeStyle = '#1b3a6b'; c.lineWidth = 1 * u; c.stroke();
+      c.strokeStyle = '#ffffff'; c.lineWidth = 0.9 * u;
+      c.beginPath(); c.moveTo(5 * u, 4 * u); c.lineTo(7.5 * u, 3 * u); c.moveTo(6 * u, 6 * u); c.lineTo(9 * u, 5 * u); c.stroke();
+      c.restore();
+      c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 1.6 * u; c.lineCap = 'round';
+      // sol kenarda üç hız çizgisi (hep koşuyormuş gibi)
+      [[16, 5], [22, 7], [28, 4.5]].forEach(([y, l]) => { c.beginPath(); c.moveTo(0.5 * u, y * u); c.lineTo((0.5 + l) * u, y * u); c.stroke(); });
+    } else if (tur === 'bolunen') {
+      // çatlak
+      c.strokeStyle = 'rgba(30, 14, 50, 0.75)'; c.lineWidth = 1.7 * u; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(25 * u, 6 * u); c.lineTo(22 * u, 14 * u); c.lineTo(27 * u, 20 * u); c.lineTo(21 * u, 28 * u); c.lineTo(26 * u, 35 * u); c.lineTo(23 * u, 43 * u); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 0.8 * u;
+      c.beginPath(); c.moveTo(26 * u, 6.5 * u); c.lineTo(23 * u, 14 * u); c.lineTo(28 * u, 20 * u); c.lineTo(22 * u, 28 * u); c.stroke();
+      // "×2" rozeti (sağ üst, kesikli çerçeveli yuvarlak)
+      const x = 40 * u, y = 8 * u, r = 7.6 * u;
+      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = K.bolunen; c.fill();
+      c.setLineDash([2.2 * u, 1.6 * u]); c.lineWidth = 1.4 * u; c.strokeStyle = '#ffffff'; c.stroke(); c.setLineDash([]);
+      c.fillStyle = '#ffffff';
+      c.font = '900 ' + (8.6 * u) + 'px ' + A.tema.yaziTipi;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('×2', x, y + 0.6 * u);
+    }
+  }
+  SG.isaretCiz = isaretCiz;
 
   /* Yazıyı en fazla 2 satıra böl, sığmazsa "…" koy */
   function satirlaraBol(c, metin, gen, maksSatir) {
@@ -328,11 +447,11 @@
   }
 
   /* Seçili hâl: vurgu + biraz büyütülmüş simge, tek görüntüde (hızlı çizim için) */
-  SG.alSecili = function (tip, ad) {
-    const anahtar = 'S|' + tip + '|' + ad;
+  SG.alSecili = function (tip, ad, tur) {
+    const anahtar = 'S|' + (tur || '') + '|' + tip + '|' + ad;
     let s = SG.onbellek.get(anahtar);
     if (s) return s;
-    const sp = SG.al(tip, ad);
+    const sp = SG.al(tip, ad, tur);
     const k = A.simge.secimBuyume;
     const d = SG.dpr;
     const t = document.createElement('canvas');
@@ -348,8 +467,9 @@
   };
 
   /* Simge + yazı görüntüsü (önbellekli) */
-  SG.al = function (tip, ad) {
-    const anahtar = tip + '|' + ad;
+  SG.al = function (tip, ad, tur) {
+    if (tur === 'cop') tur = '';
+    const anahtar = (tur || '') + '|' + tip + '|' + ad;
     let s = SG.onbellek.get(anahtar);
     if (s) return s;
     const { ik, cw, ch, sy, ust } = olculer();
@@ -362,6 +482,7 @@
     c.save();
     c.translate((cw - ik) / 2, ust);
     SG.ikonCiz(c, tip, ik);
+    if (tur) isaretCiz(c, tur, ik);
     c.restore();
     // yazı
     const punto = A.simge.etiketPunto * SG.olcek;
@@ -373,7 +494,7 @@
     c.shadowColor = A.tema.etiketGolge;
     c.shadowBlur = 3 * SG.olcek;
     c.shadowOffsetY = 1;
-    c.fillStyle = A.tema.etiketYazi;
+    c.fillStyle = tur === 'onemli' ? '#ffe7a3' : A.tema.etiketYazi;
     satirlar.forEach((s2, i) => {
       c.fillText(s2, cw / 2, y0 + i * sy);
       c.fillText(s2, cw / 2, y0 + i * sy); // ikinci geçiş gölgeyi koyulaştırır (okunaklılık)

@@ -425,6 +425,208 @@
     ton({ frek: 1800 + (i || 0) * 30 + sapma(60), sure: 0.025, atak: 0.001, ses: 0.035 });
   };
 
+  /* ================= KAOS MODU SESLERİ ================= */
+
+  /* Kutu sınırına dayandı: hafif "tık-tık" */
+  S.kutuSinir = function (pan) {
+    ton({ frek: 1900 + sapma(60), frek2: 1500, kayma: 0.02, sure: 0.03, atak: 0.001, ses: 0.06, pan, tip: 'triangle' });
+    ton({ frek: 1700 + sapma(60), frek2: 1300, kayma: 0.02, sure: 0.03, atak: 0.001, ses: 0.05, pan, tip: 'triangle', gecikme: 0.075 });
+  };
+
+  /* Çöp dolu, simge geri sekti: yaylı "boing" + hafif uyarı */
+  S.geriSekme = function (pan) {
+    if (!kisitla('geriSekme', 90)) return;
+    const f = 300 + sapma(30);
+    ton({ frek: f, frek2: f * 2.3, kayma: 0.07, sure: 0.22, atak: 0.003, ses: 0.11, pan, tip: 'sine' });
+    ton({ frek: f * 2.3, frek2: f * 1.5, kayma: 0.16, sure: 0.16, atak: 0.003, ses: 0.05, pan, tip: 'triangle', gecikme: 0.07 });
+    if (kisitla('geriUyari', 600)) {
+      ton({ frek: Y.notaFrek(70), sure: 0.1, atak: 0.004, ses: 0.05, gecikme: 0.12, tip: 'square', filtre: { tip: 'lowpass', frek: 1600 } });
+      ton({ frek: Y.notaFrek(66), sure: 0.14, atak: 0.004, ses: 0.05, gecikme: 0.22, tip: 'square', filtre: { tip: 'lowpass', frek: 1600 } });
+    }
+  };
+
+  /* Virüs çöpe girdi: elektrik cızırtısı + alçak vızıltı + bozuk "düt" */
+  S.virusCopte = function (pan) {
+    for (let i = 0; i < 9; i++) {
+      gurultu({ sure: 0.025 + Math.random() * 0.03, atak: 0.001, ses: 0.12, gecikme: i * 0.045 + Math.random() * 0.02, filtre: { tip: 'bandpass', frek: Y.rast(2500, 7000), Q: 4 }, pan: pan + Y.rast(-0.2, 0.2), oncelik: true });
+    }
+    ton({ frek: 95, sure: 0.5, atak: 0.01, ses: 0.09, tip: 'sawtooth', filtre: { tip: 'lowpass', frek: 700, frek2: 200 }, pan, oncelik: true });
+    ton({ frek: 620, frek2: 150, kayma: 0.35, sure: 0.38, atak: 0.005, ses: 0.07, tip: 'square', filtre: { tip: 'lowpass', frek: 2200 }, pan, oncelik: true, gecikme: 0.05 });
+  };
+
+  /* Bozuk çöp kutusunun ara sıra cızırdaması */
+  S.cizirti = function (pan) {
+    for (let i = 0; i < 3; i++) {
+      gurultu({ sure: 0.015 + Math.random() * 0.02, atak: 0.001, ses: 0.05, gecikme: i * 0.03 + Math.random() * 0.02, filtre: { tip: 'bandpass', frek: Y.rast(3000, 6500), Q: 5 }, pan });
+    }
+  };
+
+  /* Çöp kutusu kendine geldi: "yeniden açılış" çanı */
+  S.copOnarildi = function (pan) {
+    [72, 79, 84].forEach((m, i) => nota(m, { gecikme: i * 0.08, ses: 0.08, sure: 0.3, pan, oncelik: true }));
+  };
+
+  /* Virüse tek tık: "bzzt" (tek tıkla atılmaz, çift tıkla!) */
+  S.virusTik = function (pan) {
+    if (!kisitla('virusTik', 80)) return;
+    ton({ frek: 180, sure: 0.09, atak: 0.003, ses: 0.07, tip: 'square', filtre: { tip: 'lowpass', frek: 1400 }, pan });
+    gurultu({ sure: 0.05, atak: 0.002, ses: 0.05, filtre: { tip: 'bandpass', frek: 4200, Q: 3 }, pan });
+  };
+
+  /* Virüs patladı: ıslak "pat" + vızıltının sönmesi + minik parıltı */
+  S.virusPatla = function (pan) {
+    gurultu({ sure: 0.18, atak: 0.002, ses: 0.22, filtre: { tip: 'lowpass', frek: 2400, frek2: 300 }, pan, oncelik: true });
+    ton({ frek: 240, frek2: 60, kayma: 0.14, sure: 0.16, atak: 0.002, ses: 0.22, pan, oncelik: true });
+    ton({ frek: 900, frek2: 2400, kayma: 0.06, sure: 0.07, atak: 0.002, ses: 0.05, pan, tip: 'triangle', oncelik: true });
+    ton({ frek: 140, frek2: 40, kayma: 0.4, sure: 0.4, atak: 0.01, ses: 0.05, tip: 'sawtooth', filtre: { tip: 'lowpass', frek: 600 }, pan, oncelik: true, gecikme: 0.04 });
+    [88, 91, 96].forEach((m, i) => nota(m, { gecikme: 0.08 + i * 0.05, ses: 0.05, sure: 0.25, pan, oncelik: true }));
+  };
+
+  /* Kaçan çöp kaçmaya başladı: komik "vıııp" */
+  S.kacis = function (pan) {
+    if (!kisitla('kacis', 160)) return;
+    const f = 900 + sapma(120);
+    ton({ frek: f, frek2: f * 2.2, kayma: 0.09, sure: 0.11, atak: 0.003, ses: 0.06, pan, tip: 'sine' });
+    ton({ frek: f * 1.5, frek2: f * 2.6, kayma: 0.06, sure: 0.07, atak: 0.003, ses: 0.035, pan, tip: 'triangle', gecikme: 0.09 });
+  };
+
+  /* Bölünmek üzere: hafif tik-tak */
+  S.bolunmeTik = function (pan) {
+    if (!kisitla('bolunmeTik', 120)) return;
+    ton({ frek: 1300 + sapma(50), sure: 0.025, atak: 0.001, ses: 0.035, pan, tip: 'triangle' });
+  };
+
+  /* Bölünme: "pıt-pıt" iki pop */
+  S.bolunme = function (pan) {
+    for (let i = 0; i < 2; i++) {
+      const f = 420 + i * 130 + sapma(30);
+      ton({ frek: f, frek2: f * 1.9, kayma: 0.05, sure: 0.08, atak: 0.002, ses: 0.1, pan: pan + (i ? 0.15 : -0.15), gecikme: i * 0.09, oncelik: true });
+      gurultu({ sure: 0.04, atak: 0.002, ses: 0.06, filtre: { tip: 'lowpass', frek: 1800 }, pan, gecikme: i * 0.09, oncelik: true });
+    }
+  };
+
+  /* Önemli dosya çöpe gitti: komik panik ("ı-ıh!" iki inen nota + titrek "aaa") */
+  S.onemliAtildi = function (pan) {
+    S.muzikKis(1.6, 0.15);
+    nota(76, { ses: 0.12, sure: 0.2, pan, oncelik: true, can: false });
+    nota(71, { ses: 0.12, sure: 0.4, pan, gecikme: 0.18, oncelik: true, can: false });
+    const t = { frek: 520, frek2: 260, kayma: 0.55, sure: 0.6, atak: 0.03, ses: 0.07, tip: 'sawtooth', filtre: { tip: 'lowpass', frek: 1800, frek2: 700 }, pan, oncelik: true, gecikme: 0.45 };
+    ton(t); ton(Object.assign({}, t, { detune: 25, ses: 0.05 }));
+    gurultu({ sure: 0.12, atak: 0.002, ses: 0.08, filtre: { tip: 'bandpass', frek: 900, Q: 2 }, pan, oncelik: true });
+  };
+
+  /* Dalga başlangıcı: kısa davul */
+  S.dalgaBasla = function (son) {
+    const vur = (t, f, ses) => { ton({ frek: f, frek2: f * 0.45, kayma: 0.12, sure: 0.16, atak: 0.002, ses, gecikme: t, oncelik: true }); gurultu({ sure: 0.05, atak: 0.001, ses: ses * 0.35, gecikme: t, filtre: { tip: 'lowpass', frek: 2200 }, oncelik: true }); };
+    vur(0, 170, 0.22); vur(0.11, 150, 0.18); vur(0.22, 130, 0.2);
+    // trampet
+    gurultu({ sure: 0.14, atak: 0.002, ses: 0.16, gecikme: 0.36, filtre: { tip: 'bandpass', frek: 2600, Q: 0.8 }, yanki: 0.3, oncelik: true });
+    ton({ frek: 90, frek2: 45, kayma: 0.2, sure: 0.3, atak: 0.002, ses: 0.26, gecikme: 0.36, oncelik: true });
+    if (son) { nota(79, { gecikme: 0.4, ses: 0.08, sure: 0.4, oncelik: true }); nota(84, { gecikme: 0.47, ses: 0.08, sure: 0.5, oncelik: true }); }
+  };
+
+  /* Doluluk kritik: kalp atışı (dolu-dolu), doluluk arttıkça biraz güçlenir */
+  S.kalpAtisi = function (siddet) {
+    const g = 0.12 + Y.sinirla(siddet, 0, 1) * 0.14;
+    ton({ frek: 62, frek2: 42, kayma: 0.12, sure: 0.16, atak: 0.006, ses: g, oncelik: true });
+    ton({ frek: 58, frek2: 40, kayma: 0.12, sure: 0.18, atak: 0.006, ses: g * 0.8, gecikme: 0.2, oncelik: true });
+  };
+
+  /* Bölüm başlangıcı: küçük yükselen fanfar */
+  S.bolumBasla = function () {
+    [67, 72, 76, 79].forEach((m, i) => nota(m, { gecikme: i * 0.09, ses: 0.1, sure: 0.35, oncelik: true }));
+    dolgu([60, 64, 67], { gecikme: 0.3, sure: 0.8, ses: 0.05 });
+  };
+
+  /* Puan sayımı: her kalemde tıngırtı (kalem ilerledikçe tizleşir) */
+  S.puanKalem = function (i) {
+    const mer = [72, 74, 76, 79, 81, 84, 86];
+    nota(mer[Y.sinirla(i, 0, mer.length - 1)], { ses: 0.1, sure: 0.3, oncelik: true });
+    ton({ frek: 2600 + i * 120, sure: 0.05, atak: 0.001, ses: 0.03, oncelik: true });
+  };
+  /* Puan sayımı bitti: büyük akor */
+  S.puanAkor = function () {
+    S.muzikKis(2.4, 0.2);
+    [60, 64, 67, 72, 76, 79, 84].forEach((m, i) => nota(m, { gecikme: i * 0.03, ses: 0.09, sure: 0.9, oncelik: true }));
+    dolgu([48, 55, 60, 64, 67, 72], { sure: 1.8, ses: 0.1, parlaklik: 2600 });
+    ton({ frek: Y.notaFrek(36), sure: 1.4, atak: 0.01, ses: 0.22, oncelik: true });
+  };
+
+  /* Bölüm kaybı: komik "düşüş" (vah-vah-vah-vaaah) */
+  S.bolumKaybi = function () {
+    S.muzikKis(4, 0.0);
+    const notalar = [[67, 0, 0.32], [66, 0.38, 0.32], [65, 0.76, 0.32], [64, 1.14, 1.1]];
+    notalar.forEach(([m, t, sure]) => {
+      const f = Y.notaFrek(m - 12);
+      const o = { frek: f, frek2: f * 0.97, kayma: sure, sure, atak: 0.04, ses: 0.1, tip: 'sawtooth', filtre: { tip: 'lowpass', frek: 1400, frek2: 500, Q: 3 }, gecikme: t, oncelik: true };
+      ton(o); ton(Object.assign({}, o, { detune: 18, ses: 0.06 }));
+    });
+    // son notada "vıyyy" titremesi
+    for (let i = 0; i < 6; i++) ton({ frek: Y.notaFrek(52) * (i % 2 ? 0.985 : 1.015), sure: 0.12, atak: 0.02, ses: 0.04, tip: 'triangle', gecikme: 1.2 + i * 0.13, oncelik: true });
+  };
+
+  /* Masaüstü taşıyor: alçak gürleme */
+  S.tasma = function () {
+    gurultu({ sure: 1.6, atak: 0.2, ses: 0.16, filtre: { tip: 'lowpass', frek: 400, frek2: 120 }, oncelik: true });
+    ton({ frek: 70, frek2: 40, kayma: 1.4, sure: 1.4, atak: 0.1, ses: 0.18, oncelik: true });
+  };
+
+  /* Güç kazanıldı: parlak "dıng" */
+  S.gucKazan = function () {
+    nota(84, { ses: 0.13, sure: 0.5, oncelik: true });
+    nota(91, { ses: 0.1, sure: 0.7, gecikme: 0.07, oncelik: true });
+    for (let i = 0; i < 6; i++) ton({ frek: Y.notaFrek(Y.sec([96, 100, 103])), sure: 0.1, atak: 0.002, ses: 0.025, gecikme: 0.1 + i * 0.05, pan: Y.rast(-0.6, 0.6), yanki: 0.6, oncelik: true });
+  };
+  /* Güç yuvaya girdi: yumuşak "tık" */
+  S.gucYuva = function () {
+    ton({ frek: 1400, frek2: 1900, kayma: 0.03, sure: 0.06, atak: 0.002, ses: 0.06, oncelik: true });
+  };
+
+  /* Güç kullanımı */
+  S.gucKullan = function (tur) {
+    if (tur === 'hepsiniSec') {
+      // her şeyi süpüren yükselen "şşşııııp"
+      gurultu({ sure: 0.55, atak: 0.25, ses: 0.2, filtre: { tip: 'bandpass', frek: 500, frek2: 5000, Q: 1.2 }, oncelik: true });
+      for (let i = 0; i < 10; i++) ton({ frek: 900 + i * 160, sure: 0.04, atak: 0.002, ses: 0.035, gecikme: i * 0.035, pan: -0.8 + i * 0.16, oncelik: true });
+      nota(84, { gecikme: 0.4, ses: 0.1, sure: 0.5, oncelik: true });
+    } else if (tur === 'yavaslat') {
+      // kaset yavaşlaması
+      ton({ frek: 700, frek2: 140, kayma: 0.7, sure: 0.75, atak: 0.02, ses: 0.08, tip: 'sawtooth', filtre: { tip: 'lowpass', frek: 1600, frek2: 400 }, oncelik: true, yanki: 0.5 });
+      ton({ frek: Y.notaFrek(60), frek2: Y.notaFrek(48), kayma: 0.7, sure: 0.8, atak: 0.02, ses: 0.08, oncelik: true, yanki: 0.6 });
+      gurultu({ sure: 0.6, atak: 0.05, ses: 0.05, filtre: { tip: 'lowpass', frek: 900, frek2: 200 }, oncelik: true });
+    } else if (tur === 'buyukKutu') {
+      // genişleyen "vuuum" + akor
+      ton({ frek: 120, frek2: 480, kayma: 0.45, sure: 0.5, atak: 0.03, ses: 0.14, tip: 'triangle', oncelik: true });
+      [60, 67, 72, 79].forEach((m, i) => nota(m, { gecikme: 0.12 + i * 0.06, ses: 0.08, sure: 0.5, oncelik: true }));
+      gurultu({ sure: 0.45, atak: 0.1, ses: 0.08, filtre: { tip: 'bandpass', frek: 300, frek2: 2400, Q: 1 }, oncelik: true });
+    }
+  };
+  /* Yavaşlatma bitti: kaset hızlanması */
+  S.yavaslatBitti = function () {
+    ton({ frek: 160, frek2: 700, kayma: 0.4, sure: 0.42, atak: 0.02, ses: 0.07, tip: 'sawtooth', filtre: { tip: 'lowpass', frek: 600, frek2: 1800 }, oncelik: true });
+  };
+  /* Büyük Kutu bitti: büzülme */
+  S.buyukKutuBitti = function () {
+    ton({ frek: 480, frek2: 160, kayma: 0.3, sure: 0.32, atak: 0.01, ses: 0.08, tip: 'triangle', oncelik: true });
+  };
+
+  /* Öğretici ipucu: yumuşak iki nota */
+  S.ipucu = function () {
+    nota(79, { ses: 0.06, sure: 0.3, yanki: 0.5 });
+    nota(84, { ses: 0.06, sure: 0.45, gecikme: 0.1, yanki: 0.5 });
+  };
+  /* Yeni simge türü tanıtımı: meraklı "ta-da?" */
+  S.yeniTur = function () {
+    nota(72, { ses: 0.09, sure: 0.2, oncelik: true });
+    nota(79, { ses: 0.09, sure: 0.3, gecikme: 0.12, oncelik: true });
+    nota(78, { ses: 0.08, sure: 0.5, gecikme: 0.3, oncelik: true });
+  };
+  /* Puan kazanıldı ("+120" uçan yazı ile) */
+  S.puan = function (buyuk) {
+    if (!kisitla('puan', 60)) return;
+    ton({ frek: buyuk ? 2100 : 1700, frek2: buyuk ? 2800 : 2200, kayma: 0.05, sure: 0.06, atak: 0.002, ses: 0.035 });
+  };
+
   /* ================= ARAYÜZ SESLERİ ================= */
   S.arayuzUzeri = function () {
     if (!kisitla('arayuzUzeri', 50)) return;

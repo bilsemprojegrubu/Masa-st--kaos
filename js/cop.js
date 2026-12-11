@@ -40,6 +40,8 @@
       mutlu: 0, zaman: Math.random() * 10, bosta: Y.rast(4, 8),
       bakX: 0, bakY: 0,
       kagitT: 0,
+      bozukT: 0, bozukSure: 0, kivilcimT: 0, // virüs girince bozulur, simge kabul etmez
+      doluT: 0,                              // dolu kaldığı süre (endişeli yüz)
     };
   };
 
@@ -72,7 +74,7 @@
   C.hedefSec = function (x, y) {
     let en = null, enD = Infinity;
     for (const b of C.kutular) {
-      const dolu = b.sayi >= b.kapasite || (b.bosaltiliyor && !b.bosaltirkenKabul);
+      const dolu = b.sayi >= b.kapasite || (b.bosaltiliyor && !b.bosaltirkenKabul) || b.bozukT > 0;
       const d = Math.hypot(b.x - x, b.y - y) + (dolu ? 1e6 : 0);
       if (d < enD) { enD = d; en = b; }
     }
@@ -83,9 +85,11 @@
 
   /* Simge çöpe girdi. Kabul etmezse false döner. */
   C.al = function (b, s) {
+    if (b.bozukT > 0) return false;
     if (b.sayi >= b.kapasite) return false;
     if (b.bosaltiliyor && !b.bosaltirkenKabul) return false;
     b.sayi++;
+    if (s && s.tur === 'virus') C.boz(b, A.kaos.virusBozulma);
     // yutkunma: önce ezilir, sonra esneyerek toparlanır
     b.olY.h = Math.max(-4, b.olY.h - 2.4);
     b.olX.h = Math.min(4, b.olX.h + 1.8);
@@ -93,6 +97,18 @@
     b.rozet.h += 4;
     b.bosta = Y.rast(5, 9);
     return true;
+  };
+
+  /* Virüs girdi: çöp kutusu birkaç saniye bozulur (titrer, cızırdar, simge kabul etmez) */
+  C.boz = function (b, sure) {
+    b.bozukT = sure; b.bozukSure = sure; b.kivilcimT = 0;
+    b.egim.h += Y.isaret() * 6; b.zipla.h -= 120 * O.Masaustu.olcek;
+    b.olX.h += 3; b.olY.h -= 3;
+    if (O.Ses) O.Ses.virusCopte(O.Efekt.pan(b.x));
+    const E = O.Efekt, ag = C.agiz(b);
+    E.patlat(ag.x, ag.y, 26, { tip: E.TIP.KIVILCIM, hizMin: 120, hizMax: 380, omurMin: 0.3, omurMax: 0.7, renkler: [A.tema.virus, '#d8ff9c', '#ffffff', A.tema.virusMor], yercekim: 300 });
+    E.halka(ag.x, ag.y, { r1: 90 * O.Masaustu.olcek, sure: 0.4, renk: A.tema.virus, kalinlik: 4 });
+    E.sars(0.3);
   };
 
   /* Çöpü boşalt */
@@ -142,6 +158,28 @@
       Y.yay(b.zipla, 0, 300, 14, dt);
       Y.yay(b.rozet, 1, 500, 14, dt);
       b.mutlu = Math.max(0, b.mutlu - dt);
+      b.doluT = b.sayi >= b.kapasite ? b.doluT + dt : 0;
+
+      // bozuk (virüs): ara sıra cızırtı + kıvılcım, sonunda "yeniden açılış" sesi
+      if (b.bozukT > 0) {
+        b.bozukT -= dt;
+        b.kivilcimT -= dt;
+        if (b.kivilcimT <= 0) {
+          b.kivilcimT = Y.rast(0.22, 0.5);
+          if (O.Ses) O.Ses.cizirti(O.Efekt.pan(b.x));
+          b.egim.h += Y.isaret() * Y.rast(1.5, 3.5);
+          const E = O.Efekt, ag = C.agiz(b);
+          if (!E.azaltilmis()) E.patlat(ag.x + Y.rast(-b.w * 0.4, b.w * 0.4), ag.y + Y.rast(0, b.h * 0.5), 5, { tip: E.TIP.KIVILCIM, hizMin: 60, hizMax: 200, omurMin: 0.15, omurMax: 0.35, renkler: [A.tema.virus, '#ffffff'], yercekim: 200 });
+        }
+        if (b.bozukT <= 0) {
+          b.bozukT = 0;
+          b.olY.h += 3; b.mutlu = 0.9;
+          if (O.Ses) O.Ses.copOnarildi(O.Efekt.pan(b.x));
+          const E = O.Efekt, ag = C.agiz(b);
+          E.patlat(ag.x, ag.y - 10, 12, { tip: E.TIP.YILDIZ, hizMin: 40, hizMax: 140, omurMin: 0.5, omurMax: 0.9, boyutMin: 4, boyutMax: 7, renkler: ['#ffffff', '#c6ffda'], yercekim: 30 });
+          if (O.Masaustu.modOlay) O.Masaustu.modOlay('copOnarildi', b);
+        }
+      }
 
       // göz kırpma
       b.gozKirp -= dt;
@@ -158,7 +196,7 @@
       b.bakY += ((dy / d) * g - b.bakY) * Math.min(1, dt * 10);
 
       // boşta beklerken ara sıra küçük bir zıplama/sallanma
-      if (!b.bosaltiliyor && !C.gelen) {
+      if (!b.bosaltiliyor && !C.gelen && b.bozukT <= 0) {
         b.bosta -= dt;
         if (b.bosta <= 0) {
           b.bosta = Y.rast(5, 10);
@@ -265,7 +303,9 @@
   }
 
   function donusum(c, b, dpr, sx, sy) {
-    c.setTransform(dpr, 0, 0, dpr, (b.x) * dpr + sx, (b.y + b.zipla.d) * dpr + sy);
+    let jx = 0;
+    if (b.bozukT > 0 && !O.Efekt.azaltilmis()) jx = Math.sin(b.zaman * 61) * 2.2 + Math.sin(b.zaman * 23) * 1.2;
+    c.setTransform(dpr, 0, 0, dpr, (b.x + jx) * dpr + sx, (b.y + b.zipla.d) * dpr + sy);
     c.rotate(b.egim.d * 0.12 + Math.sin(b.zaman * 1.7) * 0.004);
     c.scale(b.olX.d, b.olY.d);
   }
@@ -349,6 +389,22 @@
       c.strokeStyle = T.govdeAcik; c.lineWidth = 2;
       c.beginPath(); c.ellipse(0, -gy, w * 0.53, w * 0.1, 0, 0.15, Math.PI - 0.15); c.stroke();
 
+      // bozuk: yeşil-mor parazit şeritleri (yavaş kayar, yanıp sönmez)
+      if (b.bozukT > 0) {
+        c.save();
+        govdeYol(c, w, gy); c.clip();
+        const g2 = Math.min(1, b.bozukT / 0.5);
+        c.globalAlpha = 0.55 * g2;
+        c.fillStyle = A.tema.virusMor; c.fillRect(-w, -gy, w * 2, gy);
+        c.globalAlpha = 0.5 * g2;
+        for (let i = 0; i < 6; i++) {
+          const yy = -gy + ((i * gy / 6 + b.zaman * 26) % gy);
+          c.fillStyle = i % 2 ? A.tema.virus : 'rgba(255,255,255,0.7)';
+          c.fillRect(-w / 2 + Math.sin(b.zaman * 5 + i) * w * 0.08, yy, w, 2.2);
+        }
+        c.restore();
+      }
+
       // yüz
       yuz(c, b, w, gy);
 
@@ -367,6 +423,35 @@
       c.fillStyle = 'rgba(255,255,255,0.35)';
       c.fillRect(w * 0.06, -w * 0.115, w * 0.9, w * 0.025);
       c.restore();
+
+      // boşaltma halkası (uzun boşaltmalarda ne kadar kaldığı görünsün)
+      if (b.bosaltiliyor && b.bosaltmaSuresi >= 2) {
+        const p = Math.min(1, b.bosaltT / b.bosaltmaSuresi);
+        c.save();
+        c.translate(0, -gy - w * 0.62);
+        c.lineCap = 'round';
+        c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = w * 0.09;
+        c.beginPath(); c.arc(0, 0, w * 0.2, 0, Math.PI * 2); c.stroke();
+        c.strokeStyle = '#ffffff'; c.lineWidth = w * 0.06;
+        c.beginPath(); c.arc(0, 0, w * 0.2, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); c.stroke();
+        c.restore();
+      }
+      // dolu: üstünde sallanan "!" balonu
+      if (isFinite(b.kapasite) && b.sayi >= b.kapasite && !b.bosaltiliyor) {
+        const t = Math.min(1, b.doluT * 4);
+        c.save();
+        c.translate(w * 0.05, -gy - w * 0.58 + Math.sin(b.zaman * 4) * 3);
+        c.scale(Y.e.disGeri(t, 2), Y.e.disGeri(t, 2));
+        c.fillStyle = '#ff3b5c';
+        c.beginPath(); c.arc(0, 0, w * 0.16, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.moveTo(-w * 0.05, w * 0.12); c.lineTo(0, w * 0.24); c.lineTo(w * 0.06, w * 0.12); c.fill();
+        c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, w * 0.16, 0, Math.PI * 2); c.stroke();
+        c.fillStyle = '#fff';
+        c.font = '900 ' + (w * 0.24) + 'px ' + A.tema.yaziTipi;
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText('!', 0, 1);
+        c.restore();
+      }
 
       // rozet (içindeki simge sayısı)
       if (b.sayi > 0) {
@@ -392,12 +477,36 @@
   function yuz(c, b, w, gy) {
     const gozY = -gy * 0.56, gozX = w * 0.17;
     const rx = w * 0.095, ry = w * 0.12;
-    const mutlu = b.mutlu > 0.15 && !b.bosaltiliyor;
+    const mutlu = b.mutlu > 0.15 && !b.bosaltiliyor && b.bozukT <= 0;
+    const bozuk = b.bozukT > 0;
+    const endiseli = !bozuk && !b.bosaltiliyor && !mutlu && isFinite(b.kapasite) && b.sayi >= b.kapasite;
     // yanaklar
     c.fillStyle = T.yanak;
     c.beginPath(); c.ellipse(-gozX - w * 0.05, gozY + ry * 1.4, w * 0.07, w * 0.04, 0, 0, Math.PI * 2); c.fill();
     c.beginPath(); c.ellipse(gozX + w * 0.05, gozY + ry * 1.4, w * 0.07, w * 0.04, 0, 0, Math.PI * 2); c.fill();
-    if (mutlu) {
+    if (bozuk) {
+      // bozuk: x x gözler
+      c.strokeStyle = T.goz; c.lineWidth = w * 0.035; c.lineCap = 'round';
+      for (const sx of [-gozX, gozX]) {
+        const r = rx * 0.75;
+        c.beginPath(); c.moveTo(sx - r, gozY - r); c.lineTo(sx + r, gozY + r); c.moveTo(sx + r, gozY - r); c.lineTo(sx - r, gozY + r); c.stroke();
+      }
+    } else if (endiseli) {
+      // endişeli: kocaman gözler, küçük göz bebekleri, kalkık kaşlar
+      for (const sx of [-gozX, gozX]) {
+        c.fillStyle = '#ffffff';
+        c.beginPath(); c.ellipse(sx, gozY, rx * 1.1, ry * 1.12, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = T.goz;
+        c.beginPath(); c.arc(sx + b.bakX * rx * 0.4, gozY + b.bakY * ry * 0.35, rx * 0.32, 0, Math.PI * 2); c.fill();
+      }
+      c.strokeStyle = T.goz; c.lineWidth = w * 0.025; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(-gozX - rx, gozY - ry * 1.55); c.lineTo(-gozX + rx * 0.6, gozY - ry * 1.9); c.stroke();
+      c.beginPath(); c.moveTo(gozX + rx, gozY - ry * 1.55); c.lineTo(gozX - rx * 0.6, gozY - ry * 1.9); c.stroke();
+      // ter damlası
+      c.fillStyle = '#9fe3ff';
+      const td = gozX + rx * 1.6, ty = gozY - ry * 0.6 + (b.zaman * 14) % (ry * 1.6);
+      c.beginPath(); c.moveTo(td, ty - w * 0.05); c.quadraticCurveTo(td + w * 0.04, ty + w * 0.02, td, ty + w * 0.03); c.quadraticCurveTo(td - w * 0.04, ty + w * 0.02, td, ty - w * 0.05); c.fill();
+    } else if (mutlu) {
       // mutlu gözler: ^ ^
       c.strokeStyle = T.goz; c.lineWidth = w * 0.035; c.lineCap = 'round';
       for (const sx of [-gozX, gozX]) {
@@ -424,8 +533,13 @@
     // ağız
     c.strokeStyle = T.goz; c.fillStyle = T.goz; c.lineWidth = w * 0.03; c.lineCap = 'round';
     const agY = -gy * 0.3;
-    if (b.bosaltiliyor) {
+    if (b.bosaltiliyor || endiseli) {
       c.beginPath(); c.ellipse(0, agY, w * 0.05, w * 0.06, 0, 0, Math.PI * 2); c.fill();
+    } else if (bozuk) {
+      // dalgalı ağız
+      c.beginPath();
+      for (let i = 0; i <= 6; i++) c.lineTo(-w * 0.1 + i * w * 0.033, agY + (i % 2 ? w * 0.025 : -w * 0.01));
+      c.stroke();
     } else if (mutlu) {
       c.beginPath(); c.moveTo(-w * 0.09, agY - w * 0.02); c.quadraticCurveTo(0, agY + w * 0.13, w * 0.09, agY - w * 0.02); c.closePath(); c.fill();
     } else {

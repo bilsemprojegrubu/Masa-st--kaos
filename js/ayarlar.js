@@ -58,6 +58,13 @@ Oyun.AYARLAR = {
     },
     // Parçacık (konfeti, kıvılcım) renkleri
     parcacik: ['#ffd166', '#ef476f', '#06d6a0', '#4cc9f0', '#ffffff', '#c77dff', '#ff9f1c'],
+    // Kaos Modu özel simgeleri (renk + şekil + işaret)
+    onemli: '#ffc83d', onemliKoyu: '#c98a00',          // önemli dosya: altın çerçeve + yıldız
+    virus: '#8ce03a', virusKoyu: '#3f8f1c', virusMor: '#7b2cbf', // virüs: dikenli yeşil yaratık + uyarı üçgeni
+    uyari: '#ff3b3b',
+    kacan: '#4cc9f0',                                  // kaçan çöp: mavi spor ayakkabı
+    bolunen: '#ff8a3d',                                // bölünen çöp: turuncu "×2" + çatlak
+    doluluk: ['#2ec4b6', '#ffd166', '#ff9f1c', '#ff3b5c'], // doluluk çubuğu: rahat → kritik
     // Kombo yazısı renkleri (küçük, orta, büyük, dev)
     kombo: ['#ffffff', '#7df9ff', '#ffd166', '#ff5fa2'],
   },
@@ -155,6 +162,82 @@ Oyun.AYARLAR = {
     gelisSuresi: 3,            // atılan klasörlerin yerine yenilerinin gelme süresi
     donumNoktalari: [100, 500, 1000, 5000, 10000, 50000, 100000, 500000, 1000000], // sonsuz modda kutlanan toplamlar
     menuSimgeSayisi: 36,       // ana menünün arkasında yüzen simge sayısı
+  },
+
+  /* ---------------- KAOS MODU ---------------- */
+  kaos: {
+    dolulukSiniri: 250,        // masaüstünde bu kadar simge olunca bölüm kaybedilir
+    kritikOran: 0.8,           // doluluk bu orana gelince kenarlarda kırmızı nabız + kalp atışı
+    copKapasite: 20,           // çöp kutusu kapasitesi (dolunca simgeler geri seker)
+    bosaltmaSuresi: 3.0,       // çöpü boşaltma süresi (bu sırada çöp simge almaz)
+    // Seçim kutusu boyut sınırı. Kademeler santimetre; 1 cm ≈ 38 piksel (96 DPI), ekran ölçeğiyle büyür/küçülür.
+    // 0. kademe başlangıç (2×2 cm). Kademeler Gelişim Mağazası'nda (Aşama 6) alınacak.
+    kutuKademeleriCm: [2, 3, 4, 6, 8, 10, 13, 16, 20],
+    cmPiksel: 38,
+    sinirSesAraligi: 0.22,     // kutu sınırına dayanınca "tık-tık" en sık kaç saniyede bir
+
+    // ---- Puan ----
+    puanCop: 10,               // bir çöp simgesi için taban puan
+    puanKacan: 20,             // kaçan çöp (yakalaması zor)
+    puanBolunen: 15,           // bölünen çöp
+    puanVirusPatlat: 40,       // virüsü çift tıklayıp patlatmak
+    komboArtis: 0.15,          // tek kutuda n çöp: puan = taban × n × (1 + komboArtis × (n−1))
+    cezaOnemli: 150,           // önemli dosya çöpe atılınca kaybedilen puan
+    komboKademeler: [3, 6, 12, 25], // Kaos'ta küçük/orta/büyük/dev kombo (kutu küçük olduğu için Serbest'ten düşük)
+
+    // ---- Bölüm sonu gelişim puanı (Bölüm 5.1) ----
+    gpBolumTaban: 50,          // her bitirilen bölüm için sabit
+    gpBolumArtis: 25,          // + bölüm numarası × bu
+    gpPuanBolen: 10,           // oyun puanının bu kadarda biri gelişim puanına eklenir
+    gpKombo: 5,                // en büyük kombo × bu
+    gpKorunan: 10,             // bölüm sonunda masaüstünde duran (korunan) her önemli dosya
+    gpTemizMaks: 60,           // doluluk %0 olsaydı verilecek temizlik bonusu (doluluk arttıkça azalır)
+    gpKaybedilen: 20,          // çöpe giden her önemli dosya için düşülen
+    gpKayipOran: 0.4,          // bölüm kaybedilince, puanın bu oranı kadar teselli puanı
+
+    // ---- Bölümler ----
+    // Her değer [1. bölümde, her bölümde artış, en çok/en az] biçimindedir.
+    dalgaSayisi: 3,            // her bölümde kaç dalga
+    dalgaSure: 30,             // bir dalganın süresi (saniye)
+    dalgaArasi: 4,             // dalgalar arasındaki nefes molası (yeni simge gelmez)
+    baslangicSimge: [10, 7, 110],     // bölüm başında masaüstündeki simge sayısı
+    gelisHizi: [0.3, 0.09, 2.6],      // dalgada saniyede gelen yeni simge (ilk dalga)
+    dalgaHizArtis: 0.08,              // sonraki her dalgada gelişHizi'na eklenen
+    yuzmeHizi: [9, 2.4, 46],          // simgelerin yüzme hızı (piksel/saniye) – yavaş başlar
+    simgeBoyut: [1.24, -0.04, 0.8],   // simge büyüklüğü çarpanı – 1. bölümde büyük, sonra küçülür
+    kacanOran: [0.07, 0.02, 0.2],     // yeni simgenin kaçan çöp olma olasılığı (kacanBaslar'dan itibaren)
+    bolunenOran: [0.06, 0.02, 0.18],  // bölünen çöp olasılığı
+    virusOran: [0.035, 0.015, 0.12],  // virüs olasılığı
+    onemliDalga: [1, 0.34, 5],        // her dalgada gelen önemli dosya sayısı (aşağı yuvarlanır)
+    kacanBaslar: 2,            // kaçan çöpler bu bölümden itibaren gelir
+    bolunenBaslar: 3,          // bölünen çöpler
+    virusBaslar: 4,            // virüsler
+    ogreticiOnemliDalga: 2,    // 1. bölümde önemli dosya ilk kez bu dalgada gelir
+    gelisGrup: [1, 4],         // yeni simgeler tek tek değil, 1–4'lük gruplar hâlinde düşer
+
+    // ---- Özel simgeler ----
+    kacanMenzil: 125,          // imleç bu kadar yaklaşınca kaçan çöp kaçar (piksel, ekran ölçeğiyle)
+    kacanIvme: 900,            // kaçış ivmesi
+    kacanEnHiz: 175,           // kaçarken en fazla hız
+    bolunmeSure: [13, 20],     // bölünen çöp bu kadar saniye atılmazsa ikiye bölünür
+    bolunmeUyari: 3,           // bölünmeden önceki son saniyelerde titrer
+    virusBozulma: 4.5,         // virüs çöpe girerse çöp kutusu bu kadar saniye bozuk kalır
+    ciftTikSure: 0.45,         // virüsü patlatmak için iki tık arası en fazla süre
+    onemliYavasSure: 0.9,      // önemli dosya atılınca her şey bu kadar saniye yavaşlar
+    onemliYavasOlcek: 0.3,     // yavaşlama oranı
+
+    // ---- Güçler ----
+    gucYuvasi: 1,              // aynı anda taşınabilen güç sayısı (Mağaza'da artacak)
+    gucDalgaSans: 0.65,        // dalga bitince güç kazanma olasılığı
+    gucKomboKademe: 2,         // bu kademede (büyük) ya da üstünde kombo yapınca güç kazanılır
+    gucAgirlik: { hepsiniSec: 1, yavaslat: 3, buyukKutu: 3 }, // hangi güç ne sıklıkla gelir (Ctrl+A nadir)
+    yavaslatSure: 5,           // Boşluk: zaman kaç saniye yavaşlar
+    yavaslatOlcek: 0.35,       // yavaşlarken simgelerin hızı (1 = normal)
+    buyukKutuSure: 15,         // Büyük Kutu kaç saniye sürer
+    buyukKutuKademe: 1,        // kutu kaç kademe büyük sayılır
+
+    // ---- Bölüm kaybı ----
+    tasmaSimge: 70,            // kaybedince ekrana "taşan" simge sayısı (gösteri için)
   },
 
   /* ---------------- EFEKTLER ---------------- */

@@ -17,6 +17,97 @@ Oyun.METIN = {
   menuSerbestAciklama: 'Rahatla. Sınır yok, acele yok.',
   menuIpucu: 'Masaüstünde boş bir yere bas, sürükle, bırak.',
 
+  menuKaos: 'Kaos Modu',
+  menuKaosAciklama: 'Masaüstü doluyor! Temizle ama önemli dosyalara dikkat.',
+  menuKaosBolum: 'Bölüm {bolum} · {puan} gelişim puanı',
+  menuNasil: 'Nasıl oynanır?',
+
+  /* ---- Kaos Modu: görev çubuğu ---- */
+  gcBolum: 'Bölüm {bolum}',
+  gcDalga: 'Dalga {dalga}/{toplam}',
+  gcMola: 'Mola',
+  gcDoluluk: 'Doluluk',
+  gcPuan: 'Puan',
+  gcGucBos: 'Boş güç yuvası',
+
+  /* ---- Kaos Modu: dalgalar ve bölüm ---- */
+  dalgaBaslik: 'Dalga {dalga}!',
+  dalgaAltlar: ['Çöpler geliyor!', 'Hazır ol!', 'Masaüstü kabarıyor!', 'İşte geliyorlar!'],
+  sonDalgaAlt: 'Son dalga, dayan!',
+  bolumBaslik: 'Bölüm {bolum}',
+  bolumAlt: '{dalga} dalga · doluluk 250\'ye ulaşmasın!',
+  bolumTamam: 'BÖLÜM TAMAM!',
+  yeniTur: {
+    kacan: ['Yeni: Kaçan çöp!', 'İmleç yaklaşınca kaçar. Köşeye sıkıştır!'],
+    bolunen: ['Yeni: Bölünen çöp!', 'Uzun süre atılmazsa ikiye bölünür. Önce onu at!'],
+    virus: ['Yeni: Virüs!', 'Çöpe ATMA, çöp bozulur. Üstüne çift tıkla, patlasın!'],
+  },
+  onemliGitti: '{ad} çöpe gitti!',
+  onemliCeza: '−{puan} puan',
+  virusPatladi: 'Virüs yok edildi!',
+  virusCopte: 'Çöp kutusu bozuldu!',
+  virusCiftTikla: 'Çift tıkla!',
+  copDolu: 'Çöp dolu! Boşalt!',
+  kutuSinirYazi: 'Kutu sınırı',
+
+  /* ---- Güçler ---- */
+  guc: {
+    hepsiniSec: { ad: 'Hepsini Seç', tus: 'Ctrl+A', aciklama: 'Masaüstündeki bütün çöpleri seçip atar (önemli dosyalar ve virüsler hariç).' },
+    yavaslat: { ad: 'Yavaşlat', tus: 'Boşluk', aciklama: 'Birkaç saniye her şey ağır çekimde yüzer.' },
+    buyukKutu: { ad: 'Büyük Kutu', tus: 'B', aciklama: 'Bir süre seçim kutun bir kademe büyür.' },
+  },
+  gucKazandin: 'Güç: {ad}!',
+  gucKazandinAlt: 'Kullanmak için: {tus}',
+  gucYuvaDolu: 'Güç yuvası dolu',
+
+  /* ---- Öğretici (1. bölüm) ---- */
+  ipucu: {
+    kutuCiz: 'Boş bir yere bas ve sürükle: kutu çiz! Kutudaki çöpler çöp kutusuna uçar.',
+    aferin: 'Harika! Kutun küçük ama işini görür. Ne kadar çok çöp yakalarsan o kadar çok puan!',
+    doluluk: 'Alttaki DOLULUK çubuğuna göz kulak ol. 250\'ye ulaşırsa masaüstü taşar!',
+    copDoluyor: 'Çöp doluyor! Boşaltmak için: çöpün üstüne gel → "Boşalt", ya da sağ tık, ya da E tuşu.',
+    onemli: 'Dikkat! ⭐ Altın çerçeveli dosyalar ÖNEMLİ. Onları kutunun içine alma!',
+    guc: 'Bir güç kazandın! Alttaki yuvada duruyor. Tuşuna basınca kullanılır.',
+    sonDalga: 'Son dalga! Masaüstünü taşırmadan dayan.',
+  },
+
+  /* ---- Bölüm sonu ---- */
+  bsBaslik: 'Bölüm {bolum} tamam!',
+  bsKalemBolum: 'Bölüm bonusu',
+  bsKalemPuan: 'Oyun puanı ({puan})',
+  bsKalemKombo: 'En büyük kombo (x{kombo})',
+  bsKalemKorunan: 'Korunan önemli dosya ({sayi})',
+  bsKalemTemiz: 'Temiz masaüstü (%{oran} boş)',
+  bsKalemKaybedilen: 'Çöpe giden önemli dosya ({sayi})',
+  bsToplam: 'Gelişim puanı',
+  bsBirikim: 'Toplam birikim: {puan}',
+  bsSonraki: 'Sonraki bölüm',
+  bsMagazaNotu: 'Gelişim puanlarıyla kutunu büyütebileceğin Gelişim Mağazası yakında açılıyor.',
+  bsYeniRekor: 'YENİ REKOR!',
+
+  /* ---- Bölüm kaybı ---- */
+  bkBaslik: 'Masaüstü taştı!',
+  bkAltlar: ['Olsun, bir daha dene!', 'Çöpler bu sefer kazandı… şimdilik.', 'Az kalmıştı! Bir tur daha?', 'Masaüstü biraz fazla coştu.'],
+  bkPuan: 'Oyun puanı',
+  bkAtilan: 'Atılan çöp',
+  bkDalga: 'Ulaşılan dalga',
+  bkTeselli: 'Teselli puanı',
+  tekrarDene: 'Tekrar dene',
+
+  /* ---- Nasıl oynanır ---- */
+  nasilBaslik: 'Nasıl oynanır?',
+  nasilTamam: 'Anladım!',
+  bsPuanBaslik: 'Bu bölümde kazandıkların',
+  nasil: [
+    ['Kutu çiz', 'Boş bir yere bas, sürükle, bırak. Kutunun içindeki her şey çöpe uçar. Tek tık da tek simge atar.'],
+    ['Çöpü boşalt', 'Çöp dolunca simgeler geri seker. Boşaltmanın üç yolu var: çöpün üstüne gelince çıkan "Boşalt" tuşu, sağ tık menüsü ya da E tuşu.'],
+    ['Önemli dosyalar', '⭐ Altın çerçeveli dosyaları atma! Masaüstünde koruyarak bölümü bitirirsen ek puan alırsın.'],
+    ['Virüs', 'Yeşil dikenli virüsü çöpe atarsan çöp kutusu birkaç saniye bozulur. Doğrusu: üstüne çift tıkla, patlasın.'],
+    ['Kaçan ve bölünen çöp', 'Kaçan çöp imleçten kaçar, köşeye sıkıştır. Bölünen çöp uzun süre atılmazsa ikiye bölünür.'],
+    ['Güçler', 'Ctrl+A: bütün çöpleri seç. Boşluk: zamanı yavaşlat. B: kutuyu büyüt. Dalga sonlarında ve büyük kombolarda kazanılır.'],
+    ['Doluluk', 'Masaüstünde {sinir} simge olursa bölüm kaybedilir. Son dalgayı atlatırsan bölüm biter.'],
+  ],
+
   /* ---- Serbest Mod ayar paneli ---- */
   serbestBaslik: 'Serbest Mod',
   serbestKlasorSayisi: 'Klasör sayısı',
@@ -83,6 +174,7 @@ Oyun.METIN = {
     ['EFSANE!', 'DEVASA!', 'KAOS KRALI!', 'AMAN TANRIM!'],
   ],
   komboEtiket: 'KOMBO',
+  sinirsiz: 'Sınırsız',
 
   /* ---- Ayarlar ---- */
   menuAyarlar: 'Ayarlar',
@@ -147,4 +239,18 @@ Oyun.METIN.dosyaAdlari = [
   'sunum_eski.pptx', 'grup_sunumu_v3.pptx', 'sunum (kopya).pptx',
   // --- Tablo ---
   'bütçe.xlsx', 'not ortalaması.xlsx', 'liste.xlsx', 'harçlık hesabı.xlsx',
+];
+
+/* =====================================================================
+   KAOS MODU ÖZEL DOSYALARI
+   Önemli dosyalar (atılmamalı) ve virüsler. Her önemli dosyanın kendi
+   mini oyunu olacak (Aşama 4).
+   ===================================================================== */
+Oyun.METIN.onemliDosyalar = [
+  'aile_fotoğrafları.jpg', 'ödev.docx', 'çalma_listem.mp3', 'oyun_kaydı.sav',
+  'şifreler.txt', 'sunum_yarın.pptx', 'sistem_dosyası.dll',
+];
+Oyun.METIN.virusAdlari = [
+  'kesin_virüs_değil.exe', 'tıkla_kazan.exe', 'süper_hızlandırıcı.exe', 'açma_beni.exe',
+  'bedava_oyun.exe', 'şüpheli_dosya.exe', 'kazandınız!!.exe', 'bilgisayar_temizle.exe',
 ];
