@@ -231,3 +231,13 @@ Reklam, takip ya da gerçek parayla satın alma yoktur.
 - **Görünüm ödülleri (tavansız):** çöp kutusu renkleri, masaüstü temaları, seçim kutusu izleri, simge paketleri, atılma efektleri.
 - **Dosyalar:** `js/dogus.js` (mantık), `js/dogusekrani.js` (ekranlar ve animasyon), `css/dogus.css`.
 - Geliştirici panelindeki "Yeniden Doğuş'a git" düğmesi Sınırsız Kutu'yu verip Mağaza'yı açar.
+
+## Aşama 8 – Kullanıcı adı
+
+- **İlk açılış:** "Sana nasıl seslenelim?" En fazla 16 karakter (emoji tek sayılır). Boş bırakılırsa komik takma ad önerilir. "Şimdilik ad vermeyeyim" de seçilebilir. Ad Ayarlar'dan her zaman değiştirilebilir.
+- **Gizlilik:** Ad sadece oyuncunun tarayıcısında saklanır, hiçbir yere gönderilmez. "Adım kartta görünsün" seçeneği (varsayılan açık) sadece oyuncunun kendi paylaştığı kart/link için geçerli olacak (Aşama 10).
+- **Sansür (`js/kullanici.js`, `data/yasakli-kelimeler.js`):** küçük harf (Türkçe İ/ı), Türkçe harf eşleme, sayı/sembol→harf, ayırıcıları atma, tekrar eden harfleri teke indirme. 5 harf ve uzunu kelime içinde de aranır; 4 harf ve kısası sadece tek başına kelime olarak engellenir (Kemal ve Malik geçer, "mal" engellenir). E-posta, telefon (6 haneden uzun sayı) ve web adresleri engellenir. Reddedilince hangi sözcüğün sorun olduğu söylenmez.
+- **Aynı kontrol:** ad girerken, değiştirirken ve kayıt içe aktarırken. (Meydan okuma linkinden gelen ad için Aşama 10'da kullanılacak: `O.Kullanici.temizle`.)
+- **Türkçe ekler:** `O.Kullanici.ekli('Ali', 'e')` → `Ali'ye`. Ek tipleri: `e`, `i`, `in`, `de`, `den`, `le`. Emoji, sayı ya da ünlüsüz adlarda `null` döner; `hitap(sablon, sablonEksiz)` bu durumda eksiz şablona geçer.
+- **Adla hitap (her cümlede değil):** karşılama, Serbest Mod bitiş şovu, yeni rekor, bölüm tamam (bazen), Doğuş zinciri, unvan satırı.
+- **Testler:** 360+ masum ad geçiyor, 110+ atlatılmış yasaklı söz ve kişisel bilgi engelleniyor (`data/test-isimler.js`).

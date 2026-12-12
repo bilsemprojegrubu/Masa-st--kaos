@@ -26,6 +26,9 @@
   <script src="../js/metinler.js"></script>
   <script src="../js/yardimci.js"></script>
   <script src="../js/kayit.js"></script>
+  <script src="../data/yasakli-kelimeler.js"></script>
+  <script src="../data/test-isimler.js"></script>
+  <script src="../js/kullanici.js"></script>
   <script src="../js/simgeler.js"></script>
   <script src="../js/dogusmesajlari.js"></script>
   <script src="../js/dogus.js"></script>
@@ -572,6 +575,71 @@
       const k = temizKayit(); k.dogus.yildiz = 10;
       esit(D.sec('cop', 'altin'), false); esit(D.gorunumAl('cop', 'altin').ok, true); esit(D.secili('cop'), 'altin');
       k.dogus.yildiz = 0; esit(D.gorunumAl('cop', 'roket').ok, false);
+    });
+
+    grup('Kullanıcı adı');
+    const KU = O.Kullanici, TI = O.TEST_ISIMLER;
+    test('Sansür: 300+ masum ad ve takma ad HEPSİ geçiyor', () => {
+      const liste = [...new Set(TI.gecmeli)];
+      if (liste.length < 300) return 'liste kısa: ' + liste.length;
+      const kotu = liste.filter((a) => KU.uzunluk(a) <= 16 && !KU.kontrol(a).ok);
+      if (kotu.length) return 'yanlış engellendi: ' + kotu.join(', ');
+    });
+    test('Sansür: atlatılmış yasaklı sözler ve kişisel bilgiler HEPSİ engelleniyor', () => {
+      const kacan = TI.engellenmeli.filter((a) => KU.kontrol(a).ok);
+      if (kacan.length) return 'geçti: ' + kacan.join(' | ');
+    });
+    test('Sansür: kısa yasaklı sözcük sadece tek başına engellenir (Kemal, Malik geçer)', () => {
+      esit(KU.kontrol('Kemal').ok, true); esit(KU.kontrol('Malik').ok, true); esit(KU.kontrol('mal').ok, false); esit(KU.kontrol('m a l').ok, false);
+    });
+    test('Sansür: en fazla 16 karakter, emoji tek sayılır, boş ad reddedilir', () => {
+      esit(KU.kontrol('A'.repeat(16)).ok, true); esit(KU.kontrol('A'.repeat(17)).neden, 'uzun');
+      esit(KU.kontrol('😀'.repeat(16)).ok, true); esit(KU.kontrol('😀'.repeat(17)).neden, 'uzun');
+      esit(KU.kontrol('   ').neden, 'bos');
+    });
+    test('Sansür: kod görünümlü ad (<, >) reddedilir; ekrana yalnızca textContent ile yazılıyor', () => {
+      esit(KU.kontrol('<b>Ali</b>').ok, false); esit(KU.kontrol('<script>').ok, false);
+    });
+    test('Sansür: reddedilince hangi sözcüğün sorun olduğu söylenmiyor', () => {
+      const r = KU.kontrol('siktir'); esit(r.ok, false); esit(Object.keys(r).sort().join(), 'neden,ok');
+    });
+    test('Sadeleştirme: Türkçe İ/ı, harf eşleme, sembol, tekrar', () => {
+      esit(KU.sade('İŞĞÜÖÇı'), 'isguoci'); esit(KU.sade('s1kt1r'), 'siktir'); esit(KU.sade('a.m_k-kk'), 'amk'); esit(KU.sade('f@lllan'), 'falan');
+    });
+    test('Komik takma ad önerileri kendi sansüründen geçiyor', () => {
+      O.METIN.takmaAdlar.forEach((a) => { if (!KU.kontrol(a).ok) throw new Error('öneri engelleniyor: ' + a); });
+    });
+    test('Türkçe ek: ünlü uyumu ve kaynaştırma harfi', () => {
+      [['Ali', 'e', "Ali'ye"], ['Ece', 'e', "Ece'ye"], ['Ömer', 'e', "Ömer'e"], ['Burak', 'e', "Burak'a"], ['Ali', 'in', "Ali'nin"], ['Ömer', 'in', "Ömer'in"], ['Ece', 'in', "Ece'nin"],
+        ['Mustafa', 'in', "Mustafa'nın"], ['Kübra', 'in', "Kübra'nın"], ['Ayşe', 'i', "Ayşe'yi"], ['Mehmet', 'i', "Mehmet'i"], ['Ali', 'le', "Ali'yle"], ['Zeynep', 'le', "Zeynep'le"],
+        ['Murat', 'de', "Murat'ta"], ['Murat', 'den', "Murat'tan"], ['Ahmet', 'de', "Ahmet'te"], ['Gül', 'e', "Gül'e"], ['Orhan', 'e', "Orhan'a"], ['Elif', 'in', "Elif'in"], ['Okan', 'i', "Okan'ı"]]
+        .forEach(([a, t, b]) => esit(KU.ekli(a, t), b));
+    });
+    test('Türkçe ek: emoji, sayı ya da ünlüsüz adlarda ek getirilmez (eksiz kalıp)', () => {
+      esit(KU.ekli('Ali 🐱', 'e'), null); esit(KU.ekli('Ali07', 'e'), null); esit(KU.ekli('Brt', 'e'), null);
+    });
+    test('Hitap: ek alamayan adda eksiz şablona geçer', () => {
+      temizKayit(); const oy = O.Kayit.veri.oyuncu; oy.ad = 'Ali 🐱'; oy.soruldu = true;
+      esit(KU.hitap('{ad_e} selam', '{ad}, selam'), 'Ali 🐱, selam');
+      oy.ad = 'Ali'; esit(KU.hitap('{ad_e} selam', '{ad}, selam'), "Ali'ye selam");
+      oy.ad = ''; if (KU.hitap('{ad}, selam').indexOf('{') >= 0) return 'yer tutucu kaldı';
+    });
+    test('Kayıt: ad kaydedilir; sansürden geçmeyen ad kaydedilmez', () => {
+      temizKayit(); const oy = O.Kayit.veri.oyuncu;
+      esit(KU.kaydet('fuck').ok, false); esit(oy.ad, ''); esit(KU.kaydet('  Ece  ').ok, true); esit(oy.ad, 'Ece'); esit(oy.soruldu, true);
+    });
+    test('Kayıt: içe aktarılan kayıttaki uygunsuz ad temizlenir', () => {
+      const e = KK.varsayilan(); e.oyuncu.ad = 'fuck'; e.oyuncu.soruldu = true;
+      const b = KK.coz(JSON.stringify(e)); esit(b.oyuncu.ad, ''); esit(b.oyuncu.soruldu, false);
+      const e2 = KK.varsayilan(); e2.oyuncu.ad = 'Ece'; esit(KK.coz(JSON.stringify(e2)).oyuncu.ad, 'Ece');
+    });
+    test('Kayıt: eski kayıtta oyuncu alanı yoksa varsayılan gelir, ilerleme bozulmaz', () => {
+      const e = KK.varsayilan(); delete e.oyuncu; e.kaos.gelisimPuani = 55;
+      const b = KK.coz(JSON.stringify(e)); esit(b.oyuncu.ad, ''); esit(b.oyuncu.kartta, true); esit(b.kaos.gelisimPuani, 55);
+    });
+    test('Ad internete gönderilmiyor: kodda ağ isteği yok', () => {
+      const kaynak = KU.kontrol.toString() + KU.kaydet.toString();
+      if (/fetch|XMLHttpRequest|sendBeacon|WebSocket/.test(kaynak)) return 'ağ isteği var';
     });
 
     Y.Depo = gercekDepo;

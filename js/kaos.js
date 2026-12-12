@@ -863,7 +863,7 @@
     O.Kayit.hemenKaydet();
 
     // kutlama: afiş, havai fişek, zafer melodisi; korunan dosyalar tek tek parlar
-    U.afis(MT.bolumTamam, Y.doldur(MT.bsBaslik, { bolum: KS.bolum }), { sinif: 'afis-tamam', sure: 2300 });
+    U.afis(MT.bolumTamam, O.Kullanici && O.Kullanici.bazen(0.3) ? O.Kullanici.hitap(Y.sec(MT.kullanici.bolumSozleri)) : Y.doldur(MT.bsBaslik, { bolum: KS.bolum }), { sinif: 'afis-tamam', sure: 2300 });
     E.parilt(1.3);
     for (let i = 0; i < 5; i++) E.fisek(Y.rast(M.W * 0.15, M.W * 0.85), Y.rast(M.H * 0.12, M.H * 0.4), { gecikme: 0.2 + i * 0.2 });
     if (O.Ses) { O.Ses.parilti(); setTimeout(() => (KS.aktif || KS.galeri) && KS.bitti && O.Ses.zaferMelodisi(), 350); }
@@ -928,7 +928,7 @@
       U.$('ekran-bolumsonu').classList.add('toplam-gel');
       U.pop(top, 'pop-buyuk');
       U.$('bsBirikim').textContent = Y.doldur(MT.bsBirikim, { puan: Y.sayi(O.Kayit.veri.kaos.gelisimPuani) });
-      if (gp.yeniRekor) U.$('bsRekor').hidden = false;
+      if (gp.yeniRekor) { const re = U.$('bsRekor'); re.hidden = false; re.textContent = O.Kullanici && O.Kullanici.var() ? O.Kullanici.hitap(Y.sec(MT.kullanici.rekorSozleri)) : MT.bsYeniRekor; }
       if (O.Ses) { O.Ses.puanAkor(); if (gp.yeniRekor) setTimeout(() => O.Ses.yeniRekor(), 500); }
       const E = O.Efekt, M = O.Masaustu;
       E.konfeti(M.W / 2, M.H * 0.85, 90);

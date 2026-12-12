@@ -322,6 +322,9 @@
       baslik.appendChild(kk);
       sira++;
     });
+    let adEl = U.$('bitisAd');
+    if (!adEl) { adEl = document.createElement('p'); adEl.id = 'bitisAd'; adEl.className = 'bitis-ad'; baslik.parentNode.insertBefore(adEl, baslik.nextSibling); }
+    adEl.textContent = O.Kullanici && O.Kullanici.var() ? O.Kullanici.hitap(Y.sec(MT.kullanici.bitisSozleri)) : ''; // özel an: adla hitap
     U.$('bitisTekVurus').hidden = !s.tekVurus;
     // istatistikler
     const satirlar = [

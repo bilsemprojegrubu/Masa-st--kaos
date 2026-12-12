@@ -82,7 +82,8 @@
       const r = K.koduYukle(kt.value);
       if (r.ok) {
         tazele();
-        durum(MT.kayitIceBasarili, 'iyi');
+        durum(MT.kayitIceBasarili + (K.adTemizlendi ? ' ' + MT.kullanici.gizliKayit : ''), 'iyi');
+        if (K.adTemizlendi) { K.adTemizlendi = false; if (O.Cekirdek.menuYaz) O.Cekirdek.menuYaz(); }
         if (O.Ses) O.Ses.puanAkor();
         $('kayitTuslar').textContent = '';
         tus(MT.kayitKapat, 'tus-birincil', kapat);

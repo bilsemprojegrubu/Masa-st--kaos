@@ -272,6 +272,11 @@ Oyun.AYARLAR = {
   },
 
   /* ---------------- YENİDEN DOĞUŞ ("Yeniden Başlat", Aşama 7) ---------------- */
+  kullanici: {
+    enFazla: 16,                // kullanıcı adı en çok bu kadar karakter (emoji tek karakter sayılır)
+    adlaHitapOlasilik: 0.4,     // özel anlarda ad kullanma olasılığı (her cümlede değil)
+    karsilamaSure: 3200,        // "Tekrar hoş geldin" yazısı ekranda kalma süresi (ms)
+  },
   dogus: {
     yildizTaban: 3,            // her doğuşta sabit Doğuş Yıldızı
     yildizBolumBasi: 5,        // Sınırsız Kutu'dan sonra doğmadan önce oynanan her bu kadar bölüm için +1 yıldız

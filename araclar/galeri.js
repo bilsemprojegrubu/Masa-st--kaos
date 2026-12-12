@@ -319,6 +319,17 @@
       ses: ['tasma', 'bolumKaybi'],
     },
 
+    { bolum: 'Kullanıcı adı' },
+    {
+      ad: 'İlk açılış karşılaması', aciklama: '"Sana nasıl seslenelim?" Boş bırakınca komik takma ad önerir; uygunsuz adı reddeder (hangi sözcük olduğunu söylemez). Galeride gerçek ad kaydedilmez.',
+      tuslar: [['▶ Aç', () => { if (!O.Kayit.veri) O.Kayit.veri = O.Kayit.varsayilan(); O.KullaniciEkrani.karsilamaAc(); }]],
+      ses: ['kasa', 'yetmez'],
+    },
+    {
+      ad: 'Tekrar hoş geldin', aciklama: 'Ad varsa menüde kısa, olumlu bir karşılama yazısı çıkar (suçlu hissettiren mesaj yok).',
+      tuslar: [['▶ Göster', () => { if (!O.Kayit.veri) O.Kayit.veri = O.Kayit.varsayilan(); O.Kayit.veri.oyuncu.ad = 'Ali'; O.KullaniciEkrani.hosgeldin(); }]],
+    },
+
     { bolum: 'Yeniden Doğuş' },
     {
       ad: 'Kalıcı Mağaza', aciklama: 'Doğuş Yıldızıyla alınan avantajlar ve görünüm ödülleri. Sekmelerle değiş, bir şey satın al.',

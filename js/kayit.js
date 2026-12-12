@@ -23,6 +23,7 @@
       })();
       return {
         kayitSurumu: K.SURUM,
+        oyuncu: { ad: '', soruldu: false, kartta: true }, // ad SADECE bu tarayıcıda durur; kartta: paylaşma kartında görünsün mü
         ayarlar: {
           sesKapali: false,
           efektSes: O.AYARLAR.ses.efektSes,
@@ -113,7 +114,9 @@
       try {
         const v = JSON.parse(metin);
         if (!v || typeof v !== 'object' || typeof v.kayitSurumu !== 'number') return null;
-        return K.birlestir(K.varsayilan(), K.donustur(v));
+        const b = K.birlestir(K.varsayilan(), K.donustur(v));
+        K.adiTemizle(b);
+        return b;
       } catch (e) {
         return null;
       }
@@ -186,6 +189,13 @@
         const v = K.coz(json);
         return v ? { ok: true, veri: v } : { ok: false, neden: 'bozuk' };
       } catch (e) { return { ok: false, neden: 'bozuk' }; }
+    },
+    /* Kayıttaki ad (içe aktarılan kod, elle değiştirilmiş kayıt) sansürden geçmiyorsa temizlenir */
+    adiTemizle(v) {
+      if (!v || !v.oyuncu) return;
+      if (!v.oyuncu.ad) { v.oyuncu.ad = ''; return; }
+      const temiz = O.Kullanici ? O.Kullanici.temizle(v.oyuncu.ad) : String(v.oyuncu.ad).slice(0, 16);
+      if (temiz !== v.oyuncu.ad) { v.oyuncu.ad = temiz; v.oyuncu.soruldu = false; K.adTemizlendi = true; }
     },
     koduYukle(kod) {
       const r = K.koddanOku(kod);

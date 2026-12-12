@@ -53,6 +53,7 @@
     K.sesTusuGuncelle();
 
     K.menuyeDon(true);
+    O.KullaniciEkrani.baslat();
 
     if (O.Kayit.bozukBulundu) setTimeout(() => O.KayitEkrani.bozukOneri(), 500);
     else if (!O.Y.Depo.calisiyor) setTimeout(() => O.Arayuz.bilgi(O.METIN.kayitYok), 500);
@@ -150,7 +151,7 @@
     const rozet = document.getElementById('menuSinirsizRozet');
     if (rozet) rozet.hidden = !k.sinirsiz;
     const unv = document.getElementById('menuUnvan');
-    if (unv && O.Dogus) { unv.hidden = !(O.Dogus.sayi() > 0); unv.textContent = Y.doldur(O.METIN.dogusUI.unvanSatiri, { unvan: O.Dogus.unvan(), sayi: O.Dogus.sayi() }); }
+    if (unv && O.Dogus) { unv.hidden = !(O.Dogus.sayi() > 0); const kad = O.Kullanici.ad(); unv.hidden = !(kad || O.Dogus.sayi() > 0); unv.textContent = kad ? Y.doldur(O.METIN.kullanici.unvanAdli, { ad: kad, unvan: O.Dogus.unvan(), sayi: O.Dogus.sayi() }) : Y.doldur(O.METIN.dogusUI.unvanSatiri, { unvan: O.Dogus.unvan(), sayi: O.Dogus.sayi() }); }
     if (O.Magaza && O.Magaza.menuIsareti) O.Magaza.menuIsareti();
   };
 
