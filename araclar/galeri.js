@@ -361,6 +361,23 @@
       tuslar: [['▶ Göster', () => { basarimHazir(); O.Basarim.molaGoster(); }]],
     },
 
+    { bolum: 'Paylaşma' },
+    {
+      ad: 'Paylaşma paneli', aciklama: 'Kartı canvas ile çizer. WhatsApp, Resmi indir, Paylaş (destekleyen tarayıcıda) ve Bağlantıyı kopyala tuşları. Nadir ve üstü başarımlarda panel büyük ve renkli çerçeveli.',
+      tuslar: [['Sıradan', () => { basarimHazir(); O.Paylas.panelAc({ tip: 'b', id: 'ilkTemizlik', sira: 1200, toplam: 90000 }); }], ['Nadir', () => { basarimHazir(); O.Paylas.panelAc({ tip: 'b', id: 'kombo10', sira: 37, toplam: 412 }); }], ['Efsanevi', () => { basarimHazir(); O.Paylas.panelAc({ tip: 'b', id: 'seriYenidenBaslatici' }); }]],
+    },
+    {
+      ad: 'Rekor, bölüm, doğuş kartları', aciklama: 'Aynı panel; Serbest Mod rekoru, Kaos bölümü, Yeniden Doğuş ve Sınırsız Kutu için.',
+      tuslar: [['Rekor', () => { basarimHazir(); O.Paylas.panelAc({ tip: 'r', sayi: 20, deger: 12.5 }); }], ['Bölüm', () => { basarimHazir(); O.Paylas.panelAc({ tip: 'k', deger: 7 }); }], ['Doğuş', () => { basarimHazir(); O.Paylas.panelAc({ tip: 'd', deger: 3 }); }], ['Sınırsız', () => { basarimHazir(); O.Paylas.panelAc({ tip: 'n' }); }]],
+    },
+    {
+      ad: 'Paylaşma teklifi', aciklama: 'Sınırsız Kutu ve Yeniden Doğuş anında çıkan küçük "Paylaş" balonu. Kendiliğinden hiçbir şey paylaşılmaz.',
+      tuslar: [['▶ Göster', () => { basarimHazir(); O.Paylas.teklif({ tip: 'n' }); }]],
+    },
+    {
+      ad: 'Meydan okuma ekranı', aciklama: 'Arkadaşın bağlantısıyla gelince görünen ekran. Dört örnek: sıralı, adı sansürlenen, bozuk bağlantı (hiçbir şey çıkmaz) ve rekor.',
+      tuslar: [['Sıralı', () => { O.Paylas.bekleyen = O.Paylas.coz('?m=1&t=b&i=kombo10&s=5000&o=1000000&a=Ali'); O.Paylas.bekleyenGoster(); }], ['Sansürlü ad', () => { O.Paylas.bekleyen = O.Paylas.coz('?m=1&t=d&v=4&a=aptal'); O.Paylas.bekleyenGoster(); }], ['Rekor', () => { O.Paylas.bekleyen = O.Paylas.coz('?m=1&t=r&y=20&v=12.5&a=Zeynep'); O.Paylas.bekleyenGoster(); }], ['Bozuk bağlantı', () => { O.Paylas.bekleyen = O.Paylas.coz('?m=1&t=b&i=yok'); O.Paylas.bekleyenGoster(); }]],
+    },
     { bolum: 'Kullanıcı adı' },
     {
       ad: 'İlk açılış karşılaması', aciklama: '"Sana nasıl seslenelim?" Boş bırakınca komik takma ad önerir; uygunsuz adı reddeder (hangi sözcük olduğunu söylemez). Galeride gerçek ad kaydedilmez.',

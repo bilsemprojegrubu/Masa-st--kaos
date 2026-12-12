@@ -67,6 +67,7 @@
       if (O.Cekirdek.menuYaz) O.Cekirdek.menuYaz();
       // Karşılama menünün üstünde açıldığı için kapanınca menüyü geri getir (galeride menü yok)
       if (O.Arayuz.$('ekran-menu') && !O.Arayuz.acikEkran) O.Arayuz.ekranGoster('menu', { sessiz: true, odaksiz: true });
+      if (O.Paylas) O.Paylas.bekleyenGoster(); // meydan okuma bağlantısıyla geldiyse karşılamadan sonra göster
     };
     const dene = (ham) => {
       const r = Kul.kaydet(ham);
@@ -142,6 +143,9 @@
   KE.baslat = function () {
     KE.ayarlarHazirla();
     if (!Kul.soruldu()) KE.karsilamaAc();
-    else if (Kul.var()) setTimeout(KE.hosgeldin, 600);
+    else {
+      if (Kul.var()) setTimeout(KE.hosgeldin, 600);
+      if (O.Paylas) setTimeout(O.Paylas.bekleyenGoster, 300);
+    }
   };
 })();

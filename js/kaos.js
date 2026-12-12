@@ -901,6 +901,11 @@
     if (!KS.aktif && !KS.galeri) return;
     const U = O.Arayuz, gp = KS.gp;
     U.$('bsBaslik').textContent = Y.doldur(MT.bsBaslik, { bolum: KS.bolum });
+    const bsTus = U.$('bsMenu') && U.$('bsMenu').parentNode;
+    if (bsTus) {
+      const eskiP = bsTus.querySelector('.paylas-tus'); if (eskiP) eskiP.remove();
+      if (O.Paylas) bsTus.appendChild(O.Paylas.tusYap({ tip: 'k', deger: KS.bolum }, false));
+    }
     const liste = U.$('bsKalemler');
     liste.textContent = '';
     const satirlar = gp.kalemler.map((k) => {

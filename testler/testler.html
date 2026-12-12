@@ -31,6 +31,7 @@
   <script src="../js/kullanici.js"></script>
   <script src="../data/basarimlar.js"></script>
   <script src="../js/basarimlar.js"></script>
+  <script src="../js/paylas.js"></script>
   <script src="../js/simgeler.js"></script>
   <script src="../js/dogusmesajlari.js"></script>
   <script src="../js/dogus.js"></script>
@@ -722,6 +723,68 @@
       bTemiz(); BS.kuyruk.length = 0; let n = 0; const eski = BS.ipucuGoster; BS.ipucuGoster = () => { n++; };
       try { BS.ipucu('komboUstasi', 48, 50, 5); BS.ipucu('komboUstasi', 49, 50, 5); BS.kuyrukIsle(); } finally { BS.ipucuGoster = eski; }
       if (n > 1) return 'ipucu ' + n + ' kez';
+    });
+
+    grup('Paylaşma');
+    const PY = O.Paylas;
+    const BID = LIST.find((b) => b.nadirlik === 'destansi').id;
+    const aramaOf = (olay) => { const l = PY.link(olay); return l.slice(l.indexOf('?')); };
+    function adAyarla(ad, kartta) { temizKayit(); KK.veri.oyuncu.ad = ad; KK.veri.oyuncu.soruldu = true; KK.veri.oyuncu.kartta = kartta; }
+    test('Paylaşma: başarım bağlantısı kurulup aynen çözülüyor', () => {
+      adAyarla('Ali', true);
+      const o = PY.coz(aramaOf({ tip: 'b', id: BID, sira: 5000, toplam: 1000000 }));
+      esit(o.tip, 'b'); esit(o.id, BID); esit(o.sira, 5000); esit(o.toplam, 1000000); esit(o.ad, 'Ali');
+    });
+    test('Paylaşma: "Adım kartta görünsün" kapalıysa bağlantıda ad yok', () => {
+      adAyarla('Ali', false);
+      if (/[?&]a=/.test(PY.link({ tip: 'b', id: BID }))) return 'ad bağlantıya girdi';
+      esit(PY.coz(aramaOf({ tip: 'b', id: BID })).ad, O.METIN.paylas.arkadas);
+    });
+    test('Paylaşma: adı yokken bağlantıda ad yok', () => { adAyarla('', true); if (/[?&]a=/.test(PY.link({ tip: 'n' }))) return 'boş ad girdi'; });
+    test('Paylaşma: tüm olay tipleri bağlantıdan çözülüyor', () => {
+      adAyarla('Ali', true);
+      esit(PY.coz(aramaOf({ tip: 'r', sayi: 20, deger: 12.5 })).deger, 12.5);
+      esit(PY.coz(aramaOf({ tip: 'k', deger: 7 })).deger, 7);
+      esit(PY.coz(aramaOf({ tip: 'd', deger: 3 })).deger, 3);
+      esit(PY.coz(aramaOf({ tip: 'n' })).tip, 'n');
+    });
+    test('Paylaşma: uygunsuz ad bağlantıdan gelirse "Arkadaşın" yazılır', () => {
+      const o = PY.coz('?m=1&t=n&a=' + encodeURIComponent('aptal')); esit(o.ad, O.METIN.paylas.arkadas);
+    });
+    test('Paylaşma: HTML içeren ad reddedilir', () => {
+      esit(PY.coz('?m=1&t=n&a=' + encodeURIComponent('<img src=x onerror=alert(1)>')).ad, O.METIN.paylas.arkadas);
+      esit(PY.coz('?m=1&t=n&a=' + encodeURIComponent('<b>Ali</b>')).ad, O.METIN.paylas.arkadas);
+    });
+    test('Paylaşma: çok uzun ad reddedilir', () => { esit(PY.coz('?m=1&t=n&a=' + 'x'.repeat(200)).ad, O.METIN.paylas.arkadas); });
+    test('Paylaşma: iletişim bilgisi içeren ad reddedilir', () => { esit(PY.coz('?m=1&t=n&a=' + encodeURIComponent('ali@gmail.com')).ad, O.METIN.paylas.arkadas); });
+    test('Paylaşma: bozuk linkler null döner, hata fırlatmaz', () => {
+      const kotu = ['', '?', '?m=0&t=b', '?m=1', '?m=1&t=zzz', '?m=1&t=b', '?m=1&t=b&i=yok', '?m=1&t=b&i=__proto__', '?m=1&t=b&i=constructor',
+        '?m=1&t=r&y=abc&v=NaN', '?m=1&t=r&y=-5&v=3', '?m=1&t=r&y=1e9&v=3', '?m=1&t=k&v=0', '?m=1&t=d&v=1.5', '?m=1&t=d&v=99999999', '?%E0%A4%A', null, undefined, '%%%'];
+      kotu.forEach((k) => { let r; try { r = PY.coz(k); } catch (e) { throw new Error('hata fırlattı: ' + k); } if (r !== null) throw new Error('kabul edildi: ' + k); });
+    });
+    test('Paylaşma: tutarsız sıra/toplam yok sayılır ama başarım kalır', () => {
+      const o = PY.coz('?m=1&t=b&i=' + BID + '&s=9&o=3'); esit(o.id, BID); esit(o.sira, undefined);
+      esit(PY.coz('?m=1&t=b&i=' + BID + '&s=-1&o=5').sira, undefined);
+    });
+    test('Paylaşma: meydan okuma metni sıra ile ve sırasız doğru kuruluyor', () => {
+      const a = PY.meydanMetni({ tip: 'b', id: BID, ad: 'Ali', sira: 5000, toplam: 10000 });
+      if (a.indexOf('Ali seni meydan okumaya çağırdı!') !== 0 || a.indexOf('5.000') < 0) return 'sıralı metin yanlış: ' + a;
+      const b = PY.meydanMetni({ tip: 'b', id: BID, ad: 'Ali' }); if (b.indexOf('sırada') >= 0) return 'sırasız metinde sıra var';
+    });
+    test('Paylaşma: WhatsApp mesajı başarım adını ve bağlantıyı içeriyor', () => {
+      adAyarla('Ali', true);
+      const m = PY.mesaj({ tip: 'b', id: BID, sira: 5000, toplam: 1000000 });
+      if (m.indexOf(LIST.find((b) => b.id === BID).ad) < 0 || m.indexOf('m=1') < 0 || m.indexOf('5.000') < 0) return m;
+    });
+    test('Paylaşma: tüm başarımların kartı çizilebiliyor', () => {
+      LIST.forEach((b) => { const cv = PY.kartCiz({ tip: 'b', id: b.id, sira: 12, toplam: 3456 }); if (!cv || cv.width !== 1200 || cv.height !== 630) throw new Error('kart çizilemedi: ' + b.id); });
+    });
+    test('Paylaşma: kaynak kodda kendiliğinden ağ isteği yok', () => {
+      const k = Object.keys(PY).map((x) => String(PY[x])).join('\n');
+      if (/fetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(k)) return 'ağ isteği var';
+    });
+    test('Paylaşma: meydan okuma adı innerHTML ile yazılmıyor', () => {
+      if (/innerHTML/.test(String(PY.bekleyenGoster) + String(PY.panelYenile) + String(PY.teklif))) return 'innerHTML kullanılıyor';
     });
     test('Başarımlar: ağ isteği yok (çevrimiçi sayaç henüz bağlı değil)', () => {
       const k = Object.keys(BS).map((a) => typeof BS[a] === 'function' ? BS[a].toString() : '').join('');

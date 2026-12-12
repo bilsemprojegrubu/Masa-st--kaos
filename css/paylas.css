@@ -1,0 +1,18 @@
+/* Aşama 10 – Paylaşma paneli ve meydan okuma ekranı */
+.paylas-pencere { width: min(560px, 94vw); border-color: var(--nad, #7a6cff); }
+.paylas-ekran.buyuk .paylas-pencere { width: min(720px, 96vw); box-shadow: 0 0 34px var(--nad, #7a6cff), 0 18px 50px rgba(0, 0, 0, 0.5); }
+.paylas-kart { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; border-radius: 12px; background: #1b1650; }
+.paylas-ad-satir { display: flex; align-items: center; gap: 8px; margin: 12px 2px 4px; font-size: 15px; cursor: pointer; }
+.paylas-ad-satir input { width: 20px; height: 20px; }
+.paylas-tuslar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.paylas-tuslar .tus { flex: 1 1 140px; }
+.paylas-ekran.buyuk .paylas-tuslar .tus { padding: 14px 16px; font-size: 18px; }
+.paylas-durum { min-height: 1.4em; margin-top: 8px; font-size: 15px; font-weight: 700; color: #7ff0b0; }
+.paylas-tus { pointer-events: auto; }
+.paylas-buyuk { padding: 12px 20px; font-size: 18px; font-weight: 800; background: linear-gradient(135deg, #ff9a3c, #ff5ea8); color: #fff; box-shadow: 0 0 18px rgba(255, 150, 90, 0.6); }
+.basarim-kart .paylas-tus { pointer-events: auto; margin-top: 6px; }
+.paylas-teklif { pointer-events: auto; }
+.bs-govde .paylas-tus { margin-top: 6px; }
+.meydan-metin { font-size: 20px; line-height: 1.5; margin: 6px 0 18px; text-align: center; }
+.meydan-ekran .pencere { width: min(480px, 92vw); }
+@media (prefers-reduced-motion: reduce) { .paylas-buyuk { box-shadow: none; } }

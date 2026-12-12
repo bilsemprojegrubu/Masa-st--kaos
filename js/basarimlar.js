@@ -204,6 +204,7 @@
     const ac = document.createElement('div'); ac.className = 'bk-ac'; ac.textContent = t.aciklama;
     g.appendChild(ust); g.appendChild(ad); g.appendChild(ac);
     const sira = B.siraMetni(id); if (sira) { const sr = document.createElement('div'); sr.className = 'bk-sira'; sr.textContent = sira; g.appendChild(sr); }
+    if (O.Paylas) { const kz = kayit().kazanilan[id] || {}; g.appendChild(O.Paylas.tusYap({ tip: 'b', id: id, sira: kz.sira, toplam: kz.toplam }, t.nadirlik !== 'siradan')); }
     el.appendChild(g); kap.appendChild(el);
     gosteriliyor = true;
     const sure = (A.kartSure[t.nadirlik] || 3) * 1000;
@@ -292,6 +293,7 @@
         const alt = el('div', 'bs-alt', MT().nadirlik[t.nadirlik] + (kz ? ' · ' + new Date(kz.t).toLocaleDateString('tr-TR') : ''));
         g.appendChild(alt);
         const sira = kz ? B.siraMetni(t.id) : ''; if (sira) g.appendChild(el('div', 'bs-sira', sira));
+        if (kz && O.Paylas) g.appendChild(O.Paylas.tusYap({ tip: 'b', id: t.id, sira: kz.sira, toplam: kz.toplam }, false));
         satir.appendChild(g); liste.appendChild(satir);
       });
     };

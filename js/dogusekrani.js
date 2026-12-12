@@ -347,7 +347,7 @@
     const sonuc = D.dogus();
     if (!sonuc.ok) return;
     if (O.Basarim) { O.Basarim.olay('zincirTamam'); O.Basarim.olay('dogus', { sayi: D.sayi() }); }
-    DE.animasyon(sonuc);
+    DE.animasyon(sonuc, () => { if (O.Paylas) setTimeout(() => O.Paylas.teklif({ tip: 'd', deger: D.sayi() }), 1500); });
   };
 
   /* ---------------------------------------------------------------
