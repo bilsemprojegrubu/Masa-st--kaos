@@ -344,6 +344,22 @@ Oyun.AYARLAR = {
     kayitAnahtari: 'masaustuKaosu.gelistirici', // geliştirici modunun ayrı kaydı (normal kayda dokunmaz)
   },
 
+  /* ---------------- ÇEVRİMİÇİ SAYAÇ (Aşama 11) ---------------- */
+  // "Bu başarımı alan kaçıncı kişisin?" için ücretsiz Supabase servisi. Kurulum: README, "Çevrimiçi sayaç".
+  // Aşağıdaki iki yer BOŞSA sayaç kapalıdır ve oyun her şeyiyle internetsiz çalışır.
+  // Buraya yazılacak "anahtar", Supabase'in HERKESE AÇIK (anon / publishable) anahtarıdır. Gizli değildir.
+  // ASLA "service_role" / "secret" anahtarını buraya yazma!
+  sayac: {
+    url: '',                   // örn. 'https://abcdefgh.supabase.co'
+    anahtar: '',               // örn. 'sb_publishable_...' ya da 'eyJ...' (anon)
+    zamanAsimi: 7,             // bir istek bu kadar saniyede cevap vermezse vazgeçilir
+    tekrarSaniye: 90,          // internet yoksa/servis hata verirse bekleyen başarımlar bu aralıkla yeniden denenir
+    enCokDeneme: 40,           // bir oturumda en çok bu kadar yeniden denenir
+    oncuEsigi: 10,             // ilk 10 kişiye "Öncü"
+    cerceveEsigi: 100,         // ilk 100 kişiye özel çerçeve
+    yuzdeEnAzOyuncu: 50,       // oyuncu sayısı bundan azsa yüzde gösterilmez
+  },
+
   /* ---------------- MİNİ OYUNLAR (önemli dosya çöpe gidince) ---------------- */
   sorular: {
     // Ödev sorularının zorluğu bölümle artar. [bu bölümden itibaren, [kolay, orta, zor] ağırlıkları]

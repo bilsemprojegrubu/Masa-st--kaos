@@ -32,3 +32,14 @@
 .mola-toast.gel { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { .basarim-kart, .mola-toast { transition: opacity 0.2s; transform: none; } }
 body.az-hareket .basarim-kart, body.az-hareket .mola-toast { transition: opacity 0.2s; }
+
+/* ---- Sıraya göre özel kartlar (Aşama 11): renk + şekil, renk körleri için çerçeve de değişir ---- */
+.basarim-kart.sira-cerceve { outline: 3px double var(--nad); outline-offset: 4px; }
+.basarim-kart.sira-oncu { outline: 3px double #fff; outline-offset: 4px; background: linear-gradient(135deg, rgba(60, 40, 120, 0.97), rgba(28, 22, 72, 0.96)); }
+.basarim-kart.sira-ilk { outline: 4px double #ffe08a; outline-offset: 5px; background: linear-gradient(135deg, rgba(110, 70, 10, 0.97), rgba(40, 24, 80, 0.97)); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55), 0 0 40px #ffc857; }
+.bk-sira.pop { animation: sira-pop 0.8s var(--zipla) 1; }
+@keyframes sira-pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); } }
+.bs-bekliyor { color: var(--yazi-soluk); font-weight: 700; }
+.afis-dunyada-ilk .afis-baslik { color: #ffe08a; }
+@media (prefers-reduced-motion: reduce) { .bk-sira.pop { animation: none; } }
+body.az-hareket .bk-sira.pop { animation: none; }

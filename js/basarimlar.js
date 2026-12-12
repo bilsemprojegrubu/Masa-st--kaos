@@ -33,6 +33,7 @@
     kayit().kazanilan[id] = { t: Date.now(), sira: null, toplam: null, gelistirici: !!(O.Gelistirici && O.Gelistirici.aktif) };
     B.oturum.kazanilan++;
     O.Kayit.kaydet();
+    if (O.Sayac) O.Sayac.bildir(id); // çevrimiçi sıra (ayar boşsa/geliştirici modundaysa hiçbir şey olmaz)
     B.kuyruk.push(id);
     B.olaylar.forEach((f) => { try { f(id); } catch (e) { /* */ } });
     B.kuyrukIsle();
@@ -183,12 +184,44 @@
     return s;
   };
 
-  /* Sıra satırı: sayaç yoksa (Aşama 11 öncesi) hiçbir şey göstermez */
+  /* Sıra satırı: sıra bilinmiyorsa boş döner (bekleme/internetsiz durumunu B.siraDurumu söyler) */
   B.siraMetni = function (id) {
     const k = kayit().kazanilan[id];
     if (!k || !k.sira) return '';
     const kal = k.sira === 1 ? MT().siraIlk : k.sira <= 10 ? MT().siraOncu : '';
-    return (kal ? kal + ' ' : '') + (Y.doldur(MT().siraSatiri, { toplam: Y.sayi(k.toplam || 0), sira: Y.sayi(k.sira) }));
+    const yuz = O.Sayac ? O.Sayac.yuzde(k.sira, k.toplam) : '';
+    return (kal ? kal + ' ' : '') + (Y.doldur(MT().siraSatiri, { toplam: Y.sayi(k.toplam || 0), sira: Y.sayi(k.sira) })) + (yuz ? Y.doldur(MT().siraYuzde, { yuzde: yuz }) : '');
+  };
+  /* Sıra yoksa neden yok? 'bekliyor' (servis var, sıra gelecek) ya da '' (sayaç kapalı) */
+  B.siraDurumu = function (id) {
+    const k = kayit().kazanilan[id];
+    if (!k || k.sira || k.gelistirici) return '';
+    return O.Sayac && O.Sayac.ayarli() ? 'bekliyor' : '';
+  };
+
+  /* Sıraya göre çerçeve sınıfı: ilk / öncü / ilk 100 */
+  B.siraSinifi = function (el, sira) {
+    ['sira-ilk', 'sira-oncu', 'sira-cerceve'].forEach((c) => el.classList.remove(c));
+    const s = O.Sayac ? O.Sayac.sinif(sira) : '';
+    if (s) el.classList.add('sira-' + s);
+  };
+  /* Sıra GELİNCE ek kutlama: 1. kişi en abartılısı, ilk 10 öncü, ilk 100 sade. kartGitti: kart kapandıysa afişle haber ver */
+  B.siraKutla = function (id, sira, kartGitti) {
+    const s = O.Sayac ? O.Sayac.sinif(sira) : '';
+    if (!s) return;
+    const w = window.innerWidth, h = window.innerHeight;
+    const az = O.Efekt && O.Efekt.azaltilmis();
+    if (s === 'ilk') {
+      O.Arayuz.afis(MT().dunyadaIlk, hit(MT().dunyadaIlkAlt), { sinif: 'afis-rekor afis-dunyada-ilk', sure: 4200 });
+      if (O.Ses && O.Ses.basarim) O.Ses.basarim('efsanevi');
+      if (O.Efekt && !az) { O.Efekt.konfeti(w / 2, h * 0.3, 320); O.Efekt.fisek(w * 0.25, h * 0.3); O.Efekt.fisek(w * 0.75, h * 0.3); O.Efekt.halka(w / 2, h * 0.3, {}); }
+    } else if (s === 'oncu') {
+      O.Arayuz.afis(MT().oncuAfis, '', { sinif: 'afis-rekor', sure: 3000 });
+      if (O.Ses && O.Ses.yeniRekor) O.Ses.yeniRekor();
+      if (O.Efekt && !az) O.Efekt.konfeti(w / 2, h * 0.3, 160);
+    } else if (kartGitti) {
+      O.Arayuz.afis(MT().siraCerceve, '', { sinif: 'afis-ozet', sure: 2400 });
+    }
   };
 
   B.kutla = function (id) {
@@ -203,9 +236,20 @@
     const ad = document.createElement('b'); ad.className = 'bk-ad'; ad.textContent = t.ad;
     const ac = document.createElement('div'); ac.className = 'bk-ac'; ac.textContent = t.aciklama;
     g.appendChild(ust); g.appendChild(ad); g.appendChild(ac);
-    const sira = B.siraMetni(id); if (sira) { const sr = document.createElement('div'); sr.className = 'bk-sira'; sr.textContent = sira; g.appendChild(sr); }
+    const sira = B.siraMetni(id);
+    const durum = sira ? '' : B.siraDurumu(id);
+    let sr = null;
+    if (sira || durum) { sr = document.createElement('div'); sr.className = 'bk-sira'; sr.textContent = sira || (O.Sayac && O.Sayac.acik() ? MT().siraHesaplaniyor : MT().siraBekliyor); g.appendChild(sr); }
+    if (sira) B.siraSinifi(el, kayit().kazanilan[id].sira);
     if (O.Paylas) { const kz = kayit().kazanilan[id] || {}; g.appendChild(O.Paylas.tusYap({ tip: 'b', id: id, sira: kz.sira, toplam: kz.toplam }, t.nadirlik !== 'siradan')); }
     el.appendChild(g); kap.appendChild(el);
+    if (durum && O.Sayac && O.Sayac.acik()) {
+      O.Sayac.siraGelince(id, (d) => {
+        if (!d) { if (sr && sr.isConnected) sr.textContent = MT().siraBekliyor; return; }
+        if (sr && sr.isConnected) { sr.textContent = B.siraMetni(id); sr.classList.remove('pop'); void sr.offsetWidth; sr.classList.add('pop'); B.siraSinifi(el, d.sira); }
+        B.siraKutla(id, d.sira, !(sr && sr.isConnected));
+      });
+    }
     gosteriliyor = true;
     const sure = (A.kartSure[t.nadirlik] || 3) * 1000;
     requestAnimationFrame(() => el.classList.add('gel'));
@@ -292,7 +336,8 @@
         g.appendChild(el('div', 'bs-ac', gizli ? MT().gizliAciklama : t.aciklama));
         const alt = el('div', 'bs-alt', MT().nadirlik[t.nadirlik] + (kz ? ' · ' + new Date(kz.t).toLocaleDateString('tr-TR') : ''));
         g.appendChild(alt);
-        const sira = kz ? B.siraMetni(t.id) : ''; if (sira) g.appendChild(el('div', 'bs-sira', sira));
+        const sira = kz ? B.siraMetni(t.id) : ''; if (sira) g.appendChild(el('div', 'bs-sira', '#' + kz.sira + ' · ' + sira));
+        else if (kz && B.siraDurumu(t.id)) g.appendChild(el('div', 'bs-sira bs-bekliyor', MT().siraBekliyor));
         if (kz && O.Paylas) g.appendChild(O.Paylas.tusYap({ tip: 'b', id: t.id, sira: kz.sira, toplam: kz.toplam }, false));
         satir.appendChild(g); liste.appendChild(satir);
       });

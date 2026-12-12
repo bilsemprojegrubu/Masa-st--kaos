@@ -268,6 +268,13 @@ Oyun.METIN = {
     siraSatiri: '{toplam} oyuncu arasından bu başarımı alan {sira}. kişisin!',
     siraIlk: 'DÜNYADA İLK!',
     siraOncu: 'Öncü!',
+    siraYuzde: ' (Oran: %{yuzde})',
+    siraHesaplaniyor: 'Sıran hesaplanıyor…',
+    siraBekliyor: 'Sıran internet gelince hesaplanacak.',
+    siraCerceve: 'İlk 100 arasındasın!',
+    dunyadaIlk: 'DÜNYADA İLK!',
+    dunyadaIlkAlt: '{ad}, bu başarımı alan ilk kişisin!',
+    oncuAfis: 'Öncü! Bu başarımı alan ilk 10 kişiden birisin!',
   },
   kullanici: {
     karsilamaBaslik: 'Merhaba!',

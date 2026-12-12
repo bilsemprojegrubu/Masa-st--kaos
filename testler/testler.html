@@ -32,6 +32,7 @@
   <script src="../data/basarimlar.js"></script>
   <script src="../js/basarimlar.js"></script>
   <script src="../js/paylas.js"></script>
+  <script src="../js/sayac.js"></script>
   <script src="../js/simgeler.js"></script>
   <script src="../js/dogusmesajlari.js"></script>
   <script src="../js/dogus.js"></script>
@@ -786,16 +787,155 @@
     test('Paylaşma: meydan okuma adı innerHTML ile yazılmıyor', () => {
       if (/innerHTML/.test(String(PY.bekleyenGoster) + String(PY.panelYenile) + String(PY.teklif))) return 'innerHTML kullanılıyor';
     });
-    test('Başarımlar: ağ isteği yok (çevrimiçi sayaç henüz bağlı değil)', () => {
+    test('Başarımlar: ağ isteği yok (ağa yalnızca sayac.js çıkar)', () => {
       const k = Object.keys(BS).map((a) => typeof BS[a] === 'function' ? BS[a].toString() : '').join('');
       if (/fetch|XMLHttpRequest|sendBeacon|WebSocket/.test(k)) return 'ağ isteği var';
     });
 
-    Y.Depo = gercekDepo;
-    const oz = document.getElementById('ozet');
-    oz.textContent = kalan === 0 ? ('Bütün testler geçti (' + gecen + ' test) ✔') : (kalan + ' test kaldı, ' + gecen + ' test geçti');
-    oz.className = kalan === 0 ? 'iyi' : 'kotu';
-    window.TEST_SONUC = { gecen, kalan };
+    /* ================= Çevrimiçi sayaç ================= */
+    grup('Çevrimiçi sayaç');
+    const SY = O.Sayac;
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+    function sayacHazir() { bTemiz(); SY.yolda = {}; SY.bekleyenCagri = {}; SY.kayitYolda = false; clearTimeout(SY.zamanlayici); SY.zamanlayici = null; }
+    function kazan(id, gel) { O.Kayit.veri.basarim.kazanilan[id] = { t: Date.now(), sira: null, toplam: null, gelistirici: !!gel }; }
+    /* Sahte sunucu + gelen istekleri kaydeden sarmalayıcı */
+    function kayitliSahte(o) {
+      const geri = SY.sahte(o), asil = SY._fetch, istekler = [];
+      SY._fetch = (url, ayarlar) => { istekler.push({ url, govde: ayarlar && ayarlar.body, baslik: ayarlar && ayarlar.headers }); return asil(url, ayarlar); };
+      return { istekler, geri };
+    }
+
+    test('Sayaç: ayar boşken kapalı ve hiç istek yapmaz', () => {
+      if (SY._ayar || SY._fetch) return 'sahte ayar açık kalmış';
+      esit(SY.acik(), false);
+      esit(O.AYARLAR.sayac.url, '', 'varsayılan adres boş olmalı (kurulum yapılana kadar)');
+    });
+    test('Sayaç: kimlik geçerli UUID ve kalıcı, isim içermez', () => {
+      sayacHazir();
+      const k = SY.kimlik();
+      if (!UUID_RE.test(k)) return 'UUID değil: ' + k;
+      esit(SY.kimlik(), k, 'aynı kalmalı');
+      esit(O.Kayit.veri.basarim.cevrimici.kimlik, k);
+    });
+    test('Sayaç: bozuk cevaplar reddedilir', () => {
+      [null, undefined, {}, { sira: '3', toplam: 5 }, { sira: NaN, toplam: 5 }, { sira: 6, toplam: 5 }, { sira: 0, toplam: 5 },
+        { sira: -1, toplam: 5 }, { sira: 1.5, toplam: 5 }, { sira: 1, toplam: Infinity }, 'merhaba', 7].forEach((j) => {
+        if (SY.cevapGecerli(j)) throw new Error('kabul edildi: ' + JSON.stringify(j));
+      });
+      esit(SY.cevapGecerli({ sira: 1, toplam: 1 }), true);
+      esit(SY.cevapGecerli({ sira: 37, toplam: 1200 }), true);
+    });
+    test('Sayaç: yüzde ve sınıf doğru', () => {
+      esit(SY.yuzde(5000, 1000000), '0,5');
+      esit(SY.yuzde(1, 3), '', 'az oyuncu varsa yüzde gösterilmez');
+      esit(SY.yuzde(250, 1000), '25');
+      esit(SY.sinif(1), 'ilk'); esit(SY.sinif(2), 'oncu'); esit(SY.sinif(10), 'oncu');
+      esit(SY.sinif(11), 'cerceve'); esit(SY.sinif(100), 'cerceve'); esit(SY.sinif(101), '');
+    });
+    test('Sayaç: yalnızca bekleyen başarımlar listelenir (geliştirici modundakiler hariç)', () => {
+      sayacHazir();
+      kazan('ilkTemizlik'); kazan('kombo10', true);
+      O.Kayit.veri.basarim.kazanilan.komboUstasi = { t: 1, sira: 4, toplam: 9, gelistirici: false };
+      esit(JSON.stringify(SY.bekleyenler()), JSON.stringify(['ilkTemizlik']));
+    });
+    test('Sayaç: kaynak kodda yalnızca iki işlem ve ad/e-posta alanı yok', () => {
+      const k = Object.keys(SY).map((a) => typeof SY[a] === 'function' ? SY[a].toString() : '').join('\n');
+      const islemler = (k.match(/cagir\('([a-z_]+)'/g) || []).map((x) => x.replace(/cagir\('|'/g, ''));
+      esit(JSON.stringify([...new Set(islemler)].sort()), JSON.stringify(['basarim_al', 'oyuncu_kaydet']));
+      if (/\.ad\b|kullanici|e-?posta|mail|gelisimPuani|rekor/i.test(k.replace(/Kullanici|\/\*[\s\S]*?\*\//g, ''))) return 'sayaç kodu kişisel alan okuyor olabilir';
+    });
+
+    /* ---- Asenkron testler (sahte sunucu) ---- */
+    const bekle = (ms) => new Promise((c) => setTimeout(c, ms));
+    function atest(ad, f) {
+      return Promise.resolve().then(f).then((sonuc) => {
+        if (sonuc !== undefined && sonuc !== true) throw new Error(typeof sonuc === 'string' ? sonuc : 'beklenen sonuç gelmedi');
+        test(ad, () => true);
+      }, (e) => { test(ad, () => { throw e; }); });
+    }
+
+    let zincir = Promise.resolve();
+    const ekle = (ad, f) => { zincir = zincir.then(() => atest(ad, f)); };
+
+    ekle('Sayaç: gönderim yalnızca kimlik + başarım id gönderir; sıra kaydedilir', () => {
+      sayacHazir(); kazan('ilkTemizlik');
+      const s = kayitliSahte({ sira: 7, toplam: 120, gecikme: 0 });
+      return SY.gonder('ilkTemizlik').then((tamam) => {
+        s.geri();
+        if (!tamam) return 'gönderim başarısız';
+        const z = O.Kayit.veri.basarim.kazanilan.ilkTemizlik;
+        if (z.sira !== 7 || z.toplam !== 120) return 'sıra kaydedilmedi: ' + JSON.stringify(z);
+        esit(s.istekler.length, 2, 'oyuncu_kaydet + basarim_al');
+        s.istekler.forEach((i) => {
+          const g = JSON.parse(i.govde);
+          const anahtarlar = Object.keys(g).sort().join(',');
+          if (!/^(p_kimlik|p_basarim,p_kimlik)$/.test(anahtarlar)) throw new Error('beklenmeyen alanlar: ' + anahtarlar);
+          if (/ad|mail|@/.test(i.govde.replace(/p_basarim|p_kimlik|ilkTemizlik/g, ''))) throw new Error('gövdede kişisel veri olabilir');
+          esit(Object.keys(i.baslik).sort().join(','), 'Content-Type,apikey', 'yalnızca bu başlıklar');
+        });
+        if (!/\/rest\/v1\/rpc\/(oyuncu_kaydet|basarim_al)$/.test(s.istekler[0].url)) return 'adres beklenenden farklı: ' + s.istekler[0].url;
+      });
+    });
+    ekle('Sayaç: internet yokken sıra boş kalır, sonra gönderilir', () => {
+      sayacHazir(); kazan('kombo10');
+      let s = kayitliSahte({ hata: true, gecikme: 0 });
+      return SY.gonder('kombo10').then((tamam) => {
+        s.geri(); clearTimeout(SY.zamanlayici); SY.zamanlayici = null;
+        esit(tamam, false);
+        esit(O.Kayit.veri.basarim.kazanilan.kombo10.sira, null);
+        esit(JSON.stringify(SY.bekleyenler()), JSON.stringify(['kombo10']));
+        s = kayitliSahte({ sira: 3, toplam: 40, gecikme: 0 });
+        return SY.hepsiniGonder().then(() => { s.geri(); });
+      }).then(() => {
+        esit(O.Kayit.veri.basarim.kazanilan.kombo10.sira, 3);
+        esit(SY.bekleyenler().length, 0);
+      });
+    });
+    ekle('Sayaç: sıra gelince bekleyen gösterim haber alır', () => {
+      sayacHazir(); kazan('komboUstasi');
+      let alinan = 'yok';
+      const s = kayitliSahte({ sira: 1, toplam: 1, gecikme: 5 });
+      SY.siraGelince('komboUstasi', (d) => { alinan = d; });
+      return SY.gonder('komboUstasi').then(() => { s.geri(); esit(JSON.stringify(alinan), JSON.stringify({ sira: 1, toplam: 1 })); });
+    });
+    ekle('Sayaç: hata olursa bekleyen gösterim null ile haber alır', () => {
+      sayacHazir(); kazan('komboUstasi');
+      let alinan = 'yok';
+      const s = kayitliSahte({ hata: true, gecikme: 0 });
+      SY.siraGelince('komboUstasi', (d) => { alinan = d; });
+      return SY.gonder('komboUstasi').then(() => { s.geri(); clearTimeout(SY.zamanlayici); SY.zamanlayici = null; esit(alinan, null); });
+    });
+    ekle('Sayaç: geliştirici modunda hiçbir istek gitmez', () => {
+      sayacHazir(); kazan('ilkTemizlik');
+      const onceki = O.Gelistirici.aktif; O.Gelistirici.aktif = true;
+      const s = kayitliSahte({ sira: 1, toplam: 1, gecikme: 0 });
+      esit(SY.acik(), false);
+      SY.bildir('ilkTemizlik');
+      return SY.gonder('ilkTemizlik').then((t) => SY.hepsiniGonder().then(() => bekle(30).then(() => { s.geri(); O.Gelistirici.aktif = onceki; esit(t, false); esit(s.istekler.length, 0, 'istek gitmemeli'); })));
+    });
+    ekle('Sayaç: geliştirici bayraklı başarım sonradan da gönderilmez', () => {
+      sayacHazir(); kazan('ilkTemizlik', true);
+      const s = kayitliSahte({ sira: 1, toplam: 1, gecikme: 0 });
+      return SY.hepsiniGonder().then(() => { s.geri(); esit(s.istekler.filter((i) => /basarim_al/.test(i.url)).length, 0); });
+    });
+    ekle('Sayaç: bozuk sunucu cevabı sırayı bozmaz', () => {
+      sayacHazir(); kazan('ilkTemizlik');
+      const geri = SY.sahte({ gecikme: 0 });
+      const asil = SY._fetch;
+      SY._fetch = (u, a) => /basarim_al/.test(u) ? Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ sira: 'x', toplam: 3 }) }) : asil(u, a);
+      return SY.gonder('ilkTemizlik').then((t) => { geri(); clearTimeout(SY.zamanlayici); SY.zamanlayici = null; esit(t, false); esit(O.Kayit.veri.basarim.kazanilan.ilkTemizlik.sira, null); });
+    });
+    ekle('Sayaç: SQL dosyasındaki başarım listesi kodla aynı (31 başarım)', () => {
+      esit(LIST.length, 31);
+    });
+
+    zincir.then(() => {
+      Y.Depo = gercekDepo;
+      const oz = document.getElementById('ozet');
+      oz.textContent = kalan === 0 ? ('Bütün testler geçti (' + gecen + ' test) ✔') : (kalan + ' test kaldı, ' + gecen + ' test geçti');
+      oz.className = kalan === 0 ? 'iyi' : 'kotu';
+      window.TEST_SONUC = { gecen, kalan };
+    });
   })();
   </script>
 </body>

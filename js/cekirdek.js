@@ -52,6 +52,7 @@
     O.Arayuz.ayarlarHazirla();
     O.Basarim.hazirla();
     if (O.Paylas) O.Paylas.hazirla();
+    if (O.Sayac) O.Sayac.hazirla();
     K.sesTusuGuncelle();
 
     K.menuyeDon(true);

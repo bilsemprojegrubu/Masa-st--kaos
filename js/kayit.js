@@ -70,8 +70,9 @@
           },
           istatistik: { atilanCop: 0, enBuyukKombo: 0, patlatilanVirus: 0, kaybedilenOnemli: 0, bitirilenBolum: 0, kaybedilenBolum: 0 },
         },
-        // başarımlar: kazanilan[id] = {t: zaman, sira, toplam, gelistirici}; sayac: seri/ipucu sayaçları
-        basarim: { kazanilan: {}, sayac: { temizSeri: 0, anneYakalan: 0, virusCopte: 0, zincirTamam: 0, ipucu: {} } },
+        // başarımlar: kazanilan[id] = {t: zaman, sira, toplam, gelistirici}; sayac: seri/ipucu sayaçları;
+        // cevrimici: sayaç servisi için rastgele isimsiz kimlik (isim/e-posta DEĞİL) ve 'oyuncu sayıldı mı'
+        basarim: { kazanilan: {}, sayac: { temizSeri: 0, anneYakalan: 0, virusCopte: 0, zincirTamam: 0, ipucu: {} }, cevrimici: { kimlik: '', kayitli: false } },
       };
     },
 

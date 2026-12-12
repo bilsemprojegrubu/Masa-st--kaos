@@ -1,0 +1,137 @@
+-- =====================================================================
+-- Masaüstü Kaosu – ÇEVRİMİÇİ SAYAÇ (Supabase)
+-- Bu dosyayı Supabase'te SQL Editor'a yapıştırıp RUN'a bas (README'de adım adım var).
+--
+-- Tutulan tek şey: hangi başarım, kaçıncı sıra, toplam oyuncu sayısı ve her tarayıcıya
+-- verilen RASTGELE, isimsiz bir kimlik. İsim, e-posta, kullanıcı adı TUTULMAZ.
+--
+-- Güvenlik: tablolara dışarıdan DOĞRUDAN erişim kapalıdır. Dışarıdan yalnızca aşağıdaki
+-- iki işlem yapılabilir: oyuncu_kaydet (kendini bir kez say) ve basarim_al (bir başarım
+-- için sıra al; aynı kimlik aynı başarımı bir kez sayar). Silme/değiştirme yoktur.
+-- Yeni başarım eklersen kimliğini aşağıdaki listeye de ekle ve bu dosyayı yeniden çalıştır.
+-- =====================================================================
+
+create table if not exists public.basarim_sayaclari (
+  basarim_id text primary key,
+  sayi integer not null default 0
+);
+
+create table if not exists public.oyuncular (
+  kimlik uuid primary key,
+  ilk_zaman timestamptz not null default now()
+);
+
+create table if not exists public.basarim_kayitlari (
+  basarim_id text not null references public.basarim_sayaclari (basarim_id),
+  kimlik uuid not null references public.oyuncular (kimlik),
+  sira integer not null,
+  zaman timestamptz not null default now(),
+  primary key (basarim_id, kimlik)
+);
+
+-- Dışarıdan doğrudan erişimi kapat (kural yazmadığımız için hiçbir şey okunamaz/yazılamaz)
+alter table public.basarim_sayaclari enable row level security;
+alter table public.oyuncular enable row level security;
+alter table public.basarim_kayitlari enable row level security;
+revoke all on public.basarim_sayaclari, public.oyuncular, public.basarim_kayitlari from anon, authenticated;
+
+-- Geçerli başarım kimlikleri (listede olmayan bir kimlik sayılmaz) + toplam oyuncu sayacı
+insert into public.basarim_sayaclari (basarim_id) values
+  ('_oyuncu'),
+  ('ilkTemizlik'),
+  ('kombo10'),
+  ('komboUstasi'),
+  ('mukemmelYuz'),
+  ('tekVurusBin'),
+  ('minimalist'),
+  ('toplam10k'),
+  ('toplam100k'),
+  ('toplam1m'),
+  ('ilkBolum'),
+  ('ilkKurtarma'),
+  ('ilkAlisveris'),
+  ('bolum10'),
+  ('bolum25'),
+  ('kilpayi'),
+  ('temizEller'),
+  ('herSeyiDenedim'),
+  ('ustaRessam'),
+  ('odevCanavari'),
+  ('sonSinav'),
+  ('sinirsiz'),
+  ('ilkYenidenBaslat'),
+  ('seriYenidenBaslatici'),
+  ('anneGeliyor'),
+  ('odevDusmani'),
+  ('virusSeven'),
+  ('virusAvcisi'),
+  ('bosKutu'),
+  ('kararli'),
+  ('sonAndaVazgectim'),
+  ('biktimAmaYaptim')
+on conflict (basarim_id) do nothing;
+
+-- 1) Oyuncuyu bir kez say. Dakikada en çok 120 yeni oyuncu kabul edilir (basit hız sınırı).
+create or replace function public.oyuncu_kaydet(p_kimlik uuid)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_eklendi integer;
+  v_toplam integer;
+begin
+  if not exists (select 1 from oyuncular where kimlik = p_kimlik) then
+    if (select count(*) from oyuncular where ilk_zaman > now() - interval '1 minute') >= 120 then
+      raise exception 'cok_fazla_istek';
+    end if;
+    insert into oyuncular (kimlik) values (p_kimlik) on conflict do nothing;
+    get diagnostics v_eklendi = row_count;
+    if v_eklendi > 0 then
+      update basarim_sayaclari set sayi = sayi + 1 where basarim_id = '_oyuncu';
+    end if;
+  end if;
+  select sayi into v_toplam from basarim_sayaclari where basarim_id = '_oyuncu';
+  return v_toplam;
+end;
+$$;
+
+-- 2) Bir başarım için sıra al. Aynı kimlik aynı başarımı bir kez sayar (tekrar sorarsa eski sırası döner).
+create or replace function public.basarim_al(p_kimlik uuid, p_basarim text)
+returns json
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_sira integer;
+  v_toplam integer;
+begin
+  if p_basarim is null or p_basarim = '_oyuncu'
+     or not exists (select 1 from basarim_sayaclari where basarim_id = p_basarim) then
+    raise exception 'bilinmeyen_basarim';
+  end if;
+  if not exists (select 1 from oyuncular where kimlik = p_kimlik) then
+    raise exception 'bilinmeyen_oyuncu';
+  end if;
+
+  select sira into v_sira from basarim_kayitlari where basarim_id = p_basarim and kimlik = p_kimlik;
+  if v_sira is null then
+    if (select count(*) from basarim_kayitlari where kimlik = p_kimlik) >= 100 then
+      raise exception 'cok_fazla_istek';
+    end if;
+    update basarim_sayaclari set sayi = sayi + 1 where basarim_id = p_basarim returning sayi into v_sira;
+    insert into basarim_kayitlari (basarim_id, kimlik, sira) values (p_basarim, p_kimlik, v_sira);
+  end if;
+
+  select sayi into v_toplam from basarim_sayaclari where basarim_id = '_oyuncu';
+  return json_build_object('sira', v_sira, 'toplam', greatest(v_toplam, v_sira));
+end;
+$$;
+
+-- Sadece bu iki işleme izin ver
+revoke all on function public.oyuncu_kaydet(uuid) from public;
+revoke all on function public.basarim_al(uuid, text) from public;
+grant execute on function public.oyuncu_kaydet(uuid) to anon, authenticated;
+grant execute on function public.basarim_al(uuid, text) to anon, authenticated;

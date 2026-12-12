@@ -64,6 +64,18 @@
     if (sira) O.Basarim.siraYaz(id, sira, toplam);
     O.Basarim.kutla(id);
   }
+  /* Sahte sunucuyla sayaç denemesi: gerçek internete çıkmaz */
+  function sayacDene(id, o) {
+    basarimHazir();
+    O.Kayit.veri.basarim.kazanilan[id] = { t: Date.now(), sira: null, toplam: null, gelistirici: false };
+    O.Sayac.yolda = {}; O.Sayac.kayitYolda = false;
+    if (O.Kayit.veri.basarim.cevrimici) O.Kayit.veri.basarim.cevrimici.kayitli = false;
+    const geri = O.Sayac.sahte(o);
+    O.Basarim.kutla(id);
+    O.Sayac.gonder(id).then(() => {
+      setTimeout(() => { geri(); clearTimeout(O.Sayac.zamanlayici); O.Sayac.zamanlayici = null; }, 300);
+    });
+  }
   /* Ödevi belli bir bölümün zorluğuyla aç */
   function odevZorluk(bolum) {
     const eski = O.Kaos.bolum;
@@ -340,8 +352,18 @@
       tuslar: [['▶ Aç', () => { basarimHazir(); ['ilkTemizlik', 'kombo10', 'ilkBolum', 'bosKutu'].forEach((i) => { O.Kayit.veri.basarim.kazanilan[i] = { t: Date.now(), sira: null, toplam: null, gelistirici: false }; }); O.Basarim.ekranAc(); }]],
     },
     {
-      ad: 'Dünyada ilk / Öncü sırası', aciklama: 'Sıra bilgisi çevrimiçi sayaçla gelir (Aşama 11). Burada kartın nasıl görüneceği örnek sayılarla gösterilir.',
-      tuslar: [['DÜNYADA İLK', () => basarimGoster('ilkTemizlik', 1, 1)], ['Öncü (sıra 37)', () => basarimGoster('kombo10', 37, 412)]],
+      ad: 'Dünyada ilk / Öncü / İlk 100 (hazır sıra)', aciklama: 'Sıra bilgisi çevrimiçi sayaçla gelir. Burada hazır örnek sayılarla üç özel kutlama gösterilir: 1. kişi (altın çerçeve, konfeti, efsanevi fanfar), ilk 10 (öncü), ilk 100.',
+      tuslar: [['DÜNYADA İLK', () => basarimGoster('ilkTemizlik', 1, 1)], ['Öncü (sıra 7)', () => basarimGoster('kombo10', 7, 412)], ['İlk 100 (sıra 64)', () => basarimGoster('bosKutu', 64, 5400)], ['Sıradan (5000/1 milyon)', () => basarimGoster('ilkBolum', 5000, 1000000)]],
+      ses: ['basarim', 'yeniRekor'],
+    },
+    {
+      ad: 'Çevrimiçi sayaç (sahte sunucu)', aciklama: 'Gerçek internete HİÇ çıkmaz: sahte bir sunucu taklit edilir. Kart önce "Sıran hesaplanıyor…" der, ~2 sn sonra sıra canlı olarak gelir. "Servis yok" düğmesi internet kesikken "Sıran internet gelince hesaplanacak." yazısını gösterir.',
+      tuslar: [
+        ['Sıra gelsin (7.)', () => sayacDene('kombo10', { sira: 7, toplam: 412, gecikme: 1000 })],
+        ['DÜNYADA İLK (canlı)', () => sayacDene('ilkTemizlik', { sira: 1, toplam: 1, gecikme: 1000 })],
+        ['Servis yok', () => sayacDene('bosKutu', { hata: true, gecikme: 1200 })],
+      ],
+      ses: ['basarim', 'yeniRekor'],
     },
     {
       ad: 'Yaklaşma ipucu', aciklama: 'Bir başarıma çok yaklaşınca küçük bir ipucu çıkar. Her başarım için yalnızca bir kez.',

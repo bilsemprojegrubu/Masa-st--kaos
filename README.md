@@ -207,6 +207,8 @@ hepsi yeşilse her şey yolunda.
 | `js/magaza.js` + `css/magaza.css` | Gelişim Mağazası ekranı ve satın alma animasyonları |
 | `js/kayitekrani.js` | İlerleme dışa/içe aktar ve sıfırla pencereleri |
 | `js/gelistirici.js` | Geliştirici modu: şifre penceresi ve gizli panel |
+| `js/sayac.js` | Çevrimiçi sayaç (başarım sırası). Oyunun internete çıkan tek yeri; ayar boşsa hiçbir şey yapmaz |
+| `supabase/kurulum.sql` | Sayaç için veritabanı kurulumu (Supabase'e yapıştırılır) |
 | `js/yardimci.js` | Küçük yardımcı fonksiyonlar |
 | `testler/testler.html` | Otomatik testler |
 | `araclar/efekt-galerisi.html` | Efekt galerisi: her ses ve animasyonu tek tek dene ve ayarla |
@@ -219,6 +221,7 @@ hepsi yeşilse her şey yolunda.
 
 Oyun hiçbir kişisel bilgi toplamaz. İlerlemen sadece **senin tarayıcında** saklanır.
 Reklam, takip ya da gerçek parayla satın alma yoktur.
+Çevrimiçi sayaç açıksa yalnızca **isimsiz** bir numara ve "hangi başarım" gider (ayrıntı: Aşama 11).
 
 ## Aşama 7 – Yeniden Doğuş
 
@@ -249,7 +252,7 @@ Reklam, takip ya da gerçek parayla satın alma yoktur.
 - **Yaklaşma ipucu:** hedefe çok yaklaşınca küçük bir ipucu (her başarım için bir kez, gizlilere yok).
 - **YENİ REKOR** afişi, **oturum özeti** (100+ klasör attıysan) ve **mola hatırlatması** (45 dakikada bir, Ayarlar'dan kapatılır). Hepsi nazik; suçlama yok.
 - **Kayıt sürümü 4:** eski kayıtlar otomatik yükseltilir. Geliştirici modunda kazanılan başarımlar `gelistirici` işaretiyle saklanır ve çevrimiçi sayaca gönderilmez (Aşama 11).
-- **Sıra bilgisi** ("DÜNYADA İLK", "Öncü") çevrimiçi sayaçla gelecek (Aşama 11); şu an kartlarda görünmez.
+- **Sıra bilgisi** ("DÜNYADA İLK", "Öncü") çevrimiçi sayaçla gelir (Aşama 11). Sayaç kurulmamışsa kartlarda görünmez.
 - Sayılar `js/ayarlar.js` içindeki `basarim` bölümünde.
 
 ## Aşama 10 – Paylaşma
@@ -258,3 +261,59 @@ Reklam, takip ya da gerçek parayla satın alma yoktur.
 - **Gizlilik:** Oyun kendiliğinden hiçbir şey paylaşmaz. Her şey oyuncunun tıklamasıyla olur. Ad kartta yalnızca "Adım kartta görünsün" seçeneği açıksa yer alır.
 - **Önizleme görseli (`gorseller/onizleme.png`):** Bağlantı WhatsApp, Discord gibi yerlere yapıştırılınca görünen resimdir. Boyutu **1200×630** olmalıdır. Değiştirmek için aynı adla yeni bir resim koy. Adres, `index.html` içindeki `og:image` satırında yazar; site adresini değiştirirsen o satırı da güncelle (tam adres `https://` ile başlamalı).
 - **Denemek:** `araclar/efekt-galerisi.html` içindeki "Paylaşma" bölümü.
+
+## Aşama 11 – Çevrimiçi sayaç ("bu başarımı alan kaçıncı kişisin?")
+
+Bu özellik **isteğe bağlıdır**. Kurmazsan oyun aynen çalışır, sadece kartlarda sıra bilgisi görünmez.
+Kurarsan başarım kartında şunlar çıkar: "Bu başarımı alan **7.** kişisin! (Oran: %1,7)", ilk 10 için **Öncü**, ilk kişi için **DÜNYADA İLK**.
+
+### Ne gönderilir, ne gönderilmez?
+- Gönderilen: **rastgele, isimsiz bir numara** (oyunu ilk açtığında tarayıcında üretilir) ve **hangi başarımı kazandığın** (örneğin `ilkTemizlik`).
+- Gönderilmeyen: adın, e-postan, kullanıcı adın, rekorların, puanların, ilerlemen. **Hiçbiri.**
+- **Geliştirici modu** açıkken hiçbir şey gönderilmez. O modda kazanılan başarımlar sonradan da gönderilmez.
+- Sayaç **kapalıyken** (ayarlar boşken) oyun internete hiç istek yapmaz.
+- İnternet yoksa oyun yine çalışır, başarım yine kutlanır; kartta "Sıran internet gelince hesaplanacak." yazar. İnternet gelince sıra kendiliğinden hesaplanır.
+- Bulut servisi (Supabase) kendi teknik kayıtlarını (örneğin isteğin geldiği saat) tutabilir. Bu, hizmetin kendi çalışması içindir; oyun bunlara bakmaz.
+
+### Kurulum (adım adım, yaklaşık 10 dakika, ücretsiz)
+
+**Adım 1 – Hesap aç.** `supabase.com` adresine git, **Start your project** (Projeni başlat) tuşuna bas. GitHub hesabınla ya da e-postayla üye ol.
+
+**Adım 2 – Yeni proje oluştur.** Açılan sayfada **New project** (Yeni proje) tuşuna bas.
+- *Name* (Ad): `masaustu-kaosu` yaz.
+- *Database Password* (Veritabanı şifresi): **Generate a password** (Şifre üret) tuşuna bas ve bir yere not et. Oyunun içine yazılmayacak.
+- *Region* (Bölge): sana yakın bir yer seç (örneğin Frankfurt).
+- *Plan*: **Free** (Ücretsiz) kalsın.
+- **Create new project** tuşuna bas. Proje 1–2 dakikada hazır olur.
+
+**Adım 3 – Veritabanını kur.** Sol menüde **SQL Editor** (SQL Düzenleyici) yazısına tıkla, sonra **New query** (Yeni sorgu) de.
+- Bu projedeki `supabase/kurulum.sql` dosyasını aç, **içindekilerin hepsini** kopyala ve boş kutuya yapıştır.
+- Sağ alttaki **Run** (Çalıştır) tuşuna bas. Altta **Success** (Başarılı) yazmalı. Hata çıkarsa ekran görüntüsünü bana ya da öğretmenine göster.
+- Bu dosya tabloları ve iki küçük işlemi (`oyuncu_kaydet`, `basarim_al`) kurar. Tablolara dışarıdan doğrudan erişim **kapalıdır**; oyun yalnızca bu iki işlemi çağırabilir.
+
+**Adım 4 – Adresi ve anahtarı bul.** Sol menünün en altındaki **Project Settings** (Proje ayarları, dişli simgesi) → **API** (ya da **API Keys**) sayfasına git.
+- **Project URL** (Proje adresi) yazan satırı kopyala. Şuna benzer: `https://abcdefgh.supabase.co`
+- **Herkese açık anahtarı** kopyala: **anon public** (eski adı) ya da **Publishable key** (yeni adı, `sb_publishable_...` ile başlar).
+
+> ⚠️ **ÇOK ÖNEMLİ:** Aynı sayfada **service_role** ya da **secret** diye ikinci bir anahtar da vardır. **Onu ASLA kopyalama, oyuna yazma, GitHub'a koyma.** Onunla veritabanının her şeyi yapılabilir. Oyuna yalnızca **anon / publishable** anahtar girer (o herkese açık olacak şekilde tasarlanmıştır ve zararsızdır).
+
+**Adım 5 – Oyuna yaz.** `js/ayarlar.js` dosyasını aç, `sayac:` bölümünü bul:
+
+```js
+sayac: {
+  url: 'https://abcdefgh.supabase.co',   // Adım 4'teki Project URL
+  anahtar: 'sb_publishable_...',         // Adım 4'teki anon/publishable anahtar
+  ...
+}
+```
+
+Dosyayı kaydet. Siteyi GitHub'a yüklediysen yeni sürümü gönder (push); 1–2 dakika sonra siteyi **Ctrl + Shift + R** ile yenile.
+
+**Adım 6 – Dene.** Oyunda bir başarım kazan (örneğin Serbest Mod'da bir masaüstünü temizle). Kartta önce "Sıran hesaplanıyor…", sonra sıran çıkmalı. Supabase'te **Table Editor** → `basarim_kayitlari` tablosunda yeni satırı görürsün. Orada isim, e-posta gibi bir şey **olmamalı**; sadece numara ve başarım adı vardır.
+
+### Sonradan bilmen gerekenler
+- **Yeni başarım eklersen:** `data/basarimlar.js`'e ekledikten sonra yeni `id`'yi `supabase/kurulum.sql` içindeki başarım listesine de ekle ve SQL dosyasını **yeniden çalıştır** (zararsızdır, eskileri bozmaz). Yoksa sunucu yeni başarımı tanımaz.
+- **Ücretsiz proje uyuyabilir:** Supabase ücretsiz projeleri bir hafta hiç kullanılmazsa duraklatabilir. Oyun bu durumda sorunsuz devam eder (sadece sıra "internet gelince hesaplanacak" der). Supabase sayfasından **Restore project** (Projeyi geri getir) diyerek açabilirsin.
+- **Hile:** Sunucu tarafı basit önlemler alır (bilinmeyen başarım kabul etmez, aynı kişiye ikinci sıra vermez, kısa sürede çok fazla yeni oyuncuyu reddeder). Ama oyun tarayıcıda çalıştığı için bu sayaç **%100 hile korumalı değildir**; eğlence amaçlı bir sayıdır, yarışma sonucu gibi kullanma.
+- **Sınamak (internetsiz):** `araclar/efekt-galerisi.html` → "Çevrimiçi sayaç (sahte sunucu)" kartı gerçek internete çıkmadan akışı gösterir.
+- **Ayarlar** (`js/ayarlar.js`, `sayac`): `oncuEsigi` (Öncü kaç kişiye kadar, varsayılan 10), `cerceveEsigi` (özel çerçeve kaç kişiye kadar, 100), `yuzdeEnAzOyuncu` (yüzde en az kaç oyuncu olunca gösterilir, 50), `zamanAsimi`, `tekrarSaniye`, `enCokDeneme`.
