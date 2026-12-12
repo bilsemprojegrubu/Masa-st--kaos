@@ -66,6 +66,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.3 9.3a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2.9-1.2 1.8v.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.3" fill="currentColor"/></svg>
           <span data-metin="menuNasil"></span>
         </button>
+        <button id="menuGizlilik" class="tus tus-kucuk">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.3-2.9 7.7-7 9.5-4.1-1.8-7-5.2-7-9.5V6z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.2 10" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-metin="menuGizlilik"></span>
+        </button>
         <button id="menuMagaza" class="tus tus-kucuk">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.6-5h12.8L20 9M4 9h16v2a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 11zM5.5 13.2V20h13v-6.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg>
           <span data-metin="menuMagaza"></span>
@@ -192,6 +196,17 @@
           <span class="anahtar" aria-hidden="true"></span>
           <span class="anahtar-yazi"><b data-metin="ayarMola"></b><small data-metin="ayarMolaAciklama"></small></span>
         </label>
+        <div class="alan-baslik" data-metin="ayarErisimBolum"></div>
+        <label class="anahtar-satir">
+          <input type="checkbox" id="ayarBuyukYazi">
+          <span class="anahtar" aria-hidden="true"></span>
+          <span class="anahtar-yazi"><b data-metin="ayarBuyukYazi"></b><small data-metin="ayarBuyukYaziAciklama"></small></span>
+        </label>
+        <label class="anahtar-satir">
+          <input type="checkbox" id="ayarTiklaTikla">
+          <span class="anahtar" aria-hidden="true"></span>
+          <span class="anahtar-yazi"><b data-metin="ayarTiklaTikla"></b><small data-metin="ayarTiklaTiklaAciklama"></small></span>
+        </label>
         <div class="alan-baslik" data-metin="kayitBolum"></div>
         <div class="kayit-tuslar">
           <button id="kayitDisaTus" class="tus tus-kucuk" data-metin="kayitDisa"></button>
@@ -199,6 +214,21 @@
           <button id="kayitSifirlaTus" class="tus tus-kucuk tus-tehlike" data-metin="kayitSifirla"></button>
         </div>
         <button id="ayarlarGeri" class="tus tus-birincil tus-genis" data-odak data-metin="geri"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GİZLİLİK ============ -->
+  <section id="ekran-gizlilik" class="ekran pencereli" aria-hidden="true">
+    <div class="pencere" role="dialog" aria-modal="true" aria-labelledby="gizlilikBaslikYazi">
+      <div class="pencere-baslik">
+        <span class="pb-nokta" aria-hidden="true"></span>
+        <span id="gizlilikBaslikYazi" data-metin="gizlilikBaslik"></span>
+      </div>
+      <div class="pencere-icerik">
+        <p class="pencere-alt" data-metin="gizlilikGiris"></p>
+        <ul id="gizlilikListe" class="gizlilik-liste"></ul>
+        <button id="gizlilikKapat" class="tus tus-birincil tus-genis" data-odak data-metin="geri"></button>
       </div>
     </div>
   </section>

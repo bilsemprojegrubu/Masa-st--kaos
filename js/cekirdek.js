@@ -38,6 +38,7 @@
     K.saatGuncelle();
     setInterval(K.saatGuncelle, 5000);
     document.body.classList.toggle('az-hareket', !!O.Kayit.veri.ayarlar.azaltilmisHareket);
+    O.Arayuz.buyukYaziUygula();
     K.boyutla();
     window.addEventListener('resize', K.boyutla);
 
@@ -221,18 +222,38 @@
     const t = K.tuval;
     const M = O.Masaustu;
     let basiliId = null;
+    // Tıkla-tıkla kutu (erişilebilirlik): ilk tık köşeyi koyar, ikinci tık karşı köşeyi
+    let ikiTik = false, tik0 = null;
+    const tiklaTiklaAcik = () => O.Kayit.veri.ayarlar.tiklaTikla === true;
+    K.tiklaTiklaIptal = function () {
+      if (!ikiTik) return false;
+      ikiTik = false; tik0 = null;
+      if (M.kutu && M.kutu.aktif) { M.kutu.aktif = false; M.kutu.solma = 0.18; }
+      return true;
+    };
+    K.tiklaTiklaBekliyor = () => ikiTik;
 
     t.addEventListener('pointerdown', (e) => {
       if (O.Ses) O.Ses.baslat();
+      if (ikiTik && (e.button === 2 || !K.oynaniyor())) { K.tiklaTiklaIptal(); return; }
       if (e.button !== 0 || !K.oynaniyor()) return;
       e.preventDefault();
       const p = konum(e);
+      if (ikiTik) {
+        // ikinci tık: karşı köşe; bırakma normal yoldan yapılır
+        ikiTik = false; tik0 = null;
+        try { t.setPointerCapture(e.pointerId); } catch (er) { /* */ }
+        basiliId = e.pointerId;
+        M.surukle(p.x, p.y);
+        return;
+      }
       if (e.clientY > M.H) return; // görev çubuğu bölgesi
       try { t.setPointerCapture(e.pointerId); } catch (er) { /* */ }
       basiliId = e.pointerId;
       O.Cop.tusGizle();
       document.getElementById('sagMenu').classList.remove('acik');
       M.basla(p.x, p.y);
+      tik0 = { x: p.x, y: p.y };
     });
 
     const hareket = (e) => {
@@ -240,6 +261,8 @@
       M.fare.x = p.x; M.fare.y = p.y;
       M.fare.icerde = e.clientX >= 0 && e.clientY >= 0 && e.clientX <= K.W && e.clientY <= M.H;
       if (basiliId !== null && e.pointerId === basiliId) {
+        M.surukle(p.x, p.y);
+      } else if (ikiTik && M.kutu && M.kutu.aktif) {
         M.surukle(p.x, p.y);
       } else if (K.oynaniyor()) {
         O.Cop.fareKontrol(p.x, p.y, false);
@@ -250,9 +273,20 @@
     const birak = (e) => {
       if (basiliId === null || (e && e.pointerId !== basiliId)) return;
       basiliId = null;
-      if (e) { const p = konum(e); M.surukle(p.x, p.y); }
+      if (e) {
+        const p = konum(e);
+        // tıkla-tıkla: kutu başladı ama fare kıpırdamadıysa kutuyu açık bırak, ikinci tığı bekle
+        if (tiklaTiklaAcik() && tik0 && e.type === 'pointerup' && M.kutu && M.kutu.aktif && !M.basili
+            && Math.hypot(p.x - tik0.x, p.y - tik0.y) < 8) {
+          ikiTik = true; M.surukle(p.x, p.y);
+          return;
+        }
+        tik0 = null;
+        M.surukle(p.x, p.y);
+      }
       M.birak();
     };
+    t.addEventListener('contextmenu', (e) => { if (ikiTik) { e.preventDefault(); K.tiklaTiklaIptal(); } });
     t.addEventListener('pointerup', birak);
     t.addEventListener('pointercancel', birak);
     t.addEventListener('lostpointercapture', (e) => { if (basiliId !== null && e.pointerId === basiliId) birak(e); });
@@ -338,7 +372,8 @@
         e.preventDefault();
         if (document.getElementById('sagMenu').classList.contains('acik')) { document.getElementById('sagMenu').classList.remove('acik'); return; }
         if (U.acikEkran === 'ayarlar') { U.ayarlarKapat(); return; }
-        if (U.acikEkran === 'nasil') { U.ekranGoster('menu'); return; }
+        if (K.tiklaTiklaIptal && K.tiklaTiklaIptal()) return;
+        if (U.acikEkran === 'nasil' || U.acikEkran === 'gizlilik') { U.ekranGoster('menu'); return; }
         if (U.acikEkran === 'basarimlar') { U.ekranGoster('menu'); return; }
         if (U.acikEkran === 'paylas') { O.Paylas.panelKapat(); return; }
         if (U.acikEkran === 'meydan') { U.ekranGoster('menu'); return; }
@@ -366,6 +401,8 @@
     U.$('menuSerbest').addEventListener('click', () => O.Serbest.panelAc());
     U.$('menuKaos').addEventListener('click', () => O.Kaos.baslat());
     U.$('menuNasil').addEventListener('click', () => U.ekranGoster('nasil'));
+    U.$('menuGizlilik').addEventListener('click', () => U.ekranGoster('gizlilik'));
+    U.$('gizlilikKapat').addEventListener('click', () => U.ekranGoster('menu'));
     U.$('nasilKapat').addEventListener('click', () => U.ekranGoster('menu'));
     U.$('menuAyarlar').addEventListener('click', () => U.ayarlarAc());
     U.$('duraklatAyarlar').addEventListener('click', () => U.ayarlarAc());

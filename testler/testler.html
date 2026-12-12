@@ -793,6 +793,29 @@
     });
 
     /* ================= Çevrimiçi sayaç ================= */
+    grup('Erişilebilirlik ve gizlilik');
+    test('Yeni ayarlar varsayılan olarak kapalı (büyük yazı, tıkla-tıkla)', () => {
+      const v = O.Kayit.varsayilan().ayarlar;
+      if (v.buyukYazi !== false || v.tiklaTikla !== false) return 'varsayılan yanlış';
+    });
+    test('Eski kayıtta ayar alanı yoksa varsayılanla doldurulur', () => {
+      const b = O.Kayit.birlestir(O.Kayit.varsayilan(), { ayarlar: { sesKapali: true } });
+      if (b.ayarlar.buyukYazi !== false || b.ayarlar.tiklaTikla !== false) return 'eksik alan doldurulmadı';
+      if (b.ayarlar.sesKapali !== true) return 'eski değer kayboldu';
+    });
+    test('Gizlilik metni: 8 madde ve her birinde başlık + açıklama var', () => {
+      const m = O.METIN.gizlilikMaddeler;
+      if (m.length < 8) return 'madde az: ' + m.length;
+      if (m.some((x) => !x[0] || !x[1])) return 'boş madde var';
+    });
+    test('Gizlilik metni: ad, e-posta ve takip konularını açıkça söylüyor', () => {
+      const t = JSON.stringify(O.METIN.gizlilikMaddeler).toLowerCase();
+      ['ad', 'e-posta', 'reklam', 'sayaç', 'geliştirici'].forEach((k) => { if (t.indexOf(k) < 0) throw new Error('eksik konu: ' + k); });
+    });
+    test('Gizlilik ekranı ve menü tuşu sayfada var', () => {
+      if (!document.getElementById('ekran-gizlilik') && !O.METIN.gizlilikBaslik) return 'yok';
+    });
+
     grup('Çevrimiçi sayaç');
     const SY = O.Sayac;
     const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

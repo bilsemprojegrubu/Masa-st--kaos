@@ -146,6 +146,10 @@ Ana menüdeki **Ayarlar** tuşuyla (ya da oyunda Esc → Ayarlar) açılır:
 - **Ekran sarsıntısı:** büyük kombolarda ekran hafifçe sallanır; istemezsen kapat.
 - **Azaltılmış hareket ve parlama:** daha az parçacık, sarsıntı ve parıltı. Bilgisayarında
   "azaltılmış hareket" açıksa bu seçenek kendiliğinden açık gelir.
+- **Büyük yazı:** menülerdeki ve simgelerin altındaki yazılar büyür.
+- **Tıkla-tıkla kutu:** fareyi basılı tutmak zor gelenler için. Bir kez tıkla (köşe), sonra karşı köşeye tıkla.
+  Esc ya da sağ tık iptal eder. Normal sürükleme yine çalışır.
+- **Mola hatırlatması** ve **Tam ekran** (F tuşu) de bu ekrandan açılıp kapanır.
 Ayarların hatırlanır; oyunu kapatıp açınca aynen kalır.
 
 ## 3. Efekt galerisi (oyunun "hissini" ayarlamak için)
@@ -317,3 +321,35 @@ Dosyayı kaydet. Siteyi GitHub'a yüklediysen yeni sürümü gönder (push); 1�
 - **Hile:** Sunucu tarafı basit önlemler alır (bilinmeyen başarım kabul etmez, aynı kişiye ikinci sıra vermez, kısa sürede çok fazla yeni oyuncuyu reddeder). Ama oyun tarayıcıda çalıştığı için bu sayaç **%100 hile korumalı değildir**; eğlence amaçlı bir sayıdır, yarışma sonucu gibi kullanma.
 - **Sınamak (internetsiz):** `araclar/efekt-galerisi.html` → "Çevrimiçi sayaç (sahte sunucu)" kartı gerçek internete çıkmadan akışı gösterir.
 - **Ayarlar** (`js/ayarlar.js`, `sayac`): `oncuEsigi` (Öncü kaç kişiye kadar, varsayılan 10), `cerceveEsigi` (özel çerçeve kaç kişiye kadar, 100), `yuzdeEnAzOyuncu` (yüzde en az kaç oyuncu olunca gösterilir, 50), `zamanAsimi`, `tekrarSaniye`, `enCokDeneme`.
+
+
+## Aşama 12 – Cila, erişilebilirlik ve yayına hazırlık
+
+### Yeni olanlar
+- **Gizlilik sayfası:** ana menüde **Gizlilik** tuşu. Metin `js/metinler.js` içinde `gizlilikMaddeler` listesindedir; sayaç ya da başka bir şey değişirse oradaki cümleleri güncelle.
+- **Erişilebilirlik:** Ayarlar > *Erişilebilirlik* altında **Büyük yazı** ve **Tıkla-tıkla kutu**. Simgeler renge bağlı değil: önemli dosya altın çerçeveli ve yıldızlı, virüs uyarı üçgenli, kaçan simge ayakkabılı. Yani renk körü olanlar da şekilden ayırt eder. Sarsıntı ve azaltılmış hareket önceden vardı.
+- **Testler:** `testler/testler.html` içinde "Erişilebilirlik ve gizlilik" grubu.
+
+### Soru eklemek
+`data/sorular.js` dosyasına ders (`d`), zorluk, konu, soru, şıklar ve doğru cevap eklenir; mevcut bir soruyu kopyalayıp değiştirmek en kolayıdır.
+Eklediğin sorular `araclar/soru-gozatici.html` sayfasında görünür; hatalı biçim varsa orada kırmızı çerçeveyle işaretlenir. Sonra `testler/testler.html`'i aç, hepsi yeşil olmalı.
+
+### Yasaklı kelime eklemek (kullanıcı adı sansürü)
+`data/yasakli-kelimeler.js` dosyasındaki listeye küçük harfle ekle. Çok kısa sözcükler yalnızca tek başına engellenir (Kemal gibi masum adlar yanlışlıkla engellenmesin diye). Ekledikten sonra testlerdeki "Kullanıcı adı" grubunun geçtiğine bak.
+
+### Denge ayarı (zorluk, hız, fiyatlar)
+Bütün sayılar `js/ayarlar.js` içindedir, her satırın yanında açıklama var. `araclar/denge.html` sayfası oyuncu tiplerinin Sınırsız Kutu'ya kaç saatte ulaşacağını hesaplar; fiyatları değiştirip sonucu orada görebilirsin. Bir sayıyı değiştirince oyunu ve **Efekt galerisini** yenileyip hissine bak.
+
+### GitHub Pages'te yayınlamak (adım adım)
+1. GitHub'da bir depo aç (örneğin `masaustu-kaosu`) ve bu klasörün içindekileri yükle.
+2. Depoda **Settings > Pages** sayfasına git.
+3. **Source** olarak **Deploy from a branch**, **Branch** olarak **main** ve klasör olarak **/ (root)** seç, **Save** de.
+4. 1–5 dakika sonra sayfanın üstünde adresin çıkar: `https://KULLANICI.github.io/DEPO/`
+5. Yeni bir sürüm yüklediğinde site 1–2 dakikada kendiliğinden güncellenir. Eski hâli görürsen Ctrl+Shift+R ile yenile.
+6. Adresi değiştirirsen `index.html` içindeki `og:image` ve `og:url` satırlarını da yeni adrese göre güncelle (link önizleme resmi `gorseller/onizleme.png`, 1200×630).
+
+### Yayından önce
+- **Ad ve telif:** "Masaüstü Kaosu" adının başka bir oyun ya da ürünle karışıp karışmadığını internette ve marka sorgulama sitelerinde sen kontrol et. Oyundaki bütün çizimler ve sesler kodla üretilmiştir; dışarıdan resim, ses ya da yazı tipi kullanılmamıştır.
+- **Gizlilik sayfasını bir öğretmen ya da ailenle birlikte oku.** Oyunu geniş kitleye yaymadan önce metnin doğru ve anlaşılır olduğundan emin olun.
+- **Çevrimiçi sayaç:** kurulumu yapmadıysan oyun yine eskisi gibi çalışır; sayaç sadece isteğe bağlıdır (Aşama 11).
+- **Sesleri** farklı cihazlarda dinle: çok yüksek ya da rahatsız edici gelen bir ses varsa `js/ses.js` içinde düzeyini düşür.

@@ -898,3 +898,17 @@ body.vurgu-doluluk .gck-doluluk, body.vurgu-guc .gck-guclar { position: relative
 .sistem-tuslar button.basildi { animation: sistemBas 0.18s ease-out; }
 @keyframes sistemBas { 50% { transform: translateY(3px); box-shadow: 0 0 0 rgba(0,0,0,0.25); } }
 @media (max-width: 560px) { .sistem-orta { flex-direction: column; gap: 10px; } .sistem-tuslar button { width: 34px; height: 38px; font-size: 15px; } }
+
+/* ---------- Gizlilik ekranı ---------- */
+.gizlilik-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: calc(100vh - 260px); overflow-y: auto; }
+.gizlilik-liste li { padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); }
+.gizlilik-liste b { display: block; font-size: 16px; margin-bottom: 3px; color: var(--vurgu); }
+.gizlilik-liste p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--yazi); }
+
+/* ---------- Büyük yazı (erişilebilirlik) ---------- */
+body.buyuk-yazi .pencere { zoom: 1.25; }
+body.buyuk-yazi .menu-alt-tuslar .tus, body.buyuk-yazi .menu-alt { font-size: 1.15em; }
+body.buyuk-yazi .gizlilik-liste, body.buyuk-yazi .nasil-liste { max-height: calc((100vh - 260px) / 1.25); }
+body.buyuk-yazi .pencere { width: min(460px, 72vw); }
+body.buyuk-yazi .pencere-icerik { max-height: calc((100vh - 70px) / 1.25); overflow-y: auto; }
+body.buyuk-yazi #ekran-ayarlar .pencere-icerik { max-height: calc((100vh - 70px) / 1.25); }

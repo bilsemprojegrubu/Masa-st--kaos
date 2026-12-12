@@ -24,6 +24,7 @@
   const yd = Y.yuvarlakDik;
 
   const SG = O.Simgeler = {
+    yaziCarpan: 1,   // Büyük yazı ayarı açıkken 1.3
     onbellek: new Map(),
     olcek: 1, dpr: 1, surum: 0,
     vurgu: null,
@@ -507,7 +508,7 @@
     if (tur) isaretCiz(c, tur, ik);
     c.restore();
     // yazı
-    const punto = A.simge.etiketPunto * SG.olcek;
+    const punto = A.simge.etiketPunto * SG.olcek * (SG.yaziCarpan || 1);
     c.font = '700 ' + punto + 'px ' + A.tema.yaziTipi;
     c.textAlign = 'center';
     c.textBaseline = 'middle';

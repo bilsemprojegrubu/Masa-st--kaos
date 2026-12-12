@@ -33,6 +33,8 @@
           azaltilmisHareket: azaltilmis,
           tamEkran: true,        // ilk tıklamada tam ekrana geç
           molaHatirlat: true,    // uzun aralıksız oynamada nazik mola hatırlatması
+          buyukYazi: false,     // erişilebilirlik: yazılar daha büyük
+          tiklaTikla: false,    // erişilebilirlik: basılı tutmadan, iki tıkla kutu çiz
         },
         serbest: {
           sonAyar: { sayi: O.AYARLAR.serbest.varsayilanSayi, sonsuz: false, hiz: 'sakin', carpisma: true },

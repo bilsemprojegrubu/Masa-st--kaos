@@ -134,10 +134,24 @@
     setTimeout(() => el.remove(), (o.sure || 2600) + 700);
   };
 
+  /* Büyük yazı: menü yazıları CSS ile, simge etiketleri çizimle büyür */
+  U.buyukYaziUygula = function () {
+    const ac = O.Kayit.veri.ayarlar.buyukYazi === true;
+    document.body.classList.toggle('buyuk-yazi', ac);
+    if (O.Simgeler && O.Simgeler.yaziCarpan !== undefined) {
+      const yeni = ac ? 1.3 : 1;
+      if (O.Simgeler.yaziCarpan !== yeni) {
+        O.Simgeler.yaziCarpan = yeni;
+        O.Simgeler.onbellek.clear(); O.Simgeler.surum++;
+      }
+    }
+  };
+
   /* ---------- Ayarlar ekranı ---------- */
   U.ayarlarHazirla = function () {
     const a = () => O.Kayit.veri.ayarlar;
     const tumSes = U.$('ayarTumSes'), efekt = U.$('ayarEfektSes'), muzik = U.$('ayarMuzik'), muzikSes = U.$('ayarMuzikSes');
+    const bUyuk = U.$('ayarBuyukYazi'), tt = U.$('ayarTiklaTikla');
     const sars = U.$('ayarSarsinti'), az = U.$('ayarAzHareket'), tam = U.$('ayarTamEkran'), mola = U.$('ayarMola');
     const yaz = () => {
       const v = a();
@@ -149,6 +163,8 @@
       az.checked = !!v.azaltilmisHareket;
       tam.checked = v.tamEkran !== false;
       mola.checked = v.molaHatirlat !== false;
+      bUyuk.checked = v.buyukYazi === true;
+      tt.checked = v.tiklaTikla === true;
       [efekt, muzikSes].forEach((k) => {
         k.style.setProperty('--oran', k.value + '%');
         U.$(k.id + 'Deger').textContent = k.value;
@@ -161,6 +177,7 @@
       O.Kayit.kaydet();
       if (O.Ses) { O.Ses.baslat(); O.Ses.ayarlariUygula(); }
       document.body.classList.toggle('az-hareket', !!a().azaltilmisHareket);
+      U.buyukYaziUygula();
       yaz();
     };
     tumSes.addEventListener('change', () => { a().sesKapali = !tumSes.checked; uygula(); });
@@ -172,6 +189,8 @@
       if (sars.checked) { O.Efekt.sars(0.45); }
     });
     az.addEventListener('change', () => { a().azaltilmisHareket = az.checked; uygula(); });
+    bUyuk.addEventListener('change', () => { a().buyukYazi = bUyuk.checked; uygula(); });
+    tt.addEventListener('change', () => { a().tiklaTikla = tt.checked; uygula(); if (!tt.checked && O.Cekirdek.tiklaTiklaIptal) O.Cekirdek.tiklaTiklaIptal(); });
     mola.addEventListener('change', () => { a().molaHatirlat = mola.checked; uygula(); });
     tam.addEventListener('change', () => {
       a().tamEkran = tam.checked; uygula();

@@ -1222,6 +1222,14 @@
         liste.appendChild(k);
       });
     }
+    // Gizlilik maddeleri
+    const gl = U.$('gizlilikListe');
+    if (gl) MT.gizlilikMaddeler.forEach(([baslik, metin]) => {
+      const li = document.createElement('li');
+      const b = document.createElement('b'); b.textContent = baslik;
+      const p = document.createElement('p'); p.textContent = metin;
+      li.appendChild(b); li.appendChild(p); gl.appendChild(li);
+    });
     U.$('bsSonraki').addEventListener('click', () => { U.ekranGizle('bolumsonu', { sessiz: true }); KS.baslat(O.Kayit.veri.kaos.bolum); });
     U.$('bsMenu').addEventListener('click', () => O.Cekirdek.menuyeDon());
     U.$('bkTekrar').addEventListener('click', () => { U.ekranGizle('bolumkaybi', { sessiz: true }); if (KS.sinavmi) KS.sinavBaslat(); else KS.baslat(KS.bolum); });
