@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/magaza.css">
   <link rel="stylesheet" href="css/dogus.css">
   <link rel="stylesheet" href="css/kullanici.css">
+  <link rel="stylesheet" href="css/basarim.css">
 </head>
 <body>
   <!-- Masaüstü burada çizilir -->
@@ -58,6 +59,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.6-5h12.8L20 9M4 9h16v2a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 11zM5.5 13.2V20h13v-6.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg>
           <span data-metin="menuMagaza"></span>
           <i id="menuMagazaIsaret" class="menu-isaret" hidden>!</i>
+        </button>
+        <button id="menuBasarim" class="tus tus-kucuk">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span data-metin="menuBasarim"></span>
         </button>
         <button id="menuAyarlar" class="tus tus-kucuk">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M19.4 13.5l1.6 1.2-2 3.4-1.9-.7a7.6 7.6 0 0 1-2 1.2L14.8 21h-4l-.3-2.4a7.6 7.6 0 0 1-2-1.2l-1.9.7-2-3.4 1.6-1.2a7.7 7.7 0 0 1 0-2.6L4.6 9.7l2-3.4 1.9.7a7.6 7.6 0 0 1 2-1.2L10.8 3h4l.3 2.4a7.6 7.6 0 0 1 2 1.2l1.9-.7 2 3.4-1.6 1.2a7.7 7.7 0 0 1 0 2.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
@@ -170,6 +175,11 @@
           <input type="checkbox" id="ayarTamEkran">
           <span class="anahtar" aria-hidden="true"></span>
           <span class="anahtar-yazi"><b data-metin="ayarTamEkran"></b><small data-metin="ayarTamEkranAciklama"></small></span>
+        </label>
+        <label class="anahtar-satir">
+          <input type="checkbox" id="ayarMola">
+          <span class="anahtar" aria-hidden="true"></span>
+          <span class="anahtar-yazi"><b data-metin="ayarMola"></b><small data-metin="ayarMolaAciklama"></small></span>
         </label>
         <div class="alan-baslik" data-metin="kayitBolum"></div>
         <div class="kayit-tuslar">
@@ -457,6 +467,7 @@
   <script src="js/yardimci.js"></script>
   <script src="js/kayit.js"></script>
   <script src="data/yasakli-kelimeler.js"></script>
+  <script src="data/basarimlar.js"></script>
   <script src="js/kullanici.js"></script>
   <script src="js/ses.js"></script>
   <script src="js/efektler.js"></script>
@@ -467,6 +478,7 @@
   <script src="js/arayuz.js"></script>
   <script src="js/serbest.js"></script>
   <script src="js/dogusmesajlari.js"></script>
+  <script src="js/basarimlar.js"></script>
   <script src="js/dogus.js"></script>
   <script src="js/gelisim.js"></script>
   <script src="js/kaos.js"></script>

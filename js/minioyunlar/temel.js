@@ -105,6 +105,7 @@
     MO.oyunlar[tanim.id] = tanim;
     MO.dosyalar[tanim.dosya] = tanim.id;
   };
+  MO.kimlikler = function () { return Object.keys(MO.oyunlar); };
   MO.dosyadan = function (ad) { return MO.dosyalar[ad] || null; };
 
   /* Kayıtta mini oyun bilgileri */
@@ -312,6 +313,11 @@
     const km = kayitMini();
     if (basarili) km.kazanilan[a.id] = (km.kazanilan[a.id] || 0) + 1;
     O.Kayit.kaydet();
+    if (O.Basarim) {
+      let r = {};
+      try { r = (a.oyun.rapor && a.oyun.rapor()) || {}; } catch (e) { /* */ }
+      O.Basarim.olay('miniBitti', Object.assign({ id: a.id, basarili: !!basarili }, r));
+    }
     const s = $('miniSonuc');
     s.className = 'mini-sonuc acik ' + (basarili ? 'basari' : 'basarisiz');
     $('miniSonucKarakter').innerHTML = basarili ? '' : (KARAKTER[a.t.karakter] || '');

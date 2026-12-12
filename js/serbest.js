@@ -175,11 +175,13 @@
   /* Masaüstünden gelen olaylar */
   SB.olay = function (ad, a, b) {
     if (!SB.aktif) return;
+    if (ad === 'bosCopBosaltildi' && O.Basarim) O.Basarim.olay('bosKutu');
     if (ad === 'kutuBasladi') {
       SB.basladi = true;
     } else if (ad === 'kutuBirakildi') {
       SB.basladi = true;
       SB.kutuSayisi++;
+      if (O.Basarim) O.Basarim.olay('kutu', { yakalanan: a });
       if (SB.ayar.sonsuz) {
         SB.gelisKuyrugu += a;
         // gelişler bazen kenarlardan, bazen yukarıdan yağarak
@@ -195,6 +197,7 @@
         SB.sayac.ayarla(SB.kalan());
       }
     } else if (ad === 'zincirBitti') {
+      if (O.Basarim) O.Basarim.olay('zincir', { inen: a.inen });
       if (a.inen > SB.enBuyukKombo) SB.enBuyukKombo = a.inen;
       if (a.inen > O.Kayit.veri.serbest.enBuyukKombo) O.Kayit.veri.serbest.enBuyukKombo = a.inen;
       O.Kayit.kaydet();
@@ -244,6 +247,7 @@
       tekVurus: SB.kutuSayisi === 1 && sayi >= 2,
       yeniRekor, eskiRekor: eski,
     };
+    if (O.Basarim) O.Basarim.olay('serbestBitti', { sayi, sonsuz: !!SB.ayar.sonsuz });
     O.Efekt.don(120);
     if (O.Ses) O.Ses.muzikKis(6.5, 0.0); // önce bir an sessizlik, sonra kutlama öne çıksın
   };
@@ -351,7 +355,7 @@
     });
     // istatistik satırları belirdikçe tıkırtı
     satirlar.forEach((_, i) => setTimeout(() => { if (SB.bitti && O.Ses) O.Ses.sayacTik(i); }, (1.1 + i * 0.16) * 1000 + 300));
-    if (s.yeniRekor) setTimeout(() => { if (SB.bitti && O.Ses) O.Ses.yeniRekor(); }, (1.1 + 4 * 0.16) * 1000 + 450);
+    if (s.yeniRekor) setTimeout(() => { if (SB.bitti && O.Ses) O.Ses.yeniRekor(); if (SB.bitti && O.Basarim) O.Basarim.rekor(true); }, (1.1 + 4 * 0.16) * 1000 + 450);
     U.ekranGoster('bitis', { sessiz: true, odaksiz: true });
     setTimeout(() => { const t = U.$('bitisTekrar'); if (t && SB.bitti) try { t.focus({ preventScroll: true }); } catch (e) { /* */ } }, 2200);
     el.classList.toggle('tek-vurus', s.tekVurus);

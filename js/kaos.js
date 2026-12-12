@@ -163,6 +163,7 @@
       ogretici: !sinav && p.ogretici && !kayit.ogreticiBitti,
     });
     KS.simgeCarpani = p.boyut;
+    if (O.Basarim) O.Basarim.olay('bolumBasladi');
     O.Cekirdek.yavasT = 0;
     ipucuGizle(true);
     U.afislerTemizle();
@@ -468,6 +469,7 @@
   KS.olay = function (ad, a, b, c) {
     if (!KS.aktif) return;
     const M = O.Masaustu, E = O.Efekt;
+    if (ad === 'bosCopBosaltildi' && O.Basarim) O.Basarim.olay('bosKutu');
     if (ad === 'kutuBirakildi') {
       // listede önemli dosya varsa: her şey bir an yavaşlar ("eyvah!")
       if (c && c.some((s) => s.tur === 'onemli')) O.Cekirdek.yavasla(KA.onemliYavasSure, KA.onemliYavasOlcek);
@@ -475,6 +477,7 @@
       const s = a, z = b, cop = c;
       if (s.tur === 'onemli') onemliGitti(s, cop);
       else if (s.tur === 'virus') {
+        if (O.Basarim) O.Basarim.olay('virusCopte');
         const ag = O.Cop.agiz(cop);
         E.yazi(MT.virusCopte, ag.x - 40 * M.olcek, ag.y - cop.h * 0.9, { boyut: 22, renk: A.tema.virus, sure: 1.6, vy: -30 });
       } else {
@@ -488,6 +491,7 @@
     } else if (ad === 'zincirBitti') {
       const z = a, kademe = b;
       const n = z.inenCop;
+      if (n > 0 && O.Basarim) O.Basarim.olay('zincir', { inen: n });
       if (n > 0 && z.puanTaban) {
         const kazanc = KS.zincirPuani(z.puanTaban, n);
         puanEkle(kazanc);
@@ -535,6 +539,7 @@
   /* Önemli dosya çöpe gitti: kısa panik anı, ardından o dosyanın mini oyunu açılır */
   function onemliGitti(s, cop, miniYok) {
     const M = O.Masaustu, E = O.Efekt;
+    if (O.Basarim) O.Basarim.olay('onemliAtildi', { dosya: s.ad });
     const ag = O.Cop.agiz(cop);
     E.yazi(Y.doldur(MT.onemliGitti, { ad: s.ad }), Y.sinirla(ag.x - 120 * M.olcek, 160, M.W - 160), ag.y - cop.h * 1.1, {
       boyut: 24, renk: '#ff6b6b', sure: 2, vy: -24, alt: O.METIN.mini.kurtarYazi, altRenk: '#ffe08a',
@@ -638,6 +643,7 @@
     M.simgeler.splice(i, 1);
     KS.patlatilan++;
     O.Kayit.veri.kaos.istatistik.patlatilanVirus++;
+    if (O.Basarim) O.Basarim.olay('virusPatlat');
     E.patlat(s.x, s.y, 34, { tip: E.TIP.KIVILCIM, hizMin: 120, hizMax: 360, omurMin: 0.35, omurMax: 0.8, boyutMin: 2.5, boyutMax: 5, renkler: [A.tema.virus, '#d8ff9c', A.tema.virusMor, '#ffffff'], yercekim: 380 });
     E.patlat(s.x, s.y, 10, { tip: E.TIP.YILDIZ, hizMin: 40, hizMax: 160, omurMin: 0.5, omurMax: 0.9, boyutMin: 4, boyutMax: 7, renkler: ['#ffffff', '#d8ff9c'], yercekim: 40 });
     E.halka(s.x, s.y, { r1: 70 * M.olcek, sure: 0.35, renk: A.tema.virus, kalinlik: 4 });
@@ -861,6 +867,7 @@
     k.istatistik.bitirilenBolum++;
     if (KS.enBuyukKombo > k.istatistik.enBuyukKombo) k.istatistik.enBuyukKombo = KS.enBuyukKombo;
     O.Kayit.hemenKaydet();
+    if (O.Basarim) O.Basarim.olay('bolumBitti', { bolum: KS.bolum, doluluk });
 
     // kutlama: afiş, havai fişek, zafer melodisi; korunan dosyalar tek tek parlar
     U.afis(MT.bolumTamam, O.Kullanici && O.Kullanici.bazen(0.3) ? O.Kullanici.hitap(Y.sec(MT.kullanici.bolumSozleri)) : Y.doldur(MT.bsBaslik, { bolum: KS.bolum }), { sinif: 'afis-tamam', sure: 2300 });
@@ -882,6 +889,7 @@
     const k = O.Kayit.veri.kaos;
     k.sinavGecildi = true; k.sinavDeneme++;
     O.Kayit.hemenKaydet();
+    if (O.Basarim) O.Basarim.olay('sinavGecildi');
     U.afis(MT.sinav.gecildiBaslik, MT.sinav.gecildiAlt, { sinif: 'afis-tamam', sure: 3000 });
     E.parilt(1.5);
     for (let i = 0; i < 8; i++) E.fisek(Y.rast(M.W * 0.1, M.W * 0.9), Y.rast(M.H * 0.1, M.H * 0.45), { gecikme: 0.2 + i * 0.22 });
@@ -930,6 +938,7 @@
       U.$('bsBirikim').textContent = Y.doldur(MT.bsBirikim, { puan: Y.sayi(O.Kayit.veri.kaos.gelisimPuani) });
       if (gp.yeniRekor) { const re = U.$('bsRekor'); re.hidden = false; re.textContent = O.Kullanici && O.Kullanici.var() ? O.Kullanici.hitap(Y.sec(MT.kullanici.rekorSozleri)) : MT.bsYeniRekor; }
       if (O.Ses) { O.Ses.puanAkor(); if (gp.yeniRekor) setTimeout(() => O.Ses.yeniRekor(), 500); }
+      if (gp.yeniRekor && O.Basarim) O.Basarim.rekor(true);
       const E = O.Efekt, M = O.Masaustu;
       E.konfeti(M.W / 2, M.H * 0.85, 90);
       setTimeout(() => { const t = U.$('bsSonraki'); if (t) try { t.focus({ preventScroll: true }); } catch (e) { /* */ } }, 300);

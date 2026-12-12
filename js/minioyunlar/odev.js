@@ -21,6 +21,7 @@
       const AY = api.ayar, MT = api.metin;
       const sorular = O.Sorular.sec(AY.soruSayisi, { bolum: (O.Kaos && O.Kaos.bolum) || 1 });
       let no = 0, dogruSay = 0, yanlisSay = 0, seri = 0;
+      const t0 = performance.now();
       let durum = 'bekle';   // bekle → soru → cevaplandi → aciklama → bitti
       let aciklamaT = 0, gecT = 0;
 
@@ -163,6 +164,8 @@
         sorular: () => sorular,
         cevapla,
         durum: () => durum,
+        // başarım için: doğru sayısı ve geçen süre (sn)
+        rapor: () => ({ dogru: dogruSay, sure: (performance.now() - t0) / 1000 }),
       };
     },
   });

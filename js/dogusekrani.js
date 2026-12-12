@@ -319,6 +319,7 @@
   function zincirHayir() {
     const t = T();
     if (zincir.iptal) { zincir.iptal = false; zincir.evet.style.display = ''; zincirKapat(); return; }
+    if (D.zincir && D.zincir.adim >= D.zincir.adet - 1 && O.Basarim) O.Basarim.olay('zincirSonHayir');
     D.zincir = null;
     if (O.Ses) O.Ses.dogusIptal();
     zincir.metin.textContent = D.iptalMesaj();
@@ -345,6 +346,7 @@
     U().ekranGizle('zincir', { sessiz: true });
     const sonuc = D.dogus();
     if (!sonuc.ok) return;
+    if (O.Basarim) { O.Basarim.olay('zincirTamam'); O.Basarim.olay('dogus', { sayi: D.sayi() }); }
     DE.animasyon(sonuc);
   };
 

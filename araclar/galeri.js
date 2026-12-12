@@ -54,6 +54,16 @@
     const k = O.Kayit.veri.kaos; k.sinirsiz = true; k.sinavGecildi = true; k.sinirsizSonrasi = 12; k.oynananSure = 7300; k.tirmanisAtilan = 4321; k.bolum = 14;
     if (yildiz) k.dogus.yildiz = yildiz;
   }
+  /* Başarım kartlarını sahte kayıtla göster */
+  function basarimHazir() {
+    if (!O.Kayit.veri) O.Kayit.veri = O.Kayit.varsayilan();
+    if (!O.Basarim.ekranHazir) { O.Basarim.ekranKur(); O.Basarim.ekranHazir = true; }
+  }
+  function basarimGoster(id, sira, toplam) {
+    basarimHazir();
+    if (sira) O.Basarim.siraYaz(id, sira, toplam);
+    O.Basarim.kutla(id);
+  }
   /* Ödevi belli bir bölümün zorluğuyla aç */
   function odevZorluk(bolum) {
     const eski = O.Kaos.bolum;
@@ -317,6 +327,38 @@
       ad: 'Bölüm kaybı', aciklama: 'Masaüstü taşar: simgeler yağmur gibi ekranı doldurur, komik "vah vah" sesi, hafif bir teselli.',
       tuslar: [['▶ Oynat', () => KS.demo.kaybet()]],
       ses: ['tasma', 'bolumKaybi'],
+    },
+
+    { bolum: 'Başarımlar' },
+    {
+      ad: 'Başarım kutlaması', aciklama: 'Dört nadirlikte dört farklı kart: sıradan (daire), nadir (elmas), destansı (altıgen), efsanevi (yıldız). Nadirlik arttıkça konfeti ve fanfar büyür.',
+      tuslar: [['Sıradan', () => basarimGoster('ilkTemizlik')], ['Nadir', () => basarimGoster('kombo10')], ['Destansı', () => basarimGoster('sonSinav')], ['Efsanevi', () => basarimGoster('seriYenidenBaslatici')]],
+      ses: ['basarim', 'basarimIpucu'],
+    },
+    {
+      ad: 'Başarımlar ekranı', aciklama: 'Kazanılanlar renkli, kilitliler soluk, gizliler "???". Üstte "N / M" ilerlemesi. Galeride birkaçı sahte kazanılmış olarak gelir.',
+      tuslar: [['▶ Aç', () => { basarimHazir(); ['ilkTemizlik', 'kombo10', 'ilkBolum', 'bosKutu'].forEach((i) => { O.Kayit.veri.basarim.kazanilan[i] = { t: Date.now(), sira: null, toplam: null, gelistirici: false }; }); O.Basarim.ekranAc(); }]],
+    },
+    {
+      ad: 'Dünyada ilk / Öncü sırası', aciklama: 'Sıra bilgisi çevrimiçi sayaçla gelir (Aşama 11). Burada kartın nasıl görüneceği örnek sayılarla gösterilir.',
+      tuslar: [['DÜNYADA İLK', () => basarimGoster('ilkTemizlik', 1, 1)], ['Öncü (sıra 37)', () => basarimGoster('kombo10', 37, 412)]],
+    },
+    {
+      ad: 'Yaklaşma ipucu', aciklama: 'Bir başarıma çok yaklaşınca küçük bir ipucu çıkar. Her başarım için yalnızca bir kez.',
+      tuslar: [['▶ Göster', () => { basarimHazir(); O.Basarim.ipucuGoster({ ipucu: 'komboUstasi', fark: 2 }); }]],
+      ses: ['basarimIpucu'],
+    },
+    {
+      ad: 'YENİ REKOR', aciklama: 'Rekor kırılınca üstten afiş ve konfeti (ad varsa adla).',
+      tuslar: [['▶ Adsız', () => { basarimHazir(); O.Kayit.veri.oyuncu.ad = ''; O.Basarim.rekor(false); }], ['▶ Adlı', () => { basarimHazir(); O.Kayit.veri.oyuncu.ad = 'Ali'; O.Basarim.rekor(false); }]],
+    },
+    {
+      ad: 'Oturum özeti', aciklama: 'Menüye dönünce, en az 100 klasör attıysan kısa bir özet.',
+      tuslar: [['▶ Göster', () => { basarimHazir(); O.Basarim.oturum.klasor = 250; O.Basarim.oturum.kazanilan = 2; O.Basarim.oturumOzeti(); }]],
+    },
+    {
+      ad: 'Mola hatırlatması', aciklama: 'Uzun süre oynayınca nazik bir hatırlatma ("Su içmeye ne dersin?"). Ayarlardan kapatılabilir.',
+      tuslar: [['▶ Göster', () => { basarimHazir(); O.Basarim.molaGoster(); }]],
     },
 
     { bolum: 'Kullanıcı adı' },

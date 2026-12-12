@@ -8,7 +8,7 @@
   const Y = O.Y;
 
   const K = O.Kayit = {
-    SURUM: 3,
+    SURUM: 4,
     ANAHTAR: 'masaustuKaosu.kayit',
     YEDEK_ANAHTAR: 'masaustuKaosu.kayit.bozukYedek',
     SON_IYI_ANAHTAR: 'masaustuKaosu.kayit.sonIyi', // en son sağlam açılan kaydın kopyası (bozulursa buradan dönülür)
@@ -32,6 +32,7 @@
           sarsinti: !azaltilmis,
           azaltilmisHareket: azaltilmis,
           tamEkran: true,        // ilk tıklamada tam ekrana geç
+          molaHatirlat: true,    // uzun aralıksız oynamada nazik mola hatırlatması
         },
         serbest: {
           sonAyar: { sayi: O.AYARLAR.serbest.varsayilanSayi, sonsuz: false, hiz: 'sakin', carpisma: true },
@@ -69,6 +70,8 @@
           },
           istatistik: { atilanCop: 0, enBuyukKombo: 0, patlatilanVirus: 0, kaybedilenOnemli: 0, bitirilenBolum: 0, kaybedilenBolum: 0 },
         },
+        // başarımlar: kazanilan[id] = {t: zaman, sira, toplam, gelistirici}; sayac: seri/ipucu sayaçları
+        basarim: { kazanilan: {}, sayac: { temizSeri: 0, anneYakalan: 0, virusCopte: 0, zincirTamam: 0, ipucu: {} } },
       };
     },
 
@@ -79,6 +82,8 @@
       1: (v) => { v.kaos = v.kaos || {}; v.kaos.sinirsiz = false; v.kaos.sinavGecildi = false; v.kaos.sinavDeneme = 0; v.kayitSurumu = 2; return v; },
       // 2 -> 3: Yeniden Doğuş alanları eklendi (eksikleri birlestir() varsayılanlarla doldurur)
       2: (v) => { v.kaos = v.kaos || {}; v.kayitSurumu = 3; return v; },
+      // 3 -> 4: Başarımlar ve mola hatırlatıcısı eklendi
+      3: (v) => { v.basarim = v.basarim || { kazanilan: {}, sayac: {} }; v.kayitSurumu = 4; return v; },
     },
 
     donustur(v) {

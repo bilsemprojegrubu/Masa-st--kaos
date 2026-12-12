@@ -50,6 +50,7 @@
     O.KayitEkrani.bagla();
     O.Gelistirici.bagla();
     O.Arayuz.ayarlarHazirla();
+    O.Basarim.hazirla();
     K.sesTusuGuncelle();
 
     K.menuyeDon(true);
@@ -137,6 +138,7 @@
     M.doldur(A.serbest.menuSimgeSayisi, { giris: true });
     K.yavasT = 0;
     K.menuYaz();
+    if (!ilk && O.Basarim) O.Basarim.oturumOzeti();
     O.Arayuz.ekranGoster('menu', { sessiz: !!ilk, odaksiz: true });
   };
 
@@ -335,6 +337,7 @@
         if (document.getElementById('sagMenu').classList.contains('acik')) { document.getElementById('sagMenu').classList.remove('acik'); return; }
         if (U.acikEkran === 'ayarlar') { U.ayarlarKapat(); return; }
         if (U.acikEkran === 'nasil') { U.ekranGoster('menu'); return; }
+        if (U.acikEkran === 'basarimlar') { U.ekranGoster('menu'); return; }
         if (K.durum === 'oyun') { if (K.duraklatildi) K.devam(); else K.duraklat(); }
         else if (U.acikEkran === 'serbest') K.menuyeDon();
         return;

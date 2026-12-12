@@ -62,7 +62,12 @@
     kars = { ek, kutu, mesaj, oneri, oneriYazi, kabul, baska, basla, oner, adsiz, onerilen: '' };
 
     const oneriGoster = () => { kars.onerilen = Kul.oner(kars.onerilen); kars.oneriYazi.textContent = kars.onerilen; kars.oneri.hidden = false; };
-    const bitir = () => { O.Arayuz.ekranGizle('karsilama', { sessiz: true }); if (O.Cekirdek.menuYaz) O.Cekirdek.menuYaz(); };
+    const bitir = () => {
+      O.Arayuz.ekranGizle('karsilama', { sessiz: true });
+      if (O.Cekirdek.menuYaz) O.Cekirdek.menuYaz();
+      // Karşılama menünün üstünde açıldığı için kapanınca menüyü geri getir (galeride menü yok)
+      if (O.Arayuz.$('ekran-menu') && !O.Arayuz.acikEkran) O.Arayuz.ekranGoster('menu', { sessiz: true, odaksiz: true });
+    };
     const dene = (ham) => {
       const r = Kul.kaydet(ham);
       if (r.ok) { if (O.Ses) O.Ses.kasa(1); bitir(); return; }

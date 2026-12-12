@@ -395,6 +395,29 @@ Oyun.AYARLAR = {
     yaziMaks: 24,              // aynı anda en fazla uçan yazı
   },
 
+  /* ---------------- BAŞARIMLAR ---------------- */
+  basarim: {
+    kartSure: { siradan: 2.6, nadir: 4.2, destansi: 5.4, efsanevi: 6.6 }, // kutlamanın ekranda kalma süresi (sn)
+    konfeti: { siradan: 0, nadir: 60, destansi: 120, efsanevi: 220 },     // nadirliğe göre konfeti miktarı
+    oturumOzetMinKlasor: 100,  // menüye dönünce "bugün N klasör attın" özeti için en az atılan klasör
+    ipucuKalan: 0.01,          // hedefe bu orandan az kaldıysa "şuna az kaldı" ipucu (sayaçlı başarımlarda)
+    ipucuKalanKombo: 5,        // kombo başarımlarında: hedefe en fazla bu kadar kaldıysa ipucu
+    molaDakika: 45,            // aralıksız bu kadar dakika oynanınca nazik mola hatırlatması
+    molaSifirlaDakika: 3,      // oyundan bu kadar dakika uzak durulursa mola sayacı sıfırlanır
+    molaTekrarDakika: 45,      // hatırlatmadan sonra yeniden hatırlatma aralığı
+    anneSayisi: 5,             // "Anne Geliyor!" için gereken yakalanma
+    odevDusmaniSayisi: 3,      // "Ödev Düşmanı" için aynı bölümde ödev atma sayısı
+    virusSeverSayisi: 10,      // "Virüs Sever" için çöpe düşen virüs sayısı
+    virusAvcisiSayisi: 100,    // "Virüs Avcısı" için patlatılan virüs sayısı
+    temizSeriSayisi: 10,       // "Temiz Eller" için üst üste temiz bölüm
+    kilpayiDoluluk: 0.99,      // "Kılpayı": bölüm bitişinde doluluk en az bu kadar
+    ressamIsabet: 0.99,        // "Usta Ressam": çizgiye isabet oranı
+    ressamEnAzNokta: 60,       // ... ve en az bu kadar mürekkep noktası
+    odevCanavariSure: 10,      // "Ödev Canavarı": 3 soruyu en fazla bu kadar saniyede çöz
+    zincir10Sayisi: 10,        // "Bıktım Ama Yaptım": zincir tamamlama sayısı
+    seriDogusSayisi: 10,       // "Seri Yeniden Başlatıcı": doğuş sayısı
+  },
+
   /* ---------------- SES ---------------- */
   ses: {
     anaSes: 0.85,              // genel ses düzeyi (0–1)

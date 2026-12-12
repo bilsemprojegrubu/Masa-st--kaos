@@ -877,6 +877,27 @@
     nota(86, { gecikme: 0.16, ses: 0.1, sure: 0.6, oncelik: true });
   };
 
+  /* ================= BAŞARIM SESLERİ ================= */
+  /* Nadirlikle büyüyen fanfar: sıradan kısa "tın", efsanevi uzun görkemli akor */
+  S.basarim = function (nad) {
+    const dizi = {
+      siradan: [[84, 0], [88, 0.08]],
+      nadir: [[79, 0], [83, 0.08], [86, 0.16], [91, 0.26]],
+      destansi: [[72, 0], [76, 0.09], [79, 0.18], [84, 0.28], [88, 0.4], [91, 0.52]],
+      efsanevi: [[67, 0], [72, 0.1], [76, 0.2], [79, 0.3], [84, 0.42], [88, 0.54], [91, 0.66], [96, 0.8]],
+    }[nad] || [[84, 0]];
+    dizi.forEach(([m, g]) => nota(m, { gecikme: g, ses: 0.11, sure: nad === 'siradan' ? 0.25 : 0.5, oncelik: true }));
+    if (nad === 'destansi' || nad === 'efsanevi') {
+      [60, 64, 67].forEach((m) => nota(m, { gecikme: 0.55, ses: 0.07, sure: 1.2, oncelik: true }));
+      gurultu({ sure: 0.5, filtre: { tip: 'highpass', frek: 6000 }, ses: 0.03, gecikme: 0.6, oncelik: true });
+    }
+  };
+  /* "Şu başarıma az kaldı" ipucu: yumuşak iki nota */
+  S.basarimIpucu = function () {
+    nota(81, { ses: 0.07, sure: 0.18 });
+    nota(86, { gecikme: 0.1, ses: 0.07, sure: 0.3 });
+  };
+
   /* ================= ARAYÜZ SESLERİ ================= */
   S.arayuzUzeri = function () {
     if (!kisitla('arayuzUzeri', 50)) return;

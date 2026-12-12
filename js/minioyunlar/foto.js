@@ -232,6 +232,8 @@
         basla() { basladi = true; },
         ciz,
         sureBitti: () => benzerlik >= AY.hedef,
+        // başarım için: çizginin isabeti ve çizilen nokta sayısı
+        rapor: () => ({ isabet: murekkep ? isabetli / murekkep : 1, murekkep }),
         benzerlik: () => benzerlik,
         // galeri / test için: çizgilerin üstünden otomatik geç
         otomatikCiz(oran) {

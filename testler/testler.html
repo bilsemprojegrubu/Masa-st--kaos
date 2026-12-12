@@ -29,6 +29,8 @@
   <script src="../data/yasakli-kelimeler.js"></script>
   <script src="../data/test-isimler.js"></script>
   <script src="../js/kullanici.js"></script>
+  <script src="../data/basarimlar.js"></script>
+  <script src="../js/basarimlar.js"></script>
   <script src="../js/simgeler.js"></script>
   <script src="../js/dogusmesajlari.js"></script>
   <script src="../js/dogus.js"></script>
@@ -472,7 +474,7 @@
     test('Eski sürüm (1) kayıt yeni sürüme çevrilir', () => {
       const eski = { kayitSurumu: 1, kaos: { bolum: 5, gelisimPuani: 70 } };
       const v = KK.coz(JSON.stringify(eski));
-      esit(v.kayitSurumu, 3); esit(v.kaos.dogus.sayi, 0); esit(v.kaos.bolum, 5); esit(v.kaos.sinirsiz, false); esit(v.kaos.sinavDeneme, 0);
+      esit(v.kayitSurumu, KK.SURUM); esit(v.kaos.dogus.sayi, 0); esit(v.kaos.bolum, 5); esit(v.kaos.sinirsiz, false); esit(v.kaos.sinavDeneme, 0);
     });
     test('Bozuk kayıt metni null döner, çökmez', () => {
       esit(KK.coz('{bozuk json'), null); esit(KK.coz('[]'), null); esit(KK.coz('{"x":1}'), null);
@@ -640,6 +642,90 @@
     test('Ad internete gönderilmiyor: kodda ağ isteği yok', () => {
       const kaynak = KU.kontrol.toString() + KU.kaydet.toString();
       if (/fetch|XMLHttpRequest|sendBeacon|WebSocket/.test(kaynak)) return 'ağ isteği var';
+    });
+
+    grup('Başarımlar');
+    const BS = O.Basarim, LIST = O.BASARIMLAR;
+    function bTemiz() { temizKayit(); if (!O.Kayit.veri.basarim) O.Kayit.veri.basarim = KK.varsayilan().basarim; BS.kuyruk.length = 0; BS.bolum = { onemli: false, odev: 0 }; }
+    const kz = (id) => BS.kazanildi(id);
+    test('Başarımlar: kimlikler benzersiz, nadirlik geçerli, ad ve açıklama dolu', () => {
+      const gor = {};
+      LIST.forEach((b) => {
+        if (gor[b.id]) throw new Error('çift kimlik: ' + b.id); gor[b.id] = 1;
+        if (!O.NADIRLIK[b.nadirlik]) throw new Error('nadirlik yok: ' + b.id);
+        if (!b.ad || !b.aciklama) throw new Error('eksik metin: ' + b.id);
+      });
+      if (LIST.length < 25) return 'başarım sayısı az';
+    });
+    test('Başarımlar: gizli olanlar var ve metinleri boş değil', () => { if (!LIST.some((b) => b.gizli)) return 'gizli yok'; });
+    test('Başarımlar: kayıt varsayılanı ve göç (v3 → v4)', () => {
+      esit(KK.SURUM, 4);
+      const e = KK.varsayilan(); delete e.basarim; e.kayitSurumu = 3; e.kaos.gelisimPuani = 41;
+      const b = KK.coz(JSON.stringify(e)); esit(typeof b.basarim.kazanilan, 'object'); esit(b.kaos.gelisimPuani, 41); esit(b.basarim.sayac.temizSeri, 0);
+    });
+    test('Başarımlar: bir başarım yalnızca bir kez kazanılır', () => {
+      bTemiz(); BS.ver('ilkTemizlik'); const t = O.Kayit.veri.basarim.kazanilan.ilkTemizlik.t; BS.ver('ilkTemizlik');
+      esit(O.Kayit.veri.basarim.kazanilan.ilkTemizlik.t, t); esit(BS.kuyruk.length, 1);
+    });
+    test('Başarımlar: kombo 10 ve 50', () => {
+      bTemiz(); BS.olay('zincir', { inen: 9 }); esit(kz('kombo10'), false);
+      BS.olay('zincir', { inen: 12 }); esit(kz('kombo10'), true); esit(kz('komboUstasi'), false);
+      BS.olay('zincir', { inen: 50 }); esit(kz('komboUstasi'), true); esit(kz('tekVurusBin'), false);
+      BS.olay('zincir', { inen: 1000 }); esit(kz('tekVurusBin'), true);
+    });
+    test('Başarımlar: Minimalist yalnızca tek simgeyle biten Serbest Mod’da', () => {
+      bTemiz(); BS.olay('serbestBitti', { sayi: 5, sonsuz: false }); esit(kz('minimalist'), false); esit(kz('ilkTemizlik'), true);
+      BS.olay('serbestBitti', { sayi: 1, sonsuz: true }); esit(kz('minimalist'), false);
+      BS.olay('serbestBitti', { sayi: 1, sonsuz: false }); esit(kz('minimalist'), true);
+    });
+    test('Başarımlar: Temiz Eller önemli dosya kaybedilmeden 10 bölüm ister', () => {
+      bTemiz(); const A_ = O.AYARLAR.basarim;
+      for (let i = 0; i < A_.temizSeriSayisi - 1; i++) { BS.olay('bolumBasladi'); BS.olay('bolumBitti', { bolum: i + 1 }); }
+      esit(kz('temizEller'), false);
+      BS.olay('bolumBasladi'); BS.olay('onemliAtildi', { dosya: 'şifreler.txt' }); BS.olay('bolumBitti', { bolum: 11 });
+      esit(kz('temizEller'), false);
+      for (let i = 0; i < A_.temizSeriSayisi; i++) { BS.olay('bolumBasladi'); BS.olay('bolumBitti', { bolum: 12 + i }); }
+      esit(kz('temizEller'), true);
+    });
+    test('Başarımlar: Ödev Düşmanı bir bölümde 3 ödev.docx ister', () => {
+      bTemiz(); BS.olay('bolumBasladi');
+      BS.olay('onemliAtildi', { dosya: 'ödev.docx' }); BS.olay('onemliAtildi', { dosya: 'ödev.docx' }); esit(kz('odevDusmani'), false);
+      BS.olay('onemliAtildi', { dosya: 'ödev.docx' }); esit(kz('odevDusmani'), true);
+    });
+    test('Başarımlar: Bölüm 10 / 25, Kılpayı ve Yeniden Doğuş', () => {
+      bTemiz(); BS.olay('bolumBitti', { bolum: 10, doluluk: 0.995 });
+      esit(kz('bolum10'), true); esit(kz('bolum25'), false); esit(kz('kilpayi'), true);
+      BS.olay('dogus', { sayi: 1 }); esit(kz('ilkYenidenBaslat'), true); esit(kz('seriYenidenBaslatici'), false);
+      BS.olay('dogus', { sayi: O.AYARLAR.basarim.seriDogusSayisi }); esit(kz('seriYenidenBaslatici'), true);
+    });
+    test('Başarımlar: Usta Ressam ancak çok isabetli çizimde', () => {
+      bTemiz(); BS.olay('miniBitti', { id: 'foto', basarili: true, isabet: 0.8, murekkep: 100 }); esit(kz('ustaRessam'), false);
+      BS.olay('miniBitti', { id: 'foto', basarili: true, isabet: 0.995, murekkep: 100 }); esit(kz('ustaRessam'), true);
+    });
+    test('Başarımlar: Anne Geliyor, Ödev Canavarı, Boş Kutu', () => {
+      bTemiz(); for (let i = 0; i < O.AYARLAR.basarim.anneSayisi; i++) BS.olay('miniBitti', { id: 'foto', basarili: false });
+      esit(kz('anneGeliyor'), true);
+      BS.olay('miniBitti', { id: 'odev', basarili: true, dogru: 3, sure: 99 }); esit(kz('odevCanavari'), false);
+      BS.olay('miniBitti', { id: 'odev', basarili: true, dogru: 3, sure: 6 }); esit(kz('odevCanavari'), true);
+      BS.olay('bosKutu'); esit(kz('bosKutu'), true);
+    });
+    test('Başarımlar: Kararlı ve Son Anda Vazgeçtim', () => {
+      bTemiz(); BS.olay('zincirSonHayir'); esit(kz('sonAndaVazgectim'), true);
+      BS.olay('zincirTamam'); esit(kz('kararli'), true); esit(kz('biktimAmaYaptim'), false);
+    });
+    test('Başarımlar: geliştirici modunda kazanılan işaretlenir', () => {
+      bTemiz(); const eski = O.Gelistirici.aktif; O.Gelistirici.aktif = true;
+      try { BS.ver('bosKutu'); esit(O.Kayit.veri.basarim.kazanilan.bosKutu.gelistirici, true); } finally { O.Gelistirici.aktif = eski; }
+    });
+    test('Başarımlar: sıra bilgisi yokken sıra metni boş', () => { bTemiz(); BS.ver('ilkTemizlik'); esit(BS.siraMetni('ilkTemizlik'), ''); });
+    test('Başarımlar: yaklaşma ipucu her başarım için yalnızca bir kez', () => {
+      bTemiz(); BS.kuyruk.length = 0; let n = 0; const eski = BS.ipucuGoster; BS.ipucuGoster = () => { n++; };
+      try { BS.ipucu('komboUstasi', 48, 50, 5); BS.ipucu('komboUstasi', 49, 50, 5); BS.kuyrukIsle(); } finally { BS.ipucuGoster = eski; }
+      if (n > 1) return 'ipucu ' + n + ' kez';
+    });
+    test('Başarımlar: ağ isteği yok (çevrimiçi sayaç henüz bağlı değil)', () => {
+      const k = Object.keys(BS).map((a) => typeof BS[a] === 'function' ? BS[a].toString() : '').join('');
+      if (/fetch|XMLHttpRequest|sendBeacon|WebSocket/.test(k)) return 'ağ isteği var';
     });
 
     Y.Depo = gercekDepo;
