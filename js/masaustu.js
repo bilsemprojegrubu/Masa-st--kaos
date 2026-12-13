@@ -25,6 +25,7 @@
     kutu: { aktif: false, x0: 0, y0: 0, x1: 0, y1: 0, t: 0, solma: 0, sayi: 0, sx0: 0, sy0: 0, sx1: 0, sy1: 0, parT: 0 },
     basili: null,
     girisKilit: false,
+    bekleyen: null,         // tek tıkta çöpe gitmeden bekleyen simge { s, t, kalan }
     fare: { x: -1000, y: -1000, icerde: false },
     uzerindeki: null,
     zincirNo: 0,
@@ -43,10 +44,8 @@
 
   /* ---------- Yardımcılar ---------- */
   function adSec() {
-    const havuz = O.METIN.dosyaAdlari;
-    // bazen "yeni klasör (N)" üret: çeşitlilik
-    if (Math.random() < 0.12) return 'yeni klasör (' + Y.rastTam(3, 99) + ')';
-    return Y.sec(havuz);
+    // binlerce ayrı ad: karışık torbadan, aynı ad ikinci kez gelmez (js/dosya.js)
+    return O.Dosya.adSec();
   }
 
   function spriteAl(s) {
@@ -99,6 +98,7 @@
   /* Masaüstünü temizle */
   M.temizle = function () {
     M.simgeler.length = 0;
+    M.bekleyen = null;
     for (const f of M.ucanlar) M._ucanHavuz.push(f);
     M.ucanlar.length = 0;
     M.zincirler.length = 0;
@@ -242,6 +242,7 @@
 
   /* ---------- Güncelleme (sabit adım) ---------- */
   M.guncelle = function (dtGercek) {
+    if (M.bekleyen) { M.bekleyen.kalan -= dtGercek; if (M.bekleyen.kalan <= 0) M.bekleyenAt(); }
     const dt = dtGercek * M.zamanOlcek; // simgeler (Yavaşlat gücünde ağır çekim); uçuşlar normal hızda
     M.zaman += dt;
     const sn = sinirlar();
@@ -381,9 +382,17 @@
     return null;
   };
 
+  /* Tek tıkta bekleyen simgeyi çöpe gönder (ikinci tık gelmedi ya da başka bir şey yapıldı) */
+  M.bekleyenAt = function () {
+    const b = M.bekleyen;
+    M.bekleyen = null;
+    if (b && M.simgeler.indexOf(b.s) >= 0) { b.s.secili = true; M.firlat([b.s]); }
+  };
+
   M.basla = function (x, y) {
     if (M.girisKilit) return;
     const s = M.uzerindeBul(x, y);
+    if (M.bekleyen && (!s || s !== M.bekleyen.s)) M.bekleyenAt();
     if (s) {
       M.basili = { s, x, y };
       s.secili = true; s.ol.h += 5;
@@ -459,6 +468,22 @@
           s.ol.h += 3; s.ezX.h += 0.6;
           if (M.modOlay) M.modOlay('virusTik', s);
         }
+        return;
+      }
+      // Çift tıkla dosya aç: açıksa tek tık çöpe gitmeden önce çok kısa bekler
+      const D = A.dosya, kayitli = O.Kayit.veri && O.Kayit.veri.ayarlar;
+      const acilabilir = (s.tur === 'cop' || s.tur === 'onemli' || s.tur === 'kacan' || s.tur === 'bolunen') && kayitli && kayitli.ciftTikAc !== false;
+      if (acilabilir) {
+        const simdi = performance.now() / 1000;
+        if (M.bekleyen && M.bekleyen.s === s && simdi - M.bekleyen.t <= D.cifTikSure) {
+          M.bekleyen = null;
+          s.secili = false; s.ol.h += 3; s.ezX.h += 0.6;
+          if (O.DosyaPenceresi) O.DosyaPenceresi.ac(s.ad, s.tip);
+          return;
+        }
+        M.bekleyenAt();            // başka simge bekliyorsa onu hemen gönder
+        s.secili = true;
+        M.bekleyen = { s, t: simdi, kalan: D.tekTikBekle };
         return;
       }
       s.secili = true; M.firlat([s]);

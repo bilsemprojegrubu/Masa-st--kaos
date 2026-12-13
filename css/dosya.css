@@ -1,0 +1,70 @@
+/* Dosya penceresi (simgeye çift tıkla) */
+.pencere-dosya { width: min(680px, 96vw); max-height: 92vh; display: flex; flex-direction: column; }
+.pencere-dosya .pencere-icerik { padding: 0; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+.pencere-dosya .pencere-baslik { gap: 8px; }
+.dosya-baslik-yazi { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dosya-tus {
+  border: 0; background: rgba(255,255,255,0.14); color: inherit; font: inherit; cursor: pointer;
+  width: 30px; height: 30px; border-radius: 8px; line-height: 1; display: grid; place-items: center;
+}
+.dosya-tus:hover, .dosya-tus:focus-visible { background: rgba(255,255,255,0.3); outline: none; }
+.dosya-tus[hidden] { display: none; }
+.dosya-govde { overflow: auto; padding: 14px; max-height: calc(92vh - 70px); -webkit-overflow-scrolling: touch; }
+
+.dosya-sayfa { background: #fff; color: #222; border-radius: 6px; padding: 22px 26px; font-family: Georgia, 'Times New Roman', serif; line-height: 1.6; box-shadow: 0 2px 12px rgba(0,0,0,0.25); }
+.dosya-sayfa h2 { margin: 0 0 12px; font-size: 1.3em; color: #1a3a7a; }
+.dosya-sayfa p { margin: 0 0 9px; text-indent: 1.2em; }
+
+.dosya-notdefteri { background: #fffdf2; color: #222; border-radius: 6px; padding: 16px 20px; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.95em; line-height: 1.7; box-shadow: 0 2px 12px rgba(0,0,0,0.25); }
+.dosya-nd-baslik { font-weight: 700; border-bottom: 1px dashed #bbb; padding-bottom: 6px; margin-bottom: 8px; }
+.dosya-nd-satir { white-space: pre-wrap; }
+
+.dosya-tuval { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.3); }
+
+.dosya-slayt { background: linear-gradient(135deg, #fff, #eef3ff); color: #1c2750; border-radius: 10px; padding: 26px 30px; min-height: 220px; box-shadow: 0 2px 12px rgba(0,0,0,0.25); }
+.dosya-slayt h2 { margin: 0 0 14px; font-size: 1.45em; color: #c2410c; }
+.dosya-slayt p { margin: 0; font-size: 1.15em; line-height: 1.55; }
+.dosya-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.dosya-slayt-say { opacity: 0.8; font-size: 0.9em; }
+.dosya-nav button:disabled { opacity: 0.4; cursor: default; }
+
+.dosya-tablo-baslik { font-weight: 700; margin-bottom: 8px; }
+.dosya-tablo-sar { overflow: auto; border-radius: 6px; box-shadow: 0 2px 12px rgba(0,0,0,0.25); }
+.dosya-tablo { border-collapse: collapse; width: 100%; background: #fff; color: #1a1a1a; font-size: 0.95em; }
+.dosya-tablo th { background: #1f7a45; color: #fff; text-align: left; padding: 7px 10px; }
+.dosya-tablo td { padding: 6px 10px; border: 1px solid #d9e2dc; }
+.dosya-tablo tr:nth-child(even) td { background: #f2f8f4; }
+.dosya-tablo .dosya-satno { background: #e6e9ee; color: #555; width: 34px; text-align: center; border: 1px solid #cfd4db; }
+
+.dosya-muzik { text-align: center; padding: 8px 6px 4px; }
+.dosya-plak { width: 110px; height: 110px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; font-size: 42px; background: radial-gradient(circle, #ff9ec7 0 22%, #2b2442 23% 100%); box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
+.dosya-muzik.calan .dosya-plak { animation: dosyaDon 3s linear infinite; }
+.az-hareket .dosya-muzik.calan .dosya-plak { animation: none; }
+@keyframes dosyaDon { to { transform: rotate(360deg); } }
+.dosya-sarki { font-size: 1.25em; font-weight: 700; }
+.dosya-sanatci { opacity: 0.8; margin-bottom: 10px; }
+.dosya-cubuk { height: 6px; background: rgba(255,255,255,0.22); border-radius: 3px; overflow: hidden; margin: 8px 0 4px; }
+.dosya-cubuk span { display: block; height: 100%; width: 0; background: #7be0a5; transition: width 1.2s linear; }
+.dosya-sure { opacity: 0.7; font-size: 0.85em; margin-bottom: 10px; }
+.dosya-sozler { min-height: 110px; margin-bottom: 10px; }
+.dosya-soz { padding: 4px 0; opacity: 0.55; transition: opacity 0.3s, transform 0.3s; }
+.dosya-soz.aktif { opacity: 1; font-weight: 700; transform: scale(1.04); }
+
+.dosya-video { position: relative; }
+.dosya-oynat { position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; border-radius: 50%; border: 0; background: rgba(0,0,0,0.55); color: #fff; font-size: 30px; cursor: pointer; }
+.dosya-oynat:hover, .dosya-oynat:focus-visible { background: rgba(0,0,0,0.75); outline: none; }
+.dosya-video-bilgi { padding-top: 10px; }
+.dosya-video-bilgi p { margin: 6px 0 0; line-height: 1.5; }
+.dosya-ipucu { opacity: 0.85; font-style: italic; }
+
+.dosya-klasor-not { opacity: 0.85; margin-bottom: 10px; }
+.dosya-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.dosya-oge { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; border: 0; background: rgba(255,255,255,0.12); color: inherit; font: inherit; text-align: left; }
+button.dosya-oge { cursor: pointer; }
+button.dosya-oge:hover, button.dosya-oge:focus-visible { background: rgba(255,255,255,0.26); outline: none; }
+.dosya-oge-simge { font-size: 1.5em; }
+.dosya-oge-ad { overflow-wrap: anywhere; }
+
+.dosya-program { text-align: center; padding: 14px 8px; }
+.dosya-prog-baslik { font-weight: 700; margin-bottom: 10px; }
+.dosya-prog-mesaj { margin-bottom: 14px; line-height: 1.5; }

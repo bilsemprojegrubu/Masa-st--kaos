@@ -353,3 +353,11 @@ Bütün sayılar `js/ayarlar.js` içindedir, her satırın yanında açıklama v
 - **Gizlilik sayfasını bir öğretmen ya da ailenle birlikte oku.** Oyunu geniş kitleye yaymadan önce metnin doğru ve anlaşılır olduğundan emin olun.
 - **Çevrimiçi sayaç:** kurulumu yapmadıysan oyun yine eskisi gibi çalışır; sayaç sadece isteğe bağlıdır (Aşama 11).
 - **Sesleri** farklı cihazlarda dinle: çok yüksek ya da rahatsız edici gelen bir ses varsa `js/ses.js` içinde düzeyini düşür.
+
+## Dosya içerikleri (simgeye çift tıkla)
+
+Masaüstündeki bir simgeye **çift tıklayınca** adına uygun içerik açılır (belge, resim, sunum, tablo, müzik, video, klasör...). Ayarlardaki "Çift tıkla aç" kapatılırsa tek tık hemen çöpe gönderir.
+
+- Konular `data/dosyalar/*.js` içindedir. Her konu `window.Oyun.DOSYA_KONULARI.push({...})` ile eklenir. Tür başına şema `js/dosya.js` başındaki yorumda ve mevcut dosyalarda görülür.
+- Her konu 5 ada çıkar (`ad`, `ad (2)`, `ad - Kopya`, `ad_son`, `ad_eski`) ve hepsi karışık bir torbadan çekilir; **torba bitmeden aynı ad gelmez**.
+- Yeni konu eklemek için ilgili dosyanın sonuna bir kayıt ekle, `index.html`'i değiştirmen gerekmez. Konular zararsız, kişisel veri / bağlantı / telefon / telifli söz içermeyen metinler olmalı.

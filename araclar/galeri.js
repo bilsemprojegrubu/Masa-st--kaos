@@ -411,6 +411,16 @@
       tuslar: [['▶ Göster', () => { if (!O.Kayit.veri) O.Kayit.veri = O.Kayit.varsayilan(); O.Kayit.veri.oyuncu.ad = 'Ali'; O.KullaniciEkrani.hosgeldin(); }]],
     },
 
+    { bolum: 'Dosya penceresi (çift tık)' },
+    {
+      ad: 'Dosya içerikleri', aciklama: 'Simgeye çift tıklayınca adına uygun içerik açılır. Her tür için bir örnek: ad tuşa göre rastgele seçilir, tekrar basınca başka bir konu gelir.',
+      tuslar: [['Belge', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('belge'), 'belge')], ['Not', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('metin'), 'metin')], ['Resim', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('resim'), 'resim')], ['Sunum', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('sunum'), 'sunum')], ['Tablo', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('tablo'), 'tablo')], ['Müzik', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('muzik'), 'muzik')], ['Video', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('video'), 'video')], ['Klasör', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('klasor'), 'klasor')], ['Arşiv', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('arsiv'), 'arsiv')], ['Program', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('program'), 'program')]],
+    },
+    {
+      ad: 'İsim havuzu', aciklama: 'Binlerce farklı dosya adı karışık torbadan çekilir; torba bitmeden aynı ad gelmez. Düğme 1000 ad çeker ve kaç tanesinin farklı olduğunu yazar.',
+      tuslar: [['1000 ad çek', () => { O.Dosya.torbayiSifirla(); const s = new Set(); for (let i = 0; i < 1000; i++) s.add(O.Dosya.adSec()); alert('1000 adın ' + s.size + ' tanesi farklı. Havuz: ' + O.Dosya.boyut()); }]],
+    },
+
     { bolum: 'Yeniden Doğuş' },
     {
       ad: 'Kalıcı Mağaza', aciklama: 'Doğuş Yıldızıyla alınan avantajlar ve görünüm ödülleri. Sekmelerle değiş, bir şey satın al.',

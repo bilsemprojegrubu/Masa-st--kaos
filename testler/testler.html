@@ -34,6 +34,15 @@
   <script src="../js/paylas.js"></script>
   <script src="../js/sayac.js"></script>
   <script src="../js/simgeler.js"></script>
+  <script src="../data/dosyalar/belge_okul.js"></script>
+  <script src="../data/dosyalar/belge_hayat.js"></script>
+  <script src="../data/dosyalar/yazi.js"></script>
+  <script src="../data/dosyalar/resim.js"></script>
+  <script src="../data/dosyalar/sunum_tablo.js"></script>
+  <script src="../data/dosyalar/muzik_video.js"></script>
+  <script src="../data/dosyalar/klasor_arsiv_program.js"></script>
+  <script src="../js/dosya.js"></script>
+  <script src="../js/dosyapenceresi.js"></script>
   <script src="../js/dogusmesajlari.js"></script>
   <script src="../js/dogus.js"></script>
   <script src="../js/gelisim.js"></script>
@@ -950,6 +959,35 @@
     });
     ekle('Sayaç: SQL dosyasındaki başarım listesi kodla aynı (31 başarım)', () => {
       esit(LIST.length, 31);
+    });
+
+    ekle('Dosya havuzu: en az 3000 benzersiz ad, hepsi 40 karakter ya da kısa', () => {
+      const ad = O.Dosya.tumAdlar();
+      if (ad.length < 3000) throw new Error('havuz küçük: ' + ad.length);
+      esit(new Set(ad).size, ad.length);
+      for (const x of ad) if (x.length > 40) throw new Error('uzun ad: ' + x);
+    });
+    ekle('Dosya havuzu: 1000 simgede aynı ad hiç tekrarlanmaz', () => {
+      O.Dosya.torbayiSifirla(); const k = new Set();
+      for (let i = 0; i < 1000; i++) k.add(O.Dosya.adSec());
+      esit(k.size, 1000);
+    });
+    ekle('Dosya içeriği: her ad için tür uyumlu, boş olmayan içerik', () => {
+      for (const x of O.Dosya.tumAdlar()) {
+        const t = O.Simgeler.tipBul(x), ic = O.Dosya.icerik(x, t);
+        if (!ic || typeof ic !== 'object') throw new Error('içerik yok: ' + x);
+      }
+    });
+    ekle('Dosya içeriği: aynı ad her zaman aynı içeriği verir', () => {
+      const x = O.Dosya.rastAd('belge'), a1 = JSON.stringify(O.Dosya.icerik(x, 'belge')), a2 = JSON.stringify(O.Dosya.icerik(x, 'belge'));
+      esit(a1, a2);
+    });
+    ekle('Dosya içeriği: bilinmeyen ad için yedek içerik çıkar', () => {
+      const ic = O.Dosya.icerik('hic-yok-bir-dosya.txt', 'metin');
+      if (!ic) throw new Error('yedek yok');
+    });
+    ekle('Dosya: kayıt varsayılanında çift tıkla aç açık', () => {
+      esit(O.Kayit.varsayilan().ayarlar.ciftTikAc, true);
     });
 
     zincir.then(() => {

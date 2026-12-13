@@ -197,6 +197,8 @@ Oyun.METIN = {
   ayarErisimBolum: 'Erişilebilirlik',
   ayarBuyukYazi: 'Büyük yazı',
   ayarBuyukYaziAciklama: 'Menülerdeki ve simgelerin altındaki yazılar daha büyük olur.',
+  ayarCiftTik: 'Çift tıkla aç',
+  ayarCiftTikAciklama: 'Bir simgeye hızlıca iki kez tıklarsan dosya açılır. Kapalıyken tek tık simgeyi hemen çöpe gönderir (açıkken tek tık çok kısa bir an bekler).',
   ayarTiklaTikla: 'Tıkla-tıkla kutu',
   ayarTiklaTiklaAciklama: 'Fareyi basılı tutmak zorunda kalmazsın: bir kez tıkla (köşe), sonra karşı köşeye tıkla. Esc ya da sağ tık iptal eder.',
   menuGizlilik: 'Gizlilik',
@@ -489,6 +491,15 @@ Oyun.METIN = {
   kayitYedekYuklendi: 'Yedek geri yüklendi!',
   kayitYedekBozuk: 'Yedek de okunamadı. Temiz bir sayfayla devam ediyoruz.',
   kayitKapat: 'Kapat',
+
+  /* ---- Dosya penceresi ---- */
+  dosya: {
+    kapat: 'Kapat', geri: 'Geri', onceki: 'Önceki', sonraki: 'Sonraki', tamam: 'Tamam',
+    cal: '▶ Çal', dur: '⏸ Durdur', oge: 'öğe',
+    sunumKapak: 'Sunum başlıyor, lütfen telefonlarınızı kapatın 😄',
+    videoSaka: 'Bu video sadece hayal gücünde oynuyor. Afiyet olsun! 🍿',
+    acilmadi: 'Bu dosya açılmak istemedi. Belki yarın.',
+  },
 
   /* ---- Geliştirici modu ---- */
   gelistirici: {

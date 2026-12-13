@@ -165,6 +165,12 @@ Oyun.AYARLAR = {
   },
 
   /* ---------------- KAOS MODU ---------------- */
+  /* ---- Dosya açma (simgeye çift tıkla) ---- */
+  dosya: {
+    cifTikSure: 0.34,          // iki tık arası en fazla süre (saniye)
+    tekTikBekle: 0.28,         // tek tık: çöpe gitmeden önce ikinci tıkı bu kadar bekle (saniye)
+  },
+
   kaos: {
     dolulukSiniri: 250,        // masaüstünde bu kadar simge olunca bölüm kaybedilir
     kritikOran: 0.8,           // doluluk bu orana gelince kenarlarda kırmızı nabız + kalp atışı

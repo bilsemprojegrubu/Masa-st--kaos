@@ -372,6 +372,7 @@
         e.preventDefault();
         if (document.getElementById('sagMenu').classList.contains('acik')) { document.getElementById('sagMenu').classList.remove('acik'); return; }
         if (U.acikEkran === 'ayarlar') { U.ayarlarKapat(); return; }
+        if (U.acikEkran === 'dosya') { O.DosyaPenceresi.kapat(); return; }
         if (K.tiklaTiklaIptal && K.tiklaTiklaIptal()) return;
         if (U.acikEkran === 'nasil' || U.acikEkran === 'gizlilik') { U.ekranGoster('menu'); return; }
         if (U.acikEkran === 'basarimlar') { U.ekranGoster('menu'); return; }

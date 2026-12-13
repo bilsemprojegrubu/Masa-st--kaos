@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="../css/kullanici.css">
   <link rel="stylesheet" href="../css/basarim.css">
   <link rel="stylesheet" href="../css/paylas.css">
+  <link rel="stylesheet" href="../css/dosya.css">
   <style>
     /* ---- Galeri paneli ---- */
     #galeri {
@@ -152,6 +153,17 @@
 
   <!-- Kaos Modu parçaları (bölüm sonu, kaybı, ipucu, güç yuvası) -->
   <!-- ============ GELİŞİM MAĞAZASI ============ -->
+  <section id="ekran-dosya" class="ekran pencereli" aria-hidden="true">
+    <div class="pencere pencere-dosya" role="dialog" aria-modal="true" aria-labelledby="dosyaBaslikYazi">
+      <div class="pencere-baslik">
+        <button id="dosyaGeri" class="dosya-tus" type="button" hidden></button>
+        <span class="pb-nokta" aria-hidden="true"></span><span id="dosyaBaslikYazi" class="dosya-baslik-yazi"></span>
+        <button id="dosyaKapat" class="dosya-tus dosya-kapat" type="button" data-odak>✕</button>
+      </div>
+      <div class="pencere-icerik"><div id="dosyaGovde" class="dosya-govde"></div></div>
+    </div>
+  </section>
+
   <section id="ekran-magaza" class="ekran pencereli magaza-ekran" aria-hidden="true">
     <div class="pencere magaza-pencere" role="dialog" aria-modal="true" aria-labelledby="magazaBaslikYazi">
       <div class="pencere-baslik">
@@ -227,6 +239,15 @@
   <script src="../js/arkaplan.js"></script>
   <script src="../js/simgeler.js"></script>
   <script src="../js/masaustu.js"></script>
+  <script src="../data/dosyalar/belge_okul.js"></script>
+  <script src="../data/dosyalar/belge_hayat.js"></script>
+  <script src="../data/dosyalar/yazi.js"></script>
+  <script src="../data/dosyalar/resim.js"></script>
+  <script src="../data/dosyalar/sunum_tablo.js"></script>
+  <script src="../data/dosyalar/muzik_video.js"></script>
+  <script src="../data/dosyalar/klasor_arsiv_program.js"></script>
+  <script src="../js/dosya.js"></script>
+  <script src="../js/dosyapenceresi.js"></script>
   <script src="../js/cop.js"></script>
   <script src="../js/arayuz.js"></script>
   <script src="../js/serbest.js"></script>
