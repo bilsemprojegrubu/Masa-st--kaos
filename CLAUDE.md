@@ -1,0 +1,44 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Proje
+
+"Masaüstü Kaosu": tarayıcıda oynanan bir oyun (Bilsem Proje Grubu, TÜBİTAK/Teknofest çalışmaları; öğrenciler kodlamaya yeni). Yüzen masaüstü simgeleri seçim kutusuyla çöpe atılır. Kaos Modu (bölümler/dalgalar) ve Serbest Mod var. Oyuncular çocuk ve genç; kullanıcıyla Türkçe, jargonsuz konuş. Oyun özellikleri ve kuralları `README.md` içinde anlatılır.
+
+## Çalıştırma ve test
+
+Derleme, lint, paket yöneticisi yok. Oyun `index.html` dosyasına çift tıklayınca (`file://`) çalışmalıdır.
+
+- Oyun: `index.html` (yayın: https://bilsemprojegrubu.github.io/Masa-st--kaos/, `?gelistirici=1` ile geliştirici paneli).
+- Testler: `testler/testler.html` dosyasını aç; açılışta hepsi çalışır, `#ozet` yeşil/kırmızı özet verir, ayrıntı `#sonuclar` içindedir. Tek test çalıştırma düzeneği yok; testler `test(ad, f)` ile bu sayfada tanımlıdır, istenen testi bu dosyada izole et.
+- Araçlar: `araclar/efekt-galerisi.html` (+ `galeri.js`), `soru-gozatici.html`, `denge.html` (ekonomi hesabı), `sifre-ozeti.html`.
+- Sözdizimi kontrolü: `node --check js/<dosya>.js`.
+- Tarayıcı denemesi için Playwright/Chromium kurulu (`require('playwright')`); `file://.../index.html` aç.
+
+## Mimari
+
+- **Modül yok, `fetch` yok.** Her şey düz `<script>` ile `window.Oyun` (`O`) altına eklenir. Yükleme sırası `index.html` içindedir ve önemlidir: `ayarlar`, `metinler`, `yardimci`, `kayit`, veri dosyaları, çekirdek dışı modüller, mini oyunlar; **`cekirdek.js` en son yüklenir ve oyunu başlatır**. Yeni dosya eklerken `index.html` (ve gerekirse `testler/testler.html`) içine doğru sıraya yaz.
+- Veri dosyaları (`data/*.js`, `data/dosyalar/*.js`) JSON değil, `.js`'dir (`file://` kısıtı).
+- Ortak kısayollar: `O.AYARLAR` (`js/ayarlar.js`, tüm sayılar yorumlu), `O.Y` yardımcılar, `O.Efekt`, `O.Ses` (sesler Web Audio ile kodla üretilir, dosya yok), `O.Masaustu` (M: simgeler, seçim kutusu, çizim), `O.Cop` (C), `O.Cekirdek` (K: ana döngü, durum, giriş), `O.Kayit` (localStorage, try/catch içinde), `O.Arayuz` (U: ekranlar `ekranGoster/ekranGizle`), `O.Gelistirici`, `O.Kullanici`.
+- **Metinler** `js/metinler.js` içinde, **sayılar** `js/ayarlar.js` içinde; koda gömme.
+- **Akış:** `cekirdek.js` durumu (`K.durum`, `K.mod`) ve işaretçi girişini (`K.girisBagla`) yönetir; `K.oyunaGec(mod)` modu başlatır. `kaos.js` / `serbest.js` modların kendi mantığı. Giriş kilidi `M.girisKilit` (`M.basla` başında kontrol edilir): `oyunaGec` bunu **sıfırlamaz**, her mod kendi başlangıcında kilidi açmalıdır; menüye dönüş kilitler.
+- Ekran ölçeği `K.boyutla` + `A.ekran` (taban 1600×900); `css/mobil.css` en son yüklenir. Ekranlar `.ekran` / `.acik` sınıflarıyla açılır.
+- Mini oyunlar (`js/minioyunlar/*`) önemli dosya kurtarma içindir, `temel.js` ortak çatıdır.
+- Soru havuzu: `data/sorular.js`'te **doğru cevap her zaman İLK seçenektir** (oyun karıştırır). Yeni soru sonrası soru gözatıcıyı ve testleri kontrol et. Matematik soruları şablonla üretilir.
+- Yeni her efekt `araclar/galeri.js` içine kart olarak da eklenmeli; ses/animasyon cilası her özellikte yapılır.
+- Erişilebilirlik: yanıp sönme saniyede 3'ten az, ekran sarsıntısı ve hareketi azaltma ayarı (`O.Efekt.azaltilmis()`) korunmalı.
+
+## Gizlilik, güvenlik, içerik kuralları (kesin)
+
+- Geliştirici modu şifresi **hiçbir yere yazılmaz**; `js/ayarlar.js` → `gelistirici.sifreOzeti` sadece SHA-256 özetidir (`"masaustu-kaosu-gelistirici:" + şifre`; üretmek için `araclar/sifre-ozeti.html`). Geliştirici modunda hiçbir şey çevrimiçi sayaca gitmez; geliştirici başarımları işaretlidir.
+- Kullanıcı adı yalnızca oyuncunun tarayıcısında kalır; sayaca gitmez. Sadece oyuncunun kendi tıkıyla paylaştığı kart/bağlantıda çıkar. Dışarıdan gelen ad `O.Kullanici.temizle` filtresinden geçer, olmazsa "Arkadaşın"; adlar ekrana **hep `textContent`** ile yazılır.
+- Oyun kendiliğinden hiçbir şey göndermez/paylaşmaz. Tek istisna Aşama 11 anonim başarım sayacı (`ayarlar.js` `sayac`, şu an kapalı; url/key boş). Sayaç yalnızca başarım, sıra, toplam oyuncu ve rastgele anonim kimlik tutar. Anahtar olarak **yalnızca herkese açık (anon/publishable) Supabase anahtarı** yazılır; `service_role`/secret asla.
+- Reklam, gerçek para, takip/analitik yok; günlük ödül yok; kaybetmek hafif ve komik.
+- İçerik çocuklara uygun: yetişkin, alkol/uyuşturucu/sigara, şiddet, korku, siyaset, din, dış görünüş/ırk/engel şakaları, gerçek kişi/e-posta/bağlantı/telefon, gerçek marka ve şarkı sözü yok (marka yalnızca dosya `ad` alanında olabilir). Dosya konuları kuru/ironik tonda yazılmıştır.
+
+## Git ve yayın
+
+- Ana dal `main`; yayın `git push origin main` (GitHub Pages 1–2 dk içinde günceller).
+- Commit: `git -c user.name="Bilsem Proje Grubu" -c user.email="noreply@example.com" commit`; mesajda model adı geçmez. `data/_taslak/` ve `ekran-goruntuleri/` .gitignore'dadır.
+- Kullanıcının isteği: her aşama/özellik sonunda ekran görüntüsü (SendUserFile) + kısa, sade Türkçe özet (ne yapıldı, nasıl denenir); değişiklikten sonra GitHub'a it.
