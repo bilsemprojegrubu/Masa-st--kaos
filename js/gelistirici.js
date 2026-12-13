@@ -189,7 +189,16 @@
     satir(kap, tusEkle(kap, MT.sinirsizGit, () => { const k = KAOS(); k.yukseltmeler.kutu = O.Gelisim.enYuksek('kutu'); k.sinavGecildi = true; k.sinirsiz = true; bildir(); yenile(); }));
     // sonraki aşamalar
     satir(kap, tusEkle(kap, MT.dogusGit, () => { const k = O.Kayit.veri.kaos; k.sinirsiz = true; k.sinavGecildi = true; O.Cekirdek.menuYaz(); O.Arayuz.ekranGizle('gelpanel', { sessiz: true }); O.Magaza.ac('menu'); }));
-    satir(kap, tusEkle(kap, MT.basarimTetikle, () => bildir(MT.basarimYok)));
+    // Yeniden Doğuş: yıldız ve doğuş sayısı ver (Kalıcı Mağaza'yı denemek için)
+    g = girdi(20);
+    satir(kap, tusEkle(kap, MT.yildizEkle, () => { const d = KAOS().dogus; const n = Math.max(0, Math.floor(Number(g.value) || 0)); d.yildiz += n; d.toplamYildiz += n; bildir(); yenile(); }), g);
+    g = girdi(3);
+    satir(kap, tusEkle(kap, MT.dogusSayisi, () => { KAOS().dogus.sayi = Math.max(0, Math.floor(Number(g.value) || 0)); bildir(); yenile(); }), g);
+    // Başarım: seçileni ver ya da hepsini ver
+    const bs = document.createElement('select');
+    (O.BASARIMLAR || []).forEach((b) => { const o = document.createElement('option'); o.value = b.id; o.textContent = b.ad + ' (' + b.nadirlik + ')'; bs.appendChild(o); });
+    satir(kap, tusEkle(kap, MT.basarimTetikle, () => { O.Basarim.ver(bs.value); bildir(); }), bs);
+    satir(kap, tusEkle(kap, MT.basarimHepsi, () => { (O.BASARIMLAR || []).forEach((b) => O.Basarim.ver(b.id)); bildir(); }));
     // mini oyun
     const sec = document.createElement('select');
     Object.keys(O.MiniOyun.oyunlar).forEach((id) => { const o = document.createElement('option'); o.value = id; o.textContent = O.METIN.mini.oyunlar[id] ? O.METIN.mini.oyunlar[id].baslik : id; sec.appendChild(o); });

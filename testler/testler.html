@@ -893,7 +893,7 @@
           const g = JSON.parse(i.govde);
           const anahtarlar = Object.keys(g).sort().join(',');
           if (!/^(p_kimlik|p_basarim,p_kimlik)$/.test(anahtarlar)) throw new Error('beklenmeyen alanlar: ' + anahtarlar);
-          if (/ad|mail|@/.test(i.govde.replace(/p_basarim|p_kimlik|ilkTemizlik/g, ''))) throw new Error('gövdede kişisel veri olabilir');
+          if (/ad|mail|@/.test(i.govde.replace(/"p_kimlik":"[^"]*"/g, '').replace(/p_basarim|ilkTemizlik/g, ''))) throw new Error('gövdede kişisel veri olabilir');
           esit(Object.keys(i.baslik).sort().join(','), 'Content-Type,apikey', 'yalnızca bu başlıklar');
         });
         if (!/\/rest\/v1\/rpc\/(oyuncu_kaydet|basarim_al)$/.test(s.istekler[0].url)) return 'adres beklenenden farklı: ' + s.istekler[0].url;

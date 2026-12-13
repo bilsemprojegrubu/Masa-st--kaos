@@ -103,7 +103,7 @@ Fiyatların hepsi `js/ayarlar.js` → `gelisim` bölümündedir.
 Kayıt dosyası bozulursa oyun çökmez: temiz bir sayfayla açılır ve **son sağlam kopyadan geri yüklemeyi** önerir.
 
 ### Geliştirici modu (sadece oyunu yapanlar için)
-Oyun adresinin sonuna `?gelistirici=1` ekle (örneğin `index.html?gelistirici=1`). Şifre penceresi açılır. Doğru şifreyle gizli panel açılır: puan ekle, bölüm atla / bölüme git, Son Sınav'ı aç ya da geçildi say, Sınırsız Kutu'yu ver, mini oyunu doğrudan aç, geliştirici kaydını sıfırla. (Yeniden Doğuş ve başarım düğmeleri sonraki aşamalarda çalışacak.)
+Oyun adresinin sonuna `?gelistirici=1` ekle (örneğin `index.html?gelistirici=1`). Şifre penceresi açılır. Doğru şifreyle gizli panel açılır: puan ekle, bölüm atla / bölüme git, Son Sınav'ı aç ya da geçildi say, Sınırsız Kutu'yu ver, mini oyunu doğrudan aç, geliştirici kaydını sıfırla. Ayrıca Doğuş yıldızı ekle, doğuş sayısını ayarla, tek bir başarımı ya da hepsini ver. Bu düğmelerle verilen başarımlar geliştirici işaretlidir ve çevrimiçi sayaca gitmez.
 
 - Yanlış şifrede bekleme her denemede 2 sn artar; 5 yanlıştan sonra o oturumda kilitlenir.
 - Doğru şifre sadece o tarayıcı oturumunda hatırlanır.
