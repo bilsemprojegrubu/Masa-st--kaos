@@ -337,7 +337,7 @@ Oyun.AYARLAR = {
   gelistirici: {
     // Şifrenin KENDİSİ hiçbir yere yazılmaz; sadece "onek + şifre" metninin SHA-256 özeti burada durur.
     // Yeni şifre için araclar/sifre-ozeti.html sayfasını aç, çıkan özeti aşağıya yapıştır.
-    sifreOzeti: '50556d2b14df7fa11e262a598b3d62f36eb2e5d1a8e01598a022621fd397c869',
+    sifreOzeti: '850fe76701aae0c4f3d94dec4c6f61cfed9f163fe1046ae75a09bede70273bd3',
     onek: 'masaustu-kaosu-gelistirici:',
     beklemeArtis: 2,           // her yanlış denemede bekleme (sn): 1. yanlış 2 sn, 2. yanlış 4 sn ...
     enCokYanlis: 5,            // bu kadar yanlıştan sonra bu oturumda kilitlenir
