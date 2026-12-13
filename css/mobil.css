@@ -1,0 +1,84 @@
+/* =====================================================================
+   Masaüstü Kaosu – MOBİL UYUMLULUK (en son yüklenir)
+   Telefon ve tablet: dokunma ayarları, dar ekran, yatay (kısa) ekran.
+   ===================================================================== */
+
+/* Dokunmatik genel ayarlar: çift dokunma ile yakınlaştırma, uzun basma menüsü, mavi dokunma izi kapalı */
+html, body {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+}
+button, .tus, .secenek, .anahtar-satir, .pb-kapat, input[type="range"] { touch-action: manipulation; }
+
+/* Adres çubuğu açılıp kapanınca yükseklik şaşmasın */
+@supports (height: 100dvh) {
+  .mini-pencere { max-height: calc(100dvh - var(--gc-yuk) - 16px); }
+  .nasil-liste { max-height: calc(100dvh - 190px); }
+  .gizlilik-liste { max-height: calc(100dvh - 260px); }
+}
+
+/* Menü küçük ekranda kaydırılabilsin (son çare) */
+.menu-ekran { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.menu-kutu { margin: auto; }
+
+/* ---------- Dar ekran (telefon dikey) ---------- */
+@media (max-width: 600px) {
+  .menu-kutu { width: 100%; max-width: 460px; padding: 12px 14px; gap: 8px; }
+  .logo-sahne { width: 66px; height: 66px; }
+  .logo { font-size: clamp(30px, 10.4vw, 60px); letter-spacing: 0; text-shadow: 0 3px 0 #8a3ffc, 0 6px 0 #4d1fa8, 0 10px 18px rgba(0,0,0,0.45); }
+  .menu-alt { margin: 2px 0 8px; font-size: 16px; }
+  .menu-tuslar { width: 100%; gap: 10px; }
+  .tus-buyuk { min-width: 0; padding: 12px 14px 12px 12px; gap: 12px; }
+  .tus-ikon { flex: none; }
+  .tus-yazilar { min-width: 0; }
+  .tus-yazilar b { font-size: 19px; }
+  .tus-yazilar small { font-size: 13px; white-space: normal; line-height: 1.25; }
+  .menu-alt-tuslar { flex-wrap: wrap; width: 100%; gap: 8px; }
+  .menu-alt-tuslar .tus-kucuk { flex: 1 1 42%; justify-content: center; padding: 11px 10px; font-size: 14px; min-height: 44px; }
+  .menu-ipucu { margin-top: 12px; font-size: 13px; text-align: left; }
+  .pencere { max-width: 96vw; }
+  .tus { min-height: 44px; }
+  .bitis-tuslar { flex-wrap: wrap; }
+  .bitis-tuslar .tus { flex: 1 1 130px; min-width: 0; padding-left: 10px; padding-right: 10px; }
+}
+
+/* ---------- Yatay telefon (ekran kısa) ---------- */
+@media (max-height: 520px) {
+  .logo-sahne { display: none; }
+  .menu-kutu { padding: 6px 12px; gap: 6px; max-width: 760px; }
+  .logo { font-size: clamp(28px, 9vh, 44px); text-shadow: 0 2px 0 #8a3ffc, 0 4px 0 #4d1fa8, 0 6px 12px rgba(0,0,0,0.4); }
+  .menu-alt { margin: 0 0 4px; font-size: 14px; }
+  .menu-tuslar { flex-direction: row; width: 100%; gap: 10px; }
+  .menu-tuslar .tus-buyuk { flex: 1 1 0; min-width: 0; padding: 8px 12px 8px 10px; gap: 10px; }
+  .tus-ikon { width: 40px; height: 40px; }
+  .tus-ikon svg { width: 24px; height: 24px; }
+  .tus-yazilar b { font-size: 17px; }
+  .tus-yazilar small { font-size: 12px; white-space: normal; line-height: 1.2; }
+  .menu-alt-tuslar { flex-wrap: wrap; width: 100%; gap: 6px; }
+  .menu-alt-tuslar .tus-kucuk { flex: 1 1 auto; justify-content: center; padding: 8px 10px; font-size: 13px; }
+  .menu-ipucu { display: none; }
+  .pencere-icerik { max-height: calc(100vh - 64px); overflow-y: auto; }
+}
+
+/* Dokunmatik ekranda üzerine gelme (hover) animasyonları takılı kalmasın */
+@media (hover: none) {
+  .tus:hover { transform: none; filter: none; }
+  .tus-buyuk:hover .tus-ikon svg, .tus-kucuk:hover svg, .logo .harf:hover { animation: none; }
+}
+
+/* Çok kısa dikey ekran (küçük telefon): logo klasörü yer açsın */
+@media (max-width: 600px) and (max-height: 700px) { .logo-sahne { display: none; } }
+
+/* Dosya penceresi görev çubuğunun üstünde kalsın */
+@media (max-width: 900px), (max-height: 520px) {
+  .pencere-dosya { max-height: calc(100vh - var(--gc-yuk) - 14px); }
+  .dosya-govde { max-height: calc(100vh - var(--gc-yuk) - 84px); }
+}
+@supports (height: 100dvh) {
+  @media (max-width: 900px), (max-height: 520px) {
+    .pencere-dosya { max-height: calc(100dvh - var(--gc-yuk) - 14px); }
+    .dosya-govde { max-height: calc(100dvh - var(--gc-yuk) - 84px); }
+  }
+}

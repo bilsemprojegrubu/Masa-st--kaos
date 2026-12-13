@@ -74,6 +74,7 @@ Oyun.AYARLAR = {
     tabanGen: 1600,        // simge boyutları bu genişlikteki ekrana göre ayarlandı
     tabanYuk: 900,
     olcekMin: 0.82,        // küçük ekranda simgeler en fazla bu kadar küçülür
+    olcekMinTelefon: 0.62, // telefon gibi dar ekranda (genişlik < 700 px) daha da küçülebilir, yoksa ekran dolup taşar
     olcekMax: 1.75,        // büyük (4K) ekranda simgeler en fazla bu kadar büyür
     gorevCubuguYuk: 52,    // alttaki görev çubuğunun yüksekliği (piksel)
   },

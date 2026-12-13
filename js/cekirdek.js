@@ -105,7 +105,7 @@
     K.tuval.style.width = W + 'px';
     K.tuval.style.height = H + 'px';
     const E = A.ekran;
-    const olcek = Y.sinirla(Math.min(W / E.tabanGen, H / E.tabanYuk), E.olcekMin, E.olcekMax);
+    const olcek = Y.sinirla(Math.min(W / E.tabanGen, H / E.tabanYuk), W < 700 ? E.olcekMinTelefon : E.olcekMin, E.olcekMax);
     // Kaos Modu'nda simge büyüklüğü bölüme göre değişir (1. bölümde iri, sonra küçülür)
     const carpan = K.durum === 'oyun' && K.mod && K.mod.simgeCarpani ? K.mod.simgeCarpani : 1;
     O.Simgeler.ayarla(Math.round(olcek * carpan * 100) / 100, dpr);
