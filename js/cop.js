@@ -21,6 +21,17 @@
     _tusAcik: false,
   };
 
+  /* Görünüş: '' (klasik) | altin | roket | karadelik | canavar. Galeri C.deneme ile geçici seçebilir. */
+  C.deneme = '';
+  C.skin = function () {
+    if (C.deneme) return C.deneme;
+    try { return O.Dogus && O.Kayit && O.Kayit.veri ? (O.Dogus.secili('cop') || '') : ''; } catch (e) { return ''; }
+  };
+  C.denemeSec = function (id) {
+    C.deneme = id || '';
+    if (O.Dogus && O.Dogus.gorunumUygula) O.Dogus.gorunumUygula();
+  };
+
   /* Yeni çöp kutusu */
   C.olustur = function (o) {
     o = o || {};
@@ -111,8 +122,31 @@
     b.mutlu = Math.min(0.6, b.mutlu + 0.3);
     b.rozet.h += 4;
     b.bosta = Y.rast(5, 9);
+    b.yutT = 1;
+    const sk = C.skin();
+    if (sk) skinYut(b, sk);
     return true;
   };
+
+  /* Görünüşe özel yutma efekti + sesi (kutu başına çok sık değil) */
+  function skinYut(b, sk) {
+    const E = O.Efekt, a = C.agiz(b), o = O.Masaustu.olcek, pan = E.pan(b.x);
+    if (O.Ses && O.Ses.copOzel) O.Ses.copOzel(sk, pan);
+    b.yutSay = (b.yutSay || 0) + 1;
+    if (sk === 'roket') {
+      E.patlat(b.x, b.y + 2, 6, { tip: E.TIP.KIVILCIM, hizMin: 60, hizMax: 200, yayilma: 0.9, aci: Math.PI / 2, omurMin: 0.2, omurMax: 0.45, boyutMin: 2, boyutMax: 4, renkler: ['#ffb347', '#ffe27a', '#ff6b3d'], yercekim: 80 });
+      b.zipla.h -= 40 * o;
+    } else if (sk === 'karadelik') {
+      E.halka(a.x, a.y, { r1: 50 * o, sure: 0.4, renk: '#a35cff', kalinlik: 3 });
+      E.patlat(a.x, a.y, 5, { tip: E.TIP.KIVILCIM, hizMin: 30, hizMax: 90, omurMin: 0.3, omurMax: 0.5, boyutMin: 1.5, boyutMax: 3, renkler: ['#c9a8ff', '#ffffff', '#7a4cff'], yercekim: -40 });
+    } else if (sk === 'canavar') {
+      E.patlat(a.x, a.y, 4, { tip: E.TIP.KIVILCIM, hizMin: 40, hizMax: 120, yayilma: Math.PI, aci: -Math.PI / 2, omurMin: 0.25, omurMax: 0.45, boyutMin: 2, boyutMax: 4, renkler: ['#c4f58a', '#7ac943', '#ffffff'], yercekim: 200 });
+      if (b.yutSay % 5 === 0) E.yazi('ŞAPIR!', a.x, a.y - 30 * o, { boyut: 20 * o, renk: '#c4f58a', sure: 0.7, vy: -30, egim: Y.rast(-0.08, 0.08) });
+      b.zipla.h -= 70 * o;
+    } else if (sk === 'altin') {
+      E.patlat(a.x, a.y, 4, { tip: E.TIP.YILDIZ, hizMin: 40, hizMax: 130, omurMin: 0.4, omurMax: 0.8, boyutMin: 4, boyutMax: 7, renkler: ['#ffe27a', '#ffffff', '#f2b705'], yercekim: 40 });
+    }
+  }
 
   /* Virüs girdi: çöp kutusu birkaç saniye bozulur (titrer, cızırdar, simge kabul etmez) */
   C.boz = function (b, sure) {
@@ -173,6 +207,7 @@
       Y.yay(b.zipla, 0, 300, 14, dt);
       Y.yay(b.rozet, 1, 500, 14, dt);
       b.mutlu = Math.max(0, b.mutlu - dt);
+      if (b.yutT > 0) b.yutT = Math.max(0, b.yutT - dt * 2.6);
       b.doluT = b.sayi >= b.kapasite ? b.doluT + dt : 0;
 
       // bozuk (virüs): ara sıra cızırtı + kıvılcım, sonunda "yeniden açılış" sesi
@@ -330,12 +365,15 @@
     for (const b of C.kutular) {
       const w = b.w, gy = b.h * 0.8;
       donusum(c, b, dpr, sx, sy);
+      const sk = C.skin();
       // gölge
       c.fillStyle = 'rgba(10,5,30,0.35)';
       c.beginPath(); c.ellipse(0, 2, w * 0.5, w * 0.08, 0, 0, Math.PI * 2); c.fill();
+      if (sk) skinArka(c, b, w, gy, sk);
       // açıklık
       c.fillStyle = T.ic;
       c.beginPath(); c.ellipse(0, -gy, w * 0.5, w * 0.1, 0, 0, Math.PI * 2); c.fill();
+      if (sk) skinAcik(c, b, w, gy, sk);
       // içindekiler
       icindekiler(c, b, w, gy);
     }
@@ -375,6 +413,148 @@
     }
   }
 
+  /* ---------- Görünüşe özel çizimler ---------- */
+  function ucgen(c, x1, y1, x2, y2, x3, y3) {
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineTo(x3, y3); c.closePath();
+  }
+
+  /* Gövdenin arkasında kalanlar: kanat, alev, boynuz, disk (arka yarı) */
+  function skinArka(c, b, w, gy, sk) {
+    const az = O.Efekt.azaltilmis();
+    if (sk === 'roket') {
+      // alev: yutunca kısa süre uzar (yumuşak dalgalanma, yanıp sönme yok)
+      const uz = w * (0.26 + (az ? 0 : 0.03 * Math.sin(b.zaman * 9)) + b.yutT * 0.3);
+      c.fillStyle = '#ff7a2e';
+      c.beginPath(); c.moveTo(-w * 0.17, -2); c.quadraticCurveTo(0, uz * 1.6, w * 0.17, -2); c.closePath(); c.fill();
+      c.fillStyle = '#ffe27a';
+      c.beginPath(); c.moveTo(-w * 0.09, -2); c.quadraticCurveTo(0, uz * 1.05, w * 0.09, -2); c.closePath(); c.fill();
+      // kanatlar
+      c.fillStyle = '#2f6fed';
+      ucgen(c, -w * 0.38, -gy * 0.62, -w * 0.72, w * 0.06, -w * 0.36, -w * 0.02); c.fill();
+      ucgen(c, w * 0.38, -gy * 0.62, w * 0.72, w * 0.06, w * 0.36, -w * 0.02); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.35)';
+      ucgen(c, -w * 0.38, -gy * 0.62, -w * 0.5, -gy * 0.3, -w * 0.38, -gy * 0.34); c.fill();
+    } else if (sk === 'canavar') {
+      // boynuzlar
+      c.fillStyle = '#f4efe2';
+      ucgen(c, -w * 0.4, -gy - w * 0.02, -w * 0.3, -gy - w * 0.3, -w * 0.18, -gy - w * 0.03); c.fill();
+      ucgen(c, w * 0.4, -gy - w * 0.02, w * 0.3, -gy - w * 0.3, w * 0.18, -gy - w * 0.03); c.fill();
+    } else if (sk === 'karadelik') {
+      // olay ufku diski: arka yarı (üstte, kutunun arkasında)
+      disk(c, b, w, gy, true);
+    }
+  }
+
+  /* Açıklığın içi: canavarın dili, karadeliğin dönen çekirdeği */
+  function skinAcik(c, b, w, gy, sk) {
+    const az = O.Efekt.azaltilmis();
+    if (sk === 'canavar') {
+      const sal = az ? 0 : Math.sin(b.zaman * 3) * w * 0.015;
+      c.fillStyle = '#ff6b9a';
+      c.beginPath(); c.ellipse(sal, -gy + w * 0.01 + b.yutT * w * 0.02, w * 0.24, w * 0.05 + b.yutT * w * 0.02, 0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = 'rgba(160,30,80,0.5)'; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(sal - w * 0.15, -gy + w * 0.01); c.lineTo(sal + w * 0.15, -gy + w * 0.01); c.stroke();
+    } else if (sk === 'karadelik') {
+      const g = c.createRadialGradient(0, -gy, 1, 0, -gy, w * 0.5);
+      g.addColorStop(0, '#000'); g.addColorStop(0.6, '#05020f'); g.addColorStop(1, 'rgba(60,20,120,0.7)');
+      c.fillStyle = g;
+      c.beginPath(); c.ellipse(0, -gy, w * 0.5, w * 0.1, 0, 0, Math.PI * 2); c.fill();
+    }
+  }
+
+  /* Karadeliğin dönen diski: arka yarı gövdenin arkasında, ön yarı önünde */
+  function disk(c, b, w, gy, arka) {
+    const az = O.Efekt.azaltilmis();
+    const dk = az ? 0 : b.zaman * w * 0.55;
+    c.save();
+    c.translate(0, -gy);
+    c.rotate(-0.12);
+    c.lineCap = 'round';
+    const gr = c.createLinearGradient(-w * 0.75, 0, w * 0.75, 0);
+    gr.addColorStop(0, '#a35cff'); gr.addColorStop(0.5, '#ffb066'); gr.addColorStop(1, '#a35cff');
+    c.strokeStyle = gr;
+    c.globalAlpha = 0.75 + Math.min(0.25, b.yutT * 0.3);
+    c.lineWidth = w * (0.07 + b.yutT * 0.03);
+    c.setLineDash([w * 0.22, w * 0.07]); c.lineDashOffset = -dk;
+    c.beginPath(); c.ellipse(0, 0, w * 0.72, w * 0.19, 0, arka ? Math.PI : 0, arka ? Math.PI * 2 : Math.PI); c.stroke();
+    c.lineWidth = w * 0.03; c.globalAlpha = 0.6;
+    c.setLineDash([w * 0.1, w * 0.12]); c.lineDashOffset = dk * 1.4;
+    c.beginPath(); c.ellipse(0, 0, w * 0.6, w * 0.15, 0, arka ? Math.PI : 0, arka ? Math.PI * 2 : Math.PI); c.stroke();
+    c.restore();
+  }
+
+  /* Gövdenin önünde: desenler, pencere, diş, parıltı, disk (ön yarı) */
+  function skinOn(c, b, w, gy, sk) {
+    const az = O.Efekt.azaltilmis();
+    c.save();
+    govdeYol(c, w, gy); c.clip();
+    if (sk === 'altin') {
+      // yavaşça kayan parlak şerit
+      const px = ((b.zaman * 0.32) % 2.2 - 0.7) * w;
+      const g = c.createLinearGradient(px - w * 0.2, 0, px + w * 0.2, 0);
+      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,0.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g;
+      c.save(); c.transform(1, 0, -0.35, 1, 0, 0); c.fillRect(px - w * 0.3, -gy, w * 0.6, gy); c.restore();
+      c.strokeStyle = 'rgba(255,255,255,0.4)'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(-w * 0.44, -gy + w * 0.14); c.lineTo(-w * 0.35, -w * 0.1); c.stroke();
+    } else if (sk === 'roket') {
+      // pencere ve şerit
+      c.fillStyle = 'rgba(255,255,255,0.9)';
+      c.fillRect(-w, -gy * 0.2, w * 2, gy * 0.09);
+      c.fillStyle = '#5ad0ff';
+      c.beginPath(); c.arc(0, -gy * 0.62, w * 0.16, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#f4f4fb'; c.lineWidth = w * 0.045; c.stroke();
+      c.fillStyle = 'rgba(255,255,255,0.7)';
+      c.beginPath(); c.arc(-w * 0.05, -gy * 0.66, w * 0.045, 0, Math.PI * 2); c.fill();
+    } else if (sk === 'karadelik') {
+      // yıldız tozu ve dönen çizgiler
+      c.strokeStyle = 'rgba(163,92,255,0.45)'; c.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        const r = w * (0.18 + i * 0.14), d = az ? 0 : b.zaman * (0.4 - i * 0.1);
+        c.beginPath(); c.arc(0, -gy * 0.5, r, d, d + 2.2); c.stroke();
+      }
+      c.fillStyle = 'rgba(255,255,255,0.75)';
+      for (let i = 0; i < 6; i++) {
+        const k = KAGIT_YER[i];
+        c.beginPath(); c.arc(k.x * w * 0.9, -gy * (0.15 + k.y * 0.6), 1.2 + (i % 2), 0, Math.PI * 2); c.fill();
+      }
+    } else if (sk === 'canavar') {
+      // benekler
+      c.fillStyle = 'rgba(40,90,10,0.28)';
+      c.beginPath(); c.arc(-w * 0.3, -gy * 0.3, w * 0.07, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(w * 0.28, -gy * 0.82, w * 0.055, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(w * 0.33, -gy * 0.28, w * 0.04, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+
+    if (sk === 'canavar') {
+      // dişler: ağız kenarından sarkar; yutunca uzar (çene kapanır gibi)
+      const boy = w * (0.075 + b.yutT * 0.07);
+      c.fillStyle = '#fffdf2';
+      c.strokeStyle = 'rgba(0,0,0,0.25)'; c.lineWidth = 1;
+      const n = 7;
+      for (let i = 0; i < n; i++) {
+        const a = 0.28 + (Math.PI - 0.56) * (i / (n - 1));
+        const x = Math.cos(a) * w * 0.5, y = -gy + Math.sin(a) * w * 0.095;
+        const gen = w * 0.055;
+        ucgen(c, x - gen, y, x + gen, y, x, y + boy * (i % 2 ? 0.8 : 1)); c.fill(); c.stroke();
+      }
+    } else if (sk === 'karadelik') {
+      disk(c, b, w, gy, false);
+    } else if (sk === 'altin') {
+      // yavaş yanıp sönen küçük yıldız parıltıları (saniyede 1'den az)
+      for (let i = 0; i < 3; i++) {
+        const k = Math.pow(Math.max(0, Math.sin(b.zaman * 1.1 + i * 2.1)), 6);
+        if (k < 0.05) continue;
+        const x = [-w * 0.3, w * 0.25, w * 0.05][i], y = [-gy * 0.75, -gy * 0.4, -gy * 0.9][i];
+        const r = w * 0.08 * (az ? 0.6 : k);
+        c.fillStyle = '#fffbe0';
+        c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r * 0.25, y - r * 0.25); c.lineTo(x + r, y); c.lineTo(x + r * 0.25, y + r * 0.25);
+        c.lineTo(x, y + r); c.lineTo(x - r * 0.25, y + r * 0.25); c.lineTo(x - r, y); c.lineTo(x - r * 0.25, y - r * 0.25); c.closePath(); c.fill();
+      }
+    }
+  }
+
   /* Ön kısım: gövde, ağız kenarı, yüz, kapak, rozet */
   C.cizOn = function (c, dpr, sx, sy) {
     for (const b of C.kutular) {
@@ -403,6 +583,8 @@
       c.beginPath(); c.ellipse(0, -gy, w * 0.53, w * 0.1, 0, 0, Math.PI); c.fill();
       c.strokeStyle = T.govdeAcik; c.lineWidth = 2;
       c.beginPath(); c.ellipse(0, -gy, w * 0.53, w * 0.1, 0, 0.15, Math.PI - 0.15); c.stroke();
+      const sk = C.skin();
+      if (sk) skinOn(c, b, w, gy, sk);
 
       // bozuk: yeşil-mor parazit şeritleri (yavaş kayar, yanıp sönmez)
       if (b.bozukT > 0) {

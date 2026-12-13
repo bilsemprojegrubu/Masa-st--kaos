@@ -636,8 +636,15 @@
       const ie = 1 - e;
       const nx = ie * ie * f.px + 2 * ie * e * f.cx + e * e * a.x;
       const ny = ie * ie * f.py + 2 * ie * e * f.cy + e * e * a.y;
-      const hx = nx - f.x, hy = ny - f.y;
-      f.x = nx; f.y = ny;
+      // kara delik görünümü: simge spiral çizerek çekilir (varışta sapma sıfırlanır)
+      let ox = 0, oy = 0;
+      if (O.Cop.skin() === 'karadelik' && !O.Efekt.azaltilmis()) {
+        const r = 52 * M.olcek * Math.sin(Math.PI * Math.min(1, v * 1.02)) * (1 - v * 0.5);
+        const th = v * Math.PI * 5 + (f.donus || 0);
+        ox = Math.cos(th) * r; oy = Math.sin(th) * r * 0.75;
+      }
+      const hx = nx + ox - f.x, hy = ny + oy - f.y;
+      f.x = nx + ox; f.y = ny + oy;
       if (hx * hx + hy * hy > 0.01) f.yon = Math.atan2(hy, hx);
       f.aci = f.donus * e;
       f.olcek = Y.lerp(1.2, U.sonOlcek, Math.pow(e, 1.5));

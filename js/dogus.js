@@ -122,7 +122,7 @@
     if (!orijinal) orijinal = { cop: Object.assign({}, A.tema.cop), ark: JSON.parse(JSON.stringify(A.tema.arkaplan)) };
     const kayitli = !!(O.Kayit && O.Kayit.veri);
     const sec = (k) => (kayitli ? D.secili(k) : '');
-    Object.assign(A.tema.cop, orijinal.cop, COP[sec('cop')] || {}); // cop.js bu nesneyi başta saklıyor: yerinde değiştir
+    Object.assign(A.tema.cop, orijinal.cop, COP[(O.Cop && O.Cop.deneme) || sec('cop')] || {}); // cop.js bu nesneyi başta saklıyor: yerinde değiştir
     A.tema.arkaplan = Object.assign(JSON.parse(JSON.stringify(orijinal.ark)), TEMA[sec('tema')] || {});
     const f = PAKET[sec('simge')] || '';
     if (O.Simgeler && O.Simgeler.paket !== f) { O.Simgeler.paket = f; O.Simgeler.onbellek.clear(); O.Simgeler.surum++; }

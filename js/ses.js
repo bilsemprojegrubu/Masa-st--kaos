@@ -291,6 +291,26 @@
     }
   };
 
+  /* Çöp görünümüne özel yutma sesi: roket "fışş", kara delik "vuuum", canavar "şapır", altın "tıng" */
+  S.copOzel = function (tur, pan) {
+    if (!kisitla('copOzel', 75)) return;
+    if (tur === 'roket') {
+      gurultu({ sure: 0.22, atak: 0.02, ses: 0.08, filtre: { tip: 'highpass', frek: 900, frek2: 3600 }, pan });
+      ton({ frek: 190, frek2: 80, kayma: 0.2, sure: 0.2, atak: 0.01, ses: 0.06, tip: 'sawtooth', filtre: { tip: 'lowpass', frek: 700 }, pan });
+    } else if (tur === 'karadelik') {
+      ton({ frek: 560, frek2: 45, kayma: 0.32, sure: 0.34, atak: 0.01, ses: 0.1, tip: 'sine', yanki: 0.3, pan });
+      ton({ frek: 280, frek2: 30, kayma: 0.34, sure: 0.36, atak: 0.02, ses: 0.07, tip: 'triangle', pan });
+    } else if (tur === 'canavar') {
+      gurultu({ sure: 0.045, atak: 0.004, ses: 0.13, filtre: { tip: 'bandpass', frek: 1300, Q: 3 }, pan });
+      ton({ frek: 170, frek2: 90, kayma: 0.07, sure: 0.08, atak: 0.004, ses: 0.09, tip: 'square', filtre: { tip: 'lowpass', frek: 600 }, pan });
+      gurultu({ sure: 0.05, atak: 0.004, ses: 0.12, gecikme: 0.08, filtre: { tip: 'bandpass', frek: 800, Q: 3 }, pan });
+      ton({ frek: 220, frek2: 120, kayma: 0.07, sure: 0.08, atak: 0.004, ses: 0.08, tip: 'square', gecikme: 0.08, filtre: { tip: 'lowpass', frek: 600 }, pan });
+    } else if (tur === 'altin') {
+      ton({ frek: 1568, sure: 0.4, atak: 0.003, ses: 0.07, yanki: 0.4, pan });
+      ton({ frek: 2349, sure: 0.3, atak: 0.003, ses: 0.04, gecikme: 0.05, yanki: 0.4, pan });
+    }
+  };
+
   /* Kombo fanfarı: kademe 0 (küçük) … 3 (dev) */
   S.kombo = function (kademe, pan) {
     const diziler = [

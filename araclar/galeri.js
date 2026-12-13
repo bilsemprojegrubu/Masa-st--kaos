@@ -223,6 +223,12 @@
       ses: ['copBosalt'],
     },
     {
+      ad: 'Çöp görünümleri', aciklama: 'Yeniden Doğuş Mağazası\'ndaki görünümler: altın (parıltı), roket (kanat ve alev), kara delik (simgeler spiral çizerek çekilir), canavar (diş, dil, şapır). Bir görünüş seç, sonra "Yut" ya da "Çöpe at" ile dene.',
+      tuslar: [['Klasik', () => O.Cop.denemeSec('')], ['Altın', () => O.Cop.denemeSec('altin')], ['Roket', () => O.Cop.denemeSec('roket')], ['Kara delik', () => O.Cop.denemeSec('karadelik')], ['Canavar', () => O.Cop.denemeSec('canavar')],
+        ['▶ Yut', () => { O.Cop.al(O.Cop.kutular[0], null); }], ['▶ Çöpe at', () => turFirlat('cop')]],
+      ses: ['copOzel'],
+    },
+    {
       ad: 'Yutkunma ve kapak', aciklama: 'Çöp her simgede yutkunur; kapak simge gelirken açılır, sonra kapanır.',
       tuslar: [['▶ Yutkun', () => { const b = O.Cop.kutular[0]; O.Cop.al(b, null); }], ['▶ Kapak', () => { O.Cop.gelenVar(true); setTimeout(() => O.Cop.gelenVar(false), 600); }],
         ['▶ Zıpla', () => { const b = O.Cop.kutular[0]; b.zipla.h -= 90 * M.olcek; b.mutlu = 1; }]],
