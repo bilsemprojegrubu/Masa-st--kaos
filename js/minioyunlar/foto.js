@@ -81,7 +81,7 @@
       const hedef = ornekle(cizgiler, AY.ornekAralik);
       const mur = [];             // mürekkep çizgileri: [[x,y],...]
       let simdiki = null;
-      let murekkep = 0, isabetli = 0, kaplanan = 0;
+      let murekkep = 0, isabetli = 0, kaplanan = 0, t0 = 0;
       let benzerlik = 0, gosterilen = 0;
       let basladi = false, bitti = false, basariT = 0, sonParilti = 0;
       const yak2 = AY.yakinlik * AY.yakinlik, isa2 = AY.isabetPayi * AY.isabetPayi;
@@ -229,11 +229,11 @@
       }
 
       return {
-        basla() { basladi = true; },
+        basla() { basladi = true; t0 = performance.now(); },
         ciz,
         sureBitti: () => benzerlik >= AY.hedef,
         // başarım için: çizginin isabeti ve çizilen nokta sayısı
-        rapor: () => ({ isabet: murekkep ? isabetli / murekkep : 1, murekkep }),
+        rapor: () => ({ isabet: murekkep ? isabetli / murekkep : 1, murekkep, sure: t0 ? (performance.now() - t0) / 1000 : 999 }),
         benzerlik: () => benzerlik,
         // galeri / test için: çizgilerin üstünden otomatik geç
         otomatikCiz(oran) {

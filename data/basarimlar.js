@@ -35,7 +35,7 @@ Oyun.BASARIMLAR = [
   { id: 'kilpayi', ad: 'Kılpayı', aciklama: 'Bir bölümü masaüstü neredeyse taşacakken (%99 dolulukta) bitir.', nadirlik: 'destansi', ikon: '😅' },
   { id: 'temizEller', ad: 'Temiz Eller', aciklama: '10 bölümü üst üste hiç önemli dosya atmadan bitir.', nadirlik: 'destansi', ikon: '🧼', hedef: 10 },
   { id: 'herSeyiDenedim', ad: 'Her Şeyi Denedim', aciklama: 'Bütün kurtarma mini oyunlarını en az bir kez oyna.', nadirlik: 'nadir', ikon: '🎮' },
-  { id: 'ustaRessam', ad: 'Usta Ressam', aciklama: 'Fotoğraf çizerken çizginin dışına neredeyse hiç taşma (%99 isabet).', nadirlik: 'destansi', ikon: '🎨' },
+  { id: 'ustaRessam', ad: 'Usta Ressam', aciklama: 'Fotoğraf kurtarma mini oyununu 20 saniyeden kısa sürede bitir.', nadirlik: 'destansi', ikon: '🎨' },
   { id: 'odevCanavari', ad: 'Ödev Canavarı', aciklama: 'Ödev mini oyunundaki 3 soruyu da 10 saniyede doğru çöz.', nadirlik: 'destansi', ikon: '📚' },
   { id: 'sonSinav', ad: 'Son Sınav', aciklama: 'Son Sınav\'ı geç.', nadirlik: 'efsanevi', ikon: '🎓' },
   { id: 'sinirsiz', ad: 'SINIRSIZ', aciklama: 'Sınırsız Kutu\'yu satın al.', nadirlik: 'efsanevi', ikon: '♾️' },

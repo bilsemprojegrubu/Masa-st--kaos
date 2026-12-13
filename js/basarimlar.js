@@ -106,7 +106,7 @@
       case 'miniBitti': {
         if (v.basarili) {
           B.ver('ilkKurtarma');
-          if (v.id === 'foto' && v.isabet >= A.ressamIsabet && v.murekkep >= A.ressamEnAzNokta) B.ver('ustaRessam');
+          if (v.id === 'foto' && v.sure !== undefined && v.sure <= A.ressamSure) B.ver('ustaRessam');
           if (v.id === 'odev' && v.dogru >= 3 && v.sure !== undefined && v.sure <= A.odevCanavariSure) B.ver('odevCanavari');
           if (O.MiniOyun && O.MiniOyun.kimlikler) {
             const hepsi = O.MiniOyun.kimlikler();

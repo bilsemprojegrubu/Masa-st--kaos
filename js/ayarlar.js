@@ -427,8 +427,7 @@ Oyun.AYARLAR = {
     virusAvcisiSayisi: 100,    // "Virüs Avcısı" için patlatılan virüs sayısı
     temizSeriSayisi: 10,       // "Temiz Eller" için üst üste temiz bölüm
     kilpayiDoluluk: 0.99,      // "Kılpayı": bölüm bitişinde doluluk en az bu kadar
-    ressamIsabet: 0.99,        // "Usta Ressam": çizgiye isabet oranı
-    ressamEnAzNokta: 60,       // ... ve en az bu kadar mürekkep noktası
+    ressamSure: 20,            // "Usta Ressam": fotoğraf mini oyununu en fazla bu kadar saniyede bitir
     odevCanavariSure: 10,      // "Ödev Canavarı": 3 soruyu en fazla bu kadar saniyede çöz
     zincir10Sayisi: 10,        // "Bıktım Ama Yaptım": zincir tamamlama sayısı
     seriDogusSayisi: 10,       // "Seri Yeniden Başlatıcı": doğuş sayısı

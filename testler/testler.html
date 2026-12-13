@@ -700,9 +700,9 @@
       BS.olay('dogus', { sayi: 1 }); esit(kz('ilkYenidenBaslat'), true); esit(kz('seriYenidenBaslatici'), false);
       BS.olay('dogus', { sayi: O.AYARLAR.basarim.seriDogusSayisi }); esit(kz('seriYenidenBaslatici'), true);
     });
-    test('Başarımlar: Usta Ressam ancak çok isabetli çizimde', () => {
-      bTemiz(); BS.olay('miniBitti', { id: 'foto', basarili: true, isabet: 0.8, murekkep: 100 }); esit(kz('ustaRessam'), false);
-      BS.olay('miniBitti', { id: 'foto', basarili: true, isabet: 0.995, murekkep: 100 }); esit(kz('ustaRessam'), true);
+    test('Başarımlar: Usta Ressam ancak fotoğrafı 20 saniyeden kısa sürede bitirince', () => {
+      bTemiz(); BS.olay('miniBitti', { id: 'foto', basarili: true, sure: 30 }); esit(kz('ustaRessam'), false);
+      BS.olay('miniBitti', { id: 'foto', basarili: true, sure: 12 }); esit(kz('ustaRessam'), true);
     });
     test('Başarımlar: Anne Geliyor, Ödev Canavarı, Boş Kutu', () => {
       bTemiz(); for (let i = 0; i < O.AYARLAR.basarim.anneSayisi; i++) BS.olay('miniBitti', { id: 'foto', basarili: false });
