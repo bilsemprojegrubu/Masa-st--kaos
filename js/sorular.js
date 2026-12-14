@@ -44,6 +44,68 @@
   /* "x + 3" / "x − 3" */
   const arti = (n) => (n < 0 ? ' − ' + Math.abs(n) : ' + ' + n);
 
+  /* ---- Şık dengeleme: doğru cevap hep "en küçük / ortadaki" olmasın ----
+     Şıklar sayı, üslü sayı (3⁷) ya da kesirse, doğru cevabın büyüklük sırası
+     (en küçük … en büyük) her soruda rastgele olur. Yoksa oyuncu şıkların
+     boyuna bakıp cevabı tahmin eder. Sayı olmayan şıklara (x² + 3x gibi) dokunulmaz. */
+  const UST_SAYI = { '⁰': 0, '¹': 1, '²': 2, '³': 3, '⁴': 4, '⁵': 5, '⁶': 6, '⁷': 7, '⁸': 8, '⁹': 9 };
+  function sikTur(s) {
+    s = String(s).replace(/−/g, '-');
+    let m = s.match(/^(\d+)([⁰-⁹⁻]+)$/);
+    if (m) {
+      const us = Number([...m[2]].map((c) => (c === '⁻' ? '-' : UST_SAYI[c])).join(''));
+      return { tur: 'us', taban: Number(m[1]), us, deger: Math.pow(Number(m[1]), us) };
+    }
+    m = s.match(/^(-?\d+)\/(\d+)$/);
+    if (m) return { tur: 'kesir', pay: Number(m[1]), payda: Number(m[2]), deger: Number(m[1]) / Number(m[2]) };
+    m = s.match(/^-?\d+$/);
+    if (m) return { tur: 'tam', deger: Number(s) };
+    return null;
+  }
+  /* Doğru cevabın yakınında, belirtilen yönde (-1 küçük / +1 büyük) yeni şık adayları */
+  function sikAdaylari(d, yon) {
+    const l = [];
+    for (let j = 1; j <= 6; j++) {
+      if (d.tur === 'us') { const u = d.us + yon * j; if (u >= 1 || u <= -1) l.push(d.taban + ust(u)); }
+      else if (d.tur === 'tam') {
+        const adim = Math.max(1, Math.round(Math.abs(d.deger) * 0.1)) * j;
+        l.push(eksi(d.deger + yon * adim));
+        if (Math.abs(d.deger) > 20) l.push(eksi(d.deger + yon * j));
+      } else { l.push(kesir(d.pay + yon * j, d.payda)); }
+    }
+    return l;
+  }
+  function dengele(l) {
+    const ds = l.map(sikTur);
+    if (ds.some((d) => d === null)) return l;
+    const dogru = ds[0];
+    const gorulen = new Set([dogru.deger.toFixed(9)]);
+    const alt = [], ust2 = [];          // doğrudan küçük / büyük yanlışlar
+    for (let i = 1; i < l.length; i++) {
+      const anahtar = ds[i].deger.toFixed(9);
+      if (gorulen.has(anahtar)) continue;   // değeri aynı olan şık atılır
+      gorulen.add(anahtar);
+      (ds[i].deger < dogru.deger ? alt : ust2).push({ s: l[i], v: ds[i].deger });
+    }
+    const hedefAlt = Math.floor(Math.random() * 4);          // doğrunun altında kaç şık olsun
+    const dogruyaYakin = (a, b) => Math.abs(a.v - dogru.deger) - Math.abs(b.v - dogru.deger);
+    alt.sort(dogruyaYakin); ust2.sort(dogruyaYakin);
+    const doldur = (liste, yon, adet) => {
+      while (liste.length > adet) liste.pop();               // en uzaktakileri at
+      for (const c of sikAdaylari(dogru, yon)) {
+        if (liste.length >= adet) break;
+        const dc = sikTur(c);
+        if (!dc || gorulen.has(dc.deger.toFixed(9)) || (yon < 0) !== (dc.deger < dogru.deger)) continue;
+        gorulen.add(dc.deger.toFixed(9));
+        liste.push({ s: c, v: dc.deger });
+      }
+    };
+    doldur(alt, -1, hedefAlt);
+    doldur(ust2, 1, 3 - hedefAlt);
+    const sonuc = [l[0]].concat(alt.map((x) => x.s), ust2.map((x) => x.s));
+    return sonuc.length === 4 ? sonuc : l;                   // olmadıysa eskisi kalsın
+  }
+
   /* Bir doğru + yanlış adaylarından 4 farklı şık yap (tekrarları atar, eksikse yedeklerden doldurur) */
   function siklar(dogru, yanlislar, yedekler) {
     const l = [String(dogru)];
@@ -52,7 +114,7 @@
       if (l.length >= 4) break;
       if (l.indexOf(s) < 0) l.push(s);
     }
-    return l;
+    return dengele(l);
   }
 
   /* ---------- Matematik üreteçleri ----------
@@ -133,7 +195,7 @@
       const sayi = '0,' + '0'.repeat(n - 1) + d1 + d2;
       const m = d1 + ',' + d2;
       return {
-        s: sayi + ' sayısının bilimsel gösterimi hangisidir?',
+        s: sayi + ' sayısının bilimsel gösterimi hangisidir? (a × 10ⁿ biçiminde, 1 ≤ a < 10)',
         c: siklar(m + ' × 10' + ust(-n), [String(d1) + d2 + ' × 10' + ust(-(n + 1)), m + ' × 10' + ust(n), m + ' × 10' + ust(-(n - 1))]),
         a: 'Virgül ' + n + ' basamak sağa kayar: ' + m + ' × 10' + ust(-n) + '. (Katsayı 1 ile 10 arasında olmalı.)',
       };
@@ -144,7 +206,7 @@
       const sayi = String(d1) + d2 + '0'.repeat(n - 1);
       const m = d1 + ',' + d2;
       return {
-        s: sayi + ' sayısının bilimsel gösterimi hangisidir?',
+        s: sayi + ' sayısının bilimsel gösterimi hangisidir? (a × 10ⁿ biçiminde, 1 ≤ a < 10)',
         c: siklar(m + ' × 10' + ust(n), [String(d1) + d2 + ' × 10' + ust(n), m + ' × 10' + ust(n - 1), m + ' × 10' + ust(n + 1)]),
         a: 'Virgülü ilk rakamdan sonraya koyarız, ' + n + ' basamak sola kaydı: ' + m + ' × 10' + ust(n) + '.',
       };
