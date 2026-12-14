@@ -216,6 +216,7 @@
     durumYaz('gelPanelDurum', '');
     GEL.panelKur();
     GEL._onceki = U.acikEkran && U.acikEkran !== 'gelpanel' ? U.acikEkran : null;
+    if (O.Cekirdek && O.Cekirdek.durum === 'oyun' && O.Cekirdek.duraklat && !GEL._onceki) O.Cekirdek.duraklat();   // panel açıkken oyun arkada akmasın
     U.ekranGoster('gelpanel');
   };
   GEL.panelKapat = function () {

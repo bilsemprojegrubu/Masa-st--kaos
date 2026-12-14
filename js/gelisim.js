@@ -21,7 +21,11 @@
 
   /* ---------- Yükseltme bilgileri ---------- */
   G.tanim = (id) => GA.yukseltmeler[id];
-  G.seviye = (id) => (veri().yukseltmeler[id] || 0);
+  G.seviye = (id) => {
+    const s = Math.floor(Number(veri().yukseltmeler[id]) || 0);
+    const t = G.tanim(id);
+    return Math.max(0, t ? Math.min(s, t.fiyat.length) : s);   // bozuk kayıtta bile geçerli kademede kalsın
+  };
   G.enYuksek = (id) => G.tanim(id).fiyat.length;
   G.tamam = (id) => G.seviye(id) >= G.enYuksek(id);
   G.sonrakiFiyat = (id) => (G.tamam(id) ? null : G.tanim(id).fiyat[G.seviye(id)]);

@@ -39,6 +39,8 @@
     U.ekranGoster('ayarlar', { sessiz: true });
   }
 
+  KE.kapat = kapat;
+
   /* Kayıt değişince ekranları tazele */
   function tazele() {
     document.body.classList.toggle('az-hareket', !!K.veri.ayarlar.azaltilmisHareket);

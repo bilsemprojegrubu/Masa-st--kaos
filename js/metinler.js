@@ -164,7 +164,7 @@ Oyun.METIN = {
     'Çöp kutusu bile şaşırdı.',
     'Durdurulamıyorsun!',
     'Bu bir rekor olabilir.',
-    'Klasörler senden korkuyor.',
+    'Klasörler seni tanıyor.',
     'Efsane yolunda!',
   ],
 
@@ -173,7 +173,7 @@ Oyun.METIN = {
     ['Güzel!', 'Hop!', 'Tamam!', 'Şık!'],
     ['Harika!', 'Süper!', 'Vay!', 'Temiz iş!'],
     ['Muhteşem!', 'İnanılmaz!', 'Süpürdün!', 'Bomba!'],
-    ['EFSANE!', 'DEVASA!', 'KAOS KRALI!', 'AMAN TANRIM!'],
+    ['EFSANE!', 'DEVASA!', 'KAOS KRALI!', 'İNANILMAZ KAOS!'],
   ],
   komboEtiket: 'KOMBO',
   sinirsiz: 'Sınırsız',
@@ -225,13 +225,13 @@ Oyun.METIN = {
   tamam: 'Tamam',
 
   /* ---- Kullanıcı adı ---- */
-  takmaAdlar: ['Klasör Avcısı', 'Çöp Kutusu Kralı', 'Simge Süpürücü', 'Masaüstü Ustası', 'Kaos Kaşifi', 'Dosya Dedektifi', 'Tıkır Tıkır', 'Çöp Ustası', 'Sepet Şampiyonu', 'Kutu Çizen', 'Düzen Meraklısı', 'Kaos Çocuğu', 'Pembe Fare', 'Hızlı Parmak', 'Klasör Kurdu', 'Piksel Pilot', 'Süper Temizlikçi', 'Dosya Dalgıcı', 'Masaüstü Cini', 'Simge Şövalyesi', 'Kısayol Kahraman', 'Sürükle Bırak', 'Çift Tık Çılgını', 'Ekran Kaşifi', 'Pencere Peri', 'Çöpçü Pamuk', 'Neşeli Klasör', 'Minik Mühendis'],
+  takmaAdlar: ['Klasör Avcısı', 'Çöp Kutusu Kralı', 'Simge Süpürücü', 'Masaüstü Ustası', 'Kaos Kaşifi', 'Dosya Dedektifi', 'Tıkır Tıkır', 'Çöp Ustası', 'Sepet Şampiyonu', 'Kutu Çizen', 'Düzen Meraklısı', 'Kaos Çocuğu', 'Pembe Fare', 'Hızlı Parmak', 'Klasör Kurdu', 'Piksel Pilot', 'Süper Temizlikçi', 'Dosya Dalgıcı', 'Masaüstü Dostu', 'Simge Şövalyesi', 'Kısayol Kahraman', 'Sürükle Bırak', 'Çift Tık Çılgını', 'Ekran Kaşifi', 'Pencere Peri', 'Çöpçü Pamuk', 'Neşeli Klasör', 'Minik Mühendis'],
   paylas: {
     baslik: 'Paylaş',
     kapat: 'Kapat',
     tus: 'Paylaş',
     buyukTus: '🎉 Arkadaşlarınla paylaş',
-    whatsapp: 'WhatsApp',
+    whatsapp: 'Mesajla gönder',
     indir: 'Resmi indir',
     paylasSistem: 'Paylaş…',
     kopyala: 'Bağlantıyı kopyala',

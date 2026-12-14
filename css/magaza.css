@@ -44,7 +44,7 @@
 
 .m-al { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 9px 14px; font-weight: 800; }
 .m-al .m-fiyat { color: var(--vurgu); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.m-al.hazir { --renk: var(--yesil); --renk-koyu: var(--yesil-koyu); }
+.m-al.hazir { --renk: #0f766e; --renk-koyu: #0a524c; }
 .m-al.hazir .m-fiyat { color: #fff; }
 .m-al.yetmez { opacity: 0.78; }
 .m-al:disabled { cursor: default; justify-content: center; }
@@ -109,7 +109,7 @@
 @keyframes sinirsizSalla { 0%, 100% { transform: none; } 30% { transform: scale(1.012) rotate(0.2deg); } 60% { transform: scale(0.996) rotate(-0.2deg); } }
 
 /* menü: mağaza işareti ve Sınırsız rozeti */
-.menu-isaret { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 4px; border-radius: 50%; background: #ff5fa2; color: #fff; font-style: normal; font-weight: 900; font-size: 12px; animation: magazaNabiz 1.2s ease-in-out infinite; }
+.menu-isaret { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 4px; border-radius: 50%; background: #c81e66; color: #fff; font-style: normal; font-weight: 900; font-size: 12px; animation: magazaNabiz 1.2s ease-in-out infinite; }
 .sinirsiz-rozet { display: inline-flex; align-items: center; gap: 6px; margin: 4px auto 0; padding: 3px 14px 3px 10px; border-radius: 22px; border: 2.5px solid #ffc857; background: linear-gradient(135deg, rgba(255, 200, 87, 0.25), rgba(255, 159, 28, 0.15)); color: #ffd166; font-weight: 900; letter-spacing: 0.5px; box-shadow: 0 0 16px rgba(255, 200, 87, 0.4); }
 .sinirsiz-rozet svg { width: 22px; height: 22px; }
 

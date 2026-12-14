@@ -103,7 +103,7 @@
   S.kis = function (kis) {
     S.kisik = kis;
     if (!S.ctx) return;
-    if (!kis && S.ctx.state === 'suspended') S.ctx.resume().catch(() => {});
+    if (!kis && S.ctx.state !== 'running') S.ctx.resume().catch(() => {});
     S.ayarlariUygula();
   };
 

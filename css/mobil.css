@@ -82,3 +82,30 @@ button, .tus, .secenek, .anahtar-satir, .pb-kapat, input[type="range"] { touch-a
     .dosya-govde { max-height: calc(100dvh - var(--gc-yuk) - 84px); }
   }
 }
+
+/* =====================================================================
+   Uzman incelemesi düzeltmeleri
+   ===================================================================== */
+
+/* Pencereler kısa ekranda taşarsa içeride kaysın (başlık ve "Başla" ekran dışında kalmasın) */
+.ekran.pencereli .pencere { max-height: calc(100vh - 16px); overflow-y: auto; }
+@supports (height: 100dvh) { .ekran.pencereli .pencere { max-height: calc(100dvh - 16px); } }
+body.buyuk-yazi .ekran.pencereli .pencere { max-height: calc((100vh - 16px) / 1.25); }
+
+/* Dar telefon (320–480 px): görev çubuğu sıkışmasın, yazılar üst üste binmesin */
+@media (max-width: 480px) {
+  #gorevCubugu { gap: 6px; padding: 0 6px; }
+  .gc-orta { gap: 6px; min-width: 0; }
+  .gc-sayac { padding: 4px 8px; gap: 6px; }
+  .gc-etiket { font-size: 11px; letter-spacing: 0.3px; }
+  .gck-bolum { width: 92px; }
+  .gck-doluluk { width: 104px; }
+  .gck-ust { white-space: nowrap; overflow: hidden; gap: 4px; font-size: 12px; }
+  .gck-doluluk .gck-ust span { display: none; }
+  .gc-sag { gap: 4px; }
+}
+/* Dokunmatik: görev çubuğu tuşları rahat basılsın */
+@media (pointer: coarse) {
+  .gc-tus { width: 44px; height: 44px; }
+  #bosaltTusu { min-height: 44px; }
+}

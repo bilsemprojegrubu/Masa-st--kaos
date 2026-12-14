@@ -111,6 +111,7 @@
     O.Simgeler.ayarla(Math.round(olcek * carpan * 100) / 100, dpr);
     const alanH = K.durum === 'oyun' ? H - E.gorevCubuguYuk : H;
     O.Masaustu.boyutla(W, alanH, O.Simgeler.olcek);
+    if (K.durum === 'oyun' && K.mod === O.Kaos && O.Kaos.aktif && O.Masaustu.kutuSinir > 0 && !O.Kaos.galeri) O.Masaustu.kutuSinir = O.Kaos.kutuSiniriHesapla();
     O.Cop.yerlesim();
     if (O.Dogus) O.Dogus.gorunumUygula();
     O.Arkaplan.ciz(W, H, dpr);
@@ -120,6 +121,7 @@
 
   /* ---------- Ekran geçişleri ---------- */
   K.menuyeDon = function (ilk) {
+    if (K.girisTemizle) K.girisTemizle();
     if (K.mod && K.mod.durdur) K.mod.durdur();
     K.mod = null;
     K.durum = 'menu';
@@ -167,7 +169,16 @@
     K.yavasOlcek = olcek;
   };
 
+  /* Mod değişirken: gizli kalan düğmede odak kalmasın, sağ tık menüsü ve tıkla-tıkla beklemesi sıfırlansın
+     (yoksa oyunda Enter gizli "Başla" düğmesine basıp oyunu baştan başlatır) */
+  K.girisTemizle = function () {
+    try { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); } catch (e) { /* */ }
+    const sm = document.getElementById('sagMenu'); if (sm) sm.classList.remove('acik');
+    if (K.tiklaTiklaIptal) K.tiklaTiklaIptal();
+  };
+
   K.oyunaGec = function (mod) {
+    K.girisTemizle();
     K.mod = mod;
     K.durum = 'oyun';
     K.duraklatildi = false;
@@ -183,6 +194,7 @@
     if (K.mod && K.mod.bitti) return;
     K.duraklatildi = true;
     document.body.classList.add('duraklatildi');
+    K.girisTemizle();
     O.Masaustu.birak && O.Masaustu.kutu.aktif && (O.Masaustu.kutu.aktif = false);
     O.Masaustu.basili = null;
     O.Cop.tusGizle();
@@ -378,6 +390,8 @@
         if (U.acikEkran === 'basarimlar') { U.ekranGoster('menu'); return; }
         if (U.acikEkran === 'paylas') { O.Paylas.panelKapat(); return; }
         if (U.acikEkran === 'meydan') { U.ekranGoster('menu'); return; }
+        if (U.acikEkran === 'kayit') { O.KayitEkrani.kapat(); return; }
+        if (U.acikEkran === 'magaza') { const mt = U.$('magazaIkincil'); if (mt) mt.click(); else { O.Magaza.kapat(); K.menuyeDon(); } return; }
         if (K.durum === 'oyun') { if (K.duraklatildi) K.devam(); else K.duraklat(); }
         else if (U.acikEkran === 'serbest') K.menuyeDon();
         return;
@@ -422,7 +436,10 @@
     U.$('duraklatBastan').addEventListener('click', () => {
       O.Arayuz.ekranGizle('duraklat', { sessiz: true });
       if (K.mod === O.Serbest) O.Serbest.baslat(O.Serbest.ayar);
-      else if (K.mod === O.Kaos) { K.duraklatildi = false; document.body.classList.remove('duraklatildi'); O.Kaos.baslat(O.Kaos.bolum); }
+      else if (K.mod === O.Kaos) {
+        K.duraklatildi = false; document.body.classList.remove('duraklatildi');
+        if (O.Kaos.sinavmi) O.Kaos.sinavBaslat(); else O.Kaos.baslat(O.Kaos.bolum);
+      }
     });
     U.$('duraklatMenu').addEventListener('click', () => K.menuyeDon());
     U.$('bitisTekrar').addEventListener('click', () => O.Serbest.tekrar());

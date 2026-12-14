@@ -169,7 +169,7 @@
     ic.appendChild(adSatir);
     const tus = eleman('div', 'paylas-tuslar');
     const wa = eleman('button', 'tus tus-birincil', '💬 ' + MT().whatsapp); wa.id = 'paylasWa';
-    wa.addEventListener('click', () => { const m = P.mesaj(sonOlay); if (m) window.open('https://wa.me/?text=' + encodeURIComponent(m), '_blank', 'noopener'); });
+    wa.addEventListener('click', () => { const m = P.mesaj(sonOlay); if (m) window.open('https://wa.me/?text=' + encodeURIComponent(m), '_blank', 'noopener,noreferrer'); });
     const ind = eleman('button', 'tus', '⬇ ' + MT().indir); ind.id = 'paylasIndir';
     ind.addEventListener('click', P.indir);
     const sis = eleman('button', 'tus', '↗ ' + MT().paylasSistem); sis.id = 'paylasSistem';

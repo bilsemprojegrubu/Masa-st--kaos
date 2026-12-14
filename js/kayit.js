@@ -105,6 +105,7 @@
       if (!gelen || typeof gelen !== 'object' || Array.isArray(gelen)) return taban;
       const sonuc = Array.isArray(taban) ? taban.slice() : Object.assign({}, taban);
       for (const k of Object.keys(gelen)) {
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue; // kirletme (prototype pollution) koruması
         const t = taban[k], g = gelen[k];
         if (t && typeof t === 'object' && !Array.isArray(t)) {
           // "rekorlar" gibi serbest anahtarlı nesneleri olduğu gibi al
@@ -117,6 +118,26 @@
       return sonuc;
     },
 
+    /* Elle düzenlenmiş ya da bozuk kodlardaki saçma sayıları (sonsuz, NaN, eksi) güvenli değere çevir */
+    sayilariDuzelt(b, taban) {
+      for (const k of Object.keys(taban)) {
+        const t = taban[k];
+        if (typeof t === 'number') {
+          if (typeof b[k] !== 'number' || !Number.isFinite(b[k])) b[k] = t;
+          else if (t >= 0 && b[k] < 0) b[k] = 0;
+        } else if (t && typeof t === 'object' && !Array.isArray(t) && b[k] && typeof b[k] === 'object') {
+          K.sayilariDuzelt(b[k], t);
+        }
+      }
+      const kz = b.kaos;
+      if (kz) {
+        kz.bolum = Math.max(1, Math.floor(kz.bolum));
+        kz.enYuksekBolum = Math.max(kz.bolum, Math.floor(kz.enYuksekBolum));
+        const y = kz.yukseltmeler;
+        if (y) for (const id of Object.keys(y)) { y[id] = Math.max(0, Math.min(20, Math.floor(Number(y[id]) || 0))); }
+      }
+    },
+
     /* Metinden kayıt oku. Hata olursa null döner, asla çökmez. */
     coz(metin) {
       if (!metin) return null;
@@ -124,6 +145,7 @@
         const v = JSON.parse(metin);
         if (!v || typeof v !== 'object' || typeof v.kayitSurumu !== 'number') return null;
         const b = K.birlestir(K.varsayilan(), K.donustur(v));
+        K.sayilariDuzelt(b, K.varsayilan());
         K.adiTemizle(b);
         return b;
       } catch (e) {

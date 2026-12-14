@@ -427,10 +427,14 @@
     return satirlar;
   }
 
+  /* Önbellek tavanı: 1000 simgenin hepsi seçilince normal + seçili görüntüler birlikte sığmalı;
+     sığmazsa her karede yüzlerce görüntü baştan çizilir ve oyun donar */
+  SG.ONBELLEK_TAVAN = 2300;
+
   /* Ölçek / ekran keskinliği değişince önbelleği temizle */
   SG.ayarla = function (olcek, dpr) {
-    if (olcek === SG.olcek && dpr === SG.dpr && SG.vurgu) return;
-    SG.olcek = olcek; SG.dpr = dpr;
+    if (olcek === SG.olcek && Math.min(2, dpr) === SG.dpr && SG.vurgu) return;
+    SG.olcek = olcek; SG.dpr = Math.min(2, dpr);   // simge görüntüleri en çok 2× keskin: telefonda bellek tasarrufu
     SG.onbellek.clear();
     SG.surum++;
     SG.vurgu = vurguUret();
@@ -482,7 +486,7 @@
     c.drawImage(SG.vurgu.c, SG.vurgu.ox, 0, SG.vurgu.cw, SG.vurgu.ch);
     c.drawImage(sp.c, 0, 0, sp.cw, sp.ch);
     s = { c: t, ox: (sp.cw / 2) * k, oy: (sp.ikY + sp.ik / 2) * k };
-    if (SG.onbellek.size > 600) SG.onbellek.delete(SG.onbellek.keys().next().value);
+    if (SG.onbellek.size > SG.ONBELLEK_TAVAN) SG.onbellek.delete(SG.onbellek.keys().next().value);
     SG.onbellek.set(anahtar, s);
     return s;
   };
@@ -524,7 +528,7 @@
     });
     s = { c: t, cw, ch, ik, ikX: (cw - ik) / 2, ikY: ust, satir: satirlar.length };
     // Önbellek çok büyümesin
-    if (SG.onbellek.size > 600) SG.onbellek.delete(SG.onbellek.keys().next().value);
+    if (SG.onbellek.size > SG.ONBELLEK_TAVAN) SG.onbellek.delete(SG.onbellek.keys().next().value);
     SG.onbellek.set(anahtar, s);
     return s;
   };

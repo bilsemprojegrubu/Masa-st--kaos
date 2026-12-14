@@ -13,10 +13,6 @@ Oyun.AYARLAR = {
      GitHub Pages'e yükleyince kendi adresinle değiştir. */
   siteAdresi: 'https://bilsemprojegrubu.github.io/Masa-st--kaos/',
 
-  /* Geliştirici modu şifresinin özeti (SHA-256). Şifrenin kendisi hiçbir yerde yazmaz.
-     Değiştirmek için araclar/sifre-ozeti.html sayfasını kullan. */
-  gelistiriciSifreOzeti: '50556d2b14df7fa11e262a598b3d62f36eb2e5d1a8e01598a022621fd397c869',
-
   /* ---------------- RENKLER (tema) ---------------- */
   tema: {
     yaziTipi: '"Nunito", "Segoe UI", "Trebuchet MS", system-ui, -apple-system, Roboto, Arial, sans-serif',
@@ -433,9 +429,9 @@ Oyun.AYARLAR = {
     virusSeverSayisi: 10,      // "Virüs Sever" için çöpe düşen virüs sayısı
     virusAvcisiSayisi: 100,    // "Virüs Avcısı" için patlatılan virüs sayısı
     temizSeriSayisi: 10,       // "Temiz Eller" için üst üste temiz bölüm
-    kilpayiDoluluk: 0.99,      // "Kılpayı": bölüm bitişinde doluluk en az bu kadar
+    kilpayiDoluluk: 0.92,      // "Kılpayı": bölüm bitişinde doluluk en az bu kadar
     ressamSure: 20,            // "Usta Ressam": fotoğraf mini oyununu en fazla bu kadar saniyede bitir
-    odevCanavariSure: 10,      // "Ödev Canavarı": 3 soruyu en fazla bu kadar saniyede çöz
+    odevCanavariSure: 20,      // "Ödev Canavarı": 3 soruyu en fazla bu kadar saniyede çöz
     zincir10Sayisi: 10,        // "Bıktım Ama Yaptım": zincir tamamlama sayısı
     seriDogusSayisi: 10,       // "Seri Yeniden Başlatıcı": doğuş sayısı
   },

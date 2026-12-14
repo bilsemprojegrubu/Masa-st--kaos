@@ -924,10 +924,13 @@
     U.$('ekran-bolumsonu').classList.remove('toplam-gel');
     U.ekranGoster('bolumsonu', { odaksiz: true });
     // kalemler tek tek gelir, sayılar dönerek artar, her kalemde tıngırtı, sonda büyük akor
+    // (Paylaş paneli üstte açılsa da özet bozulmasın: ekrana değil, bu özetin hâlâ geçerli olmasına bakılır)
+    const ozetNo = KS.ozetNo = (KS.ozetNo || 0) + 1;
+    const gecerli = () => KS.ozetNo === ozetNo && KS.bitti;
     let toplam = 0;
     satirlar.forEach((x, i) => {
       setTimeout(() => {
-        if (U.acikEkran !== 'bolumsonu') return;
+        if (!gecerli()) return;
         x.sat.classList.add('gel');
         if (O.Ses) O.Ses.puanKalem(i);
         sayiSay(x.dg, x.deger, 0.45, (v) => (v < 0 ? '−' + Y.sayi(-v) : '+' + Y.sayi(v)));
@@ -937,7 +940,7 @@
       }, 450 + i * 520);
     });
     setTimeout(() => {
-      if (U.acikEkran !== 'bolumsonu') return;
+      if (!gecerli()) return;
       U.$('ekran-bolumsonu').classList.add('toplam-gel');
       U.pop(top, 'pop-buyuk');
       U.$('bsBirikim').textContent = Y.doldur(MT.bsBirikim, { puan: Y.sayi(O.Kayit.veri.kaos.gelisimPuani) });
@@ -946,7 +949,7 @@
       if (gp.yeniRekor && O.Basarim) O.Basarim.rekor(true);
       const E = O.Efekt, M = O.Masaustu;
       E.konfeti(M.W / 2, M.H * 0.85, 90);
-      setTimeout(() => { const t = U.$('bsSonraki'); if (t) try { t.focus({ preventScroll: true }); } catch (e) { /* */ } }, 300);
+      setTimeout(() => { const t = U.$('bsSonraki'); if (t && U.acikEkran === 'bolumsonu') try { t.focus({ preventScroll: true }); } catch (e) { /* */ } }, 300);
     }, 450 + satirlar.length * 520 + 350);
   }
 

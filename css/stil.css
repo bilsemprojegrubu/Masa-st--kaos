@@ -52,12 +52,13 @@ kbd {
   display: flex; align-items: center; justify-content: center;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.25s ease;
+  visibility: hidden;   /* kapalı ekranın düğmelerine Tab ile ya da Enter ile ulaşılamasın */
+  transition: opacity 0.25s ease, visibility 0s linear 0.25s;
   z-index: 20;
 }
-.ekran.acik { opacity: 1; pointer-events: auto; }
-.ekran.pencereli { background: rgba(10, 6, 35, 0); transition: opacity 0.25s ease, background 0.3s ease; }
-.ekran.pencereli.acik { background: rgba(10, 6, 35, 0.38); }
+.ekran.acik { opacity: 1; pointer-events: auto; visibility: visible; transition: opacity 0.25s ease, visibility 0s; }
+.ekran.pencereli { background: rgba(10, 6, 35, 0); transition: opacity 0.25s ease, background 0.3s ease, visibility 0s linear 0.3s; }
+.ekran.pencereli.acik { background: rgba(10, 6, 35, 0.38); transition: opacity 0.25s ease, background 0.3s ease, visibility 0s; }
 
 /* ---------------- PENCERE ---------------- */
 .pencere {
@@ -118,7 +119,7 @@ kbd {
 }
 .tus:hover { transform: translateY(-2px) scale(1.03); filter: brightness(1.08); }
 .tus:active { transform: translateY(4px) scale(0.99); box-shadow: 0 1px 0 var(--renk-koyu), 0 3px 6px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.18); }
-.tus-birincil { --renk: var(--yesil); --renk-koyu: var(--yesil-koyu); text-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+.tus-birincil { --renk: #0f766e; --renk-koyu: #0a524c;   /* beyaz yazıyla kontrast ≥ 5:1 */ text-shadow: 0 1px 2px rgba(0,0,0,0.25); }
 .tus-genis { width: 100%; }
 .tus-buyuk { display: flex; align-items: center; gap: 16px; padding: 18px 26px 18px 18px; text-align: left; min-width: 320px; }
 .tus-ikon {
@@ -910,5 +911,6 @@ body.buyuk-yazi .pencere { zoom: 1.25; }
 body.buyuk-yazi .menu-alt-tuslar .tus, body.buyuk-yazi .menu-alt { font-size: 1.15em; }
 body.buyuk-yazi .gizlilik-liste, body.buyuk-yazi .nasil-liste { max-height: calc((100vh - 260px) / 1.25); }
 body.buyuk-yazi .pencere { width: min(460px, 72vw); }
+body.buyuk-yazi .magaza-pencere { width: min(832px, 76vw); max-height: calc(94vh / 1.25); }   /* zoom 1.25 ile ekrana sığsın */
 body.buyuk-yazi .pencere-icerik { max-height: calc((100vh - 70px) / 1.25); overflow-y: auto; }
 body.buyuk-yazi #ekran-ayarlar .pencere-icerik { max-height: calc((100vh - 70px) / 1.25); }
