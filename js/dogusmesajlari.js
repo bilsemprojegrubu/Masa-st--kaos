@@ -204,11 +204,11 @@ O.METIN.dogusZinciri = {
     'Hayır, hayır!',
     'Yanlış bastım',
     'Eskisi kalsın',
-    'Cesaretim yok',
+    'Biraz daha düşüneyim',
     'Çay molası',
     'Pas geçiyorum',
     'Başka sefere',
-    'Beni bırak',
+    'Sonra bakarız',
     'Dosyalarım benim'
   ]
 };

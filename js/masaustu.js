@@ -1014,7 +1014,9 @@
     const boyut = (20 + Math.max(0, kademe) * 4) * Math.min(1.3, M.olcek);
     c.save();
     c.globalAlpha = alfa;
-    c.translate(a.x, a.y - cop.h * 0.62 - (g.bitti ? g.solma * 30 : 0));
+    // sayaç çöpün ve ekran kenarının dışına taşmasın
+    const sayacX = Y.sinirla(a.x, 70 * M.olcek, M.W - 70 * M.olcek);
+    c.translate(sayacX, a.y - cop.h * 0.62 - (g.bitti ? g.solma * 30 : 0));
     c.scale(g.ol.d, g.ol.d);
     c.font = '900 ' + boyut + 'px ' + A.tema.yaziTipi;
     c.textAlign = 'center'; c.textBaseline = 'middle';

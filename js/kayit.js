@@ -111,6 +111,8 @@
           // "rekorlar" gibi serbest anahtarlı nesneleri olduğu gibi al
           if (Object.keys(t).length === 0) sonuc[k] = (g && typeof g === 'object' && !Array.isArray(g)) ? g : t;
           else sonuc[k] = K.birlestir(t, g);
+        } else if (Array.isArray(t)) {
+          if (Array.isArray(g)) sonuc[k] = g;      // dizi alanı yalnızca dizi olabilir (null/{} reddedilir)
         } else if (t === undefined || typeof t === typeof g) {
           sonuc[k] = g;
         }
@@ -135,7 +137,13 @@
         kz.enYuksekBolum = Math.max(kz.bolum, Math.floor(kz.enYuksekBolum));
         const y = kz.yukseltmeler;
         if (y) for (const id of Object.keys(y)) { y[id] = Math.max(0, Math.min(20, Math.floor(Number(y[id]) || 0))); }
+        const dg = kz.dogus;
+        if (dg && dg.kalici && typeof dg.kalici === 'object') for (const id of Object.keys(dg.kalici)) { dg.kalici[id] = Math.max(0, Math.min(20, Math.floor(Number(dg.kalici[id]) || 0))); }
       }
+      const sb = b.serbest;
+      if (sb && sb.rekorlar && typeof sb.rekorlar === 'object') for (const id of Object.keys(sb.rekorlar)) { const v = Number(sb.rekorlar[id]); if (!Number.isFinite(v) || v < 0) delete sb.rekorlar[id]; else sb.rekorlar[id] = v; }
+      const ay = b.ayarlar;
+      if (ay) for (const id of Object.keys(ay)) { if (/ses$|müzik|muzik/i.test(id) && typeof ay[id] === 'number') ay[id] = Math.max(0, Math.min(1, ay[id])); }
     },
 
     /* Metinden kayıt oku. Hata olursa null döner, asla çökmez. */

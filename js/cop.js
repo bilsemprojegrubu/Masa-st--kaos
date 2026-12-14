@@ -322,6 +322,19 @@
     }
   };
 
+  /* Dokunmatikte fare üstüne gelme olmadığı için: çöpe dokununca "Boşalt" tuşu çıkar, 3 sn sonra kapanır */
+  C.tusGoster = function (b) {
+    const tus = document.getElementById('bosaltTusu');
+    if (!tus || !b || !(b.sayi > 0) || b.bosaltiliyor) return;
+    C._tusAcik = true;
+    C._tusKutu = b;
+    C._tusZaman = performance.now() / 1000;
+    C.tusYerlestir();
+    tus.classList.add('acik');
+    clearTimeout(C._tusZamanlayici);
+    C._tusZamanlayici = setTimeout(() => { if (C._tusAcik) C.tusGizle(); }, 3000);
+  };
+
   C.tusYerlestir = function () {
     const tus = document.getElementById('bosaltTusu');
     const b = C._tusKutu || C.kutular[0];

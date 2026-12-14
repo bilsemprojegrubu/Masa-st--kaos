@@ -204,6 +204,8 @@ Oyun.AYARLAR = {
     dalgaArasi: 4,             // dalgalar arasındaki nefes molası (yeni simge gelmez)
     baslangicSimge: [10, 7, 110],     // bölüm başında masaüstündeki simge sayısı
     gelisHizi: [0.3, 0.09, 2.6],      // dalgada saniyede gelen yeni simge (ilk dalga)
+    bosEkranEsik: 2,                  // masaüstünde bu kadar ya da daha az simge kalırsa ekran "boş" sayılır
+    bosEkranHiz: 4,                   // ... ve yeni simgeler bu kat hızlı gelir (boş ekranda bekleme olmasın)
     dalgaHizArtis: 0.08,              // sonraki her dalgada gelişHizi'na eklenen
     yuzmeHizi: [9, 2.4, 46],          // simgelerin yüzme hızı (piksel/saniye) – yavaş başlar
     simgeBoyut: [1.24, -0.04, 0.8],   // simge büyüklüğü çarpanı – 1. bölümde büyük, sonra küçülür
@@ -391,7 +393,7 @@ Oyun.AYARLAR = {
       isabetPayi: 22,          // bundan uzaktaki mürekkep "çizgi dışı" sayılır
       ornekAralik: 6,          // çizgiler kaç pikselde bir örneklensin
     },
-    odev: { soruSayisi: 3, gereken: 2, aciklamaSure: 2.4 },
+    odev: { soruSayisi: 3, gereken: 2, aciklamaSure: 7 }   /* açıklamayı rahat okumak için 7 sn; tıklayınca hemen geçilir */,
     ritim: {
       bpm: 112,                // şarkının hızı
       dusmeSure: 1.5,          // nota yukarıdan çizgiye kaç saniyede iner
@@ -421,7 +423,7 @@ Oyun.AYARLAR = {
     oturumOzetMinKlasor: 100,  // menüye dönünce "bugün N klasör attın" özeti için en az atılan klasör
     ipucuKalan: 0.01,          // hedefe bu orandan az kaldıysa "şuna az kaldı" ipucu (sayaçlı başarımlarda)
     ipucuKalanKombo: 5,        // kombo başarımlarında: hedefe en fazla bu kadar kaldıysa ipucu
-    molaDakika: 45,            // aralıksız bu kadar dakika oynanınca nazik mola hatırlatması
+    molaDakika: 30,            // aralıksız bu kadar dakika oynanınca nazik mola hatırlatması
     molaSifirlaDakika: 3,      // oyundan bu kadar dakika uzak durulursa mola sayacı sıfırlanır
     molaTekrarDakika: 45,      // hatırlatmadan sonra yeniden hatırlatma aralığı
     anneSayisi: 5,             // "Anne Geliyor!" için gereken yakalanma

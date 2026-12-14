@@ -51,7 +51,7 @@
   const UST_SAYI = { '⁰': 0, '¹': 1, '²': 2, '³': 3, '⁴': 4, '⁵': 5, '⁶': 6, '⁷': 7, '⁸': 8, '⁹': 9 };
   function sikTur(s) {
     s = String(s).replace(/−/g, '-');
-    let m = s.match(/^(\d+)([⁰-⁹⁻]+)$/);
+    let m = s.match(/^(\d+)([⁰¹²³⁴-⁹⁻]+)$/);
     if (m) {
       const us = Number([...m[2]].map((c) => (c === '⁻' ? '-' : UST_SAYI[c])).join(''));
       return { tur: 'us', taban: Number(m[1]), us, deger: Math.pow(Number(m[1]), us) };
@@ -107,14 +107,14 @@
   }
 
   /* Bir doğru + yanlış adaylarından 4 farklı şık yap (tekrarları atar, eksikse yedeklerden doldurur) */
-  function siklar(dogru, yanlislar, yedekler) {
+  function siklar(dogru, yanlislar, yedekler, dengesiz) {
     const l = [String(dogru)];
     for (const y of yanlislar.concat(yedekler || [])) {
       const s = String(y);
       if (l.length >= 4) break;
       if (l.indexOf(s) < 0) l.push(s);
     }
-    return dengele(l);
+    return dengesiz ? l : dengele(l);   // dengesiz: şıklar birbirinden bağımsız doğru/yanlış değilse ("hangisi olabilir/olamaz")
   }
 
   /* ---------- Matematik üreteçleri ----------
@@ -370,7 +370,7 @@
       const olur = ['0', '1', sec(['3/7', '0,4', '2/9', '5/8'])];
       return {
         s: 'Aşağıdakilerden hangisi bir olayın olma olasılığı OLAMAZ?',
-        c: siklar(olamaz, olur),
+        c: siklar(olamaz, olur, [], true),
         a: 'Olasılık her zaman 0 ile 1 arasındadır (0 ve 1 dahil). ' + olamaz + ' bu aralıkta değil.',
       };
     } },
@@ -518,7 +518,7 @@
       const dogru = r(alt + 1, ust_ - 1);
       return {
         s: 'Kenar uzunlukları ' + a + ' cm, ' + b + ' cm ve x cm olan bir üçgende x aşağıdakilerden hangisi olabilir?',
-        c: siklar(dogru, [ust_, alt, ust_ + 2], [alt - 1 > 0 ? alt - 1 : ust_ + 3]),
+        c: siklar(dogru, [ust_, alt, ust_ + 2], [alt - 1 > 0 ? alt - 1 : ust_ + 3], true),
         a: 'Bir kenar, diğer ikisinin farkından büyük, toplamından küçük olmalı: ' + alt + ' < x < ' + ust_ + '.',
       };
     } },

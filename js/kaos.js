@@ -355,7 +355,9 @@
     } else if (KS.durum === 'dalga') {
       KS.dalgaT += sd;
       const hiz = p.gelisHizi + KA.dalgaHizArtis * (KS.dalga - 1);
-      KS.gelisBirikim += hiz * sd;
+      // ekran neredeyse boşsa yeni simgeler 4 kat hızlı gelir: oyuncu boş ekranda beklemesin (dalga süresi aynı kalır)
+      const bosCarpan = (!KS.galeri && M.simgeler.length <= KA.bosEkranEsik) ? KA.bosEkranHiz : 1;
+      KS.gelisBirikim += hiz * sd * bosCarpan;
       while (KS.gelisBirikim >= KS.sonrakiGrup) {
         KS.gelisBirikim -= KS.sonrakiGrup;
         grupEkle(KS.sonrakiGrup);
@@ -546,7 +548,7 @@
     });
     E.patlat(ag.x, ag.y, 30, { tip: E.TIP.KIVILCIM, hizMin: 100, hizMax: 320, renkler: ['#ff6b6b', '#ffd166', '#ffffff'] });
     E.halka(ag.x, ag.y, { r1: 110 * M.olcek, sure: 0.55, renk: '#ff5a5a', kalinlik: 5 });
-    E.sars(0.35);
+    E.sars(0.6);   // kayıp anı hissedilsin (hareketi azaltma açıksa E.sars zaten kısılır)
     cop.egim.h += 5; cop.zipla.h -= 160 * M.olcek; cop.mutlu = 0;
     if (O.Ses) O.Ses.onemliAtildi(E.pan(ag.x));
     if (miniYok) return;
@@ -796,7 +798,8 @@
     const el = O.Arayuz.$('ipucu');
     if (!el) return;
     KS.ipucuAktif = ad;
-    O.Arayuz.$('ipucuMetin').textContent = MT.ipucu[ad];
+    const dokun = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    O.Arayuz.$('ipucuMetin').textContent = (dokun && MT.ipucuDokunmatik[ad]) || MT.ipucu[ad];
     el.classList.remove('git');
     el.classList.add('acik');
     el.setAttribute('data-ipucu', ad);
@@ -1220,7 +1223,8 @@
         k.className = 'nasil-kart';
         k.style.animationDelay = (0.05 + i * 0.06) + 's';
         const b = document.createElement('b'); b.textContent = baslik;
-        const p = document.createElement('p'); p.textContent = Y.doldur(metin, { sinir: KA.dolulukSiniri });
+        const p = document.createElement('p'); const dokun = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        p.textContent = Y.doldur((dokun && MT.nasilDokunmatik[baslik]) || metin, { sinir: KA.dolulukSiniri });
         k.appendChild(b); k.appendChild(p);
         liste.appendChild(k);
       });

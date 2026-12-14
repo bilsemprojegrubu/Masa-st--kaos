@@ -40,7 +40,7 @@
   };
 
   /* ---------- Kalıcı Mağaza ---------- */
-  D.kaliciSeviye = (id) => (veri().kalici[id] || 0);
+  D.kaliciSeviye = (id) => Math.max(0, Math.min(DA.kalici[id] ? DA.kalici[id].fiyat.length : 0, Math.floor(Number(veri().kalici[id]) || 0)));
   D.kaliciEnYuksek = (id) => DA.kalici[id].fiyat.length;
   D.kaliciTamam = (id) => D.kaliciSeviye(id) >= D.kaliciEnYuksek(id);
   D.kaliciFiyat = (id) => (D.kaliciTamam(id) ? null : DA.kalici[id].fiyat[D.kaliciSeviye(id)]);

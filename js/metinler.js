@@ -35,7 +35,7 @@ Oyun.METIN = {
   dalgaAltlar: ['Çöpler geliyor!', 'Hazır ol!', 'Masaüstü kabarıyor!', 'İşte geliyorlar!'],
   sonDalgaAlt: 'Son dalga, dayan!',
   bolumBaslik: 'Bölüm {bolum}',
-  bolumAlt: '{dalga} dalga · doluluk 250\'ye ulaşmasın!',
+  bolumAlt: '{dalga} dalgayı atlat, masaüstü taşmasın!',
   bolumTamam: 'BÖLÜM TAMAM!',
   yeniTur: {
     kacan: ['Yeni: Kaçan çöp!', 'İmleç yaklaşınca kaçar. Köşeye sıkıştır!'],
@@ -62,12 +62,18 @@ Oyun.METIN = {
   /* ---- Öğretici (1. bölüm) ---- */
   ipucu: {
     kutuCiz: 'Boş bir yere bas ve sürükle: kutu çiz! Kutudaki çöpler çöp kutusuna uçar.',
-    aferin: 'Harika! Kutun küçük ama işini görür. Ne kadar çok çöp yakalarsan o kadar çok puan!',
+    aferin: 'Harika! Kutun şimdilik küçük; Gelişim Mağazası\'ndan büyütebilirsin. Ne kadar çok çöp yakalarsan o kadar çok puan!',
     doluluk: 'Alttaki DOLULUK çubuğuna göz kulak ol. 250\'ye ulaşırsa masaüstü taşar!',
     copDoluyor: 'Çöp doluyor! Boşaltmak için: çöpün üstüne gel → "Boşalt", ya da sağ tık, ya da E tuşu.',
     onemli: 'Dikkat! ⭐ Altın çerçeveli dosyalar ÖNEMLİ. Onları kutunun içine alma!',
     guc: 'Bir güç kazandın! Alttaki yuvada duruyor. Tuşuna basınca kullanılır.',
     sonDalga: 'Son dalga! Masaüstünü taşırmadan dayan.',
+  },
+  /* Dokunmatik ekran (telefon/tablet) için aynı ipuçları: fare ve klavye sözleri yok */
+  ipucuDokunmatik: {
+    kutuCiz: 'Boş bir yere parmağını bas ve sürükle: kutu çiz! Kutudaki çöpler çöp kutusuna uçar.',
+    copDoluyor: 'Çöp doluyor! Boşaltmak için çöp kutusuna dokun, çıkan "Boşalt" tuşuna bas.',
+    guc: 'Bir güç kazandın! Alttaki yuvada duruyor. Yuvaya dokununca kullanılır.',
   },
 
   /* ---- Bölüm sonu ---- */
@@ -89,7 +95,7 @@ Oyun.METIN = {
 
   /* ---- Bölüm kaybı ---- */
   bkBaslik: 'Masaüstü taştı!',
-  bkAltlar: ['Olsun, bir daha dene!', 'Çöpler bu sefer kazandı… şimdilik.', 'Az kalmıştı! Bir tur daha?', 'Masaüstü biraz fazla coştu.'],
+  bkAltlar: ['Olsun, bir daha dene!', 'Çöpler bu sefer kazandı… şimdilik.', 'Az kalmıştı! İstersen biraz dinlen, sonra tekrar deneriz.', 'Masaüstü biraz fazla coştu.'],
   bkPuan: 'Oyun puanı',
   bkAtilan: 'Atılan çöp',
   bkDalga: 'Ulaşılan dalga',
@@ -100,6 +106,11 @@ Oyun.METIN = {
   nasilBaslik: 'Nasıl oynanır?',
   nasilTamam: 'Anladım!',
   bsPuanBaslik: 'Bu bölümde kazandıkların',
+  /* Dokunmatik ekranda farklı anlatılan kartlar (başlık aynı kalır) */
+  nasilDokunmatik: {
+    'Çöpü boşalt': 'Çöp dolunca simgeler geri seker. Çöp kutusuna dokun, çıkan "Boşalt" tuşuna bas.',
+    'Güçler': 'Kazandığın güçler alttaki yuvada durur; yuvaya dokununca kullanılır. Dalga sonlarında ve büyük kombolarda kazanılır.',
+  },
   nasil: [
     ['Kutu çiz', 'Boş bir yere bas, sürükle, bırak. Kutunun içindeki her şey çöpe uçar. Tek tık da tek simge atar.'],
     ['Çöpü boşalt', 'Çöp dolunca simgeler geri seker. Boşaltmanın üç yolu var: çöpün üstüne gelince çıkan "Boşalt" tuşu, sağ tık menüsü ya da E tuşu.'],

@@ -245,6 +245,7 @@
     };
     K.tiklaTiklaBekliyor = () => ikiTik;
 
+    let copDokun = null;
     t.addEventListener('pointerdown', (e) => {
       if (O.Ses) O.Ses.baslat();
       if (ikiTik && (e.button === 2 || !K.oynaniyor())) { K.tiklaTiklaIptal(); return; }
@@ -264,6 +265,7 @@
       basiliId = e.pointerId;
       O.Cop.tusGizle();
       document.getElementById('sagMenu').classList.remove('acik');
+      copDokun = (e.pointerType && e.pointerType !== 'mouse') ? O.Cop.uzerinde(p.x, p.y) : null;   // dokunmatik: çöpe dokunuldu mu
       M.basla(p.x, p.y);
       tik0 = { x: p.x, y: p.y };
     });
@@ -293,9 +295,15 @@
           ikiTik = true; M.surukle(p.x, p.y);
           return;
         }
+        const kucuk = tik0 && Math.hypot(p.x - tik0.x, p.y - tik0.y) < 10;
         tik0 = null;
         M.surukle(p.x, p.y);
+        M.birak();
+        if (copDokun && kucuk && e.type === 'pointerup') O.Cop.tusGoster(copDokun);
+        copDokun = null;
+        return;
       }
+      copDokun = null;
       M.birak();
     };
     t.addEventListener('contextmenu', (e) => { if (ikiTik) { e.preventDefault(); K.tiklaTiklaIptal(); } });
@@ -377,6 +385,9 @@
 
   /* ---------- Klavye ve tuşlar ---------- */
   K.tuslariBagla = function () {
+    // Fareyle/dokunmayla basılan görev çubuğu düğmesinde odak kalmasın (sonra Enter sesi/duraklatmayı yanlışlıkla değiştirmesin)
+    const gc = document.getElementById('gorevCubugu');
+    if (gc) gc.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button'); if (b && e.detail > 0) b.blur(); });
     const U = O.Arayuz;
     window.addEventListener('keydown', (e) => {
       const yaziAlani = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA');
