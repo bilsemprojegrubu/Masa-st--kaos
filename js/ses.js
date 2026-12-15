@@ -27,8 +27,9 @@
 
   /* ---------- Kurulum (ilk tıklamada çağrılır, tarayıcı kuralı) ---------- */
   S.baslat = function () {
+    if (S.ctx && S.ctx.state === 'closed') S.ctx = null; // kapanmış ses sistemi yeniden kurulur
     if (S.ctx) {
-      if (S.ctx.state === 'suspended' && !document.hidden) S.ctx.resume().catch(() => {});
+      if ((S.ctx.state === 'suspended' || S.ctx.state === 'interrupted') && !document.hidden) S.ctx.resume().catch(() => {});
       return;
     }
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -117,6 +118,9 @@
 
   function hazir(oncelik) {
     if (!S.ctx || S.ctx.state !== 'running') return false;
+    if (S.kisik) return false;
+    const ay = O.Kayit && O.Kayit.veri ? O.Kayit.veri.ayarlar : null;
+    if (ay && ay.sesKapali) return false; // ses kapalıyken boşuna ses düğümü üretme
     if (!oncelik && S.aktif >= A.ses.ayniAndaMaks) return false;
     return true;
   }
@@ -182,6 +186,7 @@
     const sure = o.sure || 0.1;
     const kaynak = c.createBufferSource();
     kaynak.buffer = S.gurultuTampon;
+    kaynak.loop = true; // kısa tampon bitince sesin erken sessizleşmesini önler
     const f = c.createBiquadFilter();
     const fo = o.filtre || { tip: 'lowpass', frek: 2000 };
     f.type = fo.tip || 'lowpass';

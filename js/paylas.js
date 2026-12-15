@@ -16,7 +16,10 @@
 
   /* ---------- Bağlantı kurma ---------- */
   P.taban = function () {
-    try { return location.origin + location.pathname; } catch (e) { return ''; }
+    try {
+      if (location.protocol === 'file:' || location.origin === 'null') return O.AYARLAR.siteAdresi || '';
+      return location.origin + location.pathname;
+    } catch (e) { return ''; }
   };
 
   // olay: { tip, id?, sira?, toplam?, deger?, sayi? }

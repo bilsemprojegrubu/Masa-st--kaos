@@ -77,8 +77,7 @@
 
   /* Oyuncunun adı (Aşama 8'de alınacak; yoksa boş) */
   MO.ad = function () {
-    const v = O.Kayit.veri;
-    return (v && typeof v.kullaniciAdi === 'string' && v.kullaniciAdi.trim()) || '';
+    return (O.Kullanici && O.Kullanici.ad && O.Kullanici.ad()) || '';
   };
   /* "Ali" → "ALİİİ": son sesli harf uzatılır */
   MO.adUzat = function (ad) {
@@ -123,7 +122,7 @@
     if (!t) return false;
     const m = MT.oyunlar[id];
     const rahat = !!(O.Kayit.veri && O.Kayit.veri.ayarlar && O.Kayit.veri.ayarlar.rahatMod === true);
-    const sure = ((A.mini.sureler[id] || 35) + (O.Dogus && O.Kayit.veri && !(O.Kaos && O.Kaos.galeri) ? O.Dogus.miniEk() : 0)) * (rahat && id !== 'ritim' ? A.mini.rahatSureCarpan : 1);   // ritim: şarkı süreye göre yazıldığı için uzatılmaz (uzarsa zorlaşır)
+    const sure = ((A.mini.sureler[id] || 35) + (O.Dogus && O.Kayit.veri && id !== 'ritim' && !(O.Kaos && O.Kaos.galeri) ? O.Dogus.miniEk() : 0)) * (rahat && id !== 'ritim' ? A.mini.rahatSureCarpan : 1);   // ritim: şarkı süreye göre yazıldığı için uzatılmaz (uzarsa zorlaşır)
     const km = kayitMini();
     const ilk = !km.gorulen[id];
     const a = MO.aktif = {

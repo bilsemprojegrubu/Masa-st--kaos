@@ -54,9 +54,9 @@
   }
 
   function sinirlar() {
-    const { ik } = SG.olculer();
-    const yari = ik * 0.5;
-    const etiket = A.simge.etiketSatirYuk * SG.olcek * A.simge.etiketSatir + 6 * SG.olcek;
+    const { ik, cw, sy } = SG.olculer();
+    const yari = Math.max(ik * 0.5, cw * 0.5 - 4 * SG.olcek);   // yazı (etiket) de ekran kenarında kesilmesin
+    const etiket = sy * A.simge.etiketSatir + 6 * SG.olcek;
     return { minX: yari + 2, maxX: M.W - yari - 2, minY: yari + 4, maxY: M.H - yari - etiket };
   }
   M.sinirlar = sinirlar;
@@ -717,10 +717,13 @@
     const K = A.kombo;
     const cop = O.Cop.kutular[0];
     const a = cop ? O.Cop.agiz(cop) : { x: M.W - 60, y: M.H - 80 };
-    const tx = Y.sinirla(x, 140, M.W - 140), ty = Y.sinirla(y, 90, M.H - 60);
     const soz = Y.sec(O.METIN.komboSozleri[kademe]);
     const boyut = (30 + kademe * 11) * Math.min(1.25, M.olcek) * (M.komboCarpan > 1 ? 1.08 : 1);
-    E.yazi('x' + Y.sayi(n) + ' ' + O.METIN.komboEtiket, tx, ty, {
+    const komboYazi = 'x' + Y.sayi(n) + ' ' + O.METIN.komboEtiket;
+    // yazının yarı genişliği kadar içeride dur: büyük sayılarda da ekran kenarından taşmasın
+    const yari = Math.min(M.W / 2 - 4, Math.max(140, komboYazi.length * boyut * 0.58 / 2 + 10));
+    const tx = Y.sinirla(x, yari, M.W - yari), ty = Y.sinirla(y, 90, M.H - 60);
+    E.yazi(komboYazi, tx, ty, {
       boyut, renk: A.tema.kombo[kademe], sure: 1.1 + kademe * 0.25, vy: -36, egim: Y.rast(-0.06, 0.06), alt: soz,
     });
     const adet = Math.round(K.parcacik[kademe] * M.komboCarpan);

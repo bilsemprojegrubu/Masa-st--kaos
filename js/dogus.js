@@ -188,7 +188,7 @@
     const k = kaos();
     const ad = (O.Kayit.veri && O.Kayit.veri.oyuncu && O.Kayit.veri.oyuncu.ad) || 'dostum';
     const sonuc = metin
-      .replace(/\{ad\}/g, ad)
+      .replace(/\{ad\}/g, () => ad)
       .replace(/\{saat\}/g, D.sureYazi(k.oynananSure))
       .replace(/\{atilan\}/g, Y.sayi(k.tirmanisAtilan))
       .replace(/\{dogus\}/g, String(D.sayi() + 1))

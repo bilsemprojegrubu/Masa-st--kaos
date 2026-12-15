@@ -100,13 +100,14 @@
       }
 
       function tut(e, kart) {
+        if (surukle) return;
         if (!api.oynaniyor() || bitti || e.button !== 0) return;
         e.preventDefault();
         try { kart.el.setPointerCapture(e.pointerId); } catch (er) { /* */ }
-        surukle = { kart, x0: e.clientX, y0: e.clientY, tasindi: false };
+        surukle = { pid: e.pointerId, kart, x0: e.clientX, y0: e.clientY, tasindi: false };
       }
       function hareket(e) {
-        if (!surukle) return;
+        if (!surukle || e.pointerId !== surukle.pid) return;
         const dx = e.clientX - surukle.x0, dy = e.clientY - surukle.y0;
         if (!surukle.tasindi && Math.hypot(dx, dy) > 6) {
           surukle.tasindi = true;
@@ -130,7 +131,7 @@
         return null;
       }
       function birak(e) {
-        if (!surukle) return;
+        if (!surukle || e.pointerId !== surukle.pid) return;
         const s = surukle;
         surukle = null;
         kartlar.forEach((k) => k.el.classList.remove('hedef'));

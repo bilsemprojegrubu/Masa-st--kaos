@@ -157,7 +157,7 @@
       const ok = (sablon.match(/\{ad_(\w+)\}/g) || []).every((m) => Kul.ekYap(ad, m.slice(4, -1)) !== null);
       if (!ok) kullanilacak = sablonEksiz || sablon.replace(/\{ad_\w+\}/g, '{ad}');
     }
-    return kullanilacak.replace(/\{ad_(\w+)\}/g, (m, t) => Kul.ekli(ad, t) || ad).replace(/\{ad\}/g, ad);
+    return kullanilacak.replace(/\{ad_(\w+)\}/g, (m, t) => Kul.ekli(ad, t) || ad).replace(/\{ad\}/g, () => ad);
   };
   /* Bazen (her cümlede değil) ad kullanmak için: olasılık p */
   Kul.bazen = (p) => Kul.var() && Math.random() < (p === undefined ? A.kullanici.adlaHitapOlasilik : p);

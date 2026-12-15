@@ -40,7 +40,7 @@
     zip: 'arsiv', rar: 'arsiv', '7z': 'arsiv',
     pptx: 'sunum', ppt: 'sunum',
     xlsx: 'tablo', xls: 'tablo', csv: 'tablo',
-    sav: 'arsiv', dll: 'program', scr: 'program',
+    pdf: 'belge', wps: 'belge', sav: 'arsiv', dll: 'program', scr: 'program',
   };
 
   /* Dosya adından simge türünü bul */
@@ -406,7 +406,7 @@
   /* Yazıyı en fazla 2 satıra böl, sığmazsa "…" koy */
   function satirlaraBol(c, metin, gen, maksSatir) {
     const satirlar = [];
-    let kalan = metin;
+    let kalan = String(metin || '');
     while (kalan.length && satirlar.length < maksSatir) {
       if (c.measureText(kalan).width <= gen) { satirlar.push(kalan); kalan = ''; break; }
       // sığan en uzun parça
@@ -444,7 +444,7 @@
     const o = SG.olcek;
     const ik = A.simge.ikon * o;
     const cw = A.simge.hucreGen * o;
-    const sy = A.simge.etiketSatirYuk * o;
+    const sy = A.simge.etiketSatirYuk * o * Math.max(1, SG.yaziCarpan || 1);   // büyük yazıda satır aralığı da büyür (alt çıkıntılar kesilmesin)
     const ust = 3 * o;
     const ch = ust + ik + 3 * o + sy * A.simge.etiketSatir + 3 * o;
     return { ik, cw, ch, sy, ust };

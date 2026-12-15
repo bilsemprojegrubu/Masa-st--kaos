@@ -121,3 +121,188 @@ body.buyuk-yazi .ekran.pencereli .pencere { max-height: calc((100vh - 16px) / 1.
   .gc-tus { width: 44px; height: 44px; }
   #bosaltTusu { min-height: 44px; }
 }
+
+/* =====================================================================
+   Üçüncü uzman turu: yerleşim düzeltmeleri (piksel piksel ölçüldü)
+   ===================================================================== */
+
+/* --- Ayarlar: gizli onay kutusu dışarı taşıyıp ikinci kaydırıcı çıkarıyordu --- */
+.anahtar-satir { position: relative; }
+/* Pencere zaten kendi içinde kayıyor: içerik ayrıca kaymasın (çift kaydırma çubuğu olmasın) */
+.ekran.pencereli .pencere .pencere-icerik,
+body.buyuk-yazi .ekran.pencereli .pencere .pencere-icerik,
+#ekran-ayarlar .pencere-icerik,
+body.buyuk-yazi #ekran-ayarlar .pencere-icerik { max-height: none !important; overflow-y: visible !important; }
+/* Uzun listelerin kendi kaydırması kalsın (nasıl oynanır, gizlilik) */
+
+/* --- Ayarlar: kaydırıcı değer sütunu pencereden taşmasın --- */
+.kaydirici-satir { grid-template-columns: minmax(70px, 130px) minmax(0, 1fr) 46px; }
+.kaydirici-satir input[type="range"] { min-width: 0; width: 100%; }
+
+/* --- Mağaza: kartlar ve düğmeler dar ekranda taşmasın --- */
+.magaza-kartlar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .magaza-kartlar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .magaza-kartlar { grid-template-columns: minmax(0, 1fr); } }
+.m-onizle { max-width: 100%; }
+.m-orta { flex-wrap: wrap; }
+.magaza-alt { flex-wrap: wrap; }
+.magaza-alt .tus { min-width: 0; flex: 1 1 150px; }
+.magaza-not { flex: none; }
+.kalici-ekran .m-acik { -webkit-line-clamp: unset; display: block; }
+
+/* --- Menü alt düğmeleri büyük yazıda taşmasın --- */
+.menu-alt-tuslar { flex-wrap: wrap; max-width: 100%; }
+
+/* --- Bitiş (serbest mod) ekranı: kısa ekranda kayabilsin, düğmeler sarsın --- */
+.bitis-ekran { overflow-y: auto; justify-content: safe center; }
+.bitis-tuslar { flex-wrap: wrap; }
+.bitis-tuslar .tus { flex: 1 1 150px; min-width: 0; }
+.bitis-tuslar .paylas-tus { flex: 1 1 100%; }
+@media (max-height: 520px) {
+  .bitis-ekran { gap: 6px; padding: 8px 0; }
+  .bitis-baslik { font-size: clamp(26px, 8vh, 44px); }
+  .bitis-tuslar { margin-top: 6px; }
+}
+
+/* --- Pencere düğmeleri kaydırmadan görünsün: alta yapışık düğme çubuğu --- */
+@media (max-height: 700px), (max-width: 480px) {
+  .ekran.pencereli .pencere .bitis-tuslar {
+    position: sticky; bottom: 0; z-index: 3; margin-top: 8px; padding: 8px 0 4px;
+    background: linear-gradient(to top, rgba(30, 24, 76, 0.97) 72%, rgba(30, 24, 76, 0));
+  }
+}
+
+/* --- Küçük metin kutuları ve rozet --- */
+.m-deger small { font-size: 11px; }
+
+/* --- Dokunma hedefleri en az 44 px --- */
+@media (pointer: coarse) {
+  .pb-kapat, #dosyaKapat, .gc-logo { min-width: 44px; min-height: 44px; }
+  .tus-kucuk, .m-al { min-height: 44px; }
+  input[type="range"] { min-height: 44px; }
+  .anahtar-satir input + .anahtar { min-height: 30px; }
+  .gck-yuva kbd, #bosaltTusu kbd { display: none; }
+}
+
+/* --- Odak çizgisi hiçbir yerde kapanmasın --- */
+.dosya-tus:focus-visible, .dosya-oynat:focus-visible, button.dosya-oge:focus-visible, .sayi-kutu:focus-visible, .ad-giris:focus-visible {
+  outline: 3px solid #4cc9f0; outline-offset: 2px;
+}
+.ad-giris { border-color: rgba(190, 182, 255, 0.85); }
+.pb-kapat, #dosyaKapat { background: rgba(20, 12, 60, 0.55); }
+
+/* --- Okunaklı yazı: açık gradyan üstünde beyaz yazılar koyu gölgeyle --- */
+.afis-baslik { text-shadow: 0 2px 0 rgba(60, 10, 40, 0.85), 0 0 10px rgba(30, 0, 30, 0.55); }
+.tus-kaos, .tus-dogus, #menuKaosAlt { text-shadow: 0 1px 2px rgba(20, 8, 50, 0.8), 0 0 6px rgba(20, 8, 50, 0.5); }
+
+/* --- Görev çubuğu: bloklar ezilmesin, rozet ekran dışına taşmasın --- */
+.gck-yuva kbd { bottom: -5px; }
+@media (max-width: 720px) {
+  .gck-aktif { display: none; }
+  #gckDalga { display: none; }   /* ilerleme çubuğu dalgayı zaten gösteriyor */
+  .gck-bolum { width: auto; min-width: 0; }
+}
+@media (max-width: 480px) {
+  #gorevCubugu { gap: 3px; padding: 0 4px; }
+  #gckDalga { display: none; }
+  .gc-logo { width: 40px; min-width: 40px; padding: 0; justify-content: center; }
+  .gc-tus { width: 38px; height: 38px; }
+  .gc-orta { gap: 3px; flex: 1 1 0; min-width: 0; }
+  .gck-blok { min-width: 0; padding: 2px 5px; overflow: hidden; }
+  .gck-bolum, .gck-doluluk { min-width: 0; width: auto; }
+  .gck-bolum { flex: 1 1 0; }
+  .gck-doluluk { flex: 1.5 1 0; }
+  .gck-puan { flex: 0 1 auto; min-width: 34px; }
+  .gck-ust { font-size: 10px; }
+  .gck-ust b, .gck-bolum .gck-ust b { font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+  .gck-yuva { width: 34px; height: 34px; }
+  .gck-yuva svg { width: 20px; height: 20px; }
+  .gck-puan { padding: 2px 5px; gap: 4px; }
+  .gck-puan .gc-deger { min-width: 2ch; font-size: 14px; }
+}
+@media (max-width: 360px) { #gcSes { display: none; } }   /* ses ayarı Ayarlar'da da var; dar ekranda yer açar */
+@media (max-width: 480px) and (pointer: coarse) {
+  .gc-tus { width: 40px; height: 40px; }
+  .gc-logo { min-width: 40px; min-height: 40px; }
+}
+
+/* =====================================================================
+   Mini oyunlar: kısa (yatay telefon) ve büyük yazı
+   ===================================================================== */
+.mini-icerik { overflow-x: hidden; overflow-y: auto; }
+#miniDosya, .mini-dosya-adi { max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 420px) {
+  .mini-ust { flex-wrap: wrap; gap: 6px 10px; padding: 8px 12px 0; }
+  .mini-sure { flex: 1 1 100%; }
+  .mini-tehdit { flex: 1 1 100%; }
+}
+@media (max-height: 520px) {
+  .mini-ust { padding: 6px 14px 0; gap: 10px; }
+  .mini-icerik { min-height: 0; padding: 6px 12px 2px; }
+  .mini-alt { padding: 2px 14px 6px; font-size: 13px; }
+  .mini-tuval { width: auto; max-width: 100%; max-height: calc(100vh - var(--gc-yuk) - 150px); margin: 0 auto; }
+  .odev-kap, .sistem-kap { gap: 6px; }
+}
+@supports (height: 100dvh) {
+  @media (max-height: 520px) { .mini-tuval { max-height: calc(100dvh - var(--gc-yuk) - 150px); } }
+}
+/* Büyük yazıda mini oyun penceresi hem genişlik hem yükseklikte ekrana sığsın */
+body.buyuk-yazi .mini-pencere { zoom: 1.15; width: min(680px, 94vw / 1.15); max-height: calc((100vh - var(--gc-yuk) - 16px) / 1.15); }
+@supports (height: 100dvh) {
+  body.buyuk-yazi .mini-pencere { max-height: calc((100dvh - var(--gc-yuk) - 16px) / 1.15); }
+}
+.odev-konu { min-width: 0; }
+.odev-ust { flex-wrap: wrap; }
+/* Yatay telefonda mini oyun başlığı ve ipucu satırı yer açsın */
+@media (max-height: 520px) {
+  .mini-pencere { max-height: calc(100vh - var(--gc-yuk) - 6px); }
+  .mini-pencere .pencere-baslik { padding-top: 5px; padding-bottom: 5px; gap: 8px; }
+  .mini-pencere .pencere-baslik .mini-ikon, .mini-ikon, .mini-ikon canvas { width: 26px; height: 26px; }
+  .mini-ust { padding-top: 4px; }
+}
+@supports (height: 100dvh) {
+  @media (max-height: 520px) { .mini-pencere { max-height: calc(100dvh - var(--gc-yuk) - 6px); } }
+}
+@media (max-height: 420px) {
+  .mini-alt { display: none; }
+  .mini-icerik { padding-top: 2px; padding-bottom: 2px; }
+}
+/* Günlük mini oyunu: kısa ekranda sahne küçülsün (satır içi stilleri ezmek için daha özel seçici) */
+@media (max-height: 520px) {
+  .gunluk-kap { gap: 4px; }
+  .gunluk-kap .gunluk-ust { min-height: 44px; }
+  .gunluk-kap .gunluk-kapi { width: 54px; height: 44px; }
+  .gunluk-kap .gunluk-durum { min-height: 36px; font-size: 15px; padding: 3px 8px; }
+  .gunluk-kap .gunluk-izgara { gap: 6px; }
+  .gunluk-kap .gunluk-yer { height: 60px; }
+  .gunluk-kap .gunluk-yer svg.gunluk-resim { width: 56px; height: 36px; }
+  .gunluk-kap .gunluk-masa { height: 46px; }
+}
+/* En küçük yatay ekran (örn. 568×320): tıklamalı mini oyunlar küçülerek tam sığsın */
+@media (max-height: 360px) {
+  .mini-odev .mini-icerik > *, .mini-sistem .mini-icerik > *, .mini-sifre .mini-icerik > * { zoom: 0.74; }
+  .mini-sunum .sunum-kart { height: 124px; }
+  .gunluk-kap .gunluk-yer { height: 52px; }
+  .gunluk-kap .gunluk-yer svg.gunluk-resim { width: 46px; height: 28px; }
+  .gunluk-kap .gunluk-masa { height: 40px; }
+  .gunluk-kap .gunluk-ust { min-height: 38px; }
+  .gunluk-kap .gunluk-kapi { height: 38px; }
+}
+@media (max-height: 360px) {
+  .mini-sunum .sunum-sira { min-height: 124px; }
+  .mini-sunum .sunum-kart { min-height: 0; }
+  .gunluk-kap { gap: 2px; }
+  .gunluk-kap .gunluk-durum { min-height: 30px; font-size: 14px; }
+}
+@media (max-height: 360px) {
+  .gunluk-kap .gunluk-yer { height: 45px; }
+  .gunluk-kap .gunluk-masa { height: 36px; }
+}
+/* İpucu balonu: telefonda bölüm afişinin altında, tablette çöp kutularının arasında kalsın */
+@media (max-width: 600px) { .ipucu-balon { top: 96px; } }
+@media (min-width: 601px) and (max-width: 1100px) { .ipucu-balon { max-width: min(560px, calc(100vw - 300px)); } }
+@media (min-width: 721px) and (max-width: 980px) { .gck-bolum { width: 156px; } }
+/* Geniş ana düğmeler (Başla vb.) pencere kayarken de altta görünsün */
+@media (max-height: 700px), (max-width: 480px) {
+  .ekran.pencereli .pencere .tus-genis { position: sticky; bottom: 6px; z-index: 3; box-shadow: 0 6px 0 rgba(0,0,0,0.25), 0 -8px 12px rgba(30,24,76,0.9); }
+}

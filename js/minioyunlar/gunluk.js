@@ -363,7 +363,7 @@
           if (O.Ses && O.Ses.yanlis) O.Ses.yanlis();
           api.sallan();
         } else {
-          yaziYaz(Y.doldur(MT.guvende, { yer: MT.yalin[hedef] }), 'iyi');
+          yaziYaz(Y.doldur(MT.guvende, { yer: MT.yerler[hedef].yon }), 'iyi');
           yerEl[gercek].classList.add('guvende');
           if (O.Ses && O.Ses.dogru) O.Ses.dogru(tur + 1);
           const r = yerEl[gercek].getBoundingClientRect(), kr = api.kap.getBoundingClientRect();
@@ -418,12 +418,13 @@
 
       function elIzin() { return api.oynaniyor() && !bitti && (faz === 'gel' || faz === 'ipucu'); }
 
+      let tutId = null; // sürüklemeyi başlatan parmak; ikinci parmak karışmasın
       function tut(e) {
         if (!elIzin() || tutuyor || e.button > 0) return;
         e.preventDefault();
         try { sahne.setPointerCapture(e.pointerId); } catch (er) { /* */ }
         if (tasimaKalan > 0) { konum = onceki; tasimaKalan = 0; }   // taşınırken alınırsa eski yerinde kalır
-        tutuyor = true;
+        tutuyor = true; tutId = e.pointerId;
         if (faz === 'ipucu') temelYazi();
         sahne.appendChild(defter);
         defter.classList.remove('yerde', 'tasiniyor', 'sars');
@@ -437,12 +438,12 @@
         defter.style.top = (e.clientY - r.top) + 'px';
       }
       function hareket(e) {
-        if (!tutuyor) return;
+        if (!tutuyor || e.pointerId !== tutId) return;
         tasi(e);
         parlamaYaz(yerBul(e.clientX, e.clientY));
       }
       function bitir(e) {
-        if (!tutuyor) return;
+        if (!tutuyor || e.pointerId !== tutId) return;
         tutuyor = false;
         parlamaTemizle();
         defter.classList.remove('tutuldu');

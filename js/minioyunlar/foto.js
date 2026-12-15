@@ -118,8 +118,9 @@
       }
 
       let sonNokta = null, sonZaman = 0;
+      let fotoId = null; // çizen parmak; ikinci parmak çizgiyi bozmasın
       function hareket(e) {
-        if (!simdiki || !api.oynaniyor()) return;
+        if (!simdiki || e.pointerId !== fotoId || !api.oynaniyor()) return;
         const p = t.konum(e);
         // aradaki boşlukları doldur ki hızlı çizgi de sayılsın
         const d = Math.hypot(p.x - sonNokta.x, p.y - sonNokta.y);
@@ -135,8 +136,9 @@
         sonNokta = p;
       }
       t.c.addEventListener('pointerdown', (e) => {
-        if (!api.oynaniyor() || e.button !== 0) return;
+        if (simdiki || !api.oynaniyor() || e.button !== 0) return;
         e.preventDefault();
+        fotoId = e.pointerId;
         try { t.c.setPointerCapture(e.pointerId); } catch (er) { /* */ }
         const p = t.konum(e);
         simdiki = [[p.x, p.y]];
@@ -145,7 +147,7 @@
         noktaEkle(p.x, p.y);
       });
       t.c.addEventListener('pointermove', hareket);
-      const birak = () => { simdiki = null; };
+      const birak = (e) => { if (e && e.pointerId !== fotoId) return; simdiki = null; };
       t.c.addEventListener('pointerup', birak);
       t.c.addEventListener('pointercancel', birak);
 

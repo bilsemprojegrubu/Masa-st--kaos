@@ -343,7 +343,12 @@
     let left = b.x - w / 2;
     left = Y.sinirla(left, 6, O.Masaustu.W - w - 6);
     tus.style.left = left + 'px';
-    tus.style.top = (b.y - b.h * 1.08 - 44 * O.Masaustu.olcek) + 'px';
+    // tuş çöpün üstüne konur (yüksekliği kadar pay bırakılır); yer yoksa çöpün altına
+    const th = tus.offsetHeight || 32, ol = O.Masaustu.olcek;
+    let top = b.y - b.h * 1.08 - th - 10 * ol;
+    if (top < 6) top = b.y + 14 * ol;
+    top = Y.sinirla(top, 6, Math.max(6, O.Masaustu.H - th - 6));
+    tus.style.top = top + 'px';
   };
 
   C.tusGizle = function () {

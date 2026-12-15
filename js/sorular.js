@@ -208,7 +208,7 @@
       return {
         s: sayi + ' sayısının bilimsel gösterimi hangisidir? (a × 10ⁿ biçiminde, 1 ≤ a < 10)',
         c: siklar(m + ' × 10' + ust(n), [String(d1) + d2 + ' × 10' + ust(n), m + ' × 10' + ust(n - 1), m + ' × 10' + ust(n + 1)]),
-        a: 'Virgülü ilk rakamdan sonraya koyarız, ' + n + ' basamak sola kaydı: ' + m + ' × 10' + ust(n) + '.',
+        a: 'Virgülü ilk rakamdan sonraya koyarız; virgül ' + n + ' basamak sola kayar: ' + m + ' × 10' + ust(n) + '.',
       };
     } },
 
@@ -411,7 +411,7 @@
       return {
         s: '(x + ' + a + ')² ifadesinin açılımı hangisidir?',
         c: siklar('x² + ' + (2 * a) + 'x + ' + (a * a), ['x² + ' + (a * a), 'x² + ' + a + 'x + ' + (a * a), 'x² + ' + (2 * a) + 'x + ' + (2 * a)], ['x² + ' + (a * a) + 'x + ' + (2 * a), 'x² + ' + a + 'x + ' + (2 * a), 'x² + ' + (2 * a) + 'x + ' + a]),
-        a: '(a + b)² = a² + 2ab + b²  →  x² + ' + (2 * a) + 'x + ' + (a * a) + '.',
+        a: '(a + b)² = a² + 2ab + b² → x² + ' + (2 * a) + 'x + ' + (a * a) + '.',
       };
     } },
     { k: 'Özdeşlikler', z: 2, f() {

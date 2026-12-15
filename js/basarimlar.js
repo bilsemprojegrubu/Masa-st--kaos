@@ -110,7 +110,7 @@
           if (v.id === 'foto' && v.sure !== undefined && v.sure <= A.ressamSure) B.ver('ustaRessam');
           if (v.id === 'odev' && v.dogru >= 3 && v.sure !== undefined && v.sure <= A.odevCanavariSure) B.ver('odevCanavari');
           if (O.MiniOyun && O.MiniOyun.kimlikler) {
-            const hepsi = O.MiniOyun.kimlikler();
+            const hepsi = O.MiniOyun.kimlikler().filter((id) => id !== 'gunluk'); // günlük.txt geç açılır, şart değil
             if (hepsi.length && hepsi.every((id) => (k.mini.kazanilan[id] || 0) > 0)) B.ver('herSeyiDenedim');
           }
         } else if (v.id === 'foto') {

@@ -158,7 +158,7 @@
       aktif: true, bitti: false, bolum, durum: 'giris', dalga: 0, dalgaT: 0, molaT: 0, girisT: 0,
       gelisBirikim: 0, sonrakiGrup: 1, onemliZamanlari: [],
       puan: 0, atilan: 0, enBuyukKombo: 0, kaybedilen: 0, patlatilan: 0, kurtarilan: 0, miniKuyruk: [],
-      guclar: [], geriYuklenen: 0, supurge: null, supurgeT: 0, yavasT: 0, buyukT: 0, nabiz: 0, kalpT: 0, zamanlayicilar: [],
+      guclar: [], geriYuklenen: 0, geriBekliyor: 0, supurge: null, supurgeT: 0, yavasT: 0, buyukT: 0, nabiz: 0, kalpT: 0, zamanlayicilar: [],
       ipucuAktif: null, ipucuKuyruk: [], ipucuGorulen: {}, tanitim: null, sonUyari: {}, gp: null,
       ogretici: !sinav && p.ogretici && !kayit.ogreticiBitti,
     });
@@ -554,7 +554,7 @@
     if (miniYok) return;
     if (KS.sinavmi) { zamanla(0.5, kaybet); return; } // Son Sınav: geri yükleme yok, sınav biter
     const D = O.Dogus;
-    if (D && D.geriYukleHak() > KS.geriYuklenen && !KS.galeri) { geriSor(s.ad); return; }
+    if (D && D.geriYukleHak() > KS.geriYuklenen + KS.geriBekliyor && !KS.galeri) { geriSor(s.ad); return; }
     if (O.MiniOyun && O.MiniOyun.dosyadan(s.ad)) {
       KS.miniKuyruk.push(s.ad);
       zamanla(O.AYARLAR.mini.acilisGecikme, miniSiradaki);
@@ -572,6 +572,7 @@
     const kap = document.createElement('div');
     kap.className = 'geri-soru';
     const kalan = O.Dogus.geriYukleHak() - KS.geriYuklenen;
+    KS.geriBekliyor++;
     kap.innerHTML = '<b></b><p></p><div class="geri-tuslar"><button class="tus tus-birincil" data-odak></button><button class="tus tus-kucuk"></button></div><i class="geri-bar"></i>';
     kap.querySelector('b').textContent = T.geriYukleBaslik;
     kap.querySelector('p').textContent = Y.doldur(T.geriYukleSoru, { hak: kalan });
@@ -581,7 +582,7 @@
     document.body.appendChild(kap);
     let bitti = false;
     const karar = (geri) => {
-      if (bitti) return; bitti = true; kap.remove();
+      if (bitti) return; bitti = true; kap.remove(); KS.geriBekliyor = Math.max(0, KS.geriBekliyor - 1);
       if (!KS.aktif) return;
       if (geri) { KS.geriYuklenen++; if (O.Ses) O.Ses.dogusIptal(); miniBitti(true, ad, true); }
       else normalAkis(ad);
@@ -710,6 +711,7 @@
   /* Güç kullan (tuş ya da yuvaya tıklama) */
   KS.gucKullan = function (tur) {
     if ((!KS.aktif && !KS.galeri) || !O.Cekirdek.oynaniyor() || KS.durum === 'bitti' || KS.durum === 'kaybedildi' || KS.durum === 'giris') return false;
+    if (O.MiniOyun && O.MiniOyun.aktif) return false; // mini oyun açıkken güç kullanılmaz
     const i = KS.guclar.indexOf(tur);
     if (i < 0) return false;
     const M = O.Masaustu, E = O.Efekt;
@@ -721,7 +723,7 @@
       M.girisKilit = true;
       E.halka(M.fare.icerde ? M.fare.x : M.W / 2, M.fare.icerde ? M.fare.y : M.H / 2, { r1: Math.max(M.W, M.H) * 0.8, sure: 0.5, renk: 'rgba(160, 230, 255, 0.85)', kalinlik: 6 });
       zamanla(0.32, () => {
-        M.girisKilit = KS.durum === 'bitti' || KS.durum === 'kaybedildi';
+        M.girisKilit = KS.durum === 'bitti' || KS.durum === 'kaybedildi' || !!(O.MiniOyun && O.MiniOyun.aktif);
         const kalan = liste.filter((s) => M.simgeler.indexOf(s) >= 0);
         if (kalan.length) M.firlat(kalan);
       });
@@ -973,6 +975,7 @@
 
   /* ---------- Bölüm kaybı ---------- */
   function kaybet() {
+    if (KS.durum === 'kaybedildi' || KS.durum === 'bitti') return; // iki önemli dosya aynı anda gitse de bir kez kaybedilir
     const M = O.Masaustu, E = O.Efekt, U = O.Arayuz;
     KS.durum = 'kaybedildi'; KS.bitti = true;
     KS.miniKuyruk = [];

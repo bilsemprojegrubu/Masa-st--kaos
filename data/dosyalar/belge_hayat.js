@@ -62,7 +62,7 @@ window.Oyun = window.Oyun || {};
     'Oyun bitince el sıkışılır. Kaybedince de. Yüz ifadesi kurallarda yazmıyor ama herkes görüyor.',
     'Şu anki istatistiğim: Kuzenime karşı 0 galibiyet, 14 öğrenme deneyimi.'
   ] },
-  { tur: 'belge', ad: 'hikayem bölüm 3', baslik: 'Kayıp Pusula, Bölüm 3 (Yazar Yorgun)', cumleler: [
+  { tur: 'belge', ad: 'hikâyem bölüm 3', baslik: 'Kayıp Pusula, Bölüm 3 (Yazar Yorgun)', cumleler: [
     'Önceki bölümlerde: Pusula kayboldu. Sonra bulundu. Sonra yine kayboldu. Ece artık cebine fermuar diktirdi.',
     'Bölüm 3 sabah 06.12’de, ıslak bir mağarada başlar. Ece maceraya “evet” dediğine tam o saatte pişman olur.',
     'Mağaranın girişinde taş bir kapı vardır. Üzerinde “İtiniz” yazar. Ece çeker. Kapı açılmaz. Klasik.',
@@ -554,7 +554,7 @@ window.Oyun = window.Oyun || {};
     'Dönüş: Çöpler toplanır, örtü silkelenir, orman bulduğumuz gibi bırakılır. Karıncalar da.',
     'Tahmini dönüş saati: 17.00. (Gerçekte: 18.30. Unutulan termos kapağı için geri dönülecek.)'
   ] },
-  { tur: 'belge', ad: 'balıkçı hikayesi', baslik: 'Küçük Balıkçı ve Dev Dalga', cumleler: [
+  { tur: 'belge', ad: 'balıkçı hikâyesi', baslik: 'Küçük Balıkçı ve Dev Dalga', cumleler: [
     'Bir sahil kasabasında Deniz adında küçük bir balıkçı yaşardı. Kasaba, isim konusunda pek yaratıcı değildi.',
     'Deniz her sabah 05.30’da sandalına biner ve kasabanın en küçük balıklarını tutardı. İstikrarlı bir başarıydı.',
     'Bir gün yaşlı balıkçılar “Yarın dev bir dalga gelecek” dedi. Bunu her salı söylerlerdi. Salı gelir, dalga gelmezdi.',

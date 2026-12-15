@@ -329,9 +329,13 @@
       const b = O.Cop.uzerinde(p.x, p.y);
       if (b) {
         sagMenu._kutu = b;
-        sagMenu.style.left = Math.min(e.clientX, K.W - 200) + 'px';
-        sagMenu.style.top = Math.min(e.clientY, K.H - 80) + 'px';
         sagMenu.classList.add('acik');
+        // menü görev çubuğunun üstünde ve ekran içinde kalsın (gerçek ölçüsüne göre)
+        const gcEl = document.getElementById('gorevCubugu');
+        const mw = sagMenu.offsetWidth || 190, mh = sagMenu.offsetHeight || 54;
+        const alt = window.innerHeight - (gcEl ? gcEl.offsetHeight : 52) - 8;
+        sagMenu.style.left = Math.max(4, Math.min(e.clientX, window.innerWidth - mw - 6)) + 'px';
+        sagMenu.style.top = Math.max(4, Math.min(e.clientY, alt - mh)) + 'px';
         O.Cop.tusGizle();
         if (O.Ses) O.Ses.arayuzUzeri();
       } else sagMenu.classList.remove('acik');

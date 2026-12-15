@@ -80,7 +80,7 @@
       x.beginPath(); x.moveTo(hx, hy + 8); x.bezierCurveTo(hx - 14, hy - 2, hx - 6, hy - 12, hx, hy - 4); x.bezierCurveTo(hx + 6, hy - 12, hx + 14, hy - 2, hx, hy + 8); x.fill();
     }
     x.fillStyle = '#fff'; x.font = '900 16px ' + O.AYARLAR.tema.yaziTipi; x.textBaseline = 'middle'; x.textAlign = 'center';
-    x.fillText('SEVİYE 7', 293, 26);
+    x.fillText('BÖLÜM 7', 293, 26);
     x.fillStyle = 'rgba(20,14,60,0.55)';
     Y.yuvarlakDik(x, 196, 318, 150, 30, 10); x.fill();
     x.fillStyle = '#06d6a0';
@@ -102,7 +102,9 @@
       kap.className = 'kayit-kap';
       api.kap.appendChild(kap);
       const W = api.kap.clientWidth - 32 || 640;
-      const P = Math.round(Y.sinirla(Math.floor(W / 7.2), 58, 92));   // parça boyu (px)
+      // parça boyu (px): genişliğe ve (yatay telefonda) ekran yüksekliğine göre; tahta pencereye sığsın
+      const yukSinir = window.innerHeight - 52 - 6 - 40 - 32 - 12;
+      const P = Math.round(Math.min(Y.sinirla(Math.floor(W / 7.2), 58, 92), Math.max(44, Math.floor((yukSinir - 24) / N))));
       const TAHTA = P * N;
       const YUK = TAHTA + 24;
       kap.style.height = YUK + 'px';
@@ -156,11 +158,12 @@
 
       let surukle = null, ust = 10, yerlesen = 0, bitti = false;
       function tut(e, p) {
+        if (surukle) return; // ikinci parmak ikinci parçayı tutamaz
         if (!api.oynaniyor() || p.yerinde || e.button !== 0) return;
         e.preventDefault();
         try { p.c.setPointerCapture(e.pointerId); } catch (er) { /* */ }
         const kr = kap.getBoundingClientRect();
-        surukle = { p, dx: e.clientX - kr.left - p.x, dy: e.clientY - kr.top - p.y };
+        surukle = { pid: e.pointerId, p, dx: e.clientX - kr.left - p.x, dy: e.clientY - kr.top - p.y };
         p.aci = 0;
         p.c.classList.add('tutuldu');
         p.c.style.zIndex = ++ust;
@@ -168,15 +171,15 @@
         if (O.Ses) O.Ses.parcaAl();
       }
       function hareket(e) {
-        if (!surukle) return;
+        if (!surukle || e.pointerId !== surukle.pid) return;
         const kr = kap.getBoundingClientRect();
         const p = surukle.p;
         p.x = Y.sinirla(e.clientX - kr.left - surukle.dx, -P * 0.3, kr.width - P * 0.7);
         p.y = Y.sinirla(e.clientY - kr.top - surukle.dy, -P * 0.3, YUK - P * 0.5);
         konumla(p);
       }
-      function birak() {
-        if (!surukle) return;
+      function birak(e) {
+        if (!surukle || (e && e.pointerId !== surukle.pid)) return;
         const p = surukle.p;
         surukle = null;
         p.c.classList.remove('tutuldu');

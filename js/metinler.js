@@ -40,7 +40,7 @@ Oyun.METIN = {
   yeniTur: {
     kacan: ['Yeni: Kaçan çöp!', 'İmleç yaklaşınca kaçar. Köşeye sıkıştır!'],
     bolunen: ['Yeni: Bölünen çöp!', 'Uzun süre atılmazsa ikiye bölünür. Önce onu at!'],
-    virus: ['Yeni: Virüs!', 'Çöpe ATMA, çöp bozulur. Üstüne çift tıkla, patlasın!'],
+    virus: ['Yeni: Virüs!', 'Çöpe ATMA, çöp kutusu bozulur. Üstüne çift tıkla, patlasın!'],
   },
   onemliGitti: '{ad} çöpe gitti!',
   virusPatladi: 'Virüs yok edildi!',
@@ -238,7 +238,7 @@ Oyun.METIN = {
   tamam: 'Tamam',
 
   /* ---- Kullanıcı adı ---- */
-  takmaAdlar: ['Klasör Avcısı', 'Çöp Kutusu Kralı', 'Simge Süpürücü', 'Masaüstü Ustası', 'Kaos Kaşifi', 'Dosya Dedektifi', 'Tıkır Tıkır', 'Çöp Ustası', 'Sepet Şampiyonu', 'Kutu Çizen', 'Düzen Meraklısı', 'Kaos Çocuğu', 'Pembe Fare', 'Hızlı Parmak', 'Klasör Kurdu', 'Piksel Pilot', 'Süper Temizlikçi', 'Dosya Dalgıcı', 'Masaüstü Dostu', 'Simge Şövalyesi', 'Kısayol Kahraman', 'Sürükle Bırak', 'Çift Tık Çılgını', 'Ekran Kaşifi', 'Pencere Peri', 'Çöpçü Pamuk', 'Neşeli Klasör', 'Minik Mühendis'],
+  takmaAdlar: ['Klasör Avcısı', 'Çöp Kutusu Kralı', 'Simge Süpürücü', 'Masaüstü Ustası', 'Kaos Kaşifi', 'Dosya Dedektifi', 'Tıkır Tıkır', 'Çöp Ustası', 'Sepet Şampiyonu', 'Kutu Çizen', 'Düzen Meraklısı', 'Kaos Çocuğu', 'Pembe Fare', 'Hızlı Parmak', 'Klasör Kurdu', 'Piksel Pilot', 'Süper Temizlikçi', 'Dosya Dalgıcı', 'Masaüstü Dostu', 'Simge Şövalyesi', 'Kısayol Ustası', 'Sürükle Bırak', 'Çift Tık Çılgını', 'Ekran Kaşifi', 'Pencere Perisi', 'Çöpçü Pamuk', 'Neşeli Klasör', 'Minik Mühendis'],
   paylas: {
     baslik: 'Paylaş',
     kapat: 'Kapat',
@@ -307,7 +307,7 @@ Oyun.METIN = {
     siraCerceve: 'İlk 100 arasındasın!',
     dunyadaIlk: 'DÜNYADA İLK!',
     dunyadaIlkAlt: '{ad}, bu başarımı alan ilk kişisin!',
-    oncuAfis: 'Öncü! Bu başarımı alan ilk 10 kişiden birisin!',
+    oncuAfis: 'Öncü! Bu başarımı alan ilk 10 kişiden biri!',
   },
   kullanici: {
     karsilamaBaslik: 'Merhaba!',
@@ -557,7 +557,7 @@ Oyun.METIN.dosyaAdlari = [
   'masaüstü yedek', 'masaüstü yedek (3)', 'fotolar 2019', 'belgeler(1)', 'oyunlar', 'silme!!',
   'geçen yıl', 'proje_final', 'proje_final_v2', 'çöp', 'rastgele', 'kopya - kopya',
   'dosyalar', 'asdasd', 'klasör', 'boş klasör', 'ödevler eski', 'tatil', 'mimler',
-  'duvar kağıtları', 'indirilenler eski', 'ne bu', 'toplanacak', 'sil bunu',
+  'duvar kâğıtları', 'indirilenler eski', 'ne bu', 'toplanacak', 'sil bunu',
   // --- Belgeler ---
   'ödev_son_son_GERÇEKSON.docx', 'ödev_son.docx', 'ödev_son (1).docx', 'rapor_SON.docx',
   'şiir taslağı.docx', 'dilekçe.docx', 'özgeçmiş_yeni.docx', 'kompozisyon_taslak.docx',
