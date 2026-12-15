@@ -569,7 +569,7 @@ Oyun.METIN.dosyaAdlari = [
   // --- Resimler ---
   'ekran görüntüsü (52).png', 'ekran görüntüsü (53).png', 'IMG_20190412.jpg', 'kedi.jpg',
   'kedi (2).jpg', 'komik.png', 'profil_foto_final.jpg', 'manzara.jpg', 'bulanık_foto.jpg',
-  'selfie_kötü.jpg', 'çizim.png', 'duvar kağıdı.png', 'köpek_uyuyor.jpg',
+  'selfie_kötü.jpg', 'çizim.png', 'duvar kâğıdı.png', 'köpek_uyuyor.jpg',
   // --- Videolar ---
   'kedi_videosu_99.mp4', 'video (3).mp4', 'doğum günü.mp4', 'izlenmedi.mp4',
   'komik video.mp4', 'ekran kaydı.mp4', 'kaykay_düşüş.mp4',

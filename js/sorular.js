@@ -371,7 +371,7 @@
       return {
         s: 'Aşağıdakilerden hangisi bir olayın olma olasılığı OLAMAZ?',
         c: siklar(olamaz, olur, [], true),
-        a: 'Olasılık her zaman 0 ile 1 arasındadır (0 ve 1 dahil). ' + olamaz + ' bu aralıkta değil.',
+        a: 'Olasılık her zaman 0 ile 1 arasındadır (0 ve 1 dâhil). ' + olamaz + ' bu aralıkta değil.',
       };
     } },
 
