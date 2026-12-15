@@ -1145,7 +1145,7 @@ window.Oyun.SORULAR = [
     a: "Tarifteki ilk adım “First” (ilk olarak) ile başlar." },
   { d: "ingilizce", k: "In the Kitchen", z: 1, s: "“Slice” kelimesinin Türkçe anlamı nedir?",
     c: ["Dilimlemek", "Kaynatmak", "Karıştırmak", "Kızartmak"],
-    a: "“Slice” dilimlemek, dilim halinde kesmek demektir." },
+    a: "“Slice” dilimlemek, dilim hâlinde kesmek demektir." },
   { d: "ingilizce", k: "In the Kitchen", z: 2, s: "“Stir” kelimesinin Türkçe anlamı nedir?",
     c: ["Karıştırmak", "Doğramak", "Soymak", "Fırında pişirmek"],
     a: "“Stir” kaşıkla karıştırmak demektir." },
