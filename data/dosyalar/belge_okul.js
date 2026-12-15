@@ -119,7 +119,7 @@ window.Oyun = window.Oyun || {};
     'Haritada Avrupa ve Afrika kıyıları ile Amerika’nın kıyılarının bir kısmı yer alır.',
     'Piri Reis haritayı hazırlarken eski haritalar dahil birçok kaynaktan yararlandığını kendisi not etmiştir. Kaynakça vermiş yani.',
     'Bugün haritanın elimizdeki parçası, 1929’da Topkapı Sarayı’nda bulundu. Yaklaşık dört yüz yıl çekmecede beklemiş.',
-    'Benim kayıp ödevim de bir gün böyle bulunacak. Ama tarihi önem taşıyacağını sanmıyorum.',
+    'Benim kayıp ödevim de bir gün böyle bulunacak. Ama tarihî önem taşıyacağını sanmıyorum.',
     'Piri Reis ayrıca "Kitab-ı Bahriye" adlı bir denizcilik kitabı yazdı. Limanlar, kıyılar, rüzgârlar; hepsi tek kitapta.',
     'Kısacası bir kılavuz kitabı yazdı ve insanlar o kitabı gerçekten okudu. Bizim buzdolabının kılavuzu hâlâ ambalajında.',
     'Sonuç: Piri Reis haritayı kaybolmamak için çizdi. Ben bu ödevi kaybolmasın diye üç kere kaydettim.'
@@ -476,7 +476,7 @@ window.Oyun = window.Oyun || {};
     'Orkestra, bir şefin yönetiminde birlikte çalan büyük bir müzisyen topluluğudur. Senfoni orkestrasında yüze yakın kişi olabilir.',
     'Yüz kişi aynı anda bir şey yapıyor ve kimse "sesim gidiyor mu?" diye sormuyor. Bu bile başlı başına bir başarı.',
     'Yaylı çalgılar en kalabalık gruptur: keman, viyola, viyolonsel ve kontrbas. Sahnenin önünde otururlar.',
-    'Tahta üflemeliler: flüt, obua, klarnet ve fagot. Flüt metalden yapılır ama yine de bu gruptadır. Tarihi bir karar.',
+    'Tahta üflemeliler: flüt, obua, klarnet ve fagot. Flüt metalden yapılır ama yine de bu gruptadır. Tarihî bir karar.',
     'Bakır üflemeliler: trompet, korno, trombon ve tuba. En gür sesliler arkada oturur. Herkes için daha iyi.',
     'Vurmalı çalgılar: davul, timpani, zil, ksilofon. Bazen 20 dakika bekleyip tek bir zil çalarlar. O zil kusursuzdur.',
     'Şef, çubuğuyla tempoyu ve girişleri gösterir. Kendisi hiç ses çıkarmaz ama herkes ona bakar. Gerçek bir yönetici.',
