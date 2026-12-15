@@ -208,7 +208,7 @@ Oyun.METIN = {
   ayarErisimBolum: 'Erişilebilirlik',
   ayarBuyukYazi: 'Büyük yazı',
   ayarRahatMod: 'Rahat mod',
-  ayarRahatModAciklama: 'Dosya kurtarma oyunlarında süre iki kat uzar (ritim hariç); ayak sesi, kapı vurması ve saat tıkırtısı çalmaz. Acele etmeden oynarsın.',
+  ayarRahatModAciklama: 'Dosya kurtarma oyunlarında süre iki kat uzar (ritim hariç); ayak sesi, kapı vurması ve saat tıkırtısı çalmaz. Acele etmeden oynarsın. Bu modda başarım kazanılmaz.',
   ayarBuyukYaziAciklama: 'Menülerdeki ve simgelerin altındaki yazılar daha büyük olur.',
   ayarCiftTik: 'Çift tıkla aç',
   ayarCiftTikAciklama: 'Bir simgeye hızlıca iki kez tıklarsan dosya açılır. Kapalıyken tek tık simgeyi hemen çöpe gönderir (açıkken tek tık çok kısa bir an bekler).',

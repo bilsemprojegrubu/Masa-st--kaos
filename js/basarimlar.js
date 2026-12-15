@@ -30,6 +30,7 @@
   B.ver = function (id) {
     const t = tanim(id);
     if (!t || B.kazanildi(id)) return false;
+    if (O.Kayit.veri.ayarlar.rahatMod === true) return false;   // Rahat mod açıkken başarım kazanılmaz (kolaylaştırılmış oyun sayılmaz)
     kayit().kazanilan[id] = { t: Date.now(), sira: null, toplam: null, gelistirici: !!(O.Gelistirici && O.Gelistirici.aktif) };
     B.oturum.kazanilan++;
     O.Kayit.kaydet();
