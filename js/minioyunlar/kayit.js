@@ -108,6 +108,19 @@
       const TAHTA = P * N;
       const YUK = TAHTA + 24;
       kap.style.height = YUK + 'px';
+      // Ekran dönerse / pencere boyu değişirse tahta oranını koruyarak küçülür ya da eski boyuna döner
+      const TASARIM_GEN = W + 32;
+      let olcek = 1;
+      function olcekle() {
+        const aw = api.kap.clientWidth || TASARIM_GEN;
+        const ah = window.innerHeight - 52 - 6 - 40 - 32 - 12;
+        olcek = Math.max(0.4, Math.min(1, aw / TASARIM_GEN, ah / YUK));
+        kap.style.width = TASARIM_GEN + 'px';
+        kap.style.transformOrigin = 'top left';
+        kap.style.transform = olcek < 1 ? 'scale(' + olcek.toFixed(4) + ')' : '';
+        kap.style.marginBottom = olcek < 1 ? (-(YUK * (1 - olcek))).toFixed(1) + 'px' : '';
+      }
+      window.addEventListener('resize', olcekle);
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const resim = resimCiz(Math.round(TAHTA * dpr));
 
@@ -163,7 +176,7 @@
         e.preventDefault();
         try { p.c.setPointerCapture(e.pointerId); } catch (er) { /* */ }
         const kr = kap.getBoundingClientRect();
-        surukle = { pid: e.pointerId, p, dx: e.clientX - kr.left - p.x, dy: e.clientY - kr.top - p.y };
+        surukle = { pid: e.pointerId, p, dx: (e.clientX - kr.left) / olcek - p.x, dy: (e.clientY - kr.top) / olcek - p.y };
         p.aci = 0;
         p.c.classList.add('tutuldu');
         p.c.style.zIndex = ++ust;
@@ -174,8 +187,8 @@
         if (!surukle || e.pointerId !== surukle.pid) return;
         const kr = kap.getBoundingClientRect();
         const p = surukle.p;
-        p.x = Y.sinirla(e.clientX - kr.left - surukle.dx, -P * 0.3, kr.width - P * 0.7);
-        p.y = Y.sinirla(e.clientY - kr.top - surukle.dy, -P * 0.3, YUK - P * 0.5);
+        p.x = Y.sinirla((e.clientX - kr.left) / olcek - surukle.dx, -P * 0.3, kr.width / olcek - P * 0.7);
+        p.y = Y.sinirla((e.clientY - kr.top) / olcek - surukle.dy, -P * 0.3, YUK - P * 0.5);
         konumla(p);
       }
       function birak(e) {
@@ -195,7 +208,7 @@
         yerlesen++;
         if (O.Ses) O.Ses.parcaOturdu(yerlesen);
         const kr = api.kap.getBoundingClientRect(), r = kap.getBoundingClientRect();
-        api.parilti(r.left - kr.left + hx + P / 2, r.top - kr.top + hy + P / 2, '#ffd166');
+        api.parilti(r.left - kr.left + (hx + P / 2) * olcek, r.top - kr.top + (hy + P / 2) * olcek, '#ffd166');
         if (yerlesen === N * N && !bitti) {
           bitti = true;
           tahta.classList.add('tamam');
@@ -208,7 +221,8 @@
       kap.addEventListener('pointercancel', birak);
 
       return {
-        basla() { kap.classList.add('basladi'); },
+        basla() { kap.classList.add('basladi'); olcekle(); },
+        temizle() { window.removeEventListener('resize', olcekle); },
         sureBitti: () => yerlesen === N * N,
         // test ve galeri için
         parcalar: () => parcalar,

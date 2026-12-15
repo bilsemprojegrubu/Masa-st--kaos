@@ -104,7 +104,7 @@ O.METIN.dogusZinciri = {
     'Dosya boyutu: bir fil. Dosya ağırlığı: bir tüy.',
     'Anne geliyor... şaka, bu seferlik sadece rüzgâr.',
     'Biraz da başka bir şey sorayım: Sen kimsin? Ha, dostum {ad}.',
-    'Evet\'e basmak için sol elini havaya kaldır. Hadi!',
+    'Evet’e basmak için sol elini havaya kaldır. Hadi!',
     'Bir yıldız doğuyor, bir klasör tarihe karışıyor.',
     'Bilgisayarın soğutucusu "Vuuuu" diye ağlıyor.',
     'Çöp kutusuna bir not bıraktım: "Sabırlı ol."',

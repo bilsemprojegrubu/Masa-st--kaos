@@ -26,9 +26,7 @@ Oyun.AYARLAR = {
     // Seçim kutusu
     secimDolgu: 'rgba(120, 200, 255, 0.16)',
     secimKenar: 'rgba(175, 228, 255, 0.95)',
-    secimParilti: 'rgba(255, 255, 255, 0.9)',
     // Seçili simgenin arkasındaki vurgu
-    vurguDolgu: 'rgba(110, 190, 255, 0.30)',
     vurguKenar: 'rgba(195, 232, 255, 0.90)',
     // Simge yazıları
     etiketYazi: '#ffffff',
@@ -110,7 +108,6 @@ Oyun.AYARLAR = {
     tiklamaEsigi: 6,       // fare bu kadar pikselden az kayarsa "tek tık" sayılır
     minKutu: 3,            // bundan küçük kutu seçim yapmaz
     acilisSure: 0.11,      // kutunun yumuşakça açılma süresi
-    imlecParilti: 0.028,   // kutu çizerken imleçten ne sıklıkla parıltı çıkar (saniye)
   },
 
   /* ---------------- ÇÖPE UÇUŞ ---------------- */
@@ -273,7 +270,6 @@ Oyun.AYARLAR = {
     //  • Bütün küçük yükseltmelerin toplamı ≈ 116 bin GP. Sınırsız Kutu bunun yaklaşık 7-8 katı (900 bin GP).
     //  • Sınırsız Kutu'ya ulaşma süresi (tahmin): yeni başlayan ≈ 100 saat, ortalama ≈ 60 saat,
     //    iyi oyuncu ≈ 30 saat, uzman ≈ 16 saat. Son Sınav 20×20 kutu alınınca açılır (ortalama oyuncuda ≈ 5. saat).
-    satinAlmaGecikme: 0.12,    // satın alma animasyonunda sayaç sayma süresi (sn, sadece his için)
   },
 
   /* ---------------- YENİDEN DOĞUŞ ("Yeniden Başlat", Aşama 7) ---------------- */
@@ -286,7 +282,6 @@ Oyun.AYARLAR = {
     yildizTaban: 3,            // her doğuşta sabit Doğuş Yıldızı
     yildizBolumBasi: 5,        // Sınırsız Kutu'dan sonra doğmadan önce oynanan her bu kadar bölüm için +1 yıldız
     kaosPlusCarpan: 2,         // Kaos+ açıkken kazanılan yıldız çarpanı
-    kaosPlusBaslar: 5,         // Kaos+ zorluğu bu doğuştan sonra açılır
     // Her tırmanışın (doğuşlar arası) puan kazanç çarpanı: 0. tırmanış 1×, 1. doğuştan sonra 1,5× ...
     // En fazla son değer kullanılır. Kalıcı Mağaza'nın Altın Puan'ı (+%100) bunun üstüne biner,
     // yani en iyi hâlinde tırmanış ilk tırmanışın yaklaşık dörtte biri sürer (uzman için yaklaşık 4 saat):
@@ -407,6 +402,20 @@ Oyun.AYARLAR = {
     kayit: { izgara: 3, yapisma: 34 }, // 3×3 yapboz; parça doğru yerin bu kadar pikseline bırakılınca yerine oturur
     sifre: { uzunluklar: [4, 6, 8], gosterTaban: 1.6, gosterHarfBasi: 0.35 },
     sistem: { gereken: 12, tusSure: [2.0, 1.1], yanlisGeri: 1, tuslar: ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'] },
+    gunluk: {
+      sure: 0,               // genel süre (saniye): aşağıda, turların gerçek süresinden hesaplanır (çubuk gerçeği göstersin)
+      sureTampon: 2,         // süre çubuğu son turdan bu kadar saniye uzun sürer (tur bitmeden süre bitmesin)
+      gelSure: 0.8,          // kardeşin kapıdan girişi: bu sürede henüz bakmıyor (saniye)
+      tasimaGecikme: 0.4,    // günlük yeni yere bırakılınca "taşınma" gecikmesi (saniye)
+      bakSure: 1.1,          // kontrol anında sonucu gösterme süresi (saniye)
+      araSure: 1.3,          // turlar arası bekleme (saniye)
+      yerSayisi: 6,          // saklanma yeri sayısı
+      turlar: [
+        { tip: 'sabit', ipucuSure: 4.5 },                         // yer baştan belli; 4.5 sn zamanın var
+        { tip: 'kayan', ipucuSure: 3.8, kayma: 0.5 },             // bakış her 0.5 sn’de iki yer arasında kayar
+        { tip: 'son', ipucuSure: 3.6, sonSure: 1.4, tuzak: 0.6 }, // son 1.4 sn’de yön değişir; %60 ihtimalle günlüğün durduğu yere
+      ],
+    },
   },
 
   /* ---------------- EFEKTLER ---------------- */

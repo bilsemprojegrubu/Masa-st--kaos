@@ -127,6 +127,16 @@
       t.appendChild(th);
       o.satirlar.forEach((s, i) => { const tr = el('tr'); tr.appendChild(el('td', 'dosya-satno', String(i + 1))); s.forEach((h) => tr.appendChild(el('td', null, String(h)))); t.appendChild(tr); });
       sar.appendChild(t); g.appendChild(sar);
+      // Tablo pencereden genişse "yana kaydır" ipucu göster (kaydırınca ya da genişlik yetince kaybolur)
+      const ipucu = el('div', 'dosya-tablo-ipucu', '↔ ' + T().tabloKaydir);
+      g.appendChild(ipucu);
+      const ipucuGuncelle = () => {
+        const tasiyor = sar.scrollWidth > sar.clientWidth + 12;
+        ipucu.hidden = !tasiyor || sar.scrollLeft > 8;
+        sar.classList.toggle('tasiyor', tasiyor && sar.scrollLeft + sar.clientWidth < sar.scrollWidth - 8);
+      };
+      sar.addEventListener('scroll', ipucuGuncelle, { passive: true });
+      setTimeout(ipucuGuncelle, 60);
     },
     muzik(o, g) {
       const k = el('div', 'dosya-muzik');

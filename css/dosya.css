@@ -68,3 +68,12 @@ button.dosya-oge:hover, button.dosya-oge:focus-visible { background: rgba(255,25
 .dosya-program { text-align: center; padding: 14px 8px; }
 .dosya-prog-baslik { font-weight: 700; margin-bottom: 10px; }
 .dosya-prog-mesaj { margin-bottom: 14px; line-height: 1.5; }
+
+/* Tablo pencereden genişse sağ kenarda soluk gölge + "yana kaydır" ipucu */
+.dosya-tablo-ipucu { margin-top: 6px; font-size: 12px; font-weight: 800; text-align: center; color: var(--yazi-soluk, #c9c2f0); }
+.dosya-tablo-ipucu[hidden] { display: none; }
+.dosya-tablo-sar.tasiyor { box-shadow: 0 2px 12px rgba(0,0,0,0.25), inset -18px 0 14px -14px rgba(0,0,0,0.45); }
+/* Dar ekranda uzun dosya adı 2 satıra kadar görünsün, "…" yerine */
+@media (max-width: 520px) {
+  .dosya-baslik-yazi { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.15; word-break: break-word; }
+}

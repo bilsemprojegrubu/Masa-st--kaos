@@ -577,7 +577,7 @@ body.vurgu-doluluk .gck-doluluk, body.vurgu-guc .gck-guclar { position: relative
   .gc-logo span, .gc-saat { display: none; }
 }
 @media (max-width: 720px) {
-  .gck-aktif { display: none; }
+  /* .gck-aktif telefonda görev çubuğunun üstünde gösterilir (aşağıdaki "Telefonda aktif güçler" bloğu) */
   .gck-bolum { width: 104px; }
 }
 

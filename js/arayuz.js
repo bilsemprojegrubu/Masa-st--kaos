@@ -57,6 +57,9 @@
     if (!ad) return;
     const el = U.$('ekran-' + ad);
     if (!el) return;
+    // Klavyeyle açıldıysa, pencere kapanınca odak açan düğmeye geri dönsün
+    const an = document.activeElement;
+    if (!U._acan && an && an !== document.body && !el.contains(an) && an.matches && an.matches(':focus-visible')) U._acan = an;
     el.classList.add('acik');
     el.setAttribute('aria-hidden', 'false');
     if (el.classList.contains('pencereli') && !o.sessiz && O.Ses) O.Ses.pencereAc();
@@ -72,7 +75,11 @@
       el.setAttribute('aria-hidden', 'true');
       if (el.classList.contains('pencereli') && !(o && o.sessiz) && O.Ses) O.Ses.pencereKapat();
     }
-    if (U.acikEkran === ad) U.acikEkran = null;
+    if (U.acikEkran === ad) {
+      U.acikEkran = null;
+      const an = U._acan; U._acan = null;
+      if (an && document.contains(an) && an.offsetParent !== null) setTimeout(() => { try { an.focus({ preventScroll: true }); } catch (e) { /* */ } }, 30);
+    }
   };
 
   /* Sayı yuvarlayıcı: değer değişince sayılar dönerek artar, büyük artışta "pop" */
@@ -138,6 +145,9 @@
   U.buyukYaziUygula = function () {
     const ac = O.Kayit.veri.ayarlar.buyukYazi === true;
     document.body.classList.toggle('buyuk-yazi', ac);
+    // Sarsıntı kapalıysa ya da hareket azaltıldıysa pencere/ekran sallanmaları da durur (CSS tarafı)
+    const ay = O.Kayit.veri.ayarlar;
+    document.body.classList.toggle('sarsinti-yok', ay.sarsinti === false || ay.azaltilmisHareket === true);
     if (O.Simgeler && O.Simgeler.yaziCarpan !== undefined) {
       const yeni = ac ? 1.3 : 1;
       if (O.Simgeler.yaziCarpan !== yeni) {

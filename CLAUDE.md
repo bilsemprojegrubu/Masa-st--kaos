@@ -42,3 +42,11 @@ Derleme, lint, paket yöneticisi yok. Oyun `index.html` dosyasına çift tıklay
 - Ana dal `main`; yayın `git push origin main` (GitHub Pages 1–2 dk içinde günceller).
 - Commit: `git -c user.name="Bilsem Proje Grubu" -c user.email="noreply@example.com" commit`; mesajda model adı geçmez. `data/_taslak/` ve `ekran-goruntuleri/` .gitignore'dadır.
 - Kullanıcının isteği: her aşama/özellik sonunda ekran görüntüsü (SendUserFile) + kısa, sade Türkçe özet (ne yapıldı, nasıl denenir); değişiklikten sonra GitHub'a it.
+
+## Yapılacaklar (ayrı iş olarak kayıtlı)
+
+- **Klavyeyle oynama:** Ok tuşları + Enter ile simge seçme/atma; Fotoğraf ve Kayıt mini oyunları için klavye alternatifi (Günlük'te zaten ok tuşları + Enter var). Büyük iş, ayrı turda yapılacak.
+- Pencerelerde odak tuzağı (Tab pencere dışına çıkmasın) henüz yok; odak geri verme ve Esc ile kapatma var.
+- Küçük soru şablonlarında (#0, #4, #9, #12, #14, #18, #27–29, #39, #40) çeşitlilik sınırlı.
+- "Yeniden Başlat" / "Yeniden Doğuş" adı ve metinlerdeki sabit "250" sayısı birleştirilmedi.
+- Ritim mini oyunu Rahat modda uzamıyor (şarkı süreye göre yazılı).

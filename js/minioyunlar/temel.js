@@ -151,6 +151,7 @@
     $('miniGiris').classList.toggle('ilk', ilk);
     // oyunu kur (içerik giriş ekranının arkasında hazır dursun)
     a.oyun = t.kur(apiYap(a)) || {};
+    pen.setAttribute('aria-hidden', 'false');
     requestAnimationFrame(() => pen.classList.add('acik'));
     if (O.Ses) O.Ses.miniAc();
     km.oynanan[id] = (km.oynanan[id] || 0) + 1;
@@ -370,6 +371,7 @@
     if (a.oyun && a.oyun.temizle) { try { a.oyun.temizle(); } catch (e) { /* */ } }
     const pen = $('mini');
     pen.classList.remove('acik');
+    pen.setAttribute('aria-hidden', 'true');
     $('miniGiris').classList.remove('acik');
     setTimeout(() => { if (!MO.aktif) { $('miniIcerik').textContent = ''; sonucGizle(); } }, 350);
     if (!zorla) {

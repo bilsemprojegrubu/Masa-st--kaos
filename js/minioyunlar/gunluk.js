@@ -16,59 +16,12 @@
   const O = window.Oyun;
   const Y = O.Y;
 
-  /* ---------- Ayarlar (bu oyunun bütün sayıları burada) ---------- */
-  const AY = {
-    sure: 30,              // genel süre (saniye); turlar kendi süresini zaten kısıtlar
-    gelSure: 0.8,          // kardeşin kapıdan girişi: bu sürede henüz bakmıyor (saniye)
-    tasimaGecikme: 0.4,    // günlük yeni yere bırakılınca "taşınma" gecikmesi (saniye)
-    bakSure: 1.1,          // kontrol anında sonucu gösterme süresi (saniye)
-    araSure: 1.3,          // turlar arası bekleme (saniye)
-    yerSayisi: 6,          // saklanma yeri sayısı
-    turlar: [
-      { tip: 'sabit', ipucuSure: 4.5 },                         // yer baştan belli; 4.5 sn zamanın var
-      { tip: 'kayan', ipucuSure: 3.8, kayma: 0.5 },             // bakış her 0.5 sn'de iki yer arasında kayar
-      { tip: 'son', ipucuSure: 3.6, sonSure: 1.4, tuzak: 0.6 }, // son 1.4 sn'de yön değişir; %60 ihtimalle günlüğün durduğu yere
-    ],
-  };
+  /* ---------- Ayarlar ve metinler: sayılar js/ayarlar.js, yazılar js/metinler.js içindedir ---------- */
+  const AY = O.AYARLAR.mini.gunluk;   // sayılar js/ayarlar.js → mini.gunluk içinde
   const TUR = AY.turlar.length;
+  // Sayaç yalnızca "kardeş bakıyor" evrelerinde akar (sonuç/ara evrelerinde durur): toplam = giriş + ipucu süreleri
+  AY.sure = Math.ceil(AY.turlar.reduce((t, c) => t + AY.gelSure + c.ipucuSure, 0) + AY.sureTampon);
   O.AYARLAR.mini.sureler.gunluk = AY.sure;
-  O.AYARLAR.mini.gunluk = AY;
-
-  /* ---------- Metinler ---------- */
-  O.METIN.mini.oyunlar.gunluk = {
-    baslik: 'Günlüğü Sakla',
-    ipucu: 'Günlüğü sürükle, kardeşin baktığı yerden UZAĞA bırak. (Klavye: ok tuşları + Enter)',
-    tehdit: 'Kardeşin geliyor',
-    giris: '{ad}kardeşin günlüğünü okumaya geliyor! Günlüğü, baktığı yerden uzağa sakla.',
-    gel: 'Kardeş kapıdan giriyor…',
-    bakiyor: 'Kardeş {yer} doğru bakıyor…',
-    kararsiz: 'Kardeş kararsız: {a} mı, {b} mı?',
-    son: 'Dur! Kardeş son anda {yer} baktı!',
-    tehlike: 'Orası tehlikeli!',
-    tasiniyor: 'Taşınıyor…',
-    tur: 'Tur {tur}/{toplam}',
-    masa: 'Masa',
-    guvende: 'Kardeş {yer} baktı, günlük güvende!',
-    yakalandi: 'Günlük {yer} saklıydı, kardeş buldu!',
-    masada: 'Günlük masada duruyordu, kardeş hemen gördü!',
-    ara: 'Kardeş çıktı. Günlük masaya döndü, yeni tur geliyor…',
-    not: 'Günlüğü gerçekten kardeşten saklamak zor; en iyisi güzel şeyler yazmak 😉',
-    soz: '{ADUZUN}! Bu günlük de ne?! Hmm, ilginç…',
-    sozAdsiz: 'Bu günlük de ne?! Hmm, ilginç…',
-    basariSoz: 'Kardeşin hiçbir şey bulamadı. Günlük sapasağlam!',
-    yerler: {
-      yatak:    { ad: 'Yatak altı',    yon: 'yatağın altına' },
-      dolap:    { ad: 'Dolap',         yon: 'dolaba' },
-      canta:    { ad: 'Sırt çantası',  yon: 'sırt çantasına' },
-      kitaplik: { ad: 'Kitaplık',      yon: 'kitaplığa' },
-      yastik:   { ad: 'Yastık',        yon: 'yastığa' },
-      sepet:    { ad: 'Çamaşır sepeti', yon: 'çamaşır sepetine' },
-    },
-    // yer adı (yalın) küçük harfle cümle içinde kullanılır
-    yalin: { yatak: 'yatak altı', dolap: 'dolap', canta: 'sırt çantası', kitaplik: 'kitaplık', yastik: 'yastık', sepet: 'çamaşır sepeti' },
-    // "{yer} saklıydı" için tamlama
-    icinde: { yatak: 'yatağın altında', dolap: 'dolapta', canta: 'sırt çantasında', kitaplik: 'kitaplıkta', yastik: 'yastıkta', sepet: 'çamaşır sepetinde' },
-  };
 
   /* ---------- Çizimler (satır içi SVG) ---------- */
   const YER_SIRA = ['yatak', 'dolap', 'canta', 'kitaplik', 'yastik', 'sepet'];

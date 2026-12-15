@@ -27,6 +27,8 @@
   /* ---------- Yardımcılar ---------- */
   const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const sec = (l) => l[Math.floor(Math.random() * l.length)];
+  // Listeden rastgele iki farklı öğe (doğru cevabın sırası tahmin edilemesin diye yanlış üsler her seferinde değişir)
+  const uzak2 = (l) => { const k = l.slice(); const a = k.splice(Math.floor(Math.random() * k.length), 1)[0]; return [a, k[Math.floor(Math.random() * k.length)]]; };
   const UST = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
   const ust = (n) => String(n).split('').map((k) => UST[k] || k).join('');
   const eksi = (n) => (n < 0 ? '−' + Math.abs(n) : String(n));  // gerçek eksi işareti
@@ -180,7 +182,7 @@
       };
     } },
     { k: 'Üslü İfadeler', z: 1, f() {
-      // 10'un kuvvetleriyle çarpma
+      // 10’un kuvvetleriyle çarpma
       const d1 = r(1, 9), d2 = r(1, 9), n = r(2, 3);
       const deger = (d1 * 10 + d2) * Math.pow(10, n - 1);
       return {
@@ -196,7 +198,7 @@
       const m = d1 + ',' + d2;
       return {
         s: sayi + ' sayısının bilimsel gösterimi hangisidir? (a × 10ⁿ biçiminde, 1 ≤ a < 10)',
-        c: siklar(m + ' × 10' + ust(-n), [String(d1) + d2 + ' × 10' + ust(-(n + 1)), m + ' × 10' + ust(n), m + ' × 10' + ust(-(n - 1))]),
+        c: siklar(m + ' × 10' + ust(-n), [String(d1) + d2 + ' × 10' + ust(-(n + 1)), m + ' × 10' + ust(n)].concat(uzak2([-(n - 1), -(n + 1), -(n - 2), -(n + 2)]).map((e) => m + ' × 10' + ust(e)))),
         a: 'Virgül ' + n + ' basamak sağa kayar: ' + m + ' × 10' + ust(-n) + '. (Katsayı 1 ile 10 arasında olmalı.)',
       };
     } },
@@ -207,7 +209,7 @@
       const m = d1 + ',' + d2;
       return {
         s: sayi + ' sayısının bilimsel gösterimi hangisidir? (a × 10ⁿ biçiminde, 1 ≤ a < 10)',
-        c: siklar(m + ' × 10' + ust(n), [String(d1) + d2 + ' × 10' + ust(n), m + ' × 10' + ust(n - 1), m + ' × 10' + ust(n + 1)]),
+        c: siklar(m + ' × 10' + ust(n), [String(d1) + d2 + ' × 10' + ust(n)].concat(uzak2([n - 1, n + 1, n - 2, n + 2]).map((e) => m + ' × 10' + ust(e)))),
         a: 'Virgülü ilk rakamdan sonraya koyarız; virgül ' + n + ' basamak sola kayar: ' + m + ' × 10' + ust(n) + '.',
       };
     } },
@@ -273,10 +275,10 @@
     } },
     { k: 'Kareköklü İfadeler', z: 1, f() {
       // İrrasyonel sayıyı bulma
-      const ir = sec([2, 3, 5, 6, 7, 8, 10, 11, 12, 15]);
-      const tk = sec([4, 9, 16, 25, 36, 49]);
+      const ir = sec([2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 17, 19, 20, 21, 22, 23]);
+      const tk = sec([4, 9, 16, 25, 36, 49, 64, 81, 100]);
       return {
-        s: 'Aşağıdakilerden hangisi irrasyonel bir sayıdır?',
+        s: sec(['Aşağıdakilerden hangisi irrasyonel bir sayıdır?', 'Hangisi rasyonel sayı DEĞİLDİR, yani irrasyoneldir?', 'Aşağıdaki sayılardan hangisi iki tam sayının oranı olarak yazılamaz?']),
         c: siklar(kok(ir), [kok(tk), sec(['3/4', '2/5', '5/8']), sec(['0,25', '1,5', '−2'])]),
         a: ir + ' tam kare olmadığı için ' + kok(ir) + ' iki tam sayının oranı olarak yazılamaz, irrasyoneldir.',
       };
@@ -289,7 +291,7 @@
       while (q === p || ebob(p, q) !== 1) q = r(2, 7);
       const A = g * p, B = g * q, ekok = g * p * q;
       return {
-        s: A + ' ve ' + B + ' sayılarının EBOB\'u kaçtır?',
+        s: A + ' ve ' + B + ' sayılarının EBOB’u kaçtır?',
         c: siklar(g, [ekok, Math.min(A, B), g * 2], [1, g + 1]),
         a: 'İkisini de tam bölen en büyük sayı ' + g + ' (' + A + ' = ' + g + '·' + p + ', ' + B + ' = ' + g + '·' + q + ').',
       };
@@ -300,7 +302,7 @@
       while (q === p || ebob(p, q) !== 1) q = r(2, 5);
       const A = g * p, B = g * q, ekok = g * p * q;
       return {
-        s: A + ' ve ' + B + ' sayılarının EKOK\'u kaçtır?',
+        s: A + ' ve ' + B + ' sayılarının EKOK’u kaçtır?',
         c: siklar(ekok, [g, A * B, ekok * 2], [ekok + g]),
         a: 'İkisinin de katı olan en küçük sayı ' + ekok + '.',
       };
@@ -331,11 +333,11 @@
     } },
     { k: 'Çarpanlar ve Katlar', z: 2, f() {
       // Aralarında asal
-      const asal = sec([[8, 15], [9, 14], [4, 25], [10, 21], [12, 35], [16, 27], [14, 15], [9, 20]]);
-      const degil = [[6, 9], [10, 15], [12, 18], [8, 14], [15, 21], [14, 21], [6, 20], [9, 12]].sort(() => Math.random() - 0.5).slice(0, 3);
+      const asal = sec([[8, 15], [9, 14], [4, 25], [10, 21], [12, 35], [16, 27], [14, 15], [9, 20], [15, 28], [21, 22], [25, 36], [18, 35], [22, 27], [26, 33], [32, 45]]);
+      const degil = [[6, 9], [10, 15], [12, 18], [8, 14], [15, 21], [14, 21], [6, 20], [9, 12], [10, 25], [14, 28], [18, 27], [20, 30], [16, 24], [21, 35]].sort(() => Math.random() - 0.5).slice(0, 3);
       const y = (p) => p[0] + ' ve ' + p[1];
       return {
-        s: 'Aşağıdaki sayı ikililerinden hangisi aralarında asaldır?',
+        s: sec(['Aşağıdaki sayı ikililerinden hangisi aralarında asaldır?', 'Hangi iki sayının ortak böleni yalnızca 1’dir?', 'Hangi sayı ikilisinin EBOB’u 1’dir?']),
         c: siklar(y(asal), degil.map(y)),
         a: 'Ortak böleni yalnızca 1 olan sayılar aralarında asaldır: EBOB(' + asal[0] + ', ' + asal[1] + ') = 1.',
       };
@@ -357,7 +359,7 @@
       // Zar
       const k = r(2, 4);
       const ist = 6 - k;
-      const ek = k === 2 ? '\'den' : '\'ten';  // 2'den, 3'ten, 4'ten
+      const ek = k === 2 ? '’den' : '’ten';  // 2’den, 3’ten, 4’ten
       return {
         s: 'Bir zar atılıyor. Üst yüze ' + k + ek + ' büyük bir sayı gelme olasılığı kaçtır?',
         c: siklar(kesir(ist, 6), [kesir(k, 6), kesir(ist + 1, 6), kesir(1, 6)], [kesir(ist - 1, 6)]),
@@ -366,10 +368,10 @@
     } },
     { k: 'Olasılık', z: 2, f() {
       // Olasılık değeri 0 ile 1 arasında olur
-      const olamaz = sec(['5/4', '1,2', '−1/3', '7/6', '−0,5']);
-      const olur = ['0', '1', sec(['3/7', '0,4', '2/9', '5/8'])];
+      const olamaz = sec(['5/4', '1,2', '−1/3', '7/6', '−0,5', '3/2', '1,5', '−2/5', '9/8', '−0,2', '2']);
+      const olur = sec([['0', '1', '3/7'], ['0', '1', '0,4'], ['1', '2/9', '5/8'], ['0', '0,75', '1/3'], ['1/2', '0,9', '1'], ['0', '0,05', '6/7']]);
       return {
-        s: 'Aşağıdakilerden hangisi bir olayın olma olasılığı OLAMAZ?',
+        s: sec(['Aşağıdakilerden hangisi bir olayın olma olasılığı OLAMAZ?', 'Hangisi hiçbir olayın olasılığı olarak yazılamaz?', 'Aşağıdaki değerlerden hangisi olasılık değeri OLAMAZ?']),
         c: siklar(olamaz, olur, [], true),
         a: 'Olasılık her zaman 0 ile 1 arasındadır (0 ve 1 dâhil). ' + olamaz + ' bu aralıkta değil.',
       };
@@ -476,7 +478,7 @@
       return {
         s: 'y = ' + m + 'x' + arti(n) + ' doğrusu y eksenini hangi noktada keser?',
         c: siklar(nokta(0, n), [nokta(n, 0), nokta(0, m), nokta(m, n)], [nokta(0, -n), nokta(m, 0)]),
-        a: 'y eksenindeki noktalarda x = 0\'dır: y = ' + m + '·0' + arti(n) + ' = ' + eksi(n) + '. Nokta ' + nokta(0, n) + '.',
+        a: 'y eksenindeki noktalarda x = 0’dır: y = ' + m + '·0' + arti(n) + ' = ' + eksi(n) + '. Nokta ' + nokta(0, n) + '.',
       };
     } },
 
@@ -526,7 +528,7 @@
       // Pisagor: hipotenüs
       const [p, q, h] = sec([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [12, 16, 20]]);
       return {
-        s: 'Dik kenarları ' + p + ' cm ve ' + q + ' cm olan dik üçgenin hipotenüsü kaç cm\'dir?',
+        s: 'Dik kenarları ' + p + ' cm ve ' + q + ' cm olan dik üçgenin hipotenüsü kaç cm’dir?',
         c: siklar(h, [p + q, h + 1, h - 1], [h + 2, h - 2]),
         a: p + '² + ' + q + '² = ' + (p * p) + ' + ' + (q * q) + ' = ' + (h * h) + ', ' + kok(h * h) + ' = ' + h + '.',
       };
@@ -535,7 +537,7 @@
       // Pisagor: dik kenar
       const [p, q, h] = sec([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15]]);
       return {
-        s: 'Hipotenüsü ' + h + ' cm, bir dik kenarı ' + p + ' cm olan dik üçgenin diğer dik kenarı kaç cm\'dir?',
+        s: 'Hipotenüsü ' + h + ' cm, bir dik kenarı ' + p + ' cm olan dik üçgenin diğer dik kenarı kaç cm’dir?',
         c: siklar(q, [h - p, h + p, q + 1], [q - 1, q + 2]),
         a: h + '² − ' + p + '² = ' + (h * h) + ' − ' + (p * p) + ' = ' + (q * q) + ', ' + kok(q * q) + ' = ' + q + '.',
       };
@@ -548,7 +550,7 @@
       return {
         s: 'A' + nokta(x, y) + ' noktası ' + sag + ' birim sağa ve ' + asagi + ' birim aşağı ötelenirse yeni noktanın koordinatları ne olur?',
         c: siklar(nokta(x + sag, y - asagi), [nokta(x - sag, y + asagi), nokta(x + asagi, y - sag), nokta(x + sag, y + asagi)], [nokta(x - sag, y - asagi)]),
-        a: 'Sağa öteleme x\'i artırır, aşağı öteleme y\'yi azaltır: ' + nokta(x + sag, y - asagi) + '.',
+        a: 'Sağa öteleme x’i artırır, aşağı öteleme y’yi azaltır: ' + nokta(x + sag, y - asagi) + '.',
       };
     } },
     { k: 'Dönüşüm Geometrisi', z: 2, f() {
@@ -560,7 +562,7 @@
       return {
         s: 'A' + nokta(x, y) + ' noktasının ' + (xEkseni ? 'x' : 'y') + ' eksenine göre yansımasının koordinatları nedir?',
         c: siklar(dogru, [xEkseni ? nokta(-x, y) : nokta(x, -y), nokta(-x, -y), nokta(y, x)]),
-        a: (xEkseni ? 'x eksenine göre yansımada x aynı kalır, y\'nin işareti değişir' : 'y eksenine göre yansımada y aynı kalır, x\'in işareti değişir') + ': ' + dogru + '.',
+        a: (xEkseni ? 'x eksenine göre yansımada x aynı kalır, y’nin işareti değişir' : 'y eksenine göre yansımada y aynı kalır, x’in işareti değişir') + ': ' + dogru + '.',
       };
     } },
 
@@ -613,7 +615,7 @@
   function URETECLER_BENZER(a, b, t) {
     const A2 = a * t, B2 = b * t;
     return {
-      s: 'Benzer iki üçgenden küçüğünün kenarları ' + a + ' cm ve ' + b + ' cm. Büyüğünde ' + a + ' cm\'lik kenara karşılık gelen kenar ' + A2 + ' cm ise diğeri kaç cm\'dir?',
+      s: 'Benzer iki üçgenden küçüğünün kenarları ' + a + ' cm ve ' + b + ' cm. Büyüğünde ' + a + ' cm’lik kenara karşılık gelen kenar ' + A2 + ' cm ise diğeri kaç cm’dir?',
       c: siklar(B2, [b + (A2 - a), B2 + t, b * (t + 1)], [B2 - 1, B2 + 1]),
       a: 'Benzerlik oranı ' + A2 + '/' + a + ' = ' + t + '. Bütün kenarlar ' + t + ' katına çıkar: ' + b + ' · ' + t + ' = ' + B2 + ' cm.',
     };
