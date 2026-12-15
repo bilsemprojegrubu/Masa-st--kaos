@@ -151,7 +151,7 @@
   U.ayarlarHazirla = function () {
     const a = () => O.Kayit.veri.ayarlar;
     const tumSes = U.$('ayarTumSes'), efekt = U.$('ayarEfektSes'), muzik = U.$('ayarMuzik'), muzikSes = U.$('ayarMuzikSes');
-    const bUyuk = U.$('ayarBuyukYazi'), tt = U.$('ayarTiklaTikla'), ct = U.$('ayarCiftTik');
+    const rahat = U.$('ayarRahatMod'), bUyuk = U.$('ayarBuyukYazi'), tt = U.$('ayarTiklaTikla'), ct = U.$('ayarCiftTik');
     const sars = U.$('ayarSarsinti'), az = U.$('ayarAzHareket'), tam = U.$('ayarTamEkran'), mola = U.$('ayarMola');
     const yaz = () => {
       const v = a();
@@ -164,6 +164,7 @@
       tam.checked = v.tamEkran !== false;
       mola.checked = v.molaHatirlat !== false;
       bUyuk.checked = v.buyukYazi === true;
+      rahat.checked = v.rahatMod === true;
       tt.checked = v.tiklaTikla === true;
       ct.checked = v.ciftTikAc !== false;
       [efekt, muzikSes].forEach((k) => {
@@ -191,6 +192,7 @@
     });
     az.addEventListener('change', () => { a().azaltilmisHareket = az.checked; uygula(); });
     bUyuk.addEventListener('change', () => { a().buyukYazi = bUyuk.checked; uygula(); });
+    rahat.addEventListener('change', () => { a().rahatMod = rahat.checked; uygula(); });
     tt.addEventListener('change', () => { a().tiklaTikla = tt.checked; uygula(); if (!tt.checked && O.Cekirdek.tiklaTiklaIptal) O.Cekirdek.tiklaTiklaIptal(); });
     ct.addEventListener('change', () => { a().ciftTikAc = ct.checked; uygula(); });
     mola.addEventListener('change', () => { a().molaHatirlat = mola.checked; uygula(); });

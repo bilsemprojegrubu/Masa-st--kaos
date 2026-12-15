@@ -122,11 +122,12 @@
     const t = MO.oyunlar[id];
     if (!t) return false;
     const m = MT.oyunlar[id];
-    const sure = (A.mini.sureler[id] || 35) + (O.Dogus && O.Kayit.veri && !(O.Kaos && O.Kaos.galeri) ? O.Dogus.miniEk() : 0);
+    const rahat = !!(O.Kayit.veri && O.Kayit.veri.ayarlar && O.Kayit.veri.ayarlar.rahatMod === true);
+    const sure = ((A.mini.sureler[id] || 35) + (O.Dogus && O.Kayit.veri && !(O.Kaos && O.Kaos.galeri) ? O.Dogus.miniEk() : 0)) * (rahat && id !== 'ritim' ? A.mini.rahatSureCarpan : 1);   // ritim: şarkı süreye göre yazıldığı için uzatılmaz (uzarsa zorlaşır)
     const km = kayitMini();
     const ilk = !km.gorulen[id];
     const a = MO.aktif = {
-      id, t, m, sure, kalan: sure, durum: 'giris', girisT: 0, ilk,
+      id, t, m, sure, rahat, kalan: sure, durum: 'giris', girisT: 0, ilk,
       tehdit: 0, tehditElle: false, sesT: 0.8, sonSaniye: Math.ceil(sure),
       sonuc: null, sonucT: 0, bitince: o.bitince, dosyaAdi: o.dosyaAdi || t.dosya, oyun: null,
     };
@@ -242,7 +243,7 @@
       const sn = Math.ceil(a.kalan);
       if (sn !== a.sonSaniye) {
         a.sonSaniye = sn;
-        if (sn <= A.mini.sonSaniyeler && sn > 0 && O.Ses) O.Ses.saatTik(sn <= 2);
+        if (sn <= A.mini.sonSaniyeler && sn > 0 && O.Ses && !a.rahat) O.Ses.saatTik(sn <= 2);
       }
     }
     if (a.oyun.guncelle) a.oyun.guncelle(dt);
@@ -256,7 +257,7 @@
 
   /* Karakter yaklaştıkça sesi sıklaşır ve güçlenir */
   function tehditSesi(a, dt) {
-    if (!O.Ses || !a.t.tehditSes) return;
+    if (!O.Ses || !a.t.tehditSes || a.rahat) return;   // Rahat mod: tehdit sesi yok
     a.sesT -= dt;
     if (a.sesT > 0) return;
     const k = a.tehdit;

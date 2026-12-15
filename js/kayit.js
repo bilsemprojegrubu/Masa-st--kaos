@@ -34,6 +34,7 @@
           tamEkran: true,        // ilk tıklamada tam ekrana geç
           molaHatirlat: true,    // uzun aralıksız oynamada nazik mola hatırlatması
           buyukYazi: false,     // erişilebilirlik: yazılar daha büyük
+          rahatMod: false,      // erişilebilirlik: mini oyunlarda süre uzun, tehdit sesleri (ayak, kapı, saat tiki) kapalı
           ciftTikAc: true,      // simgeye çift tıklayınca dosya açılsın (açıkken tek tık çok kısa bekler)
           tiklaTikla: false,    // erişilebilirlik: basılı tutmadan, iki tıkla kutu çiz
         },

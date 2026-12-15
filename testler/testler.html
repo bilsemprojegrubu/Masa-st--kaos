@@ -857,6 +857,10 @@
       esit(SY.cevapGecerli({ sira: 1, toplam: 1 }), true);
       esit(SY.cevapGecerli({ sira: 37, toplam: 1200 }), true);
     });
+    test('Rahat mod: ayar var, süre çarpanı tanımlı ve kayıtta kapalı başlar', () => {
+      esit(O.Kayit.varsayilan().ayarlar.rahatMod, false);
+      esit(O.AYARLAR.mini.rahatSureCarpan > 1, true);
+    });
     test('Sayaç: yüzde ve sınıf doğru', () => {
       esit(SY.yuzde(5000, 1000000), '0,5');
       esit(SY.yuzde(1, 3), '', 'az oyuncu varsa yüzde gösterilmez');

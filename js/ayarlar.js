@@ -381,6 +381,7 @@ Oyun.AYARLAR = {
     puanBasari: 100,           // kurtarınca kazanılan bonus puan
     puanCeza: 150,             // kurtaramayınca kaybedilen puan
     gpBasari: 15,              // kurtarılan her dosya için bölüm sonunda ek gelişim puanı
+    rahatSureCarpan: 2,        // Rahat mod açıkken her mini oyunun süresi bu kat uzar (ayak/kapı/saat sesleri de kapanır)
     sonSaniyeler: 5,           // son kaç saniyede saat tıklasın
     sonucSure: 2.8,            // başarı / yakalandın sahnesi kaç saniye kalsın (tıklayınca geçer)
     otomatikBasla: 1.8,        // ilk kez değilse giriş ekranı kaç saniye sonra kendiliğinden başlasın
