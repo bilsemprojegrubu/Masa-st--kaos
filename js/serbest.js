@@ -32,6 +32,14 @@
   };
 
   /* ---------- Ayar paneli ---------- */
+  /* Hız seçeneği: görünüm + ekran okuyucu için aria-checked birlikte güncellenir */
+  function hizSec(hiz) {
+    document.querySelectorAll('#serbestHiz .secenek').forEach((x) => {
+      const secili = x.getAttribute('data-hiz') === hiz;
+      x.classList.toggle('secili', secili);
+      x.setAttribute('aria-checked', secili ? 'true' : 'false');
+    });
+  }
   SB.panelHazirla = function () {
     const U = O.Arayuz;
     const kay = U.$('serbestKaydirici');
@@ -40,8 +48,8 @@
     const sa = O.Kayit.veri.serbest.sonAyar;
 
     const sayiAyarla = (v, kaynak) => {
-      v = Math.round(Number(v));
-      if (!isFinite(v)) v = A.serbest.varsayilanSayi;
+      v = (typeof v === 'string' && v.trim() === '') ? NaN : Math.round(Number(v));
+      if (!isFinite(v) || v < A.serbest.enAz) v = A.serbest.varsayilanSayi;   // boş / 0 / eksi / harf: varsayılana dön
       v = Y.sinirla(v, A.serbest.enAz, A.serbest.enCok);
       if (kaynak !== 'kay') kay.value = String(v);
       if (kaynak !== 'kutu') kutu.value = String(v);
@@ -64,7 +72,7 @@
     // hız seçenekleri
     document.querySelectorAll('#serbestHiz .secenek').forEach((b) => {
       b.addEventListener('click', () => {
-        document.querySelectorAll('#serbestHiz .secenek').forEach((x) => x.classList.toggle('secili', x === b));
+        hizSec(b.getAttribute('data-hiz'));
         O.Arayuz.pop(b);
       });
     });
@@ -79,7 +87,7 @@
     SB._sayiAyarla = sayiAyarla;
     sayiAyarla(sa.sayi);
     sonsuz.checked = !!sa.sonsuz;
-    document.querySelectorAll('#serbestHiz .secenek').forEach((x) => x.classList.toggle('secili', x.getAttribute('data-hiz') === sa.hiz));
+    hizSec(sa.hiz);
   };
 
   SB.panelAc = function () {
@@ -87,7 +95,7 @@
     SB._sayiAyarla(sa.sayi);
     O.Arayuz.$('serbestSonsuz').checked = !!sa.sonsuz;
     O.Arayuz.$('serbestCarpisma').checked = sa.carpisma !== false;
-    document.querySelectorAll('#serbestHiz .secenek').forEach((x) => x.classList.toggle('secili', x.getAttribute('data-hiz') === sa.hiz));
+    hizSec(sa.hiz);
     O.Arayuz.ekranGoster('serbest');
   };
 
@@ -112,9 +120,10 @@
     const M = O.Masaustu;
     SB.aktif = true;
     SB.ayar = ayar;
+    if (O.MiniOyun) O.MiniOyun.kapat(true);   // 'Baştan başla' mini pencereyi kapatır
     SB.toplam = 0; SB.kutuSayisi = 0; SB.enBuyukKombo = 0; SB.sure = 0;
     SB.basladi = false; SB.bitti = false;
-    SB.gelisKuyrugu = 0; SB.gelisBirikim = 0;
+    SB.gelisKuyrugu = 0; SB.gelisBirikim = 0; SB.gelisHizi = 0;
     SB.donumNo = 0;
     SB.sov = null;
     SB.tumZamanBas = O.Kayit.veri.serbest.tumZamanToplam;
@@ -160,14 +169,16 @@
     if (SB.basladi && !SB.bitti) SB.sure += dt;
     // sonsuz mod: atılanların yerine yenileri birkaç saniyeye yayılarak gelir
     if (SB.ayar.sonsuz && SB.gelisKuyrugu > 0) {
-      const hiz = Math.max(A.serbest.gelisHiziMin, SB.gelisKuyrugu / A.serbest.gelisSuresi);
+      // hız tüm parti için sabit tutulur (kalan sayıya bağlı olsaydı kuyruğun kuyruğu uzayıp masaüstü uzun süre boş kalırdı)
+      SB.gelisHizi = Math.max(SB.gelisHizi || 0, A.serbest.gelisHiziMin, SB.gelisKuyrugu / A.serbest.gelisSuresi);
+      const hiz = SB.gelisHizi;
       SB.gelisBirikim += hiz * dt;
       while (SB.gelisBirikim >= 1 && SB.gelisKuyrugu > 0) {
         SB.gelisBirikim -= 1;
         SB.gelisKuyrugu--;
         O.Masaustu.kenardanEkle(SB.gelisStil);
       }
-      if (SB.gelisKuyrugu === 0) SB.gelisBirikim = 0;
+      if (SB.gelisKuyrugu === 0) { SB.gelisBirikim = 0; SB.gelisHizi = 0; }
     }
     if (SB.sov) sovGuncelle(dt);
   };
@@ -235,6 +246,8 @@
     SB.bitti = true;
     O.Masaustu.girisKilit = true;
     O.Masaustu.kutu.aktif = false;
+    O.Cop.tusGizle();   // bitiş ekranında Boşalt tuşu ve sağ tık menüsü kalmasın
+    const sm = document.getElementById('sagMenu'); if (sm) sm.classList.remove('acik');
     const sayi = SB.ayar.sayi;
     const kayit = O.Kayit.veri.serbest;
     const anahtar = String(sayi);
@@ -388,6 +401,7 @@
     SB.aktif = false;
     SB.sov = null;
     SB.bitti = false;
+    if (O.MiniOyun) O.MiniOyun.kapat(true);   // duraklatıp menüye dönünce mini pencere kalmasın
     O.Masaustu.modOlay = null;
     O.Kayit.kaydet();
   };

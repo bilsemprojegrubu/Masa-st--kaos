@@ -45,9 +45,9 @@ Menüdeki **Nasıl oynanır?** tuşu kuralları kısaca gösterir.
   sonraki aşamada Gelişim Mağazası'nda harcanacak.
 
 ### Kurtarma mini oyunları
-Önemli bir dosyayı çöpe atınca o dosyanın kendi mini oyunu açılır (30–45 saniye).
-Bu sırada masaüstü yarım hızla dolmaya devam eder. Kazanırsan dosya çöpten masaüstüne geri uçar
-ve **+100 puan** alırsın; kaybedersen biri seni "yakalar" (komik bir sahne) ve **−100 puan**.
+Önemli bir dosyayı çöpe atınca o dosyanın kendi mini oyunu açılır (çoğu 30–45 saniye; Günlüğü Sakla 17 saniye).
+Bu sırada masaüstü yarım hızla dolmaya devam eder (ilk kez açılan mini oyunun tanıtımında ise dolmaz). Kazanırsan dosya çöpten masaüstüne geri uçar
+ve **+100 puan** alırsın; kaybedersen biri seni "yakalar" (komik bir sahne) ve **−150 puan**.
 
 | Dosya | Mini oyun | Nasıl oynanır |
 |---|---|---|
@@ -58,13 +58,14 @@ ve **+100 puan** alırsın; kaybedersen biri seni "yakalar" (komik bir sahne) ve
 | şifreler.txt | Şifreyi Hatırla | Kısa süre görünen şifreyi aklında tut ve yaz (4, 6, 8 harf) |
 | sunum_yarın.pptx | Slaytları Diz | Hikâyenin 5 slaytını doğru sıraya koy (sürükle ya da 1–5 tuşları) |
 | sistem_dosyası.dll | Bilgisayarı Kurtar | Ekranda çıkan tuşa süresi dolmadan bas, 12 kez |
+| günlük.txt (3. doğuştan sonra gelir) | Günlüğü Sakla | Günlüğü sürükle, kardeşin baktığı yerden uzağa bırak; son turda bakışını aniden değiştirebilir (ok tuşları + Enter de olur) |
 
 ### Ödev soruları (soru havuzu)
 - **Matematik:** 47 şablondan her seferinde yeni sayılarla **üretilir** (üslü ve kareköklü ifadeler,
   çarpanlar ve katlar, olasılık, cebirsel ifadeler ve özdeşlikler, doğrusal denklemler, eşitsizlikler,
   üçgenler, dönüşüm geometrisi, benzerlik, geometrik cisimler). Yanlış şıklar öğrencilerin sık yaptığı
   hatalardan gelir (ör. (−2)⁴ ile −2⁴'ü karıştırmak, √a + √b'yi √(a+b) sanmak).
-- **Fen, Türkçe, İnkılap, İngilizce:** `data/sorular.js` içinde **453 elle yazılmış soru**. Her soru yazıldıktan
+- **Fen, Türkçe, İnkılap, İngilizce:** `data/sorular.js` içinde **466 elle yazılmış soru**. Her soru yazıldıktan
   sonra ayrıca bağımsız olarak tek tek kontrol edildi.
 - Zorluk Kaos bölümleriyle artar (1. bölümde çoğu kolay, 13. bölümden sonra yaklaşık yarısı zor).
   Oranlar `js/ayarlar.js` → `sorular.zorluk`.
@@ -166,6 +167,7 @@ Ayarların hatırlanır; oyunu kapatıp açınca aynen kalır.
   satırının yerine yapıştırman yeterli.
 - **Sıfırla** her şeyi ilk hâline döndürür. Galeride yaptığın değişiklikler oyuna kendiliğinden geçmez;
   sayfayı yenileyince kaybolur. Kalıcı olsun istersen yukarıdaki gibi `ayarlar.js`'ye yaz.
+- **Halka** (`E.halka`) ve **Müzik** kartındaki başlat/durdur/kıs düğmeleri de galeride ayrı denenebilir.
 - Sol üstteki **☰** tuşu paneli gizler, böylece efektleri tam ekranda izleyebilirsin.
 
 ## 4. Testler
@@ -198,9 +200,9 @@ hepsi yeşilse her şey yolunda.
 | `js/serbest.js` | Serbest Mod ve bitiş şovu |
 | `js/kaos.js` | Kaos Modu: dalgalar, doluluk, özel simgeler, güçler, öğretici, bölüm sonu |
 | `js/minioyunlar/temel.js` | Mini oyun penceresi, süre, karakterler, sonuç sahnesi |
-| `js/minioyunlar/*.js` | Yedi mini oyun (foto, odev, ritim, kayit, sifre, sunum, sistem) |
+| `js/minioyunlar/*.js` | Sekiz mini oyun (foto, odev, ritim, kayit, sifre, sunum, sistem, gunluk) |
 | `js/sorular.js` | Soru motoru: 47 matematik şablonu, zorluk, tekrar etmeme, soru seçimi |
-| `data/sorular.js` | 453 elle yazılmış soru (Fen, Türkçe, İnkılap, İngilizce) |
+| `data/sorular.js` | 466 elle yazılmış soru (Fen, Türkçe, İnkılap, İngilizce) |
 | `js/simgeler.js` | Simgelerin kodla çizilmesi |
 | `js/arkaplan.js` | Masaüstü duvar kağıdı |
 | `js/ses.js` | Bütün sesler (kodla üretilir, hazır ses dosyası yok) |
@@ -360,4 +362,6 @@ Masaüstündeki bir simgeye **çift tıklayınca** adına uygun içerik açılı
 
 - Konular `data/dosyalar/*.js` içindedir. Her konu `window.Oyun.DOSYA_KONULARI.push({...})` ile eklenir. Tür başına şema `js/dosya.js` başındaki yorumda ve mevcut dosyalarda görülür.
 - Her konu 5 ada çıkar (`ad`, `ad (2)`, `ad - Kopya`, `ad_son`, `ad_eski`) ve hepsi karışık bir torbadan çekilir; **torba bitmeden aynı ad gelmez**.
+- **Özel adlar:** önemli dosyalar (`aile_fotoğrafları.jpg`, `ödev.docx`…), `günlük.txt` ve virüs adları `window.Oyun.DOSYA_OZEL` içinde (`data/dosyalar/klasor_arsiv_program.js`) kendi içeriğini taşır. Havuzda olmayan başka bir ad (klasör/arşiv içindekiler gibi) açılırsa rastgele konu seçilmez; `DOSYA_SABLON` şablonlarından adına dayanan kısa, kuru bir mini içerik çıkar.
+- Tablolarda sayı hücreleri ondalıkta virgülle gösterilir (`82,3`).
 - Yeni konu eklemek için ilgili dosyanın sonuna bir kayıt ekle, `index.html`'i değiştirmen gerekmez. Konular zararsız, kişisel veri / bağlantı / telefon / telifli söz içermeyen metinler olmalı.

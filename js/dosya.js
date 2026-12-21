@@ -102,14 +102,21 @@
   /* Bir dosya adının içeriğini üret. Havuzda yoksa (önemli dosya, eski kayıt…) uzantıdan türe bakıp uygun bir konu seçer. */
   D.icerik = function (ad, tip) {
     kur();
-    let g = harita.get(ad);
+    let g = (O.DOSYA_OZEL || {})[ad] ? null : harita.get(ad);   // özel adlar havuzdakinden önce gelir
     const r = rnd(karma(ad));
     if (!g) {
       const turEsle = { belge: 'belge', metin: 'yazi', resim: 'resim', video: 'video', muzik: 'muzik', program: 'program', arsiv: 'arsiv', sunum: 'sunum', tablo: 'tablo', klasor: 'klasor', virus: 'program' };
       const tur = turEsle[tip] || 'yazi';
-      const uygun = havuz.filter((x) => x.konu.tur === tur);
-      if (!uygun.length) return { tur: 'yok', ad };
-      g = uygun[Math.floor(r() * uygun.length)];
+      // 1) önemli dosya / günlük / virüs adları: ada özel içerik  2) diğerleri: adından türetilen mini içerik (rastgele konu seçilmez)
+      const ozel = (O.DOSYA_OZEL || {})[ad];
+      if (ozel) g = { konu: ozel, ek: 0 };
+      else {
+        const sab = (O.DOSYA_SABLON || {})[tur];
+        if (!sab || !sab.length) return { tur: 'yok', ad };
+        const govde = ad.replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[_]+/g, ' ');
+        const doldur = (x) => typeof x === 'string' ? x.split('{ad}').join(govde) : Array.isArray(x) ? x.map(doldur) : x && typeof x === 'object' ? Object.keys(x).reduce((a, n) => { a[n] = doldur(x[n]); return a; }, {}) : x;
+        g = { konu: Object.assign({ tur }, doldur(sab[Math.floor(r() * sab.length)])), ek: 0 };
+      }
     }
     const k = g.konu;
     const o = { tur: k.tur, ad, ek: g.ek, tohum: karma(ad), konu: k };

@@ -44,6 +44,7 @@
   /* Kayıt değişince ekranları tazele */
   function tazele() {
     document.body.classList.toggle('az-hareket', !!K.veri.ayarlar.azaltilmisHareket);
+    U.buyukYaziUygula();   // büyük yazı + sarsıntı-yok sınıfları (içe aktarılan/sıfırlanan ayara göre) yenilenir
     if (O.Ses) { O.Ses.ayarlariUygula(); }
     if (U.ayarlarYaz) U.ayarlarYaz();
     if (O.Cekirdek.menuYaz) O.Cekirdek.menuYaz();
@@ -75,6 +76,9 @@
     tus(MT.kayitKapat, '', kapat);
   };
 
+  const NEDEN = { bos: 'kayitIceBos', bicim: 'kayitIceEski', eksik: 'kayitIceEksik', buyuk: 'kayitIceBuyuk', yeni: 'kayitIceYeni', bozuk: 'kayitIceBozuk', yazilamadi: 'kayitIceYazilamadi' };
+  const DOSYA_ENFAZLA = 400000; // bayt; kod sınırından biraz geniş (20 MB'lık dosya tarayıcıyı dondurmasın)
+
   KE.iceAktar = function () {
     ac(MT.kayitIceBaslik, MT.kayitIceAciklama, true);
     const kt = $('kayitKod');
@@ -89,7 +93,7 @@
         if (O.Ses) O.Ses.puanAkor();
         $('kayitTuslar').textContent = '';
         tus(MT.kayitKapat, 'tus-birincil', kapat);
-      } else durum(r.neden === 'bos' ? MT.kayitIceBos : r.neden === 'bicim' ? MT.kayitIceEski : MT.kayitIceBozuk, 'kotu');
+      } else durum(MT[NEDEN[r.neden]] || MT.kayitIceBozuk, 'kotu');
     };
     tus(MT.kayitIceTus, 'tus-birincil', yukle);
     tus(MT.kayitIceDosya, '', () => $('kayitDosya').click());
@@ -126,6 +130,7 @@
     $('kayitDosya').addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
+      if (f.size > DOSYA_ENFAZLA) { durum(MT.kayitIceBuyuk, 'kotu'); e.target.value = ''; return; }
       const r = new FileReader();
       r.onload = () => { $('kayitKod').value = String(r.result || ''); durum(''); };
       r.readAsText(f);

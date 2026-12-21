@@ -12,7 +12,12 @@
     ANAHTAR: 'masaustuKaosu.kayit',
     YEDEK_ANAHTAR: 'masaustuKaosu.kayit.bozukYedek',
     SON_IYI_ANAHTAR: 'masaustuKaosu.kayit.sonIyi', // en son sağlam açılan kaydın kopyası (bozulursa buradan dönülür)
+    ZAMAN_ANAHTAR: 'masaustuKaosu.kayit.zaman',     // son yazan sekmenin "zaman|kimlik" damgası (çoklu sekme koruması)
+    ONCEKI_ANAHTAR: 'masaustuKaosu.kayit.oncekiYedek', // içe aktarma üstüne yazmadan önce eski kaydın kopyası
     KOD_ONEK: 'MK2',
+    KOD_ENFAZLA: 300000,   // içe aktarılan kodun en çok uzunluğu (karakter); gerçek kodlar ~20-60 bin
+    SEKME_ENFAZLA: { dugum: 200000, anahtar: 5000, dizi: 10000, derinlik: 12 }, // kodun içindeki toplam öğe / anahtar / dizi uzunluğu / iç içelik sınırı
+    SAYI_ENFAZLA: 1e9,     // hiçbir sayaç bundan büyük olamaz (elle şişirilmiş kodlara karşı)
     veri: null,
     bozukBulundu: false,
     _zamanlayici: null,
@@ -128,6 +133,7 @@
         if (typeof t === 'number') {
           if (typeof b[k] !== 'number' || !Number.isFinite(b[k])) b[k] = t;
           else if (t >= 0 && b[k] < 0) b[k] = 0;
+          else if (b[k] > K.SAYI_ENFAZLA) b[k] = K.SAYI_ENFAZLA;
         } else if (t && typeof t === 'object' && !Array.isArray(t) && b[k] && typeof b[k] === 'object') {
           K.sayilariDuzelt(b[k], t);
         }
@@ -147,23 +153,42 @@
       if (ay) for (const id of Object.keys(ay)) { if (/ses$|müzik|muzik/i.test(id) && typeof ay[id] === 'number') ay[id] = Math.max(0, Math.min(1, ay[id])); }
     },
 
-    /* Metinden kayıt oku. Hata olursa null döner, asla çökmez. */
-    coz(metin) {
-      if (!metin) return null;
+    /* Kodun içindeki öğe sayısını, anahtar/dizi uzunluğunu ve iç içeliği sınırla (dev kodlar tarayıcıyı dondurmasın) */
+    sinirKontrol(v) {
+      const S = K.SEKME_ENFAZLA;
+      let dugum = 0;
+      const gez = (x, d) => {
+        if (++dugum > S.dugum || d > S.derinlik) return false;
+        if (Array.isArray(x)) { if (x.length > S.dizi) return false; for (const e of x) if (e && typeof e === 'object' && !gez(e, d + 1)) return false; }
+        else if (x && typeof x === 'object') { const ks = Object.keys(x); if (ks.length > S.anahtar) return false; for (const k of ks) { const e = x[k]; if (e && typeof e === 'object' && !gez(e, d + 1)) return false; } }
+        return true;
+      };
+      return gez(v, 0);
+    },
+
+    /* Metinden kayıt oku: { v } ya da { neden: 'bozuk' | 'yeni' | 'buyuk' } */
+    cozNeden(metin) {
+      if (!metin) return { neden: 'bozuk' };
       try {
         const v = JSON.parse(metin);
-        if (!v || typeof v !== 'object' || typeof v.kayitSurumu !== 'number') return null;
+        if (!v || typeof v !== 'object' || Array.isArray(v) || typeof v.kayitSurumu !== 'number') return { neden: 'bozuk' };
+        if (!Number.isInteger(v.kayitSurumu) || v.kayitSurumu < 1) return { neden: 'bozuk' };   // 0, eksi, kesirli sürüm olmaz
+        if (v.kayitSurumu > K.SURUM) return { neden: 'yeni' };                                    // oyundan yeni bir sürümün kaydı: yanlış okuyup bozmayalım
+        if (!K.sinirKontrol(v)) return { neden: 'buyuk' };
         const b = K.birlestir(K.varsayilan(), K.donustur(v));
         K.sayilariDuzelt(b, K.varsayilan());
         K.adiTemizle(b);
-        return b;
+        return { v: b };
       } catch (e) {
-        return null;
+        return { neden: 'bozuk' };
       }
     },
+    /* Metinden kayıt oku. Hata olursa null döner, asla çökmez. */
+    coz(metin) { const r = K.cozNeden(metin); return r.v || null; },
 
     yukle() {
       const ham = Y.Depo.oku(K.ANAHTAR);
+      K._bilinenZaman = K.depoZamani();
       if (ham === null) {
         K.veri = K.varsayilan();
         return K.veri;
@@ -187,16 +212,79 @@
       K._zamanlayici = setTimeout(() => { K._zamanlayici = null; K.hemenKaydet(); }, 400);
     },
 
-    hemenKaydet() {
+    /* ---------- Çoklu sekme ----------
+       Her sekmenin bir kimliği var. Kayıt yazılınca "zaman|kimlik" damgası da yazılır. Bir sekme yazmadan önce damgaya bakar:
+       başka bir sekme bizden sonra yazmışsa, onun kaydı ezilmesin diye ilerlemeler birleştirilir (hangisi ileriyse o kalır). */
+    _sekmeKimlik: Math.random().toString(36).slice(2, 10),
+    _bilinenZaman: { zaman: 0, kimlik: '' },
+    depoZamani() {
+      const d = Y.Depo.oku(K.ZAMAN_ANAHTAR) || '';
+      const p = d.split('|');
+      return { zaman: Number(p[0]) || 0, kimlik: p[1] || '' };
+    },
+    /* İlerleme karşılaştırma: büyük olan daha ileridir (doğuş sayısı > yıldız > gelişim > bölüm > atılan çöp) */
+    _kaosPuani(k) {
+      const dg = (k && k.dogus) || {}, ist = (k && k.istatistik) || {};
+      return [dg.sayi || 0, dg.toplamYildiz || 0, (k && k.toplamGelisim) || 0, (k && k.enYuksekBolum) || 0, ist.atilanCop || 0];
+    },
+    _daha(a, b) { for (let i = 0; i < a.length; i++) { if (a[i] !== b[i]) return a[i] > b[i]; } return false; },
+    _yerineKoy(hedef, kaynak) { for (const k of Object.keys(hedef)) delete hedef[k]; Object.assign(hedef, JSON.parse(JSON.stringify(kaynak))); },
+    /* bizim: bu sekmenin verisi (yerinde değişir), onlar: diğer sekmenin yazdığı kayıt */
+    sekmeBirlestir(bizim, onlar) {
+      if (!bizim || !onlar) return;
+      if (onlar.kaos && bizim.kaos && K._daha(K._kaosPuani(onlar.kaos), K._kaosPuani(bizim.kaos))) K._yerineKoy(bizim.kaos, onlar.kaos);
+      const sb = bizim.serbest, so = onlar.serbest;
+      if (sb && so) {
+        if ((so.tumZamanToplam || 0) > (sb.tumZamanToplam || 0)) sb.tumZamanToplam = so.tumZamanToplam;
+        if ((so.enBuyukKombo || 0) > (sb.enBuyukKombo || 0)) sb.enBuyukKombo = so.enBuyukKombo;
+        if (so.rekorlar && sb.rekorlar) for (const id of Object.keys(so.rekorlar)) { if (!(id in sb.rekorlar) || so.rekorlar[id] < sb.rekorlar[id]) sb.rekorlar[id] = so.rekorlar[id]; } // rekor = en kısa süre
+      }
+      const bb = bizim.basarim, bo = onlar.basarim;
+      if (bb && bo) {
+        bb.kazanilan = bb.kazanilan || {};
+        for (const id of Object.keys(bo.kazanilan || {})) if (!(id in bb.kazanilan)) bb.kazanilan[id] = bo.kazanilan[id];
+        if (bo.cevrimici && bb.cevrimici) { if (!bb.cevrimici.kimlik && bo.cevrimici.kimlik) bb.cevrimici.kimlik = bo.cevrimici.kimlik; if (bo.cevrimici.kayitli) bb.cevrimici.kayitli = true; }
+      }
+      if (bizim.oyuncu && onlar.oyuncu && !bizim.oyuncu.soruldu && onlar.oyuncu.soruldu) { bizim.oyuncu.ad = onlar.oyuncu.ad; bizim.oyuncu.soruldu = true; }   // adı o sekmede girmişse tekrar sorma
+    },
+
+    /* Kaydı biraz bekleyip yaz (art arda çok yazmayı önler) */
+    kaydet() {
+      if (K._zamanlayici) return;
+      K._zamanlayici = setTimeout(() => { K._zamanlayici = null; K.hemenKaydet(); }, 400);
+    },
+
+    /* zorla: true ise başka sekmeyle birleştirme yapılmaz (içe aktarma / sıfırlama bilerek üstüne yazar) */
+    hemenKaydet(zorla) {
       if (!K.veri) return false;
+      if (K._zamanlayici) { clearTimeout(K._zamanlayici); K._zamanlayici = null; }
       try {
+        if (!zorla) {
+          const d = K.depoZamani();
+          if (d.kimlik && d.kimlik !== K._sekmeKimlik && d.zaman > K._bilinenZaman.zaman) {
+            // başka sekme bizden sonra yazmış: onun ilerlemesini koru
+            const onlar = K.coz(Y.Depo.oku(K.ANAHTAR));
+            if (onlar) K.sekmeBirlestir(K.veri, onlar);
+          }
+        }
         const metin = JSON.stringify(K.veri);
         const ok = Y.Depo.yaz(K.ANAHTAR, metin);
+        if (ok) {
+          const z = Math.max(Date.now(), (K._bilinenZaman.zaman || 0) + 1);
+          K._bilinenZaman = { zaman: z, kimlik: K._sekmeKimlik };
+          Y.Depo.yaz(K.ZAMAN_ANAHTAR, z + '|' + K._sekmeKimlik);
+        } else K.yazilamadi();
         // en az yarım dakikada bir "son sağlam kopya" da tazelenir (kayıt bozulursa buradan dönülür)
         const simdi = Date.now();
         if (ok && !K._normalAnahtar && simdi - (K._sonIyiZaman || 0) > 30000) { K._sonIyiZaman = simdi; Y.Depo.yaz(K.SON_IYI_ANAHTAR, metin); }
         return ok;
-      } catch (e) { return false; }
+      } catch (e) { K.yazilamadi(); return false; }
+    },
+    /* Depo dolu/kapalı: oyun sırasında BİR kez, oyunu kesmeden haber ver (tekrar tekrar değil) */
+    yazilamadi() {
+      if (K._doluBildirildi || !Y.Depo.calisiyor) return;   // depo hiç çalışmıyorsa açılışta zaten haber verildi
+      K._doluBildirildi = true;
+      try { if (O.Arayuz && O.Arayuz.afis && O.METIN) O.Arayuz.afis(O.METIN.kayitDepoDolu, '', { sure: 6000 }); } catch (e) { /* */ }
     },
 
     /* ---------- Dışa / içe aktarma ---------- */
@@ -216,18 +304,23 @@
       K.hemenKaydet();
       return K.metniKodla(JSON.stringify(K.veri));
     },
-    /* Koddan kayıt oku: { ok:true, veri } ya da { ok:false, neden:'bos'|'biçim'|'bozuk' } */
+    /* Koddan kayıt oku: { ok:true, veri } ya da { ok:false, neden:'bos'|'bicim'|'eksik'|'buyuk'|'yeni'|'bozuk' } */
     koddanOku(kod) {
-      kod = (kod || '').replace(/\s+/g, '');
+      kod = String(kod || '');
+      if (kod.length > K.KOD_ENFAZLA * 2) return { ok: false, neden: 'buyuk' };   // boşlukları temizlemeden önce de kaba sınır
+      kod = kod.replace(/\s+/g, '');
       if (!kod) return { ok: false, neden: 'bos' };
+      if (kod.length > K.KOD_ENFAZLA) return { ok: false, neden: 'buyuk' };
       const p = kod.split('-');
-      if (p.length < 3 || p[0] !== K.KOD_ONEK) return { ok: false, neden: 'bicim' };
+      if (p[0] !== K.KOD_ONEK) return { ok: false, neden: 'bicim' };
+      if (p.length < 3) return { ok: false, neden: 'eksik' };
       const sag = p.pop(), b = p.slice(1).join('-');
+      if (!/^[0-9a-f]{8}$/.test(sag)) return { ok: false, neden: 'eksik' };       // sağlama kısmı yok: kod ortadan kesilmiş
       if (K.sagla(b) !== sag) return { ok: false, neden: 'bozuk' };
       try {
         const json = decodeURIComponent(escape(atob(b.replace(/-/g, '+').replace(/_/g, '/'))));
-        const v = K.coz(json);
-        return v ? { ok: true, veri: v } : { ok: false, neden: 'bozuk' };
+        const r = K.cozNeden(json);
+        return r.v ? { ok: true, veri: r.v } : { ok: false, neden: r.neden };
       } catch (e) { return { ok: false, neden: 'bozuk' }; }
     },
     /* Kayıttaki ad (içe aktarılan kod, elle değiştirilmiş kayıt) sansürden geçmiyorsa temizlenir */
@@ -237,9 +330,17 @@
       const temiz = O.Kullanici ? O.Kullanici.temizle(v.oyuncu.ad) : String(v.oyuncu.ad).slice(0, 16);
       if (temiz !== v.oyuncu.ad) { v.oyuncu.ad = temiz; v.oyuncu.soruldu = false; K.adTemizlendi = true; }
     },
+    /* Kodu yükler. Üstüne yazmadan önce mevcut kayıt yedeğe alınır; yazılamazsa eski ilerleme olduğu gibi kalır (neden: 'yazilamadi') */
     koduYukle(kod) {
       const r = K.koddanOku(kod);
-      if (r.ok) { K.veri = r.veri; K.hemenKaydet(); }
+      if (!r.ok) return r;
+      const eskiVeri = K.veri, eskiHam = Y.Depo.oku(K.ANAHTAR);
+      if (eskiHam) Y.Depo.yaz(K.ONCEKI_ANAHTAR, eskiHam);
+      K.veri = r.veri;
+      if (!K.hemenKaydet(true)) {
+        K.veri = eskiVeri;
+        return { ok: false, neden: 'yazilamadi' };
+      }
       return r;
     },
     /* Son sağlam kopyadan geri yükle (kayıt bozulduysa) */
@@ -247,12 +348,19 @@
     sonIyiyiYukle() {
       const v = K.coz(Y.Depo.oku(K.SON_IYI_ANAHTAR));
       if (!v) return false;
-      K.veri = v; K.bozukBulundu = false; K.hemenKaydet();
+      K.veri = v; K.bozukBulundu = false; K.hemenKaydet(true);
       return true;
     },
     sifirla() {
       K.veri = K.varsayilan();
-      K.hemenKaydet();
+      Y.Depo.sil(K.ONCEKI_ANAHTAR); Y.Depo.sil(K.YEDEK_ANAHTAR); Y.Depo.sil(K.SON_IYI_ANAHTAR);   // "her şey silinecek" sözü: eski kopyalar da gider
+      K._sonIyiZaman = 0;
+      K.hemenKaydet(true);
     },
   };
+
+  /* Sekme kapanırken / gizlenirken bekleyen kayıt (400 ms gecikmeli) hemen yazılsın: ayarı değiştirip hemen yenileyince kaybolmasın */
+  const beklemedekiniYaz = () => { if (K._zamanlayici) K.hemenKaydet(); };
+  window.addEventListener('pagehide', beklemedekiniYaz);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') beklemedekiniYaz(); });
 })();

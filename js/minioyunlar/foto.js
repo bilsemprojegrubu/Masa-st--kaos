@@ -4,7 +4,8 @@
    geçerek yeniden çizer. Benzerlik "çizgiye uzaklık"la adilce ölçülür:
      kapsama = taslak çizgisinin ne kadarının üstünden geçildi
      isabet  = çizilen mürekkebin ne kadarı çizgiye yakın
-     benzerlik = kapsama × (0,55 + 0,45 × isabet)
+     benzerlik = kapsama × min(1, isabet / isabetEsik)^1,5
+     (karalama yetmez: mürekkebin çoğu çizgiye yakın olmalı)
    Köşede "Annen geliyor" çubuğu dolar, ayak sesleri yaklaşır.
    ===================================================================== */
 (function () {
@@ -89,7 +90,7 @@
       function hesapla() {
         const kapsama = kaplanan / hedef.length;
         const isabet = murekkep ? isabetli / murekkep : 1;
-        benzerlik = kapsama * (0.55 + 0.45 * isabet);
+        benzerlik = kapsama * Math.pow(Math.min(1, isabet / AY.isabetEsik), 1.5);   // çizgiyi izlemeyen karalama kazandırmaz
       }
 
       function noktaEkle(x, y) {

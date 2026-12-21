@@ -252,8 +252,8 @@
     govde.appendChild(metin);
     pen.appendChild(govde);
     const alan = el('div', 'zincir-alan');
-    const evet = el('button', 'tus zincir-evet'); evet.setAttribute('data-odak', '');
-    const hayir = el('button', 'tus tus-birincil zincir-hayir');
+    const evet = el('button', 'tus zincir-evet');
+    const hayir = el('button', 'tus tus-birincil zincir-hayir'); hayir.setAttribute('data-odak', '');   // varsayılan odak güvenli seçenekte: yanlışlıkla Enter ilerletmesin
     alan.appendChild(evet); alan.appendChild(hayir);
     pen.appendChild(alan);
     ek.appendChild(pen);
@@ -274,6 +274,12 @@
       else { evet.style.transform = 'translate(' + (r.width * Y.rast(-0.3, 0.3)).toFixed(0) + 'px,' + Y.rast(-48, 48).toFixed(0) + 'px) rotate(' + Y.rast(-12, 12).toFixed(0) + 'deg)'; }
       if (O.Ses) O.Ses.dogusKac();
     };
+    // Esc: vazgeç (genel Esc işleyicisinden önce yakalanır)
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !ek.classList.contains('acik')) return;
+      e.preventDefault(); e.stopPropagation();
+      zincirHayir();
+    }, true);
     evet.addEventListener('mouseenter', kac);
     evet.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') kac(); });
     return zincir;

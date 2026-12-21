@@ -67,6 +67,17 @@
   };
 
   /* ---------- Olaydan kart içeriği ---------- */
+  /* Rekor süresi okunur yazılır: 12,5 saniye / 3 dakika 5 saniye / 2 saat 10 dakika (nokta yok, virgül var) */
+  P.sureMetni = function (sn) {
+    sn = Number(sn);
+    if (!isFinite(sn) || sn < 0) return '?';
+    if (sn < 60) return String(Math.round(sn * 10) / 10).replace('.', ',') + ' saniye';
+    const t = Math.round(sn);
+    const sa = Math.floor(t / 3600), dk = Math.floor((t % 3600) / 60), s = t % 60;
+    if (sa > 0) return sa + ' saat' + (dk ? ' ' + dk + ' dakika' : '');
+    return dk + ' dakika' + (s ? ' ' + s + ' saniye' : '');
+  };
+
   P.icerik = function (olay) {
     const M = MT();
     const d = { nad: 'siradan', ikon: '★', baslik: '', alt: '', sira: '', mesaj: '' };
@@ -78,8 +89,8 @@
       d.v = { ad: t.ad, sira: olay.sira ? Y.sayi(olay.sira) : '' };
     } else if (olay.tip === 'r') {
       d.nad = 'nadir'; d.ikon = '⏱'; d.baslik = M.rekorBaslik;
-      d.alt = Y.doldur(M.rekorAlt, { sayi: olay.sayi, sure: olay.deger });
-      d.mesajSablon = M.mesajRekor; d.v = { sayi: olay.sayi, sure: olay.deger };
+      d.alt = Y.doldur(M.rekorAlt, { sayi: olay.sayi, sure: P.sureMetni(olay.deger) });
+      d.mesajSablon = M.mesajRekor; d.v = { sayi: olay.sayi, sure: P.sureMetni(olay.deger) };
     } else if (olay.tip === 'k') {
       d.nad = 'nadir'; d.ikon = '📁'; d.baslik = Y.doldur(M.bolumBaslik, { deger: olay.deger }); d.alt = M.bolumAlt;
       d.mesajSablon = M.mesajBolum; d.v = { deger: olay.deger };
@@ -147,7 +158,8 @@
     c.font = 'bold 34px sans-serif'; c.fillStyle = '#fff'; c.textAlign = 'center';
     c.fillText(MT().oyunAdi, 600, 560);
     c.font = '24px sans-serif'; c.fillStyle = '#b9b3f0';
-    let adres = ''; try { adres = location.host + location.pathname.replace(/index\.html$/, ''); } catch (e) { /* */ }
+    // Yalnızca alan adı yazılır (yol yazılmaz); file:// açılışta yerel yol sızmasın diye yayın adresinin alan adı kullanılır
+    let adres = ''; try { adres = new URL(P.taban() || O.AYARLAR.siteAdresi || '').host; } catch (e) { adres = ''; }
     if (adres) c.fillText(adres, 600, 595);
     return cv;
   };
@@ -288,7 +300,7 @@
       const t = tanim(o.id);
       return o.sira ? Y.doldur(M.meydanBasarim, { ad: o.ad, basarim: t.ad, sira: Y.sayi(o.sira) }) : Y.doldur(M.meydanBasarimSirasiz, { ad: o.ad, basarim: t.ad });
     }
-    if (o.tip === 'r') return Y.doldur(M.meydanRekor, { ad: o.ad, sayi: o.sayi, sure: o.deger });
+    if (o.tip === 'r') return Y.doldur(M.meydanRekor, { ad: o.ad, sayi: o.sayi, sure: P.sureMetni(o.deger) });
     if (o.tip === 'k') return Y.doldur(M.meydanBolum, { ad: o.ad, deger: o.deger });
     if (o.tip === 'd') return Y.doldur(M.meydanDogus, { ad: o.ad, deger: o.deger });
     return Y.doldur(M.meydanSinirsiz, { ad: o.ad });

@@ -311,7 +311,7 @@
     const simdi = performance.now() / 1000;
     if (b || tusUzerinde) {
       C._tusZaman = simdi;
-      if (!C._tusAcik && b && !O.Masaustu.kutu.aktif && O.Cekirdek.oynaniyor()) {
+      if (!C._tusAcik && b && !O.Masaustu.kutu.aktif && O.Cekirdek.oynaniyor() && !(O.Cekirdek.mod && O.Cekirdek.mod.bitti)) {
         C._tusAcik = true;
         C._tusKutu = b;
         C.tusYerlestir();

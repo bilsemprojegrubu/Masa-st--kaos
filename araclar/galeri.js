@@ -266,6 +266,11 @@
       tuslar: [['▶ Oynat', () => { const m = merkez(); E.yazi(O.METIN.bitisYeniRekor, m.x, m.y, { boyut: 46, renk: '#ffd166', sure: 1.4 }); E.patlat(m.x, m.y, 80, { renkler: ['#ffd166', '#ffffff', '#ff9f1c'] }); S().yeniRekor(); }]],
       ses: ['yeniRekor'],
     },
+    {
+      ad: 'Halka', aciklama: 'Tek başına genişleyen halka (E.halka). Patlamalarda, havai fişekte ve vurgularda kullanılır; hızlı hareketi azaltma ayarı açıkken de kısa tutulur.',
+      tuslar: [['▶ Küçük', () => { const m = merkez(); E.halka(m.x, m.y, { r1: 70 }); }], ['▶ Büyük', () => { const m = merkez(); E.halka(m.x, m.y, { r0: 10, r1: 220, sure: 0.8, renk: 'rgba(255, 209, 102, 0.9)', kalinlik: 6 }); }],
+        ['▶ İç içe', () => { const m = merkez(); [0, 1, 2].forEach((i) => setTimeout(() => E.halka(m.x, m.y, { r1: 90 + i * 50, sure: 0.5 + i * 0.15, kalinlik: 4 - i }), i * 160)); }]],
+    },
 
     { bolum: 'Kaos Modu' },
     {
@@ -587,7 +592,10 @@
     {
       ad: 'Arka plan müziği', aciklama: 'Kodla üretilen sakin müzik. Büyük kutlamalarda kendiliğinden kısılır.',
       tuslar: [['Aç/Kapa', () => { const a = O.Kayit.veri.ayarlar; a.muzikAcik = !(a.muzikAcik !== false); S().ayarlariUygula(); bilgi('Müzik ' + (a.muzikAcik ? 'açık' : 'kapalı')); }],
-        ['Kısma dene', () => { S().muzikKis(2, 0.1); bilgi('Müzik 2 saniye geri çekildi'); }]],
+        ['Kısma dene', () => { S().muzikKis(2, 0.1); bilgi('Müzik 2 saniye geri çekildi'); }],
+        ['Müziği başlat', () => { S().muzikBaslat(); bilgi('Müzik başlatıldı (ses açıksa duyulur)'); }],
+        ['Müziği durdur', () => { S().muzikDurdur(); bilgi('Müzik durduruldu'); }],
+        ['Sekme arka planda (kıs)', () => { S().kis(true); bilgi('Ses kısıldı (sekme arka plana geçince böyle olur); 2 sn sonra açılır'); setTimeout(() => S().kis(false), 2000); }]],
       kay: [['Müzik düzeyi', 'kayit.muzikSes', 0, 1, 0.01], ['Efekt düzeyi', 'kayit.efektSes', 0, 1, 0.01]],
     },
   ];

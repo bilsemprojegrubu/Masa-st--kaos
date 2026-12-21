@@ -450,7 +450,7 @@
       return {
         s: a + '(x − ' + b + ') = ' + c + ' ise x kaçtır?',
         c: siklar(x, [x - 2 * b, (c + b) % a === 0 ? (c + b) / a : x + 1, c / a], [x + 2, x - 1]),
-        a: 'İki tarafı ' + a + (a === 2 ? '\'ye' : '\'e') + ' böl: x − ' + b + ' = ' + (c / a) + ', x = ' + x + '.',
+        a: 'İki tarafı ' + a + (a === 2 ? '’ye' : '’e') + ' böl: x − ' + b + ' = ' + (c / a) + ', x = ' + x + '.',
       };
     } },
     { k: 'Doğrusal Denklemler', z: 1, f() {
@@ -578,7 +578,7 @@
       const a = r(2, 9), b = r(2, 9), c = r(2, 9);
       const v = a * b * c;
       return {
-        s: 'Ayrıtları ' + a + ' cm, ' + b + ' cm ve ' + c + ' cm olan dikdörtgenler prizmasının hacmi kaç cm³\'tür?',
+        s: 'Ayrıtları ' + a + ' cm, ' + b + ' cm ve ' + c + ' cm olan dikdörtgenler prizmasının hacmi kaç cm³’tür?',
         c: siklar(v, [a + b + c, 2 * (a * b + b * c + a * c), a * b + c], [v + a]),
         a: 'Hacim = taban alanı × yükseklik = ' + a + ' · ' + b + ' · ' + c + ' = ' + v + ' cm³.',
       };
@@ -587,7 +587,7 @@
       const rr = r(2, 6), h = r(2, 10);
       const v = 3 * rr * rr * h;
       return {
-        s: 'Yarıçapı ' + rr + ' cm, yüksekliği ' + h + ' cm olan silindirin hacmi kaç cm³\'tür? (π = 3 alınız.)',
+        s: 'Yarıçapı ' + rr + ' cm, yüksekliği ' + h + ' cm olan silindirin hacmi kaç cm³’tür? (π = 3 alınız.)',
         c: siklar(v, [2 * 3 * rr * h, 3 * rr * h, rr * rr * h], [3 * 2 * rr * 2 * rr * h]),
         a: 'Silindirin hacmi = π · r² · h = 3 · ' + (rr * rr) + ' · ' + h + ' = ' + v + ' cm³.',
       };
@@ -596,7 +596,7 @@
       const rr = r(2, 5), h = r(3, 10);
       const alan = 2 * 3 * rr * rr + 2 * 3 * rr * h;
       return {
-        s: 'Yarıçapı ' + rr + ' cm, yüksekliği ' + h + ' cm olan silindirin yüzey alanı kaç cm²\'dir? (π = 3 alınız.)',
+        s: 'Yarıçapı ' + rr + ' cm, yüksekliği ' + h + ' cm olan silindirin yüzey alanı kaç cm²’dir? (π = 3 alınız.)',
         c: siklar(alan, [2 * 3 * rr * h, 3 * rr * rr * h, 3 * rr * rr + 2 * 3 * rr * h], [alan + 6]),
         a: 'Yüzey alanı = 2 taban + yanal yüz = 2·3·' + (rr * rr) + ' + 2·3·' + rr + '·' + h + ' = ' + alan + ' cm².',
       };

@@ -100,6 +100,7 @@
     const W = Math.max(320, window.innerWidth), H = Math.max(240, window.innerHeight);
     const dpr = Math.min(3, window.devicePixelRatio || 1);
     K.W = W; K.H = H; K.dpr = dpr;
+    K._duraklatKare = 0; // boyut değişince tuval silinir: duraklatılmış olsa da yeniden çizilsin
     K.tuval.width = Math.round(W * dpr);
     K.tuval.height = Math.round(H * dpr);
     K.tuval.style.width = W + 'px';
@@ -152,6 +153,7 @@
     const el = document.getElementById('menuKaosAlt');
     if (!el) return;
     const k = O.Kayit.veri.kaos;
+    if (O.Gelisim) O.Gelisim.puan();   // bozuk kayıtta gelişim puanı tavanlanır
     el.textContent = k.bolum > 1 || k.gelisimPuani > 0
       ? Y.doldur(O.METIN.menuKaosBolum, { bolum: k.bolum, puan: Y.sayi(k.gelisimPuani) })
       : O.METIN.menuKaosAciklama;
@@ -197,6 +199,8 @@
     K.girisTemizle();
     O.Masaustu.birak && O.Masaustu.kutu.aktif && (O.Masaustu.kutu.aktif = false);
     O.Masaustu.basili = null;
+    O.Masaustu.bekleyen = null;   // tek tıkta bekleyen simge iptal
+    O.Masaustu.simgeler.forEach((x) => { x.secili = false; });   // kutu çizerken duraklayınca seçim asılı kalmasın
     O.Cop.tusGizle();
     O.Arayuz.ekranGoster('duraklat', { sessiz: true });
     if (O.Ses) O.Ses.duraklat();
@@ -324,7 +328,7 @@
     window.addEventListener('contextmenu', (e) => {
       if (e.target.closest && e.target.closest('input')) return;
       e.preventDefault();
-      if (!K.oynaniyor()) return;
+      if (!K.oynaniyor() || (K.mod && K.mod.bitti)) { sagMenu.classList.remove('acik'); return; }   // bitiş ekranında menü açılmaz
       const p = konum(e);
       const b = O.Cop.uzerinde(p.x, p.y);
       if (b) {
@@ -393,6 +397,8 @@
     const gc = document.getElementById('gorevCubugu');
     if (gc) gc.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button'); if (b && e.detail > 0) b.blur(); });
     const U = O.Arayuz;
+    // ses kilidi klavyeyle de açılır (Enter / Boşluk / Tab)
+    window.addEventListener('keydown', (e) => { if (O.Ses && (e.key === 'Enter' || e.key === ' ' || e.key === 'Tab')) O.Ses.baslat(); }, true);
     window.addEventListener('keydown', (e) => {
       const yaziAlani = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA');
       if (e.key === 'Escape') {
@@ -494,6 +500,9 @@
       E.sarsintiGuncelle(gercekDt);
     }
     O.Arayuz.guncelle(gercekDt);
+    // Duraklatılmışken hiçbir şey değişmez: birkaç kare çizip (duraklat ekranı otursun) gereksiz yeniden çizimi atla
+    if (calis) K._duraklatKare = 0;
+    else if ((K._duraklatKare = (K._duraklatKare || 0) + 1) > 4) return;
     K.ciz(calis ? gercekDt : 0);
   };
 

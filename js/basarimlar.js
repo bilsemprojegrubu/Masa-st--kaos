@@ -80,6 +80,7 @@
         if (v.sayi === 1 && !v.sonsuz) B.ver('minimalist');
         toplamKontrol();
         break;
+      case 'bolumKaybedildi': sayacYaz('temizSeri', 0); break;   // bölüm kaybedilince "Temiz Eller" serisi sıfırlanır
       case 'bolumBasladi': B.bolum = { onemli: false, odev: 0 }; break;
       case 'onemliAtildi':
         B.bolum.onemli = true; sayacYaz('temizSeri', 0);
@@ -129,7 +130,8 @@
       case 'zincirTamam':
         B.ver('kararli');
         sayacYaz('zincirTamam', sayac('zincirTamam') + 1);
-        if (sayac('zincirTamam') >= A.zincir10Sayisi) B.ver('biktimAmaYaptim');
+        // zincir sayısı doğuş sayısıyla aynı olduğundan, "Seri Yeniden Başlatıcı" ile aynı anda çıkmasın: o kazanıldıktan sonraki tamamlamada verilir
+        if (sayac('zincirTamam') >= A.zincir10Sayisi && B.kazanildi('seriYenidenBaslatici')) B.ver('biktimAmaYaptim');
         break;
       case 'zincirSonHayir': B.ver('sonAndaVazgectim'); break;
     }
@@ -337,7 +339,7 @@
         g.appendChild(el('div', 'bs-ac', gizli ? MT().gizliAciklama : t.aciklama));
         const alt = el('div', 'bs-alt', MT().nadirlik[t.nadirlik] + (kz ? ' · ' + new Date(kz.t).toLocaleDateString('tr-TR') : ''));
         g.appendChild(alt);
-        const sira = kz ? B.siraMetni(t.id) : ''; if (sira) g.appendChild(el('div', 'bs-sira', '#' + kz.sira + ' · ' + sira));
+        const sira = kz ? B.siraMetni(t.id) : ''; if (sira) g.appendChild(el('div', 'bs-sira', sira));
         else if (kz && B.siraDurumu(t.id)) g.appendChild(el('div', 'bs-sira bs-bekliyor', MT().siraBekliyor));
         if (kz && O.Paylas) g.appendChild(O.Paylas.tusYap({ tip: 'b', id: t.id, sira: kz.sira, toplam: kz.toplam }, false));
         satir.appendChild(g); liste.appendChild(satir);

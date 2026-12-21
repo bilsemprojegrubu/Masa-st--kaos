@@ -81,6 +81,8 @@ Oyun.AYARLAR = {
     etiketSatirYuk: 14.5,  // yazı satır yüksekliği
     etiketSatir: 2,        // yazı en fazla kaç satır
     secimBuyume: 1.14,     // seçilince simge ne kadar büyür
+    onbellekMB: 100,       // simge görüntü önbelleğinin en çok kaç megabayt tuval belleği tutacağı (dolunca en eskiler atılır)
+    onbellekDprTavan: 2,   // simge görüntüleri en çok kaç kat keskin üretilir (telefonda bellek tasarrufu; çizimde ekrana göre ölçeklenir)
     gelisSure: 0.5,        // oyun başında simgelerin "pıt" diye belirme süresi
     gelisYayilma: 0.9,     // simgelerin belirmesi kaç saniyeye yayılır
     salinimGenlik: 1.6,    // boşta dururken aşağı-yukarı süzülme miktarı (piksel)
@@ -152,7 +154,7 @@ Oyun.AYARLAR = {
     hizlar: { durgun: 5, sakin: 20, hareketli: 58 }, // yüzme hızları (piksel/saniye)
     copGorselKapasite: 90,     // çöp kutusu bu kadar simgede "taşıyor" görünür (Serbest'te sınır yok)
     bosaltmaSuresi: 1.5,       // çöpü boşaltma animasyonu süresi
-    gelisHiziMin: 25,          // sonsuz modda saniyede en az kaç yeni klasör gelir
+    gelisHiziMin: 40,          // sonsuz modda saniyede en az kaç yeni klasör gelir (parti başına hız sabit kalır: kuyruk uzayıp masaüstü boş kalmasın)
     gelisSuresi: 3,            // atılan klasörlerin yerine yenilerinin gelme süresi
     donumNoktalari: [100, 500, 1000, 5000, 10000, 50000, 100000, 500000, 1000000], // sonsuz modda kutlanan toplamlar
     menuSimgeSayisi: 36,       // ana menünün arkasında yüzen simge sayısı
@@ -259,6 +261,7 @@ Oyun.AYARLAR = {
     koseler: ['sagAlt', 'solAlt', 'sagUst', 'solUst'],  // çöp kutularının köşeleri (sırayla)
     onemliKutuArtis: 0.25,     // kutu basamağı başına, dalga başına gelen önemli dosya artışı (aşağı yuvarlanır)
     sinirsizBasamak: 9,        // kutu kademesi listesinde "Sınırsız" kademesinin sırası (kutuKademeleriCm uzunluğu)
+    gelisimPuaniTavan: 999999999, // bozuk/oynanmış kayıtta GP bu sayıyı geçemez (menü taşmasın)
     sinirsizFiyat: 900000,     // Sınırsız Kutu: GP bedeli (denge hesabı: araclar/denge.html)
     // Son Sınav: 20×20 basamağı alınınca açılır. Çok kalabalık, çok hızlı; önemli dosya atılırsa kaybedilir.
     sinav: {
@@ -387,6 +390,7 @@ Oyun.AYARLAR = {
       hedef: 0.72,             // kazanmak için gereken benzerlik (0–1)
       yakinlik: 14,            // çizginin bu kadar piksel yakınından geçmek "üstünden geçmek" sayılır
       isabetPayi: 22,          // bundan uzaktaki mürekkep "çizgi dışı" sayılır
+      isabetEsik: 0.8,         // mürekkebin bu oranı çizgiye yakınsa ceza yok; altındaysa benzerlik (isabet/eşik)^1,5 kadar düşer (karalamayı engeller)
       ornekAralik: 6,          // çizgiler kaç pikselde bir örneklensin
     },
     odev: { soruSayisi: 3, gereken: 2, aciklamaSure: 7 }   /* açıklamayı rahat okumak için 7 sn; tıklayınca hemen geçilir */,

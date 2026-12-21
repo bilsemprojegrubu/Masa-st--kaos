@@ -71,6 +71,14 @@
         }
       }
 
+      const dokunmatik = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      let yazildi = false;   // oyuncu bir kez yazdıysa "kutulara dokun" ipucu bir daha çıkmaz
+      function geriYaz(m, ipucu) {
+        const g = $('.sifre-geri');
+        g.textContent = m;
+        g.classList.toggle('ipucu', !!ipucu);
+      }
+
       function turBasla() {
         const n = AY.uzunluklar[tur];
         sifre = sifreUret(n);
@@ -78,7 +86,7 @@
         Array.from(kutular.children).forEach((k, i) => { k.querySelector('.on').textContent = sifre[i]; });
         $('.sifre-tur').textContent = Y.doldur(MT.tur, { tur: tur + 1, toplam: turSay });
         $('.sifre-durum').textContent = MT.bak;
-        $('.sifre-geri').textContent = '';
+        geriYaz('');
         kap.classList.remove('yaz', 'yanlis', 'dogru');
         kap.classList.add('bak');
         girdi.value = '';
@@ -99,6 +107,8 @@
         kap.classList.remove('bak');
         kap.classList.add('yaz');
         $('.sifre-durum').textContent = MT.yaz;
+        // dokunmatikte klavye kendiliğinden açılmayabilir (iOS): kutulara dokunmayı hatırlat
+        if (dokunmatik && !yazildi) geriYaz(MT.dokun, true);
         if (O.Ses) O.Ses.sifreGizle();
         guncelleKutular();
         setTimeout(() => { if (durum === 'yaz') girdi.focus(); }, 30);
@@ -115,6 +125,7 @@
       }
 
       girdi.addEventListener('input', () => {
+        if (!yazildi) { yazildi = true; if ($('.sifre-geri').classList.contains('ipucu')) geriYaz(''); }
         girdi.value = buyuk(girdi.value).replace(/[^A-Z0-9ÇĞÖŞÜ]/g, '');
         if (O.Ses) O.Ses.harf();
         guncelleKutular();
@@ -146,7 +157,7 @@
           }
         } else {
           kap.classList.add('yanlis');
-          $('.sifre-geri').textContent = Y.doldur(MT.yanlis, { sifre });
+          geriYaz(Y.doldur(MT.yanlis, { sifre }));
           if (O.Ses) O.Ses.yanlis();
           api.sallan();
         }
@@ -154,6 +165,7 @@
       const $$ = (s) => kap.querySelectorAll(s);
       $('.sifre-gonder').addEventListener('click', gonder);
       kutular.addEventListener('click', () => { if (durum === 'yaz') girdi.focus(); });
+      kutular.addEventListener('pointerdown', () => { if (durum === 'yaz') girdi.focus(); });   // dokunuşun kendisi odak versin (iOS klavyesi için)
 
       return {
         basla() { turBasla(); },

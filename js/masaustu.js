@@ -770,17 +770,22 @@
         // hızlı yol: ölçeksiz, tam piksele hizalı çizim (yavaş bilgisayarlarda çok daha hızlı)
         c.setTransform(1, 0, 0, 1, 0, 0);
         const dx = Math.round((px - ox) * dpr + sx), dy = Math.round((py - oy) * dpr + sy);
-        if (s === uz) { c.globalAlpha = 0.45; c.drawImage(vurgu.c, dx + Math.round(vurgu.ox * dpr), dy); c.globalAlpha = 1; }
-        c.drawImage(sp.c, dx, dy);
+        // sprite en çok onbellekDprTavan kat keskin üretilir; ekran daha keskinse (3×) boyutu ekrana göre ölçekle ki yavaş/hızlı yol aynı boyutta çıksın
+        const kk = dpr / SG.dpr;
+        if (s === uz) { c.globalAlpha = 0.45; c.drawImage(vurgu.c, dx + Math.round(vurgu.ox * dpr), dy, Math.round(vurgu.c.width * kk), Math.round(vurgu.c.height * kk)); c.globalAlpha = 1; }
+        if (kk === 1) c.drawImage(sp.c, dx, dy); else c.drawImage(sp.c, dx, dy, Math.round(sp.c.width * kk), Math.round(sp.c.height * kk));
         continue;
       }
       const kS = A.simge.secimBuyume;
       if (s.secili && s.gelis >= 1 && Math.abs(sxk - kS) < 0.004 && Math.abs(syk - kS) < 0.004) {
         // hızlı yol (seçili hâl): hazır büyütülmüş görüntü
-        const ss = SG.alSecili(s.tip, s.ad, s.tur);
-        c.setTransform(1, 0, 0, 1, 0, 0);
-        c.drawImage(ss.c, Math.round((px - ss.ox) * dpr + sx), Math.round((py - ss.oy) * dpr + sy));
-        continue;
+        const ss = SG.alSecili(s.tip, s.ad, s.tur, true);
+        if (ss) {   // önbellek bütçesi doluysa null gelir: aşağıdaki ölçekli çizim aynı görüntüyü verir
+          c.setTransform(1, 0, 0, 1, 0, 0);
+          const kk = dpr / SG.dpr;
+          c.drawImage(ss.c, Math.round((px - ss.ox) * dpr + sx), Math.round((py - ss.oy) * dpr + sy), Math.round(ss.c.width * kk), Math.round(ss.c.height * kk));
+          continue;
+        }
       }
       if (s.gelis < 1) c.globalAlpha = Math.min(1, s.gelis * 3);
       c.setTransform(dpr * sxk, 0, 0, dpr * syk, px * dpr + sx, py * dpr + sy);
@@ -823,9 +828,17 @@
       if (f.faz === 0) {
         // sırasını bekliyor: seçili hâlde, hafif titreyerek
         const tit = Math.sin(M.zaman * 50 + f.s.faz) * 0.8;
-        const ss = SG.alSecili(f.s.tip, f.s.ad, f.s.tur);
-        c.setTransform(1, 0, 0, 1, 0, 0);
-        c.drawImage(ss.c, Math.round((f.x0 + tit - ss.ox) * dpr + sx), Math.round((f.y0 - ss.oy) * dpr + sy));
+        const ss = SG.alSecili(f.s.tip, f.s.ad, f.s.tur, true);
+        if (ss) {
+          c.setTransform(1, 0, 0, 1, 0, 0);
+          const kk = dpr / SG.dpr;
+          c.drawImage(ss.c, Math.round((f.x0 + tit - ss.ox) * dpr + sx), Math.round((f.y0 - ss.oy) * dpr + sy), Math.round(ss.c.width * kk), Math.round(ss.c.height * kk));
+        } else {   // bütçe dolu: normal görüntüyü büyütülmüş çiz (vurgu + simge)
+          const kS = A.simge.secimBuyume, vg = SG.vurgu;
+          c.setTransform(dpr * kS, 0, 0, dpr * kS, (f.x0 + tit) * dpr + sx, f.y0 * dpr + sy);
+          c.drawImage(vg.c, -sp.cw / 2 + vg.ox, -(sp.ikY + sp.ik / 2), vg.cw, vg.ch);
+          c.drawImage(sp.c, -sp.cw / 2, -(sp.ikY + sp.ik / 2), sp.cw, sp.ch);
+        }
         continue;
       }
       const o = f.olcek;

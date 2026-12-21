@@ -29,7 +29,13 @@
   G.enYuksek = (id) => G.tanim(id).fiyat.length;
   G.tamam = (id) => G.seviye(id) >= G.enYuksek(id);
   G.sonrakiFiyat = (id) => (G.tamam(id) ? null : G.tanim(id).fiyat[G.seviye(id)]);
-  G.puan = () => veri().gelisimPuani;
+  /* Bozuk kayıtta (1e21, NaN, eksi) gelişim puanı makul sınırda tutulur */
+  G.puan = () => {
+    const k = veri(), tavan = GA.gelisimPuaniTavan || 999999999;
+    if (!(k.gelisimPuani >= 0)) k.gelisimPuani = 0;
+    else if (k.gelisimPuani > tavan) k.gelisimPuani = tavan;
+    return k.gelisimPuani;
+  };
 
   /* Bu yükseltmenin n. basamağındaki "değer" alanı (kutu için cm, kapasite için adet ...) */
   const DEGER_ALANI = { kutu: 'cm', kapasite: 'deger', bosaltma: 'sure', hiz: 'ucus', copSayisi: 'adet', yuva: 'adet' };

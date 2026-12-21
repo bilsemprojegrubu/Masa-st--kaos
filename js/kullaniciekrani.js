@@ -81,7 +81,7 @@
       if (!ham) { kars.mesaj.textContent = T().onerSoru; oneriGoster(); return; }   // boş: komik öneri
       dene(ham);
     });
-    kars.kutu.inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); basla.click(); } e.stopPropagation(); });
+    kars.kutu.inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); basla.click(); } if (e.key !== 'Escape') e.stopPropagation(); });  // Esc yutulmaz: Ayarlar/pencere Esc ile kapanabilsin
     oner.addEventListener('click', () => { kars.mesaj.textContent = ''; oneriGoster(); });
     baska.addEventListener('click', oneriGoster);
     kabul.addEventListener('click', () => dene(kars.onerilen));
@@ -125,13 +125,13 @@
     const yenile = () => { kutu.inp.value = Kul.ad(); kutu.guncelle(); cb.checked = Kul.kartta(); mesaj.textContent = ''; };
     kaydet.addEventListener('click', () => {
       const ham = kutu.inp.value.trim();
-      if (!ham) { Kul.adsiz(); mesaj.textContent = ''; if (O.Cekirdek.menuYaz) O.Cekirdek.menuYaz(); return; }
+      if (!ham) { Kul.adsiz(); mesaj.textContent = T().adKaldirildi; if (O.Cekirdek.menuYaz) O.Cekirdek.menuYaz(); return; }
       const r = Kul.kaydet(ham);
       mesaj.textContent = r.ok ? T().ayarKaydedildi : (r.neden === 'uzun' ? Y.doldur(T().uzun, { sayi: A.kullanici.enFazla }) : T().uygunsuz);
       if (r.ok) { if (O.Ses) O.Ses.kasa(0); if (O.Cekirdek.menuYaz) O.Cekirdek.menuYaz(); }
       else if (O.Ses) O.Ses.yetmez();
     });
-    kutu.inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); kaydet.click(); } e.stopPropagation(); });
+    kutu.inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); kaydet.click(); } if (e.key !== 'Escape') e.stopPropagation(); });
     cb.addEventListener('change', () => Kul.kartAyarla(cb.checked));
     // ekran her açıldığında güncel adı göster
     new MutationObserver(() => { if (document.getElementById('ekran-ayarlar').classList.contains('acik')) yenile(); })

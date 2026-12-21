@@ -348,7 +348,9 @@
 
     // yavaşlatınca yeni simgeler de yavaş gelir; mini oyun açıkken masaüstü yarı hızda dolar
     const miniVar = !!(O.MiniOyun && O.MiniOyun.aktif);
-    const sd = dt * M.zamanOlcek * (miniVar ? O.AYARLAR.mini.dolulukHizi : 1);
+    // ilk kez açılan mini oyunun tanıtımında ("Başla" beklenirken) masaüstü hiç dolmaz
+    const tanitimda = miniVar && O.MiniOyun.aktif.durum === 'giris' && O.MiniOyun.aktif.ilk;
+    const sd = dt * M.zamanOlcek * (tanitimda ? 0 : miniVar ? O.AYARLAR.mini.dolulukHizi : 1);
     if (KS.durum === 'giris') {
       KS.girisT += dt;
       if (KS.girisT >= 2.3) { yeniTurTanit(); dalgaBaslat(1); }
@@ -365,7 +367,12 @@
       }
       while (KS.onemliZamanlari.length && KS.dalgaT >= KS.onemliZamanlari[0]) { KS.onemliZamanlari.shift(); onemliEkle(); }
       // mini oyun açıkken ya da sırada bekleyen varsa dalga bitmez (önce dosya kurtarılsın)
-      if (KS.dalgaT >= p.dalgaSure) { if (miniVar || KS.miniKuyruk.length) KS.dalgaT = p.dalgaSure; else dalgaBitti(); }
+      if (KS.dalgaT >= p.dalgaSure) {
+        // ayrıca: geri yükle sorusu açıksa, havada önemli dosya varsa, son dalgada havada simge/zincir varsa bölüm bitmez
+        const sonDalga = KS.dalga >= p.dalgaSayisi;
+        const havada = M.ucanlar.some((f) => f.s && f.s.tur === 'onemli') || (sonDalga && (M.ucanlar.length || M.zincirler.length));
+        if (miniVar || KS.miniKuyruk.length || KS.geriBekliyor > 0 || havada) KS.dalgaT = p.dalgaSure; else dalgaBitti();
+      }
     } else if (KS.durum === 'mola') {
       KS.molaT -= sd;
       if (KS.molaT <= 0) dalgaBaslat(KS.dalga + 1);
@@ -583,7 +590,7 @@
     let bitti = false;
     const karar = (geri) => {
       if (bitti) return; bitti = true; kap.remove(); KS.geriBekliyor = Math.max(0, KS.geriBekliyor - 1);
-      if (!KS.aktif) return;
+      if (!KS.aktif || KS.durum === 'bitti' || KS.durum === 'kaybedildi') return;
       if (geri) { KS.geriYuklenen++; if (O.Ses) O.Ses.dogusIptal(); miniBitti(true, ad, true); }
       else normalAkis(ad);
     };
@@ -849,6 +856,7 @@
   function bolumTamam() {
     const M = O.Masaustu, E = O.Efekt, U = O.Arayuz;
     KS.durum = 'bitti'; KS.bitti = true;
+    document.querySelectorAll('.geri-soru').forEach((el) => el.remove());
     M.girisKilit = true; M.kutu.aktif = false; M.basili = null;
     KS.yavasT = 0; KS.buyukT = 0; M.kutuSinirRenk = null;
     ipucuGizle(true);
@@ -865,6 +873,7 @@
     if (gp.yeniRekor) k.rekorPuan = KS.puan;
     k.gelisimPuani += gp.toplam;
     k.toplamGelisim += gp.toplam;
+    O.Gelisim.puan();   // tavanı uygula
     k.bolum = KS.bolum + 1;
     if (O.Gelisim.sinirsiz() && !KS.galeri) k.sinirsizSonrasi++;
     k.enYuksekBolum = Math.max(k.enYuksekBolum, k.bolum);
@@ -979,6 +988,9 @@
     const M = O.Masaustu, E = O.Efekt, U = O.Arayuz;
     KS.durum = 'kaybedildi'; KS.bitti = true;
     KS.miniKuyruk = [];
+    if (O.Basarim && !KS.sinavmi) O.Basarim.olay('bolumKaybedildi');
+    document.querySelectorAll('.geri-soru').forEach((el) => el.remove());   // açık "geri yükle" sorusu kalmasın
+    KS.geriBekliyor = 0;
     if (O.MiniOyun && O.MiniOyun.aktif) {
       O.MiniOyun.kapat(true);
       E.yazi(O.METIN.mini.dolulukKaybi, M.W / 2, M.H * 0.4, { boyut: 26, renk: '#ffb3bf', sure: 2.2, vy: -10 });
@@ -991,6 +1003,7 @@
     const k = O.Kayit.veri.kaos;
     k.gelisimPuani += teselli;
     k.toplamGelisim += teselli;
+    O.Gelisim.puan();   // tavanı uygula
     if (KS.sinavmi) k.sinavDeneme++; else k.istatistik.kaybedilenBolum++;
     O.Kayit.hemenKaydet();
     // masaüstü taşar: simgeler yağmur gibi ekranı doldurur

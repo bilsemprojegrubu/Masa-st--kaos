@@ -41,6 +41,7 @@
             '<svg class="odev-carpi" viewBox="0 0 80 80"><path d="M12 12 L68 68"/><path class="iki" d="M68 12 L12 68"/></svg>' +
           '</div>' +
         '</div>' +
+        '<span class="mini-duyuru" role="status" aria-live="polite" aria-atomic="true"></span>' +
         '<div class="odev-aciklama"><div class="odev-aciklama-kart">' +
           '<b class="odev-aciklama-baslik"></b><span class="odev-aciklama-metin"></span>' +
           '<i class="odev-aciklama-cubuk"><u></u></i>' +
@@ -95,6 +96,7 @@
           api.parilti(br.left - kr.left + 24, br.top - kr.top + br.height / 2, '#06d6a0');
           api.parilti(br.right - kr.left - 30, br.top - kr.top + br.height / 2, '#ffd166');
           api.altYazi(MT.dogru);
+          $('.mini-duyuru').textContent = MT.dogru;
         } else {
           yanlisSay++; seri = 0;
           b.classList.add('yanlis');
@@ -107,6 +109,7 @@
           $('.odev-aciklama-baslik').textContent = Y.doldur(MT.yanlis, { cevap: q.cevap });
           $('.odev-aciklama-metin').textContent = q.aciklama;
           $('.odev-aciklama-metin').hidden = !q.aciklama;
+          $('.mini-duyuru').textContent = $('.odev-aciklama-baslik').textContent + (q.aciklama ? ' ' + q.aciklama : '');   // ekran okuyucu için
           const c = $('.odev-aciklama-cubuk u');
           c.style.transition = 'none'; c.style.transform = 'scaleX(1)';
           void c.offsetWidth;

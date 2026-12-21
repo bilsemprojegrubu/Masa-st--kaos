@@ -90,7 +90,7 @@
       '.gunluk-yer.guvende { background: rgba(6,214,160,0.2); box-shadow: inset 0 0 0 3px #06d6a0; animation: none; }',
       '.gunluk-yer.yakalandi { background: rgba(255,107,129,0.4); box-shadow: inset 0 0 0 3px #ff6b81, 0 0 18px #ff6b81; animation: gunluk-sars 0.4s ease-out; }',
       '.gunluk-yer.sars { animation: gunluk-sars 0.4s ease-out; }',
-      '.gunluk-slot { position: absolute; right: 8px; bottom: 22px; width: 30px; height: 36px; display: grid; place-items: center; pointer-events: none; }',
+      '.gunluk-slot { position: absolute; right: 6px; bottom: 20px; width: 40px; height: 48px; display: grid; place-items: center; pointer-events: none; }',
       '.gunluk-goz { position: absolute; left: 0; top: 0; width: 30px; height: 30px; z-index: 3; pointer-events: none; opacity: 0; transition: left 0.28s var(--yumusak), top 0.28s var(--yumusak), opacity 0.2s; translate: -50% -50%; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.45)); }',
       '.gunluk-goz svg { width: 100%; height: 100%; display: block; }',
       '.gunluk-goz.acik { opacity: 1; }',
@@ -101,7 +101,8 @@
       '.gunluk-masa-slot { display: grid; place-items: center; width: 48px; height: 52px; }',
       '.gunluk-defter { position: relative; width: 40px; height: 48px; cursor: grab; touch-action: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.45)); animation: gunluk-pop 0.3s var(--zipla); }',
       '.gunluk-defter svg { display: block; width: 100%; height: 100%; }',
-      '.gunluk-defter.yerde { width: 28px; height: 34px; cursor: grab; }',
+      '.gunluk-defter.yerde { width: 36px; height: 44px; cursor: grab; }',
+      '.gunluk-defter::before { content: ""; position: absolute; inset: -8px 0 0 -8px; }',   // görünmez, parmak için daha geniş tutma alanı (sağa/alta taşmaz: kaydırma çıkmasın)
       '.gunluk-defter.tutuldu { position: absolute; z-index: 6; translate: -50% -50%; cursor: grabbing; pointer-events: none; width: 44px; height: 53px; animation: gunluk-salla 0.22s ease-in-out infinite alternate; filter: drop-shadow(0 10px 8px rgba(0,0,0,0.45)); }',
       '.gunluk-defter.tasiniyor { opacity: 0.6; }',
       '.gunluk-defter.tasiniyor::after { content: attr(data-yazi); position: absolute; left: 50%; bottom: 100%; translate: -50% 0; white-space: nowrap; font-size: 10px; font-weight: 900; color: #fff; background: rgba(0,0,0,0.55); padding: 1px 6px; border-radius: 8px; }',
@@ -212,6 +213,7 @@
         const kapDiv = id === 'masa' ? masaSlot : yerEl[id].querySelector('.gunluk-slot');
         kapDiv.appendChild(defter);
         defter.classList.remove('tutuldu', 'sars');
+        defter.style.left = ''; defter.style.top = '';   // elde tutulurken yerleştirilirse (kontrol anı) ekran dışına kaymasın
         defter.classList.toggle('yerde', id !== 'masa');
         void defter.offsetWidth;
       }

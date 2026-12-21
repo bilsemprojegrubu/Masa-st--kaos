@@ -7,6 +7,8 @@
   let govde = null, baslikEl = null, geriTus = null;
   let yigin = [];            // klasör içinde gezinme: önceki içerikler
   let zamanlayici = 0;
+  let temizlik = [];         // pencere içeriği değişince/kapanınca çalışacak temizleyiciler (ör. resize dinleyicisi)
+  function temizle() { const t = temizlik; temizlik = []; t.forEach((f) => { try { f(); } catch (e) { /* yoksay */ } }); }
   let durdurduk = false;     // pencere oyunu biz durdurduk mu
 
   function el(etiket, sinif, yazi) {
@@ -125,7 +127,8 @@
       const th = el('tr'); th.appendChild(el('th', 'dosya-satno', ''));
       o.kolonlar.forEach((k) => th.appendChild(el('th', null, k)));
       t.appendChild(th);
-      o.satirlar.forEach((s, i) => { const tr = el('tr'); tr.appendChild(el('td', 'dosya-satno', String(i + 1))); s.forEach((h) => tr.appendChild(el('td', null, String(h)))); t.appendChild(tr); });
+      // ondalık ayracı virgül (Türkçe): sayı hücrelerinde nokta yerine virgül
+      o.satirlar.forEach((s, i) => { const tr = el('tr'); tr.appendChild(el('td', 'dosya-satno', String(i + 1))); s.forEach((h) => tr.appendChild(el('td', null, typeof h === 'number' ? String(h).replace('.', ',') : String(h)))); t.appendChild(tr); });
       sar.appendChild(t); g.appendChild(sar);
       // Tablo pencereden genişse "yana kaydır" ipucu göster (kaydırınca ya da genişlik yetince kaybolur)
       const ipucu = el('div', 'dosya-tablo-ipucu', '↔ ' + T().tabloKaydir);
@@ -136,7 +139,18 @@
         sar.classList.toggle('tasiyor', tasiyor && sar.scrollLeft + sar.clientWidth < sar.scrollWidth - 8);
       };
       sar.addEventListener('scroll', ipucuGuncelle, { passive: true });
-      setTimeout(ipucuGuncelle, 60);
+      // pencere/ekran boyutu ya da yön değişince yeniden hesapla; içerik değişince/pencere kapanınca dinleyiciler kalkar
+      window.addEventListener('resize', ipucuGuncelle);
+      window.addEventListener('orientationchange', ipucuGuncelle);
+      let gozlem = null;
+      if (typeof ResizeObserver === 'function') { gozlem = new ResizeObserver(ipucuGuncelle); gozlem.observe(sar); }
+      const zm = setTimeout(ipucuGuncelle, 60);
+      temizlik.push(() => {
+        clearTimeout(zm);
+        window.removeEventListener('resize', ipucuGuncelle);
+        window.removeEventListener('orientationchange', ipucuGuncelle);
+        if (gozlem) gozlem.disconnect();
+      });
     },
     muzik(o, g) {
       const k = el('div', 'dosya-muzik');
@@ -150,19 +164,33 @@
       const satirlar = o.sozler.map((s) => soz.appendChild(el('div', 'dosya-soz', s)));
       k.appendChild(soz);
       const tus = el('button', 'tus tus-birincil', T().cal);
-      let i = -1, calan = false;
+      // Çubuk, süre etiketi ve söz satırı tek bir saatten ilerler: şarkının tamamı sözlerin süresine sığdırılır
+      const parca = String(o.sure).split(':');
+      const toplam = (parseInt(parca[0], 10) || 0) * 60 + (parseInt(parca[1], 10) || 0) || 1;
+      const SATIR_SN = 1.5, ADIM_MS = 250;
+      const gosterSure = (sn) => Math.floor(sn / 60) + ':' + String(Math.floor(sn % 60)).padStart(2, '0');
+      let gecen = 0, calan = false;
+      const guncelle = () => {
+        const oran = Math.min(1, gecen / (satirlar.length * SATIR_SN));
+        const aktif = oran >= 1 ? -1 : Math.floor(oran * satirlar.length);
+        satirlar.forEach((s2, j) => s2.classList.toggle('aktif', j === aktif));
+        dolu.style.width = Math.round(oran * 100) + '%';
+        sure.textContent = gosterSure(toplam * oran) + ' / ' + o.sure;
+      };
+      const durdur = () => {
+        calan = false; k.classList.remove('calan'); tus.textContent = T().cal; clearInterval(zamanlayici);
+      };
       tus.addEventListener('click', () => {
-        calan = !calan;
-        k.classList.toggle('calan', calan);
-        tus.textContent = calan ? T().dur : T().cal;
+        if (calan) { durdur(); return; }
+        if (gecen >= satirlar.length * SATIR_SN) gecen = 0;   // şarkı bitmişti: baştan
+        calan = true; k.classList.add('calan'); tus.textContent = T().dur;
         clearInterval(zamanlayici);
-        if (calan) {
-          zamanlayici = setInterval(() => {
-            i = (i + 1) % (satirlar.length + 1);
-            satirlar.forEach((s, j) => s.classList.toggle('aktif', j === i));
-            dolu.style.width = Math.round(((i + 1) / (satirlar.length + 1)) * 100) + '%';
-          }, 1500);
-        }
+        guncelle();
+        zamanlayici = setInterval(() => {
+          gecen += ADIM_MS / 1000;
+          guncelle();
+          if (gecen >= satirlar.length * SATIR_SN) durdur();   // son satırdan sonra çubuk %100'de, süre doldu, düğme "Çal"a döner
+        }, ADIM_MS);
       });
       k.appendChild(tus); g.appendChild(k);
     },
@@ -215,7 +243,7 @@
   };
 
   function ciz(o) {
-    clearInterval(zamanlayici);
+    clearInterval(zamanlayici); temizle();
     govde.textContent = '';
     govde.scrollTop = 0;
     (CIZ[o.tur] || CIZ.yok)(o, govde);
@@ -256,7 +284,7 @@
   P.kapat = function () {
     const K = O.Cekirdek, U = O.Arayuz;
     if (U.acikEkran !== 'dosya') return;
-    clearInterval(zamanlayici);
+    clearInterval(zamanlayici); temizle();
     U.ekranGizle('dosya');
     P._simdiki = null; yigin = [];
     if (durdurduk) { durdurduk = false; K.devam(); }

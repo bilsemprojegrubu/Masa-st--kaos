@@ -101,19 +101,47 @@
       const kap = document.createElement('div');
       kap.className = 'kayit-kap';
       api.kap.appendChild(kap);
-      const W = api.kap.clientWidth - 32 || 640;
+      /* İçeriğin gerçek iç genişliği/yüksekliği (dolgu çıkarılır; kap pencerenin kenarını aşmasın) */
+      function dolgu(yon) {
+        const cs = getComputedStyle(api.kap);
+        return yon === 'x' ? (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) : (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+      }
+      /* Tahta + tepsinin sığabileceği yükseklik: pencerenin gerçek üst sınırından çerçeve payı düşülür */
+      function bosYuk() {
+        const pen = document.getElementById('miniPencere');
+        const mh = pen ? parseFloat(getComputedStyle(pen).maxHeight) : NaN;
+        if (!pen || !(mh > 0)) return window.innerHeight - 52 - 6 - 40 - 32 - 12;
+        const cerceve = pen.offsetHeight - api.kap.clientHeight;
+        return mh - cerceve - dolgu('y') - 2;
+      }
+      const W = (api.kap.clientWidth - dolgu('x')) || 640;
+      const AH = bosYuk();
       // parça boyu (px): genişliğe ve (yatay telefonda) ekran yüksekliğine göre; tahta pencereye sığsın
-      const yukSinir = window.innerHeight - 52 - 6 - 40 - 32 - 12;
-      const P = Math.round(Math.min(Y.sinirla(Math.floor(W / 7.2), 58, 92), Math.max(44, Math.floor((yukSinir - 24) / N))));
+      let P = Math.round(Math.min(Y.sinirla(Math.floor(W / 7.2), 58, 92), Math.max(44, Math.floor((AH - 24) / N))));
+      // Dar (dikey) ekran: tepsi tahtanın yanına sığmıyorsa tahtanın ALTINA, birkaç satıra yayılır
+      const yanyana = W - (P * N + 40) - 8 >= 2 * P + 10;
+      const ADET = N * N;
+      let tepsiSut = ADET, tepsiSatir = 1;
+      if (!yanyana) {
+        let eniyi = -1;
+        for (let c = N; c <= ADET; c++) {
+          const r = Math.ceil(ADET / c);
+          const pc = Math.min((W - 8) / c - 6, (W - 24) / N, (AH - 36 - r * 6) / (N + r));
+          if (pc > eniyi) { eniyi = pc; tepsiSut = c; tepsiSatir = r; }
+        }
+        P = Math.round(Y.sinirla(Math.floor(eniyi), 34, 92));
+      }
       const TAHTA = P * N;
-      const YUK = TAHTA + 24;
+      const BX = yanyana ? 12 : Math.max(4, Math.round((W - TAHTA) / 2));   // tahtanın sol/üst konumu
+      const BY = 12;
+      const YUK = yanyana ? TAHTA + 24 : BY + TAHTA + 16 + tepsiSatir * (P + 6) + 4;
       kap.style.height = YUK + 'px';
       // Ekran dönerse / pencere boyu değişirse tahta oranını koruyarak küçülür ya da eski boyuna döner
-      const TASARIM_GEN = W + 32;
+      const TASARIM_GEN = W;
       let olcek = 1;
       function olcekle() {
-        const aw = api.kap.clientWidth || TASARIM_GEN;
-        const ah = window.innerHeight - 52 - 6 - 40 - 32 - 12;
+        const aw = (api.kap.clientWidth - dolgu('x')) || TASARIM_GEN;
+        const ah = bosYuk();
         olcek = Math.max(0.4, Math.min(1, aw / TASARIM_GEN, ah / YUK));
         kap.style.width = TASARIM_GEN + 'px';
         kap.style.transformOrigin = 'top left';
@@ -128,7 +156,7 @@
       const tahta = document.createElement('div');
       tahta.className = 'kayit-tahta';
       tahta.style.width = tahta.style.height = TAHTA + 'px';
-      tahta.style.left = '12px'; tahta.style.top = '12px';
+      tahta.style.left = BX + 'px'; tahta.style.top = BY + 'px';
       const golge = resimCiz(Math.round(TAHTA * dpr));
       golge.className = 'kayit-golge';
       tahta.appendChild(golge);
@@ -146,7 +174,7 @@
       const parcalar = [];
       const sira = Array.from({ length: N * N }, (_, i) => i);
       for (let i = sira.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sira[i], sira[j]] = [sira[j], sira[i]]; }
-      const sut = Math.max(1, Math.floor(tepsiGen / (P + 10)));
+      const sut = yanyana ? Math.max(1, Math.floor(tepsiGen / (P + 10))) : tepsiSut;
       sira.forEach((dogruYer, k) => {
         const c = document.createElement('canvas');
         const pp = Math.round(P * dpr);
@@ -155,8 +183,15 @@
         c.className = 'kayit-parca';
         c.style.width = c.style.height = P + 'px';
         const satir = Math.floor(k / sut), sutun = k % sut;
-        const sx = tepsiSol + sutun * ((tepsiGen - P) / Math.max(1, sut - 1) || 0) + Y.rast(-6, 6);
-        const sy = 8 + satir * ((YUK - P - 16) / Math.max(1, Math.ceil(N * N / sut) - 1)) + Y.rast(-4, 4);
+        let sx, sy;
+        if (yanyana) {
+          sx = tepsiSol + sutun * ((tepsiGen - P) / Math.max(1, sut - 1) || 0) + Y.rast(-6, 6);
+          sy = 8 + satir * ((YUK - P - 16) / Math.max(1, Math.ceil(N * N / sut) - 1)) + Y.rast(-4, 4);
+        } else {
+          // tahtanın altında düzenli satırlar (üst üste binmesin); hafif eğim zaten var
+          sx = 4 + sutun * ((W - 8 - P) / Math.max(1, sut - 1));
+          sy = BY + TAHTA + 16 + satir * (P + 6);
+        }
         const parca = { c, dogruYer, x: sx, y: sy, aci: Y.rast(-9, 9), yerinde: false };
         konumla(parca);
         c.style.setProperty('--gecikme', (k * 0.04).toFixed(2) + 's');
@@ -169,14 +204,16 @@
         p.c.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) rotate(' + p.aci.toFixed(1) + 'deg)';
       }
 
+      /* Ekrandaki gerçek ölçek: kendi küçültmemiz (olcek) × büyük yazı büyütmesi (zoom) birlikte */
+      function gercekOlcek(kr) { return (kr || kap.getBoundingClientRect()).width / (kap.offsetWidth || 1) || 1; }
       let surukle = null, ust = 10, yerlesen = 0, bitti = false;
       function tut(e, p) {
         if (surukle) return; // ikinci parmak ikinci parçayı tutamaz
         if (!api.oynaniyor() || p.yerinde || e.button !== 0) return;
         e.preventDefault();
         try { p.c.setPointerCapture(e.pointerId); } catch (er) { /* */ }
-        const kr = kap.getBoundingClientRect();
-        surukle = { pid: e.pointerId, p, dx: (e.clientX - kr.left) / olcek - p.x, dy: (e.clientY - kr.top) / olcek - p.y };
+        const kr = kap.getBoundingClientRect(), g = gercekOlcek(kr);
+        surukle = { pid: e.pointerId, p, dx: (e.clientX - kr.left) / g - p.x, dy: (e.clientY - kr.top) / g - p.y };
         p.aci = 0;
         p.c.classList.add('tutuldu');
         p.c.style.zIndex = ++ust;
@@ -185,10 +222,10 @@
       }
       function hareket(e) {
         if (!surukle || e.pointerId !== surukle.pid) return;
-        const kr = kap.getBoundingClientRect();
+        const kr = kap.getBoundingClientRect(), g = gercekOlcek(kr);
         const p = surukle.p;
-        p.x = Y.sinirla((e.clientX - kr.left) / olcek - surukle.dx, -P * 0.3, kr.width / olcek - P * 0.7);
-        p.y = Y.sinirla((e.clientY - kr.top) / olcek - surukle.dy, -P * 0.3, YUK - P * 0.5);
+        p.x = Y.sinirla((e.clientX - kr.left) / g - surukle.dx, -P * 0.3, kr.width / g - P * 0.7);
+        p.y = Y.sinirla((e.clientY - kr.top) / g - surukle.dy, -P * 0.3, YUK - P * 0.7);   // en çok 0,3·P dışarı taşar; geri alınabilir
         konumla(p);
       }
       function birak(e) {
@@ -196,7 +233,7 @@
         const p = surukle.p;
         surukle = null;
         p.c.classList.remove('tutuldu');
-        const hx = 12 + (p.dogruYer % N) * P, hy = 12 + Math.floor(p.dogruYer / N) * P;
+        const hx = BX + (p.dogruYer % N) * P, hy = BY + Math.floor(p.dogruYer / N) * P;
         if (Math.hypot(p.x - hx, p.y - hy) <= AY.yapisma && api.oynaniyor()) yerlestir(p, hx, hy);
         else { p.aci = Y.rast(-5, 5); konumla(p); if (O.Ses) O.Ses.parcaBirak(); }
       }
@@ -208,7 +245,8 @@
         yerlesen++;
         if (O.Ses) O.Ses.parcaOturdu(yerlesen);
         const kr = api.kap.getBoundingClientRect(), r = kap.getBoundingClientRect();
-        api.parilti(r.left - kr.left + (hx + P / 2) * olcek, r.top - kr.top + (hy + P / 2) * olcek, '#ffd166');
+        const z = (kr.width / (api.kap.offsetWidth || 1)) || 1;   // büyük yazı büyütmesi
+        api.parilti((r.left - kr.left) / z + (hx + P / 2) * olcek, (r.top - kr.top) / z + (hy + P / 2) * olcek, '#ffd166');
         if (yerlesen === N * N && !bitti) {
           bitti = true;
           tahta.classList.add('tamam');
@@ -233,10 +271,10 @@
             if (p.yerinde) continue;
             if (adet !== undefined && k >= adet) break;
             k++;
-            yerlestir(p, 12 + (p.dogruYer % N) * P, 12 + Math.floor(p.dogruYer / N) * P);
+            yerlestir(p, BX + (p.dogruYer % N) * P, BY + Math.floor(p.dogruYer / N) * P);
           }
         },
-        hedef: (p) => ({ x: 12 + (p.dogruYer % N) * P, y: 12 + Math.floor(p.dogruYer / N) * P, P }),
+        hedef: (p) => ({ x: BX + (p.dogruYer % N) * P, y: BY + Math.floor(p.dogruYer / N) * P, P }),
       };
     },
   });

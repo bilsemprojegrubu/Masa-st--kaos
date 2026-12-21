@@ -23,10 +23,26 @@
   }
   function tekle(s) { return s.replace(/(.)\1+/g, '$1'); }
   /* Bir sözcüğü karşılaştırma biçimine çevir: küçük harf, TR harfleri, semboller→harf, ayırıcıları at, tekrarları teke indir */
+  /* Kiril/Yunan "benzer harf" haritası: Latin harfe benzeyen harfler Latin sayılır (аmk, ѕiktir gibi atlatmalara karşı) */
+  const BENZER = {
+    'а': 'a', 'в': 'b', 'е': 'e', 'ё': 'e', 'к': 'k', 'м': 'm', 'н': 'h', 'о': 'o', 'р': 'p', 'с': 'c', 'т': 't', 'у': 'y', 'х': 'x',
+    'і': 'i', 'ї': 'i', 'ј': 'j', 'ѕ': 's', 'ү': 'y', 'ԁ': 'd', 'ԛ': 'q', 'ԝ': 'w', 'һ': 'h', 'ӏ': 'i',
+    'α': 'a', 'β': 'b', 'ε': 'e', 'η': 'n', 'ι': 'i', 'κ': 'k', 'μ': 'm', 'ν': 'v', 'ο': 'o', 'ρ': 'p', 'τ': 't', 'υ': 'u', 'χ': 'x', 'ω': 'w',
+  };
+  /* Görünmez / yön belirten karakterler (adda yeri yok). \p{Cf} de bunların hepsini kapsar; liste açıklık için duruyor. */
+  const GORUNMEZ = /[\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff\u2800\u3164\uffa0\u180e\u115f\u1160\u034f\p{Cf}]/gu;
+  /* Ad için ortak temizlik: NFKC (tam genişlik, matematiksel harfler → düz), görünmezleri at, zalgo'yu kes */
+  function normalle(s) {
+    let r = String(s);
+    try { r = r.normalize('NFKC'); } catch (e) { /* eski tarayıcı */ }
+    return r.replace(GORUNMEZ, '').replace(/(\p{M}{2})\p{M}+/gu, '$1');   // en çok 2 birleştirici işaret üst üste
+  }
   function sade(s) {
     let r = '';
-    for (const ch of harfler(kucuk(s))) {
-      const c = TR[ch] || SEMBOL[ch] || ch;
+    let k = kucuk(normalle(s));
+    try { k = k.normalize('NFD').replace(/\p{M}/gu, ''); } catch (e) { /* */ }   // aksanlar/birleştiriciler atılır: é→e
+    for (const ch of harfler(k)) {
+      const c = TR[ch] || BENZER[ch] || SEMBOL[ch] || ch;
       if (/[a-z]/.test(c)) r += c;       // harf kalır; boşluk, nokta, tire, alt çizgi, emoji, diğer işaretler atılır
     }
     return tekle(r);
@@ -57,12 +73,14 @@
   }
 
   /* ---------- Sansür kontrolü ---------- */
-  /* Dönen: { ok: true, ad } ya da { ok: false, neden: 'bos' | 'uzun' | 'uygunsuz' }
+  /* Dönen: { ok: true, ad } ya da { ok: false, neden: 'bos' | 'uzun' | 'uygunsuz' | 'bozuk' }
      'uygunsuz' için hangi sözcüğün sorun olduğu ASLA söylenmez. */
   Kul.kontrol = function (ham) {
     hazirla();
-    const ad = String(ham === undefined || ham === null ? '' : ham).replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim();
-    if (!ad) return { ok: false, neden: 'bos' };
+    const hamMetin = String(ham === undefined || ham === null ? '' : ham);
+    if (hamMetin.indexOf('\ufffd') >= 0) return { ok: false, neden: 'bozuk' };   // bozuk % kodlu bağlantıdan gelen "�"
+    const ad = normalle(hamMetin).replace(/[\u0000-\u001f\u007f-\u009f]/g, '').replace(/\s+/g, ' ').trim();
+    if (!ad || !/[^\p{M}\s]/u.test(ad)) return { ok: false, neden: 'bos' };   // boş ya da yalnızca görünmezden/işaretten oluşuyor
     if (Kul.uzunluk(ad) > A.kullanici.enFazla) return { ok: false, neden: 'uzun' };
     if (/[<>]/.test(ad)) return { ok: false, neden: 'uygunsuz' };
     if (kisiselBilgi(ad)) return { ok: false, neden: 'uygunsuz' };

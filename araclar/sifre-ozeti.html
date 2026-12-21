@@ -23,6 +23,7 @@
   <p><label for="s">Yeni şifre:</label></p>
   <input id="s" type="text" autocomplete="off" spellcheck="false" placeholder="Şifreni yaz">
   <button id="t">Özeti hesapla</button>
+  <p id="u" class="uyari" role="alert" hidden></p>
   <p>Çıkan özet:</p>
   <code id="o">–</code>
   <button id="k">Özeti kopyala</button> <span id="d"></span>
@@ -43,7 +44,13 @@
 <script>
   // Oyundaki geliştirici moduyla AYNI hesap: "onek + şifre" → SHA-256 (crypto.subtle yoksa küçük yedek işlev)
   document.getElementById('t').onclick = async () => {
-    document.getElementById('o').textContent = await window.Oyun.Gelistirici.sifreOzeti(document.getElementById('s').value);
+    const girdi = document.getElementById('s'), uyari = document.getElementById('u'), cikti = document.getElementById('o');
+    if (!girdi.value.trim()) {   // boş parola özetlenmez (parola hiçbir yere yazılmaz ya da kaydedilmez)
+      uyari.hidden = false; uyari.textContent = 'Önce bir şifre yaz; boş şifrenin özeti alınmaz.';
+      cikti.textContent = '–'; girdi.focus(); return;
+    }
+    uyari.hidden = true; uyari.textContent = '';
+    cikti.textContent = await window.Oyun.Gelistirici.sifreOzeti(girdi.value);
   };
   document.getElementById('k').onclick = () => {
     const m = document.getElementById('o').textContent;

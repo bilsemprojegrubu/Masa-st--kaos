@@ -214,3 +214,93 @@ window.Oyun = window.Oyun || {};
   { tur: 'program', ad: 'hazine_avcısı', baslik: 'Hazine Avcısı', mesaj: 'Tarama sonucu: 1 hazine bulundu! Hazine: 3 yıldır kayıp olan "garanti_belgesi_ASIL.pdf". Konum: "yeni klasör (7)" içindeki "eski" içindeki "boş". Ödülünüz: Garanti süresi 2 ay önce doldu.' },
   { tur: 'program', ad: 'süper_oyun_final', baslik: 'Süper Oyun: Final', mesaj: 'Son bölüme ulaştınız! 120 saatlik ilerlemeniz yükleniyor... Kayıt dosyası bozuk. Yedek kayıt bulundu: 1. bölüm, eğitim görevi. Karakteriniz yeniden yürümeyi öğrenmeye hazır.' }
 );
+
+/* ---------------------------------------------------------------------
+   ÖZEL DOSYALAR: önemli dosyalar, günlük ve virüs adları için ada özel içerik.
+   Anahtar: dosya adı (tam). Değer: konu ile aynı biçim (tur, alanlar). Gerçek kişi/marka/şifre yok.
+   --------------------------------------------------------------------- */
+window.Oyun.DOSYA_OZEL = Object.assign(window.Oyun.DOSYA_OZEL || {}, {
+  'aile_fotoğrafları.jpg': { tur: 'resim', emoji: ['👨‍👩‍👧', '🏠', '📷'], arka: 'bahce', yazi: 'Aile fotoğrafı: herkes gülümsüyor, biri tam o an gözünü kırpmış.' },
+  'ödev.docx': { tur: 'belge', baslik: 'Ödev: Teslim Tarihi Yarın', cumleler: [
+    'Konu: "Ödevini zamanında yapmanın hayattaki yeri."',
+    'Giriş paragrafı hazır. Geri kalanı, giriş paragrafına duyulan güvenle bekletiliyor.',
+    'Kaynakça şimdilik tek satır: "Kaynak: Bir arkadaş (emin değil)."',
+    'Sonuç bölümü: Ödev bitti sayılır. Yalnızca gelişme ve sonuç eksik.',
+    'Not: Bu belge yedeklenmediği için çöp kutusuna gitmesi hâlinde yeniden yazılacaktır. Yarın.'] },
+  'çalma_listem.mp3': { tur: 'muzik', sarki: 'Çalma Listem (Karışık)', sanatci: 'Çeşitli Sanatçılar', album: 'Yolculukta Dinlenir', sure: '3:12', sozler: [
+    '[Liste başlıyor: 42 parça, hepsi "favori"]',
+    '[Parça 1: çok güzel. Parça 2: aynı.]',
+    '[Parça 7: sadece nakarat. Sözlerini kimse bilmiyor ama herkes söylüyor.]',
+    '[Parça 19: tam sevilen yerde araç tünele giriyor.]',
+    '[Parça 42: dinleyen yok. Liste yine baştan çalıyor.]'] },
+  'oyun_kaydı.sav': { tur: 'arsiv', icindekiler: ['seviye_12.dat', 'envanter (hepsi anahtar).dat', 'karakter_adı.txt', 'son_kayıt_noktası.dat'], not: 'Kayıt dosyası: 12. seviye, 7 saat 40 dakika oynandı. Son kayıt, zorlu bölümden hemen önce alınmış. Yani en kötü yerden.' },
+  'şifreler.txt': { tur: 'yazi', baslik: 'şifreler.txt', satirlar: [
+    'Şifre ipuçları (şifrelerin kendisi değil, ipuçları):',
+    '- Evcil hayvanın adı + doğum yılı. (Herkes biliyor.)',
+    '- "123456" bir kez denendi. Çok şaşırdık, tutmadı.',
+    '- Defterin arkasındaki kâğıt: ortada, kayıp.',
+    '- Not: Şifreleri bir dosyaya yazma. Evet, bu dosya dahil.'] },
+  'sunum_yarın.pptx': { tur: 'sunum', baslik: 'Yarınki Sunum (Henüz Hazır Değil)', slaytlar: [
+    { baslik: 'İçindekiler', madde: 'Sadece bu slayt hazır. Gerisi güçlü bir niyet.' },
+    { baslik: 'Konu', madde: 'Konu net: sunum yapılacak. Neyle ilgili olduğu ayrıntı.' },
+    { baslik: 'Grafik', madde: 'Grafik yukarı gidiyor. Neyi gösterdiği sorulursa sakin kalın.' },
+    { baslik: 'Teşekkürler', madde: 'En iyi hazırlanan slayt. Sunumun geri kalanı için gece planı: kahve.' }] },
+  'sistem_dosyası.dll': { tur: 'program', baslik: 'sistem_dosyası.dll', mesaj: 'Bu dosya tek başına çalıştırılamaz. Bilgisayarın içinde bir yerde, kimseye görünmeden işini yapıyor. Çöp kutusuna atılırsa bilgisayar nazikçe ama kararlı biçimde şikâyet eder.' },
+  'günlük.txt': { tur: 'yazi', baslik: 'günlük.txt', satirlar: [
+    'Sevgili günlük,',
+    'Bugün hiçbir şey olmadı. Hepsini yazamayacağım, kısa tutarım.',
+    'Öğle yemeğinde yine aynı şeyi sipariş ettim. Garson bu kez bile sormadı.',
+    'Yarın için planım: bugünkü gibi, ama biraz daha erken.',
+    'Not: Bu dosyayı kimse okumasın. (Çöpe giderse okunmaz. Bu iyi.)'] },
+  'kesin_virüs_değil.exe': { tur: 'program', baslik: 'Kesin Virüs Değil', mesaj: 'Merhaba! Ben kesinlikle virüs değilim. Sadece bir programım. Bunu söylemem şüpheli mi? Hayır. Lütfen çöp kutusuna da koyma, orası tekinsiz değil. Hmm.' },
+  'tıkla_kazan.exe': { tur: 'program', baslik: 'Tıkla Kazan', mesaj: 'TEBRİKLER! 1.000.000. ziyaretçimizsiniz! Ödülünüz: bu pencere. Ödülü almak için Tamam tuşuna basın. Tuşa bastınız. Ödülünüz artık sizin. Yine bekleriz.' },
+  'süper_hızlandırıcı.exe': { tur: 'program', baslik: 'Süper Hızlandırıcı', mesaj: 'Bilgisayar taranıyor… 0 sorun bulundu. Sorun bulunamadığı için 14 sorun uydurulup düzeltildi. Hız artışı: %0. Memnuniyet: %100 (yalnızca bizde).' },
+  'açma_beni.exe': { tur: 'program', baslik: 'Açma Beni', mesaj: 'Dosya adında "açma" yazıyordu. Açtın. Şimdi yapılacak bir şey kalmadı. Pencere de kendini garip hissediyor.' },
+  'bedava_oyun.exe': { tur: 'program', baslik: 'Bedava Oyun', mesaj: 'Oyun tamamen bedava! Oyun içi satın alma yok. Sadece oyunun içinde satılan "satın alma" bulunuyor. Oyun yüklenemedi, çünkü yer kalmadı. Yer, indirilen diğer 7 oyunda.' },
+  'şüpheli_dosya.exe': { tur: 'program', baslik: 'Şüpheli Dosya', mesaj: 'Bu dosya, adı şüpheli olduğu için şüpheli. İçeriği ise henüz şüpheli değil, çünkü hiçbir şey yapmıyor. Kendi kendine bile şüpheleniyor.' },
+  'kazandınız!!.exe': { tur: 'program', baslik: 'Kazandınız!!', mesaj: 'Bir şey kazandınız! Ne kazandığınızı söylemek için formu doldurmanız gerekiyor. Formun adı: "Kazandınız!!". Kazanmak bu kadar uzun sürmemeliydi.' },
+  'bilgisayar_temizle.exe': { tur: 'program', baslik: 'Bilgisayar Temizle', mesaj: 'Temizlik başlıyor… 3 geçici dosya silindi. 1 önemli dosya "geçici" sanıldı ama geri getirildi. Bilgisayar şimdi daha temiz, siz biraz daha endişeli.' },
+});
+
+/* ---------------------------------------------------------------------
+   ADA DAYALI MİNİ İÇERİK: havuzda ve özel listede olmayan adlar (klasör/arşiv içindekiler vb.)
+   için kısa, kuru bir içerik. {ad}: dosya adı (uzantısız). Rastgele konu SEÇİLMEZ.
+   --------------------------------------------------------------------- */
+window.Oyun.DOSYA_SABLON = {
+  belge: [
+    { baslik: '{ad}', cumleler: ['Bu belge "{ad}" adıyla kaydedildi.', 'İçinde yalnızca başlık var. Geri kalanı daha sonra, uygun bir ruh hâliyle yazılacak.', 'Sayfa sonundaki not: "Kaydetmeyi unutma." Kaydedildi.'] },
+    { baslik: '{ad}', cumleler: ['Belgenin ilk cümlesi hâlâ düşünülüyor.', 'Kenar boşlukları çok iyi. Yazı yazılınca daha da iyi olacak.', 'Son düzenleme: geçen sefer. Sonraki düzenleme: bir sonraki sefer.'] },
+  ],
+  yazi: [
+    { baslik: '{ad}', satirlar: ['Not: "{ad}"', '- Önemli bir şey yazacaktım.', '- Ne olduğunu unuttum.', '- Not almak da bir başarı.'] },
+    { baslik: '{ad}', satirlar: ['Bu dosya kısa tutuldu.', 'Sebep: yazacak kadar zaman yoktu.', 'Devamı: "{ad}" (2) dosyasında, belki.'] },
+  ],
+  resim: [
+    { emoji: ['🖼️', '📷'], arka: 'oda', yazi: '{ad}: önizleme hazır, ayrıntılar biraz bulanık.' },
+    { emoji: ['📷', '🌤️'], arka: 'gokyuzu', yazi: '{ad}: fotoğraf var, ama kimse neyi çektiğini hatırlamıyor.' },
+  ],
+  video: [
+    { baslik: '{ad}', sure: '0:30', emoji: ['🎬', '🍿'], arka: 'oda', ozet: '"{ad}" videosu. İlk 5 saniyede bir şeyler oluyor, sonra bir şey olmayı bekliyor. Kayıt, telefon cepteyken başlamış olabilir.' },
+    { baslik: '{ad}', sure: '1:02', emoji: ['🎞️', '📷'], arka: 'gokyuzu', ozet: '"{ad}" videosu. Çekim sallantılı ama niyet çok iyi. Son kare: parmak.' },
+  ],
+  muzik: [
+    { sanatci: 'Bilinmeyen Sanatçı', album: 'Adsız Albüm', sure: '2:30', sozler: ['[{ad} çalıyor]', '[Sözsüz bir parça. Ritmi masaya vurarak tutmak serbest.]', '[Parça bitti. Yeniden başlatmak için sabır gerekiyor.]'] },
+    { sanatci: 'Adı Yazılmamış Grup', album: 'Kayıt Defteri', sure: '1:45', sozler: ['[{ad}: kayıt kalitesi "evde" seviyesinde]', '[Arkada bir kapı çarpıyor. Bu da şarkının parçası olmuş.]', '[Son nota: tam bitmedi. Yine de bitti.]'] },
+  ],
+  sunum: [
+    { baslik: '{ad}', slaytlar: [{ baslik: 'Konu', madde: '"{ad}" konusu bu sunumda ele alınacak. Hazırlıklar sürüyor.' }, { baslik: 'Sonuç', madde: 'Sonuç: sunum yapıldı sayılır. Sorusu olan olursa ikinci slayta bakılır.' }] },
+  ],
+  tablo: [
+    { baslik: '{ad}', kolonlar: ['Madde', 'Durum'], satirlar: [['{ad}', 'Düzenleniyor'], ['Yedek', 'Planlandı'], ['Sonraki adım', 'Yarın']] },
+  ],
+  arsiv: [
+    { icindekiler: ['{ad}_notlar.txt', '{ad}_taslak.docx', 'okubeni.txt'], not: '"{ad}" arşivi. Sıkıştırılmış, ama içindeki karışıklık sıkışmamış.' },
+  ],
+  klasor: [
+    { icindekiler: ['{ad} notu.txt', 'boş.txt'] },
+  ],
+  program: [
+    { baslik: '{ad}', mesaj: '"{ad}" çalıştırıldı. Ekranda şimdilik görünür bir şey olmadı. Bu normal; bazı programlar yalnızca çalıştıklarını bilmek ister.' },
+    { baslik: '{ad}', mesaj: '"{ad}" başlatılıyor… Başlatıldı. Yapacak iş bulunamadığı için kendini kapatıyor.' },
+  ],
+};

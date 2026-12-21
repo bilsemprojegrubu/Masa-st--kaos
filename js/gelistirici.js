@@ -95,8 +95,20 @@
     $('gelSifre').value = '';
     durumYaz('gelSifreDurum', GEL.kilitli ? MT.kilit : '');
     $('gelSifreGir').disabled = GEL.kilitli || GEL.bekleT > 0;
+    GEL._sifreOnceki = U.acikEkran && U.acikEkran !== 'gelsifre' ? U.acikEkran : null;   // Kapat'ta geri dönmek için
     U.ekranGoster('gelsifre');
     setTimeout(() => $('gelSifre').focus(), 60);
+  };
+
+  /* Şifre penceresini kapat: altta açık olan ekran (menü; ilk açılışta karşılama) geri gelir */
+  GEL.sifreKapat = function () {
+    const U = O.Arayuz;
+    U.ekranGizle('gelsifre', { sessiz: true });
+    const once = GEL._sifreOnceki || (O.Cekirdek && O.Cekirdek.durum === 'menu' ? 'menu' : null);
+    GEL._sifreOnceki = null;
+    if (U.acikEkran || !once) return;
+    if (once === 'karsilama' && O.KullaniciEkrani) O.KullaniciEkrani.karsilamaAc();
+    else U.ekranGoster(once, { sessiz: true, odaksiz: once === 'menu' });
   };
 
   GEL.denemeYap = function () {
@@ -228,8 +240,9 @@
   /* ---------- Başlatma ---------- */
   GEL.bagla = function () {
     $('gelSifreGir').addEventListener('click', GEL.denemeYap);
-    $('gelSifre').addEventListener('keydown', (e) => { if (e.key === 'Enter') GEL.denemeYap(); e.stopPropagation(); });
-    $('gelSifreKapat').addEventListener('click', () => O.Arayuz.ekranGizle('gelsifre', { sessiz: true }));
+    $('gelSifre').addEventListener('keydown', (e) => { if (e.key === 'Enter') GEL.denemeYap(); if (e.key !== 'Escape') e.stopPropagation(); });
+    $('gelSifreKapat').addEventListener('click', GEL.sifreKapat);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && O.Arayuz.acikEkran === 'gelsifre') { e.preventDefault(); GEL.sifreKapat(); } });
     $('gelPanelKapat').addEventListener('click', GEL.panelKapat);
     $('gelPanelCik').addEventListener('click', () => { try { oturum.yaz(ANAHTAR_TAMAM, ''); } catch (e) { /* */ } location.href = location.pathname; });
     GEL.kilitli = oturum.oku(ANAHTAR_KILIT) === '1';

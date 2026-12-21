@@ -475,12 +475,35 @@
     });
     test('Boş, saçma ve eksik kodlar çökertmez', () => {
       esit(KK.koddanOku('').neden, 'bos'); esit(KK.koddanOku('merhaba dünya').neden, 'bicim');
-      esit(KK.koddanOku('MK2-abc').neden, 'bicim'); esit(KK.koddanOku('MK2-!!!-00000000').neden, 'bozuk');
+      esit(KK.koddanOku('MK2-abc').neden, 'eksik'); esit(KK.koddanOku('MK2-!!!-00000000').neden, 'bozuk');
       esit(KK.koddanOku(null).neden, 'bos');
     });
     test('İçe aktarma kaybedilen kaydı bozmaz: geçersiz kodda mevcut kayıt kalır', () => {
       const k = temizKayit(); k.gelisimPuani = 99;
       KK.koduYukle('MK2-bozuk-12345678'); esit(KK.veri.kaos.gelisimPuani, 99);
+    });
+    test('İçe aktarma: kesik kod "eksik", dev kod "buyuk", yeni/0 sürüm reddedilir', () => {
+      temizKayit(); const kod = KK.kodaCevir();
+      esit(KK.koddanOku(kod.slice(0, kod.length - 20)).neden, 'eksik');
+      esit(KK.koddanOku('MK2-' + 'A'.repeat(KK.KOD_ENFAZLA + 10) + '-00000000').neden, 'buyuk');
+      const kodla = (o) => KK.metniKodla(JSON.stringify(o));
+      esit(KK.koddanOku(kodla({ kayitSurumu: 99 })).neden, 'yeni');
+      esit(KK.koddanOku(kodla({ kayitSurumu: 0 })).neden, 'bozuk');
+      esit(KK.koddanOku(kodla({ kayitSurumu: KK.SURUM })).ok, true);
+    });
+    test('İçe aktarma: dev anahtar/dizi sayısı reddedilir, aşırı sayılar sınırlanır', () => {
+      const cok = {}; for (let i = 0; i < KK.SEKME_ENFAZLA.anahtar + 5; i++) cok['k' + i] = 1;
+      esit(KK.cozNeden(JSON.stringify({ kayitSurumu: KK.SURUM, kaos: { gorulenTurler: cok } })).neden, 'buyuk');
+      esit(KK.cozNeden(JSON.stringify({ kayitSurumu: KK.SURUM, kaos: { dogus: { gorulenMesaj: new Array(KK.SEKME_ENFAZLA.dizi + 5).fill(1) } } })).neden, 'buyuk');
+      const v = KK.coz(JSON.stringify({ kayitSurumu: KK.SURUM, kaos: { gelisimPuani: 1e300, toplamGelisim: 5e12 } }));
+      esit(v.kaos.gelisimPuani, KK.SAYI_ENFAZLA); esit(v.kaos.toplamGelisim, KK.SAYI_ENFAZLA);
+    });
+    test('Çoklu sekme: başka sekmenin ilerlemesi birleştirilirken kaybolmaz', () => {
+      const a = KK.varsayilan(), b = KK.varsayilan();
+      a.kaos.enYuksekBolum = 3; b.kaos.enYuksekBolum = 9; b.kaos.toplamGelisim = 500; b.basarim.kazanilan.x = { t: 1 }; b.serbest.rekorlar['10'] = 20; a.serbest.rekorlar['10'] = 30;
+      a.ayarlar.buyukYazi = true;
+      KK.sekmeBirlestir(a, b);
+      esit(a.kaos.enYuksekBolum, 9); esit(a.kaos.toplamGelisim, 500); esit(!!a.basarim.kazanilan.x, true); esit(a.serbest.rekorlar['10'], 20); esit(a.ayarlar.buyukYazi, true);
     });
     test('Eski sürüm (1) kayıt yeni sürüme çevrilir', () => {
       const eski = { kayitSurumu: 1, kaos: { bolum: 5, gelisimPuani: 70 } };
@@ -619,6 +642,20 @@
     test('Sadeleştirme: Türkçe İ/ı, harf eşleme, sembol, tekrar', () => {
       esit(KU.sade('İŞĞÜÖÇı'), 'isguoci'); esit(KU.sade('s1kt1r'), 'siktir'); esit(KU.sade('a.m_k-kk'), 'amk'); esit(KU.sade('f@lllan'), 'falan');
     });
+    test('Sansür: Kiril benzer harf, tam genişlik, görünmez ve yön karakterleriyle atlatma engelleniyor', () => {
+      ['\u0430mk', 'siktir'.replace('i', '\u0456'), '\uff41\uff4d\uff4b', 'a\u200bm\u200dk', 'a\u202emk', 'a\u2060m\ufeffk', 'a\u3164m\u2800k', '\u03b1mk', 'ámk'].forEach((a) => { if (KU.kontrol(a).ok) throw new Error('geçti: ' + JSON.stringify(a)); });
+      esit(KU.sade('\uff41\u0430\u200b\u00e1'), 'a');   // tam genişlik a + Kiril а + ZWSP + á hepsi "a", tekrar teke iner
+    });
+    test('Ad: yalnızca görünmez karakterlerden oluşan ad boş sayılır; görünmezler adda kalmaz', () => {
+      ['\u200b\u200b', '\u202e', '\u2800\u3164\uffa0', ' \u2060 ', '\u0301\u0302'].forEach((a) => esit(KU.kontrol(a).neden, 'bos'));
+      esit(KU.kontrol('Al\u200bi').ad, 'Ali'); esit(KU.kontrol('\u202eAli').ad, 'Ali');
+    });
+    test('Ad: bozuk (�) içeren ad kabul edilmez, zalgo birleştiricileri kesilir', () => {
+      esit(KU.kontrol('Al\ufffdi').ok, false); esit(KU.temizle('\ufffd\ufffd'), '');
+      const z = KU.kontrol('a' + '\u0301'.repeat(10));
+      esit(z.ok, true); if (Array.from(z.ad).length > 3) return 'zalgo kesilmedi: ' + Array.from(z.ad).length;
+      esit(KU.kontrol('Ayşe').ok, true); esit(KU.kontrol('Çağrı Ünal').ok, true);
+    });
     test('Komik takma ad önerileri kendi sansüründen geçiyor', () => {
       O.METIN.takmaAdlar.forEach((a) => { if (!KU.kontrol(a).ok) throw new Error('öneri engelleniyor: ' + a); });
     });
@@ -749,6 +786,12 @@
       adAyarla('Ali', false);
       if (/[?&]a=/.test(PY.link({ tip: 'b', id: BID }))) return 'ad bağlantıya girdi';
       esit(PY.coz(aramaOf({ tip: 'b', id: BID })).ad, O.METIN.paylas.arkadas);
+    });
+    test('Paylaşma: bağlantıdaki ad aynı süzgeçten geçer (bozuk % kodu, Kiril yasaklı, görünmez) -> Arkadaşın', () => {
+      esit(PY.coz('?m=1&t=n&a=Al%EF%BF%BDi').ad, O.METIN.paylas.arkadas);
+      esit(PY.coz('?m=1&t=n&a=%D0%B0mk').ad, O.METIN.paylas.arkadas);
+      esit(PY.coz('?m=1&t=n&a=%E2%80%8B%E2%80%8B').ad, O.METIN.paylas.arkadas);
+      esit(PY.coz('?m=1&t=n&a=Ay%C5%9Fe').ad, 'Ayşe');
     });
     test('Paylaşma: adı yokken bağlantıda ad yok', () => { adAyarla('', true); if (/[?&]a=/.test(PY.link({ tip: 'n' }))) return 'boş ad girdi'; });
     test('Paylaşma: tüm olay tipleri bağlantıdan çözülüyor', () => {
@@ -989,6 +1032,70 @@
     ekle('Dosya içeriği: bilinmeyen ad için yedek içerik çıkar', () => {
       const ic = O.Dosya.icerik('hic-yok-bir-dosya.txt', 'metin');
       if (!ic) throw new Error('yedek yok');
+    });
+    ekle('Dosya içeriği: önemli dosyalar, günlük ve virüs adları kendi içeriğini açar (alakasız konu yok)', () => {
+      const bekle = { 'aile_fotoğrafları.jpg': 'resim', 'ödev.docx': 'belge', 'çalma_listem.mp3': 'muzik', 'oyun_kaydı.sav': 'arsiv', 'şifreler.txt': 'yazi', 'sunum_yarın.pptx': 'sunum', 'sistem_dosyası.dll': 'program', 'günlük.txt': 'yazi' };
+      for (const a of O.METIN.virusAdlari) bekle[a] = 'program';
+      for (const a in bekle) {
+        const ic = O.Dosya.icerik(a, O.Simgeler.tipBul(a));
+        esit(ic.tur, bekle[a]);
+        if (ic.konu !== O.DOSYA_OZEL[a]) throw new Error('özel içerik kullanılmadı: ' + a);
+      }
+    });
+    ekle('Dosya içeriği: havuzda olmayan ad için ada dayanan mini içerik (rastgele konu değil, aynı ad aynı içerik)', () => {
+      for (const [a, t] of [['zzz kedi deneme.jpg', 'resim'], ['eski ben.mp4', 'video'], ['sunum_final_son.pptx', 'sunum'], ['okunmamış 47 belge.zip', 'arsiv'], ['bilinmeyen.xyz', 'yazi'], ['pazartesi motivasyonu.mp3', 'muzik'], ['tablo1 (tablo değil).xlsx', 'tablo']]) {
+        const ic = O.Dosya.icerik(a, O.Simgeler.tipBul(a)), ic2 = O.Dosya.icerik(a, O.Simgeler.tipBul(a));
+        esit(ic.tur, t); esit(JSON.stringify(ic), JSON.stringify(ic2));
+        const stem = a.replace(/\.[a-z0-9]{1,5}$/i, '').replace(/_/g, ' ');
+        if (JSON.stringify(ic).indexOf(stem) < 0) throw new Error('ad içerikte geçmiyor: ' + a);
+      }
+    });
+    ekle('Dosya içeriği: klasör ve arşivlerdeki her ad açılır, içerik boş kalmaz', () => {
+      for (const k of O.DOSYA_KONULARI) if (k.tur === 'klasor' || k.tur === 'arsiv') for (const a of k.icindekiler) {
+        const ic = O.Dosya.icerik(a, O.Simgeler.tipBul(a));
+        if (!ic || ic.tur === 'yok') throw new Error('açılamıyor: ' + a);
+      }
+    });
+    ekle('Dosya içeriği: eski/yeni Unicode emojileri (Unicode 13+) kullanılmamış', () => {
+      const yasak = /[\u{1F972}\u{1F977}-\u{1F979}\u{1F90C}\u{1F9A3}\u{1F9A4}\u{1F9AB}\u{1F9AC}\u{1F9CB}\u{1F9CC}\u{1F6D6}\u{1F6D7}\u{1F6DC}-\u{1F6DF}\u{1F6FB}\u{1F6FC}\u{1FA74}\u{1FA83}-\u{1FA86}\u{1FA96}-\u{1FAFF}]/u;
+      for (const k of O.DOSYA_KONULARI) { const m = yasak.exec(JSON.stringify(k)); if (m) throw new Error('yeni emoji (' + m[0] + ') konu: ' + k.ad); }
+    });
+    ekle('Simge adı: uzantı kelime ortasından bölünmez (satirlaraBol)', () => {
+      const SG = O.Simgeler, cizilen = [];
+      const orj = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (t) { cizilen.push(t); return orj.apply(this, arguments); };
+      try {
+        SG.onbellek.clear();
+        SG.al('muzik', 'ders kaydı.mp3', 'cop');
+      } finally { CanvasRenderingContext2D.prototype.fillText = orj; SG.onbellek.clear(); }
+      const satir = Array.from(new Set(cizilen));
+      if (satir.some((x) => /^[a-z]{1,2}3$/.test(x) || x === 'p3' || x === 'mp')) throw new Error('uzantı bölündü: ' + satir.join(' / '));
+      esit(satir.join('|'), 'ders kaydı|.mp3');
+    });
+    ekle('Simge önbelleği: tuval belleği bütçeyi (onbellekMB) aşmaz, eskiler atılır', () => {
+      const SG = O.Simgeler, eskiMB = O.AYARLAR.simge.onbellekMB;
+      try {
+        if (!SG.vurgu) SG.ayarla(1, 1);
+        O.AYARLAR.simge.onbellekMB = 4; SG.onbellek.clear(); SG.bayt = 0;
+        const adlar = O.Dosya.tumAdlar().slice(0, 400);
+        for (const a of adlar) { SG.al(SG.tipBul(a), a, 'cop'); SG.alSecili(SG.tipBul(a), a, 'cop'); }
+        let gercek = 0; for (const v of SG.onbellek.values()) gercek += v.c.width * v.c.height * 4;
+        if (gercek > 4 * 1048576 + 1) throw new Error('bütçe aşıldı: ' + gercek);
+        esit(gercek, SG.bayt);
+        if (SG.onbellek.size < 2) throw new Error('önbellek boş kaldı');
+      } finally { O.AYARLAR.simge.onbellekMB = eskiMB; SG.onbellek.clear(); SG.bayt = 0; }
+    });
+    ekle('Soru: Türkçe konu başına en az 6 soru (Metin Türleri, Düşünceyi Geliştirme, Anlatım Biçimleri)', () => {
+      for (const k of ['Metin Türleri', 'Düşünceyi Geliştirme', 'Anlatım Biçimleri']) {
+        const n = O.SORULAR.filter((q) => q.d === 'turkce' && q.k === k).length;
+        if (n < 6) throw new Error(k + ': ' + n);
+      }
+    });
+    ekle('Soru: matematik şablonlarında düz kesme işareti yok (cm³’tür, cm²’dir)', () => {
+      for (let k = 0; k < 300; k++) for (let i = 0; i < O.Sorular.URETECLER.length; i++) {
+        const q = O.Sorular.matematikUret(i);
+        if (/[A-Za-zçğıöşüÇĞİÖŞÜ0-9²³]'[a-zçğıöşü]/.test(q.soru)) throw new Error('düz kesme: ' + q.soru);
+      }
     });
     ekle('Dosya: kayıt varsayılanında çift tıkla aç açık', () => {
       esit(O.Kayit.varsayilan().ayarlar.ciftTikAc, true);

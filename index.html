@@ -4,18 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
+  <!-- CSP notu: connect-src'deki https://*.supabase.co şimdilik GEREKSİZ (çevrimiçi sayaç kapalı: js/ayarlar.js sayac.url boş, hiçbir istek yapılmaz).
+       Sayaç açılınca bu adres, kurulan Supabase projesinin tam adresine (https://PROJE.supabase.co) daraltılıp bırakılmalı; sayaç hiç açılmayacaksa tamamen silinebilir. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Masaüstü Kaosu</title>
   <meta name="description" content="Masaüstündeki yüzen klasörleri seçim kutusuyla yakala, çöpe fırlat! Tarayıcıda oynanan ücretsiz bir oyun.">
+  <link rel="canonical" href="https://bilsemprojegrubu.github.io/Masa-st--kaos/">
+  <meta name="theme-color" content="#1b1650">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bilsemprojegrubu.github.io/Masa-st--kaos/">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:site_name" content="Masaüstü Kaosu">
   <meta property="og:title" content="Masaüstü Kaosu">
   <meta property="og:description" content="Masaüstündeki yüzen klasörleri seçim kutusuyla yakala, çöpe fırlat! Tarayıcıda oynanan ücretsiz bir oyun.">
   <meta property="og:image" content="https://bilsemprojegrubu.github.io/Masa-st--kaos/gorseller/onizleme.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Masaüstü Kaosu oyununun tanıtım görseli: yıldız rozetli Bir Milyon Klasör başarım kartı">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Masaüstü Kaosu">
   <meta name="twitter:description" content="Masaüstündeki yüzen klasörleri seçim kutusuyla yakala, çöpe fırlat! Tarayıcıda oynanan ücretsiz bir oyun.">
+  <meta name="twitter:image:alt" content="Masaüstü Kaosu oyununun tanıtım görseli: yıldız rozetli Bir Milyon Klasör başarım kartı">
   <meta name="twitter:image" content="https://bilsemprojegrubu.github.io/Masa-st--kaos/gorseller/onizleme.png">
   <meta name="color-scheme" content="dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='4' y='8' width='17' height='9' rx='2.5' fill='%23e0952a'/%3E%3Crect x='4' y='12' width='40' height='30' rx='3' fill='%23e0952a'/%3E%3Crect x='4' y='19' width='40' height='23' rx='3' fill='%23ffc857'/%3E%3C/svg%3E">
@@ -29,6 +38,15 @@
   <link rel="stylesheet" href="css/mobil.css">
 </head>
 <body>
+  <noscript>
+    <div style="position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;text-align:center;background:#1b1650;color:#fff;font:700 20px/1.5 system-ui,sans-serif">
+      <p>Masaüstü Kaosu'nu oynamak için tarayıcında JavaScript açık olmalı.<br>Ayarlardan JavaScript'i açıp sayfayı yenilersen oyun hazır!</p>
+    </div>
+  </noscript>
+  <!-- Betikler yüklenirken görünür; js/arayuz.js sayfa yüklenince kaldırır -->
+  <div id="yukleniyor" role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:5;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font:700 14px system-ui,sans-serif">Yükleniyor…</div>
+
+  <main id="icerik">
   <!-- Masaüstü burada çizilir -->
   <canvas id="sahne" aria-label="Oyun masaüstü"></canvas>
 
@@ -77,7 +95,7 @@
         <button id="menuMagaza" class="tus tus-kucuk">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.6-5h12.8L20 9M4 9h16v2a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 11zM5.5 13.2V20h13v-6.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg>
           <span data-metin="menuMagaza"></span>
-          <i id="menuMagazaIsaret" class="menu-isaret" hidden>!</i>
+          <i id="menuMagazaIsaret" class="menu-isaret" aria-hidden="true" hidden>!</i>
         </button>
         <button id="menuBasarim" class="tus tus-kucuk">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
@@ -94,6 +112,7 @@
       </p>
     </div>
   </section>
+  </main>
 
   <!-- ============ SERBEST MOD AYAR PANELİ ============ -->
   <section id="ekran-serbest" class="ekran pencereli" aria-hidden="true">
@@ -110,11 +129,11 @@
           <input type="number" id="serbestSayi" class="sayi-kutu" step="1" inputmode="numeric">
         </div>
 
-        <div class="alan-baslik" data-metin="serbestHiz"></div>
-        <div id="serbestHiz" class="secenekler" role="radiogroup">
-          <button class="secenek" data-hiz="durgun"><span class="sec-ikon s-durgun" aria-hidden="true"></span><span data-metin="hizDurgun"></span></button>
-          <button class="secenek" data-hiz="sakin"><span class="sec-ikon s-sakin" aria-hidden="true"></span><span data-metin="hizSakin"></span></button>
-          <button class="secenek" data-hiz="hareketli"><span class="sec-ikon s-hareketli" aria-hidden="true"></span><span data-metin="hizHareketli"></span></button>
+        <div class="alan-baslik" id="serbestHizBaslik" data-metin="serbestHiz"></div>
+        <div id="serbestHiz" class="secenekler" role="radiogroup" aria-labelledby="serbestHizBaslik">
+          <button class="secenek" role="radio" aria-checked="false" data-hiz="durgun"><span class="sec-ikon s-durgun" aria-hidden="true"></span><span data-metin="hizDurgun"></span></button>
+          <button class="secenek" role="radio" aria-checked="false" data-hiz="sakin"><span class="sec-ikon s-sakin" aria-hidden="true"></span><span data-metin="hizSakin"></span></button>
+          <button class="secenek" role="radio" aria-checked="false" data-hiz="hareketli"><span class="sec-ikon s-hareketli" aria-hidden="true"></span><span data-metin="hizHareketli"></span></button>
         </div>
 
         <label class="anahtar-satir">
@@ -166,7 +185,7 @@
       <div class="pencere-baslik">
         <span class="pb-nokta" aria-hidden="true"></span>
         <span id="ayarlarBaslikYazi" data-metin="ayarlarBaslik"></span>
-        <button id="ayarlarKapat" class="pb-kapat" data-baslik="geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+        <button id="ayarlarKapat" class="pb-kapat" data-baslik="kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
       </div>
       <div class="pencere-icerik">
         <div class="alan-baslik" data-metin="ayarSesBolum"></div>
@@ -239,7 +258,7 @@
           <button id="kayitIceTus" class="tus tus-kucuk" data-metin="kayitIce"></button>
           <button id="kayitSifirlaTus" class="tus tus-kucuk tus-tehlike" data-metin="kayitSifirla"></button>
         </div>
-        <button id="ayarlarGeri" class="tus tus-birincil tus-genis" data-odak data-metin="geri"></button>
+        <button id="ayarlarGeri" class="tus tus-birincil tus-genis" data-metin="geri"></button>
       </div>
     </div>
   </section>
@@ -282,7 +301,7 @@
       <div class="pencere-baslik"><span class="pb-nokta" aria-hidden="true"></span><span id="gelSifreBaslik"></span></div>
       <div class="pencere-icerik">
         <p id="gelSifreAciklama" class="pencere-alt"></p>
-        <input id="gelSifre" class="kayit-kod gel-sifre" type="password" autocomplete="off" spellcheck="false">
+        <input id="gelSifre" aria-labelledby="gelSifreBaslik" class="kayit-kod gel-sifre" type="password" autocomplete="off" spellcheck="false">
         <p id="gelSifreDurum" class="kayit-durum" aria-live="polite"></p>
         <div class="bitis-tuslar">
           <button id="gelSifreGir" class="tus tus-birincil"></button>

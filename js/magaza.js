@@ -212,7 +212,7 @@
       madde(true, T.alindi);
     } else {
       madde(i.kutuTamam, i.kutuTamam ? '20×20 cm ✓' : T.kosulKutu);
-      madde(i.sinav === 'gecildi', i.sinav === 'gecildi' ? T.sinavDurum.gecildi + ' ✓' : T.kosulSinav);
+      madde(i.sinav === 'gecildi', i.sinav === 'gecildi' ? T.kosulSinavTamam + ' ✓' : T.kosulSinav);
       const eksik = Math.max(0, GA.sinirsizFiyat - G.puan());
       madde(eksik === 0, eksik === 0 ? gp(GA.sinirsizFiyat) + ' ' + MT.magaza.gp + ' ✓' : Y.doldur(T.kosulPuan, { eksik: gp(eksik) }));
     }
@@ -326,6 +326,7 @@
 
   MG.al = function (id) {
     const U = O.Arayuz, k = MG.kartlar[id];
+    if (MG._kilit) return;   // satın alma sonrası kartlar yeniden çizilene kadar çift tık ikinci seviye almasın
     const d = G.alinabilir(id);
     if (!d.ok) {
       if (d.neden === 'puan') {
@@ -336,6 +337,7 @@
     }
     const r = G.satinAl(id);
     if (!r.ok) return;
+    MG._kilit = true;
     bakiyeYaz(false);
     if (O.Ses) O.Ses.kasa(r.seviye);
     paraUcur(U.$('magazaBakiye'), k.kok, Math.min(14, 4 + Math.round(Math.sqrt(r.fiyat) / 6)));
@@ -344,6 +346,7 @@
     k.kok.classList.remove('satin-alindi'); void k.kok.offsetWidth; k.kok.classList.add('satin-alindi');
     const sev = r.seviye;
     setTimeout(() => {
+      MG._kilit = false;
       kartlariCiz();
       const yeni = MG.kartlar[id];
       yeni.kok.classList.add('satin-alindi', 'bitti-gecis');
@@ -363,6 +366,7 @@
   /* Sınırsız Kutu: oyunun en büyük kutlaması */
   MG.sinirsizAl = function () {
     const U = O.Arayuz, M = O.Masaustu, E = O.Efekt;
+    if (G.sinirsiz() || MG._sinirsizKilit) return;   // zaten alındı (çift tık): sessizce bırak
     const d = G.sinirsizAlinabilir();
     if (!d.ok) { if (O.Ses) O.Ses.yetmez(); return; }
     const r = G.sinirsizAl();

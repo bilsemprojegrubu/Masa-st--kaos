@@ -26,9 +26,10 @@
   <p class="not">Farklı oyuncu tiplerinin Sınırsız Kutu'ya kaç saatte ulaşacağını tahmin eder. Fiyatları aşağıdan değiştirip sonucu hemen gör. (Fiyatların asıl yeri: <code>js/ayarlar.js → gelisim</code>.)</p>
 
   <div class="kutu">
-    <label>Sınırsız Kutu fiyatı (GP): <input id="fiyat" type="number" step="10000"></label>
-    <label>Küçük yükseltme fiyatı çarpanı: <input id="carpan" type="number" step="0.1" value="1"></label>
+    <label>Sınırsız Kutu fiyatı (GP): <input id="fiyat" type="number" step="10000" min="1"></label>
+    <label>Küçük yükseltme fiyatı çarpanı: <input id="carpan" type="number" step="0.1" min="0" max="100" value="1"></label>
     <button id="hesapla">Hesapla</button>
+    <p class="kotu" id="uyari" role="alert" hidden></p>
     <p class="not">Hedef: iyi oyuncu 20 saatten çok, ortalama oyuncu 40 saatten çok sürsün ("onlarca saat").</p>
   </div>
 
@@ -54,8 +55,14 @@
   $('fiyat').value = GA.sinirsizFiyat;
 
   function hesapla() {
-    const sinirsiz = Number($('fiyat').value) || GA.sinirsizFiyat;
-    const carpan = Number($('carpan').value) || 1;
+    // girdi doğrulaması: negatif, boş, sayı olmayan ya da aşırı büyük değer reddedilir (önceki sonuç ekranda kalır)
+    const ham = { fiyat: $('fiyat').value.trim(), carpan: $('carpan').value.trim() };
+    const sinirsiz = Number(ham.fiyat), carpan = Number(ham.carpan);
+    let hata = '';
+    if (ham.fiyat === '' || !isFinite(sinirsiz) || sinirsiz < 1 || sinirsiz > 100000000) hata = 'Sınırsız Kutu fiyatı 1 ile 100.000.000 arasında bir sayı olmalı.';
+    else if (ham.carpan === '' || !isFinite(carpan) || carpan < 0 || carpan > 100) hata = 'Çarpan 0 ile 100 arasında bir sayı olmalı.';
+    $('uyari').hidden = !hata; $('uyari').textContent = hata;
+    if (hata) return;
     const fiyatlar = JSON.parse(JSON.stringify(GA.yukseltmeler));
     for (const id in fiyatlar) fiyatlar[id].fiyat = fiyatlar[id].fiyat.map((f) => Math.round(f * carpan));
     let h = '<tr><th>Oyuncu</th><th>Kutu 20×20</th><th>Son Sınav geçildi</th><th>Sınırsız Kutu</th><th>Ulaştığı bölüm</th></tr>';

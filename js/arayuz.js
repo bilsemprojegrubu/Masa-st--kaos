@@ -224,7 +224,9 @@
   U.ayarlarAc = function () {
     U._ayarlarDonus = U.acikEkran && U.acikEkran !== 'ayarlar' ? U.acikEkran : 'menu';
     U.ayarlarYaz();
-    U.ekranGoster('ayarlar');
+    U.ekranGoster('ayarlar', { odaksiz: true });
+    // Odak en alttaki "Geri"ye değil ilk denetime (Tüm sesler) gitsin; yazı kutusuna değil, ki telefonda klavye açılmasın
+    setTimeout(() => { const ilk = document.querySelector('#ekran-ayarlar input:not([type="text"]):not([type="hidden"])'); try { if (ilk) ilk.focus({ preventScroll: true }); } catch (e) { /* */ } }, 60);
   };
 
   /* Küçük bilgi penceresi (oyunun kendi penceresi; tarayıcının alert'i değil) */
@@ -242,4 +244,9 @@
     };
     U.ekranGoster('bilgi');
   };
+
+  /* Betikler yüklenince index.html'deki "Yükleniyor…" göstergesini kaldır */
+  const yukleniyorKaldir = () => { const y = document.getElementById('yukleniyor'); if (y) y.remove(); };
+  if (document.readyState === 'complete') setTimeout(yukleniyorKaldir, 0);
+  else window.addEventListener('load', () => setTimeout(yukleniyorKaldir, 0));
 })();

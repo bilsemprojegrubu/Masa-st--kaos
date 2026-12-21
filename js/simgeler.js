@@ -415,7 +415,12 @@
       // mümkünse boşluk/alt çizgiden böl
       const parca = kalan.slice(0, bit);
       const kirilma = Math.max(parca.lastIndexOf(' '), parca.lastIndexOf('_'), parca.lastIndexOf('-'));
-      if (kirilma > bit * 0.45 && satirlar.length < maksSatir - 1) bit = kirilma + 1;
+      const nokta = kalan.lastIndexOf('.');
+      if (satirlar.length < maksSatir - 1 && nokta > 0 && nokta < bit && bit < kalan.length && kalan.length - nokta <= 6) {
+        bit = nokta;   // kesim uzantının içine düşüyor: uzantıyı bölme, noktadan önce kır (ör. "ders kaydı" / ".mp3")
+      } else if (kirilma > 0 && kirilma <= bit * 0.45 && satirlar.length < maksSatir - 1 && c.measureText(kalan.slice(kirilma + 1)).width <= gen) {
+        bit = kirilma + 1;   // ayraç erken ama kalan parça tek satıra sığıyor: kelimeyi ortadan bölmektense ayraçtan kır ("aile_" / "fotoğrafları.jpg")
+      } else if (kirilma > bit * 0.45 && satirlar.length < maksSatir - 1) bit = kirilma + 1;
       satirlar.push(kalan.slice(0, bit).trim());
       kalan = kalan.slice(bit).trimStart();
     }
@@ -427,15 +432,33 @@
     return satirlar;
   }
 
-  /* Önbellek tavanı: 1000 simgenin hepsi seçilince normal + seçili görüntüler birlikte sığmalı;
-     sığmazsa her karede yüzlerce görüntü baştan çizilir ve oyun donar */
-  SG.ONBELLEK_TAVAN = 2300;
+  /* Önbellek bütçesi: adet değil tuval belleği (bayt) sınırlanır. Sınır aşılınca en eski görüntüler atılır
+     (1920×1080 @2× ekranda adet sınırı yüzlerce MB tutuyordu). Sınır ayarlar.js → simge.onbellekMB */
+  SG.bayt = 0;
+  function onbellegeKoy(anahtar, s) {
+    if (!SG.onbellek.size) SG.bayt = 0;            // dışarıdan clear() çağrıldıysa sayaç da sıfırlansın
+    const eski = SG.onbellek.get(anahtar);
+    if (eski) SG.bayt -= eski.bayt || 0;
+    s.bayt = s.c.width * s.c.height * 4;
+    SG.bayt += s.bayt;
+    SG.onbellek.delete(anahtar);
+    SG.onbellek.set(anahtar, s);                   // en yeni sona
+    const tavan = A.simge.onbellekMB * 1024 * 1024;
+    for (const k of SG.onbellek.keys()) {
+      if (SG.bayt <= tavan || SG.onbellek.size <= 1) break;
+      const e = SG.onbellek.get(k);
+      SG.bayt -= e.bayt || 0;
+      SG.onbellek.delete(k);
+    }
+  }
+  SG.onbellegeKoy = onbellegeKoy;
 
   /* Ölçek / ekran keskinliği değişince önbelleği temizle */
   SG.ayarla = function (olcek, dpr) {
-    if (olcek === SG.olcek && Math.min(2, dpr) === SG.dpr && SG.vurgu) return;
-    SG.olcek = olcek; SG.dpr = Math.min(2, dpr);   // simge görüntüleri en çok 2× keskin: telefonda bellek tasarrufu
-    SG.onbellek.clear();
+    const d = Math.min(A.simge.onbellekDprTavan, dpr);   // simge görüntüleri en çok bu kadar keskin üretilir (bellek tasarrufu); ekrana ölçeklenerek çizilir
+    if (olcek === SG.olcek && d === SG.dpr && SG.vurgu) return;
+    SG.olcek = olcek; SG.dpr = d;
+    SG.onbellek.clear(); SG.bayt = 0;
     SG.surum++;
     SG.vurgu = vurguUret();
   };
@@ -472,10 +495,12 @@
   }
 
   /* Seçili hâl: vurgu + biraz büyütülmüş simge, tek görüntüde (hızlı çizim için) */
-  SG.alSecili = function (tip, ad, tur) {
+  SG.alSecili = function (tip, ad, tur, yedekli) {
     const anahtar = 'S|' + (tur || '') + '|' + tip + '|' + ad;
     let s = SG.onbellek.get(anahtar);
     if (s) return s;
+    // bütçe doluyken yeni seçili görüntü üretme (her karede baştan çizilip eskileri atar); çağıran yavaş (ölçekli) çizime düşsün
+    if (yedekli && SG.bayt > A.simge.onbellekMB * 1048576 * 0.85) return null;
     const sp = SG.al(tip, ad, tur);
     const k = A.simge.secimBuyume;
     const d = SG.dpr;
@@ -486,8 +511,7 @@
     c.drawImage(SG.vurgu.c, SG.vurgu.ox, 0, SG.vurgu.cw, SG.vurgu.ch);
     c.drawImage(sp.c, 0, 0, sp.cw, sp.ch);
     s = { c: t, ox: (sp.cw / 2) * k, oy: (sp.ikY + sp.ik / 2) * k };
-    if (SG.onbellek.size > SG.ONBELLEK_TAVAN) SG.onbellek.delete(SG.onbellek.keys().next().value);
-    SG.onbellek.set(anahtar, s);
+    onbellegeKoy(anahtar, s);
     return s;
   };
 
@@ -528,8 +552,7 @@
     });
     s = { c: t, cw, ch, ik, ikX: (cw - ik) / 2, ikY: ust, satir: satirlar.length };
     // Önbellek çok büyümesin
-    if (SG.onbellek.size > SG.ONBELLEK_TAVAN) SG.onbellek.delete(SG.onbellek.keys().next().value);
-    SG.onbellek.set(anahtar, s);
+    onbellegeKoy(anahtar, s);
     return s;
   };
 })();

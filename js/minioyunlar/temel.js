@@ -114,6 +114,24 @@
     return k.mini;
   }
 
+  /* Pencereyi açan öğe (klavye/ekran okuyucu kullanıcısı kapanınca oraya döner); gövde ya da mini pencere sayılmaz */
+  function acanOge() {
+    const an = document.activeElement;
+    const pen = $('mini');
+    return an && an !== document.body && an !== document.documentElement && pen && !pen.contains(an) ? an : null;
+  }
+  function odakGeriVer(a) {
+    const an = a.acan;
+    a.acan = null;
+    const pen = $('mini');
+    if (!pen || !pen.contains(document.activeElement)) return;   // odak zaten başka yerde
+    if (an && document.contains(an) && !an.disabled) {
+      try { an.focus({ preventScroll: true }); } catch (e) { /* */ }
+    } else {
+      try { document.activeElement.blur(); } catch (e) { /* */ }   // gizlenen pencerede odak asılı kalmasın
+    }
+  }
+
   /* ---------- Başlat ---------- */
   MO.baslat = function (id, o) {
     o = o || {};
@@ -129,6 +147,7 @@
       id, t, m, sure, rahat, kalan: sure, durum: 'giris', girisT: 0, ilk,
       tehdit: 0, tehditElle: false, sesT: 0.8, sonSaniye: Math.ceil(sure),
       sonuc: null, sonucT: 0, bitince: o.bitince, dosyaAdi: o.dosyaAdi || t.dosya, oyun: null,
+      acan: acanOge(), bitinceYapildi: false,
     };
     // pencereyi hazırla
     const pen = $('mini');
@@ -152,7 +171,11 @@
     // oyunu kur (içerik giriş ekranının arkasında hazır dursun)
     a.oyun = t.kur(apiYap(a)) || {};
     pen.setAttribute('aria-hidden', 'false');
-    requestAnimationFrame(() => pen.classList.add('acik'));
+    requestAnimationFrame(() => {
+      pen.classList.add('acik');
+      // Odak mini pencereye (ilk düğmeye) taşınır; kapanınca açan öğeye döner
+      if (MO.aktif === a) { try { $('miniGirisTus').focus({ preventScroll: true }); } catch (e) { /* */ } }
+    });
     if (O.Ses) O.Ses.miniAc();
     km.oynanan[id] = (km.oynanan[id] || 0) + 1;
     O.Kayit.kaydet();
@@ -213,6 +236,9 @@
     if (!a || a.durum !== 'giris') return;
     a.durum = 'oyun';
     $('miniGiris').classList.remove('acik');
+    // giriş tuşu gizleniyor: odak pencerenin kendisine geçsin (klavye pencerenin içinde kalsın)
+    const pn = $('miniPencere'), an = document.activeElement;
+    if (pn && (an === $('miniGirisTus') || an === document.body)) { try { pn.focus({ preventScroll: true }); } catch (e) { /* */ } }
     kayitMini().gorulen[a.id] = true;
     O.Kayit.kaydet();
     if (a.oyun.basla) a.oyun.basla();
@@ -364,6 +390,13 @@
   }
 
   /* ---------- Kapat ---------- */
+  /* Sonuç geri çağrısı (puan, dosyanın geri uçması) en çok bir kez çalışır; hata olursa kapatma bozulmaz */
+  function bitinceCagir(a) {
+    if (a.bitinceYapildi || !a.bitince) return;
+    a.bitinceYapildi = true;
+    try { a.bitince(a.sonuc === true); } catch (e) { if (window.console) console.error(e); }
+  }
+
   MO.kapat = function (zorla) {
     const a = MO.aktif;
     if (!a) return;
@@ -374,15 +407,26 @@
     pen.setAttribute('aria-hidden', 'true');
     $('miniGiris').classList.remove('acik');
     setTimeout(() => { if (!MO.aktif) { $('miniIcerik').textContent = ''; sonucGizle(); } }, 350);
+    odakGeriVer(a);
     if (!zorla) {
       if (O.Ses) O.Ses.pencereKapat();
-      if (a.bitince) a.bitince(a.sonuc === true);
+      bitinceCagir(a);
+    } else if (a.durum === 'sonuc' && O.Kaos && O.Kaos.durum === 'kaybedildi') {
+      // Sonuç ekranı açıkken bölüm kaybedildi: kazanılan/kaybedilen puan ve dosya yok sayılmasın.
+      // (Baştan başla / menüye dön gibi zorla kapatmalarda oyun zaten sıfırlanır; orada çağrılmaz.)
+      bitinceCagir(a);
     }
   };
 
   /* ---------- Tuşlar ---------- */
   MO.tuslariBagla = function () {
     if (!$('miniGirisTus')) return; // pencere olmayan sayfalar (ör. test sayfası)
+    // Erişilebilirlik: sonuç duyurulsun, süre sayısı zamanlayıcı olarak tanınsın, pencere odak alabilsin
+    const so = $('miniSonuc');
+    so.setAttribute('role', 'status'); so.setAttribute('aria-live', 'polite'); so.setAttribute('aria-atomic', 'true');
+    const sy = $('miniSureYazi');
+    sy.setAttribute('role', 'timer'); sy.setAttribute('aria-live', 'off'); sy.setAttribute('aria-label', MT.sure);
+    $('miniPencere').setAttribute('tabindex', '-1');
     $('miniGirisTus').addEventListener('click', () => MO.basla());
     $('miniSonuc').addEventListener('click', () => { const a = MO.aktif; if (a && a.durum === 'sonuc' && a.sonucT > 0.5) MO.kapat(false); });
   };
