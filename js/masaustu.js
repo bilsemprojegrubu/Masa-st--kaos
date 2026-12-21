@@ -680,6 +680,7 @@
       z.inen++;
       if (f.s.tur !== 'onemli' && f.s.tur !== 'virus') z.inenCop++;
       const kademe = komboKademe(z.inenCop);
+      if (kademe > (z.kademeGor === undefined ? -1 : z.kademeGor)) { z.kademeGor = kademe; M.kademeAtla(kademe, a); }
       const pan = O.Efekt.pan(a.x);
       if (O.Ses) O.Ses.copGiris(z.no, pan);
       // parçacık: kombo büyüdükçe daha çok ve daha renkli
@@ -699,6 +700,18 @@
     return r;
   }
   M.komboKademe = komboKademe;
+
+  /* Zincir sürerken yeni kombo kademesine çıkılınca anında küçük ödül (Candy Crush gibi:
+     ödül zincir bitmeden gelir). Büyük kutlama yine zincir bitince yapılır. */
+  M.kademeAtla = function (kademe, a) {
+    if (kademe < 1) return;   // ilk kademede sadece merdiven sesi yeter
+    const E = O.Efekt;
+    E.halka(a.x, a.y, { r1: 60 + kademe * 22, sure: 0.35, renk: A.tema.kombo[kademe], kalinlik: 3 });
+    E.yazi(Y.sec(O.METIN.komboSozleri[kademe]), a.x, a.y - 46 * M.olcek, { boyut: 18 + kademe * 4, renk: A.tema.kombo[kademe], sure: 0.7, vy: -34, egim: Y.rast(-0.05, 0.05) });
+    const ms = (A.kombo.ortaDonmaMs || [])[kademe];
+    if (ms) E.don(ms);
+    if (O.Ses && O.Ses.kademeAtla) O.Ses.kademeAtla(kademe, E.pan(a.x));
+  };
 
   function zincirBitti(z) {
     const i = M.zincirler.indexOf(z);

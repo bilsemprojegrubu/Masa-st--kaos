@@ -186,6 +186,7 @@ Oyun.METIN = {
     ['EFSANE!', 'DEVASA!', 'KAOS KRALI!', 'İNANILMAZ KAOS!'],
   ],
   komboEtiket: 'KOMBO',
+  sonBirTane: ['Son bir tane!', 'Sona yaklaştık!', 'Bir tane kaldı!'],
   sinirsiz: 'Sınırsız',
 
   /* ---- Ayarlar ---- */

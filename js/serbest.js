@@ -122,7 +122,7 @@
     SB.ayar = ayar;
     if (O.MiniOyun) O.MiniOyun.kapat(true);   // 'Baştan başla' mini pencereyi kapatır
     SB.toplam = 0; SB.kutuSayisi = 0; SB.enBuyukKombo = 0; SB.sure = 0;
-    SB.basladi = false; SB.bitti = false;
+    SB.basladi = false; SB.bitti = false; SB.sonBirGosterildi = false;
     SB.gelisKuyrugu = 0; SB.gelisBirikim = 0; SB.gelisHizi = 0;
     SB.donumNo = 0;
     SB.sov = null;
@@ -206,6 +206,7 @@
         donumKontrol();
       } else {
         SB.sayac.ayarla(SB.kalan());
+        sonBirTane();
       }
     } else if (ad === 'zincirBitti') {
       if (O.Basarim) O.Basarim.olay('zincir', { inen: a.inen });
@@ -219,6 +220,16 @@
       }
     }
   };
+
+  /* Peggle'daki "son vuruş" gerilimi: masaüstünde tek simge kalınca küçük bir vurgu */
+  function sonBirTane() {
+    if (SB.bitti || SB.ayar.sayi < 10 || SB.sonBirGosterildi || SB.kalan() !== 1) return;
+    SB.sonBirGosterildi = true;
+    const M = O.Masaustu, E = O.Efekt;
+    E.yazi(Y.sec(MT.sonBirTane), M.W / 2, M.H * 0.34, { boyut: 30 * Math.min(1.25, M.olcek), renk: '#ffd166', sure: 1.3, vy: -18, egim: 0 });
+    E.halka(M.W / 2, M.H * 0.34, { r1: 120, sure: 0.5, renk: '#ffd166', kalinlik: 3 });
+    if (O.Ses && O.Ses.kademeAtla) O.Ses.kademeAtla(1, 0);
+  }
 
   function donumKontrol() {
     const liste = A.serbest.donumNoktalari;

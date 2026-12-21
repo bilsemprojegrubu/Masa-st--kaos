@@ -214,6 +214,12 @@
       kay: [['Gereken simge', 'kombo.kademeler.' + k, 2, 400, 1], ['Sarsıntı', 'kombo.sarsinti.' + k, 0, 1, 0.01], ['Kısa donma (ms)', 'kombo.donmaMs.' + k, 0, 150, 1], ['Parçacık', 'kombo.parcacik.' + k, 0, 400, 1]],
       ses: ['kombo'],
     })),
+    {
+      ad: 'Zincir sürerken kademe atlama', aciklama: 'Zincir bitmeden, yeni kombo kademesine çıkınca anında halka, yazı, kısa donma ve "ding-ding" sesi gelir.',
+      tuslar: [1, 2, 3].map((k) => ['Kademe ' + (k + 1), () => { const m = merkez(); M.kademeAtla(k, m); }]),
+      kay: [['Kısa donma (ms) – orta', 'kombo.ortaDonmaMs.1', 0, 100, 1], ['Kısa donma (ms) – büyük', 'kombo.ortaDonmaMs.2', 0, 100, 1]],
+      ses: ['kademeAtla'],
+    },
 
     { bolum: 'Çöp kutusu' },
     {

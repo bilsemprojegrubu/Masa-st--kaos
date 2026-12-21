@@ -316,6 +316,15 @@
     }
   };
 
+  /* Zincir sürerken kademe atlama: kısa, parlak iki notalı "ding-ding" */
+  S.kademeAtla = function (kademe, pan) {
+    if (!kisitla('kademeAtla', 120)) return;
+    const taban = 79 + kademe * 2;
+    nota(taban, { ses: 0.1, sure: 0.22, pan: pan * 0.5, oncelik: true });
+    nota(taban + 7, { gecikme: 0.07, ses: 0.1, sure: 0.3, pan: pan * 0.5, oncelik: true, yanki: 0.3 });
+    nota(taban + 12, { gecikme: 0.14, ses: 0.07, sure: 0.35, pan: pan * 0.5, oncelik: true, yanki: 0.4 });
+  };
+
   /* Kombo fanfarı: kademe 0 (küçük) … 3 (dev) */
   S.kombo = function (kademe, pan) {
     const diziler = [

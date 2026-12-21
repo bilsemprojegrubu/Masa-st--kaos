@@ -134,6 +134,7 @@ Oyun.AYARLAR = {
     donmaMs: [0, 0, 40, 75],       // kombo anında oyunun kısa donması (milisaniye)
     sarsinti: [0.12, 0.22, 0.4, 0.65], // kombo anında ekran sarsıntısı (0–1)
     parcacik: [24, 50, 110, 220],  // kombo patlamasındaki parçacık sayısı
+    ortaDonmaMs: [0, 25, 35, 50],  // zincir SÜRERKEN yeni kademeye çıkınca kısa donma (ms): ödül hemen hissedilsin
   },
 
   /* ---------------- ÇÖP KUTUSU ---------------- */
