@@ -19,7 +19,20 @@ Tarayıcıda çalışan, kurulum gerektirmeyen bir oyun.
 
 ## 2. Nasıl oynanır
 
-Ana menüde iki mod var: **Kaos Modu** (asıl oyun) ve **Serbest Mod** (rahatlamak için).
+Ana menüde üç mod var: **Çöp Fırtınası** (hızlı, 1–8 dakikalık eller), **Kaos Modu** (uzun soluklu oyun) ve **Serbest Mod** (rahatlamak için).
+
+### Çöp Fırtınası (hızlı mod)
+
+Pil sürekli azalır, attığın her çöp pili doldurur. Pil biterse el biter; **Boşluk** ile anında yeniden başlarsın.
+
+- **Takım:** Kutudaki simgelerin hepsi aynı türdense puan katlanır. 4 simge **bomba**, 6 simge **şimşek** doğurur.
+- **Zincir:** Bomba çevresini, şimşek aynı türün hepsini ve bütün bombaları patlatır. Patlayanlar yenilerini tetikler.
+- **Seri:** Ara vermeden kutu attıkça puan çarpanı artar. Önemli dosya seriyi bozar ve pil götürür; tam yanından geçersen "Kıl payı!" ödülü alırsın.
+- **Çılgınlık anı:** Çubuk dolunca 6 saniye kutu sınırsız olur, pil azalmaz, puan iki kat.
+- **Kartlar:** Her seviyede üç yükseltmeden birini seçersin (büyük kutu, robot, kalkan, mıknatıs...). Her el başka gelişir.
+- **Görevler ve rütbe:** Üç görev hep açıktır, süre sınırı yoktur. Görev bitirdikçe rütben artar, yeni kartlar açılır. Günlük ödül yoktur.
+
+Kod `js/firtina.js`, sayılar `ayarlar.js` → `firtina`, yazılar `metinler.js` → `firtina`.
 Menüdeki **Nasıl oynanır?** tuşu kuralları kısaca gösterir.
 
 ### Kaos Modu
@@ -197,6 +210,7 @@ hepsi yeşilse her şey yolunda.
 | `js/cekirdek.js` | Oyun döngüsü, fare/klavye, ekranlar |
 | `js/masaustu.js` | Yüzen simgeler, seçim kutusu, çöpe uçuş |
 | `js/cop.js` | Çöp kutusu |
+| `js/firtina.js`, `css/firtina.css` | Çöp Fırtınası: pil, takım, bomba/şimşek, kartlar, görevler, rütbe |
 | `js/serbest.js` | Serbest Mod ve bitiş şovu |
 | `js/kaos.js` | Kaos Modu: dalgalar, doluluk, özel simgeler, güçler, öğretici, bölüm sonu |
 | `js/minioyunlar/temel.js` | Mini oyun penceresi, süre, karakterler, sonuç sahnesi |

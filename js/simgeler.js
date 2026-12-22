@@ -3,15 +3,15 @@
    Her simge kodla çizilir (hazır resim yok). Türler hem RENK hem ŞEKİL
    hem de küçük bir İŞARETLE ayırt edilir (renk körleri için):
      klasör  → sekmeli klasör şekli
-     belge   → köşesi kıvrık sayfa + mavi şerit + satırlar
-     metin   → köşesi kıvrık sayfa + sadece satırlar
-     resim   → çerçeve + dağ + güneş
-     video   → film şeridi + oynat üçgeni
-     müzik   → yuvarlak + nota
-     program → pencere + dişli
-     arşiv   → kutu + fermuar
-     sunum   → sayfa + turuncu şerit + çubuk grafik
-     tablo   → sayfa + yeşil şerit + ızgara
+     belge   → köşesi kıvrık sayfa + mavi karo (satırlar)
+     metin   → halkalı not defteri
+     resim   → fotoğraf: dağ + güneş
+     video   → film karesi + oynat düğmesi
+     müzik   → sayfa + pembe daire içinde nota
+     program → başlık çubuklu pencere + dişli
+     arşiv   → sarı klasör + fermuar
+     sunum   → sayfa + turuncu karo (pasta grafik)
+     tablo   → sayfa + yeşil karo (ızgara)
    Simge + yazısı bir kez küçük bir tuvale çizilir ve önbellekte tutulur
    (her karede yeniden yazı yazmak çok yavaş olurdu).
    ===================================================================== */
@@ -97,166 +97,168 @@
     }
   }
 
-  /* ---------- Türlere göre çizim (48x48 birimlik alan) ---------- */
+  /* ---------- Türlere göre çizim (48x48 birimlik alan) ----------
+     Görünüm bilerek "bildik bilgisayar masaüstü" tarzındadır (sarı klasör, köşesi kıvrık
+     beyaz sayfa, sol altta renkli uygulama karosu). Çizimlerin hepsi bize aittir;
+     hiçbir markanın logosu ya da harfi kullanılmaz. */
+
+  // Uygulama karosu: sayfanın solunda renkli, gölgeli kare (içi türe göre doldurulur)
+  function karo(c, u, renk, koyu) {
+    c.fillStyle = 'rgba(0,0,0,0.22)';
+    yd(c, 3.2 * u, 20.2 * u, 21 * u, 21 * u, 2.6 * u); c.fill();
+    const g = c.createLinearGradient(2 * u, 19 * u, 23 * u, 40 * u);
+    g.addColorStop(0, renk); g.addColorStop(1, koyu);
+    c.fillStyle = g;
+    yd(c, 2 * u, 19 * u, 21 * u, 21 * u, 2.6 * u); c.fill();
+  }
+  // Sayfanın sağında görünen satırlar
+  function sagSatir(c, u, renk) {
+    c.fillStyle = renk;
+    for (const [x, y, w] of [[14, 11, 13], [14, 15.2, 21], [26.5, 21.5, 9], [26.5, 25.7, 9], [26.5, 29.9, 9], [26.5, 34.1, 6]]) { yd(c, x * u, y * u, w * u, 1.9 * u, 0.9 * u); c.fill(); }
+  }
+
   const CIZ = {
     klasor(c, u) {
       golge(c, u);
-      // arka kapak + sekme
-      c.fillStyle = T.klasorArka;
-      yd(c, 4 * u, 8 * u, 17 * u, 9 * u, 2.5 * u); c.fill();
-      yd(c, 4 * u, 12 * u, 40 * u, 30 * u, 3 * u); c.fill();
-      // içerideki kâğıt
-      c.fillStyle = T.klasorKagit;
-      yd(c, 8 * u, 14.5 * u, 32 * u, 14 * u, 1.5 * u); c.fill();
-      c.fillStyle = 'rgba(160,140,110,0.35)';
-      c.fillRect(11 * u, 17.5 * u, 20 * u, 1.4 * u);
-      // ön kapak
-      const g = c.createLinearGradient(0, 18 * u, 0, 42 * u);
-      g.addColorStop(0, T.klasorOn);
-      g.addColorStop(1, T.klasorOnAlt);
+      // arka kapak + eğimli sekme
+      let g = c.createLinearGradient(0, 7 * u, 0, 26 * u);
+      g.addColorStop(0, T.klasorArka); g.addColorStop(1, T.klasorArkaAlt);
       c.fillStyle = g;
       c.beginPath();
-      c.moveTo(5.5 * u, 19 * u);
-      c.lineTo(42.5 * u, 19 * u);
-      c.quadraticCurveTo(44.5 * u, 19 * u, 44.2 * u, 21 * u);
-      c.lineTo(42.6 * u, 40 * u);
-      c.quadraticCurveTo(42.4 * u, 42 * u, 40.4 * u, 42 * u);
-      c.lineTo(7.6 * u, 42 * u);
-      c.quadraticCurveTo(5.6 * u, 42 * u, 5.4 * u, 40 * u);
-      c.lineTo(3.8 * u, 21 * u);
-      c.quadraticCurveTo(3.5 * u, 19 * u, 5.5 * u, 19 * u);
-      c.closePath();
-      c.fill();
-      // parlaklık çizgisi
-      c.fillStyle = 'rgba(255,255,255,0.45)';
-      c.fillRect(6 * u, 20.3 * u, 36 * u, 1.3 * u);
+      c.moveTo(3 * u, 10 * u);
+      c.quadraticCurveTo(3 * u, 7 * u, 6 * u, 7 * u);
+      c.lineTo(16.5 * u, 7 * u);
+      c.quadraticCurveTo(18 * u, 7 * u, 19.2 * u, 8.2 * u);
+      c.lineTo(22 * u, 11 * u);
+      c.lineTo(42 * u, 11 * u);
+      c.quadraticCurveTo(45 * u, 11 * u, 45 * u, 14 * u);
+      c.lineTo(45 * u, 36 * u); c.lineTo(3 * u, 36 * u);
+      c.closePath(); c.fill();
+      // ön kapak: düz, parlak sarı, üst kenarı açık
+      g = c.createLinearGradient(6 * u, 15 * u, 40 * u, 42 * u);
+      g.addColorStop(0, T.klasorOn); g.addColorStop(1, T.klasorOnAlt);
+      c.fillStyle = g;
+      yd(c, 3 * u, 15 * u, 42 * u, 27 * u, 3 * u); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.6)';
+      yd(c, 4.6 * u, 15.7 * u, 38.8 * u, 1.3 * u, 0.6 * u); c.fill();
+      c.fillStyle = T.klasorDip;
+      yd(c, 3 * u, 39.6 * u, 42 * u, 2.4 * u, 1.2 * u); c.fill();
     },
     belge(c, u) {
-      golge(c, u); sayfa(c, u);
-      c.fillStyle = T.belge;
-      yd(c, 13 * u, 16 * u, 22 * u, 6 * u, 1.5 * u); c.fill();
-      satirlar(c, u, 25.5, 4, T.cizgi, [1, 0.85, 1, 0.6]);
+      golge(c, u); sayfa(c, u); sagSatir(c, u, T.belgeAcik);
+      karo(c, u, T.belge, T.belgeKoyu);
+      c.fillStyle = '#ffffff';   // paragraf işareti: dört satır
+      [[6, 24.2, 13], [6, 28, 13], [6, 31.8, 13], [6, 35.6, 8]].forEach(([x, y, w]) => { yd(c, x * u, (y - 1) * u, w * u, 2.1 * u, 1 * u); c.fill(); });
     },
     metin(c, u) {
-      golge(c, u); sayfa(c, u);
-      satirlar(c, u, 16, 6, T.cizgi, [0.75, 1, 0.9, 1, 0.55, 0.8]);
+      // not defteri: üstte mavi cilt ve halkalar
+      golge(c, u);
+      c.fillStyle = '#ffffff';
+      yd(c, 8 * u, 7 * u, 32 * u, 37 * u, 2.6 * u); c.fill();
+      c.lineWidth = 1 * u; c.strokeStyle = T.sayfaKenar; c.stroke();
+      c.fillStyle = T.not;
+      c.save(); yd(c, 8 * u, 7 * u, 32 * u, 37 * u, 2.6 * u); c.clip(); c.fillRect(8 * u, 7 * u, 32 * u, 7.5 * u); c.restore();
+      c.fillStyle = '#e8eef8';
+      for (let i = 0; i < 6; i++) { yd(c, (11 + i * 4.8) * u, 3.6 * u, 2.2 * u, 7 * u, 1.1 * u); c.fill(); }
+      c.strokeStyle = 'rgba(60,80,120,0.35)'; c.lineWidth = 0.6 * u;
+      for (let i = 0; i < 6; i++) { yd(c, (11 + i * 4.8) * u, 3.6 * u, 2.2 * u, 7 * u, 1.1 * u); c.stroke(); }
+      satirlar(c, u, 19, 5, T.cizgi, [0.9, 1, 0.75, 1, 0.5]);
     },
     sunum(c, u) {
-      golge(c, u); sayfa(c, u);
-      c.fillStyle = T.sunum;
-      yd(c, 13 * u, 16 * u, 22 * u, 5 * u, 1.5 * u); c.fill();
-      // çubuk grafik
-      const h = [7, 12, 9];
-      for (let i = 0; i < 3; i++) {
-        c.fillStyle = i === 1 ? T.sunum : '#ffb380';
-        yd(c, (15 + i * 6.5) * u, (39 - h[i]) * u, 4.6 * u, h[i] * u, 1 * u); c.fill();
-      }
+      golge(c, u); sayfa(c, u); sagSatir(c, u, T.sunumAcik);
+      karo(c, u, T.sunum, T.sunumKoyu);
+      // pasta grafik
+      c.fillStyle = '#ffffff';
+      c.beginPath(); c.moveTo(12 * u, 30 * u); c.arc(12 * u, 30 * u, 6.6 * u, 0, Math.PI * 1.5); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(13.6 * u, 28.4 * u); c.arc(13.6 * u, 28.4 * u, 6 * u, -Math.PI / 2, 0); c.closePath(); c.fill();
     },
     tablo(c, u) {
       golge(c, u); sayfa(c, u);
-      c.fillStyle = T.tablo;
-      yd(c, 13 * u, 16 * u, 22 * u, 5 * u, 1.5 * u); c.fill();
-      c.strokeStyle = T.tablo;
-      c.lineWidth = 1.3 * u;
-      c.strokeRect(13 * u, 24 * u, 22 * u, 15 * u);
-      c.beginPath();
-      c.moveTo(13 * u, 29 * u); c.lineTo(35 * u, 29 * u);
-      c.moveTo(13 * u, 34 * u); c.lineTo(35 * u, 34 * u);
-      c.moveTo(20.3 * u, 24 * u); c.lineTo(20.3 * u, 39 * u);
-      c.moveTo(27.6 * u, 24 * u); c.lineTo(27.6 * u, 39 * u);
-      c.stroke();
+      // sağda hücreler
+      c.fillStyle = T.tabloAcik;
+      for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) { if (y > 1 && x === 0) continue; c.globalAlpha = (x + y) % 2 ? 1 : 0.6; c.fillRect((14 + x * 7.4) * u, (15.5 + y * 5) * u, 6.6 * u, 4.2 * u); }
+      c.globalAlpha = 1;
+      karo(c, u, T.tablo, T.tabloKoyu);
+      c.strokeStyle = '#ffffff'; c.lineWidth = 1.7 * u;
+      c.strokeRect(6 * u, 23.5 * u, 13 * u, 12 * u);
+      c.beginPath(); c.moveTo(6 * u, 29.5 * u); c.lineTo(19 * u, 29.5 * u); c.moveTo(12.5 * u, 23.5 * u); c.lineTo(12.5 * u, 35.5 * u); c.stroke();
     },
     resim(c, u) {
+      // fotoğraf: mavi gökyüzü, güneş, iki dağ; ince beyaz kenar
       golge(c, u);
       c.fillStyle = '#ffffff';
-      yd(c, 4 * u, 8 * u, 40 * u, 34 * u, 3.5 * u); c.fill();
+      yd(c, 3 * u, 7 * u, 42 * u, 35 * u, 3 * u); c.fill();
+      c.strokeStyle = 'rgba(40,60,100,0.25)'; c.lineWidth = 0.8 * u; c.stroke();
       c.save();
-      yd(c, 7 * u, 11 * u, 34 * u, 28 * u, 2 * u); c.clip();
-      const g = c.createLinearGradient(0, 11 * u, 0, 39 * u);
-      g.addColorStop(0, T.resimGok); g.addColorStop(1, '#c9efff');
-      c.fillStyle = g; c.fillRect(7 * u, 11 * u, 34 * u, 28 * u);
+      yd(c, 5 * u, 9 * u, 38 * u, 31 * u, 2 * u); c.clip();
+      const g = c.createLinearGradient(0, 9 * u, 0, 40 * u);
+      g.addColorStop(0, T.resimGok); g.addColorStop(1, '#d5f1ff');
+      c.fillStyle = g; c.fillRect(5 * u, 9 * u, 38 * u, 31 * u);
       c.fillStyle = T.resimGunes;
-      c.beginPath(); c.arc(32 * u, 18 * u, 4 * u, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(33.5 * u, 17 * u, 4.2 * u, 0, Math.PI * 2); c.fill();
       c.fillStyle = T.resimDagKoyu;
-      c.beginPath(); c.moveTo(18 * u, 39 * u); c.lineTo(30 * u, 22 * u); c.lineTo(44 * u, 39 * u); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(18 * u, 41 * u); c.lineTo(32 * u, 22 * u); c.lineTo(48 * u, 41 * u); c.closePath(); c.fill();
       c.fillStyle = T.resimDag;
-      c.beginPath(); c.moveTo(3 * u, 39 * u); c.lineTo(16 * u, 24 * u); c.lineTo(29 * u, 39 * u); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(1 * u, 41 * u); c.lineTo(17 * u, 19.5 * u); c.lineTo(33 * u, 41 * u); c.closePath(); c.fill();
       c.restore();
-      c.strokeStyle = 'rgba(0,0,0,0.12)'; c.lineWidth = 1 * u;
-      yd(c, 4 * u, 8 * u, 40 * u, 34 * u, 3.5 * u); c.stroke();
     },
     video(c, u) {
+      // film karesi + ortada oynat düğmesi
       golge(c, u);
       const g = c.createLinearGradient(0, 8 * u, 0, 42 * u);
       g.addColorStop(0, T.video); g.addColorStop(1, T.videoKoyu);
       c.fillStyle = g;
-      yd(c, 4 * u, 9 * u, 40 * u, 32 * u, 5 * u); c.fill();
-      // film delikleri
-      c.fillStyle = 'rgba(255,255,255,0.85)';
-      for (let i = 0; i < 6; i++) {
-        yd(c, (8 + i * 6) * u, 11 * u, 3 * u, 2.6 * u, 0.8 * u); c.fill();
-        yd(c, (8 + i * 6) * u, 37 * u, 3 * u, 2.6 * u, 0.8 * u); c.fill();
-      }
-      // oynat
+      yd(c, 3 * u, 8 * u, 42 * u, 33 * u, 3 * u); c.fill();
+      c.fillStyle = 'rgba(20,10,50,0.55)'; c.fillRect(3 * u, 11 * u, 6 * u, 27 * u); c.fillRect(39 * u, 11 * u, 6 * u, 27 * u);
       c.fillStyle = '#ffffff';
-      c.beginPath();
-      c.moveTo(20 * u, 18.5 * u); c.lineTo(31 * u, 25 * u); c.lineTo(20 * u, 31.5 * u);
-      c.closePath(); c.fill();
+      for (let i = 0; i < 4; i++) { yd(c, 4.6 * u, (13 + i * 6.3) * u, 2.8 * u, 3.6 * u, 0.7 * u); c.fill(); yd(c, 40.6 * u, (13 + i * 6.3) * u, 2.8 * u, 3.6 * u, 0.7 * u); c.fill(); }
+      c.beginPath(); c.arc(24 * u, 24.5 * u, 9.2 * u, 0, Math.PI * 2); c.fill();
+      c.fillStyle = T.videoKoyu;
+      c.beginPath(); c.moveTo(21 * u, 19.3 * u); c.lineTo(29.5 * u, 24.5 * u); c.lineTo(21 * u, 29.7 * u); c.closePath(); c.fill();
     },
     muzik(c, u) {
-      golge(c, u);
-      const g = c.createRadialGradient(20 * u, 18 * u, 2 * u, 24 * u, 25 * u, 19 * u);
-      g.addColorStop(0, '#ff9cc6'); g.addColorStop(1, T.muzikKoyu);
+      golge(c, u); sayfa(c, u);
+      // sayfanın üstünde pembe daire içinde nota
+      const g = c.createLinearGradient(10 * u, 14 * u, 36 * u, 42 * u);
+      g.addColorStop(0, T.muzik); g.addColorStop(1, T.muzikKoyu);
       c.fillStyle = g;
-      c.beginPath(); c.arc(24 * u, 25 * u, 18 * u, 0, Math.PI * 2); c.fill();
-      // çift nota
+      c.beginPath(); c.arc(24 * u, 27 * u, 13 * u, 0, Math.PI * 2); c.fill();
       c.fillStyle = '#ffffff';
-      c.beginPath(); c.ellipse(18.5 * u, 32 * u, 4.2 * u, 3.3 * u, -0.35, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.ellipse(30.5 * u, 29 * u, 4.2 * u, 3.3 * u, -0.35, 0, Math.PI * 2); c.fill();
-      c.fillRect(21.6 * u, 15 * u, 2.2 * u, 17 * u);
-      c.fillRect(33.6 * u, 12 * u, 2.2 * u, 17 * u);
-      c.beginPath();
-      c.moveTo(21.6 * u, 15 * u); c.lineTo(35.8 * u, 12 * u); c.lineTo(35.8 * u, 16 * u); c.lineTo(21.6 * u, 19 * u);
-      c.closePath(); c.fill();
+      c.beginPath(); c.ellipse(19.8 * u, 32.6 * u, 3.5 * u, 2.7 * u, -0.35, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(29 * u, 30.4 * u, 3.5 * u, 2.7 * u, -0.35, 0, Math.PI * 2); c.fill();
+      c.fillRect(21.4 * u, 20 * u, 1.9 * u, 12.6 * u); c.fillRect(30.6 * u, 17.8 * u, 1.9 * u, 12.6 * u);
+      c.beginPath(); c.moveTo(21.4 * u, 20 * u); c.lineTo(32.5 * u, 17.4 * u); c.lineTo(32.5 * u, 21 * u); c.lineTo(21.4 * u, 23.6 * u); c.closePath(); c.fill();
     },
     program(c, u) {
+      // uygulama penceresi: beyaz gövde, mavi başlık çubuğu, sağda üç düğme
       golge(c, u);
-      c.fillStyle = T.program;
-      yd(c, 4 * u, 8 * u, 40 * u, 34 * u, 4 * u); c.fill();
-      c.fillStyle = T.programBaslik;
-      c.save(); yd(c, 4 * u, 8 * u, 40 * u, 34 * u, 4 * u); c.clip();
-      c.fillRect(4 * u, 8 * u, 40 * u, 8 * u); c.restore();
       c.fillStyle = '#ffffff';
-      for (let i = 0; i < 3; i++) { c.beginPath(); c.arc((9 + i * 4.5) * u, 12 * u, 1.3 * u, 0, Math.PI * 2); c.fill(); }
-      // dişli
-      const cx = 24 * u, cy = 29 * u;
-      c.beginPath();
-      for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * Math.PI * 2;
-        const r = (i % 2 === 0 ? 9.5 : 7) * u;
-        c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-      }
-      c.closePath(); c.fill();
+      yd(c, 3 * u, 7 * u, 42 * u, 34 * u, 3 * u); c.fill();
+      c.save(); yd(c, 3 * u, 7 * u, 42 * u, 34 * u, 3 * u); c.clip();
+      const g = c.createLinearGradient(3 * u, 0, 45 * u, 0);
+      g.addColorStop(0, T.programBaslik); g.addColorStop(1, T.programBaslikAcik);
+      c.fillStyle = g; c.fillRect(3 * u, 7 * u, 42 * u, 9 * u); c.restore();
+      c.strokeStyle = 'rgba(30,50,90,0.35)'; c.lineWidth = 0.9 * u; yd(c, 3 * u, 7 * u, 42 * u, 34 * u, 3 * u); c.stroke();
+      c.strokeStyle = '#ffffff'; c.lineWidth = 1.3 * u;
+      c.beginPath(); c.moveTo(27.5 * u, 12.6 * u); c.lineTo(31 * u, 12.6 * u); c.moveTo(38.5 * u, 9.8 * u); c.lineTo(41.8 * u, 13.1 * u); c.moveTo(41.8 * u, 9.8 * u); c.lineTo(38.5 * u, 13.1 * u); c.stroke();
+      c.strokeRect(33.2 * u, 9.9 * u, 3 * u, 3 * u);
+      const cx = 24 * u, cy = 28.5 * u;
       c.fillStyle = T.program;
-      c.beginPath(); c.arc(cx, cy, 3.2 * u, 0, Math.PI * 2); c.fill();
+      c.beginPath();
+      for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, r = (i % 2 === 0 ? 9.2 : 6.9) * u; c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
+      c.closePath(); c.fill();
+      c.fillStyle = '#ffffff';
+      c.beginPath(); c.arc(cx, cy, 3.1 * u, 0, Math.PI * 2); c.fill();
     },
     arsiv(c, u) {
-      golge(c, u);
-      const g = c.createLinearGradient(0, 9 * u, 0, 42 * u);
-      g.addColorStop(0, T.arsiv); g.addColorStop(1, T.arsivKoyu);
-      c.fillStyle = g;
-      yd(c, 7 * u, 9 * u, 34 * u, 33 * u, 3 * u); c.fill();
-      // kapak çizgisi
-      c.fillStyle = 'rgba(0,0,0,0.18)';
-      c.fillRect(7 * u, 16 * u, 34 * u, 1.4 * u);
-      // fermuar
-      c.fillStyle = T.arsivFermuar;
-      for (let i = 0; i < 7; i++) {
-        c.fillRect((i % 2 === 0 ? 21.5 : 24) * u, (10 + i * 3.6) * u, 2.5 * u, 2.2 * u);
-      }
-      yd(c, 20.5 * u, 34 * u, 7 * u, 6 * u, 1.5 * u); c.fill();
-      c.fillStyle = T.arsivKoyu;
-      c.fillRect(23 * u, 36 * u, 2 * u, 2.5 * u);
+      // sıkıştırılmış klasör: sarı klasör + ortada fermuar
+      CIZ.klasor(c, u);
+      c.fillStyle = 'rgba(120,70,10,0.25)'; c.fillRect(29 * u, 15 * u, 8 * u, 27 * u);
+      c.fillStyle = '#6b7488';
+      for (let i = 0; i < 7; i++) c.fillRect((i % 2 === 0 ? 30.2 : 33) * u, (15.6 + i * 2.6) * u, 2.8 * u, 1.8 * u);
+      c.fillStyle = '#eef1f7'; yd(c, 30 * u, 33 * u, 6 * u, 7.4 * u, 1.6 * u); c.fill();
+      c.lineWidth = 0.9 * u; c.strokeStyle = '#6b7488'; c.stroke();
+      c.fillStyle = '#6b7488'; yd(c, 32 * u, 36.4 * u, 2 * u, 2.6 * u, 0.6 * u); c.fill();
     },
   };
 
@@ -389,6 +391,14 @@
       c.beginPath(); c.moveTo(x + 3 * u, y - 5.8 * u); c.quadraticCurveTo(x + 6 * u, y - 10 * u, x + 8 * u, y - 9 * u); c.stroke();
       yildiz(c, x + 8.4 * u, y - 9.4 * u, 3.6 * u); c.fillStyle = '#ff9f1c'; c.fill();
       yildiz(c, x + 8.4 * u, y - 9.4 * u, 1.6 * u); c.fillStyle = '#fff3b0'; c.fill();
+    } else if (tur === 'simsek') {
+      // Şimşek: sarı yıldırım (sağ alt), koyu kenarlı
+      const x = 37 * u, y = 36 * u;
+      c.beginPath(); c.arc(x, y, 9.5 * u, 0, Math.PI * 2); c.fillStyle = '#4b2fd0'; c.fill();
+      c.lineWidth = 1.6 * u; c.strokeStyle = '#ffffff'; c.stroke();
+      c.beginPath();
+      [[1.5, -7], [-4.5, 1], [-0.5, 1], [-1.8, 7], [4.6, -1.6], [0.6, -1.6]].forEach(([dx, dy]) => c.lineTo(x + dx * u, y + dy * u));
+      c.closePath(); c.fillStyle = '#ffe14d'; c.fill();
     } else if (tur === 'miknatis') {
       // Mıknatıs Dosya: kırmızı-beyaz at nalı mıknatıs (sağ alt)
       const x = 38 * u, y = 38 * u, r = 7.5 * u;
@@ -485,7 +495,7 @@
     t.width = Math.ceil(vw * d) + 2; t.height = Math.ceil(vh * d) + 2;
     const c = t.getContext('2d');
     c.scale(d, d);
-    yd(c, 1, 1, vw - 2, vh - 2, 9 * SG.olcek);
+    yd(c, 1, 1, vw - 2, vh - 2, 3 * SG.olcek);   // bildik masaüstü seçimi: hafif köşeli mavi çerçeve
     const g = c.createLinearGradient(0, 0, 0, vh);
     g.addColorStop(0, 'rgba(140, 210, 255, 0.42)');
     g.addColorStop(1, 'rgba(110, 190, 255, 0.18)');

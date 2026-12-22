@@ -98,6 +98,20 @@
     });
   };
 
+  /* Şimşek: iki nokta arasında kısa süre görünen zikzak ışık (Çöp Fırtınası). Yumuşakça söner, yanıp sönmez. */
+  E.simsekler = [];
+  E.simsek = function (x0, y0, x1, y1, o) {
+    o = o || {};
+    if (E.simsekler.length > 60) return;
+    const n = Math.max(3, Math.round(Math.hypot(x1 - x0, y1 - y0) / 34));
+    const p = [];
+    for (let i = 0; i <= n; i++) {
+      const k = i / n, sap = i === 0 || i === n ? 0 : 13;
+      p.push(Y.lerp(x0, x1, k) + Y.rast(-sap, sap), Y.lerp(y0, y1, k) + Y.rast(-sap, sap));
+    }
+    E.simsekler.push({ p, t: 0, sure: o.sure || 0.38, renk: o.renk || '#9be7ff' });
+  };
+
   /* Genişleyen halka */
   E.halka = function (x, y, o) {
     o = o || {};
@@ -193,6 +207,10 @@
       h.t += dt;
       if (h.t >= h.sure) E.halkalar.splice(k, 1);
     }
+    for (let k = E.simsekler.length - 1; k >= 0; k--) {
+      E.simsekler[k].t += dt;
+      if (E.simsekler[k].t >= E.simsekler[k].sure) E.simsekler.splice(k, 1);
+    }
     // havai fişekler
     for (let k = E.fisekler.length - 1; k >= 0; k--) {
       const f = E.fisekler[k];
@@ -247,7 +265,22 @@
     c.closePath();
   }
 
+  function simsekCiz(c) {
+    if (!E.simsekler.length) return;
+    c.save();
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    for (const s of E.simsekler) {
+      const a = 1 - s.t / s.sure;
+      c.beginPath();
+      for (let i = 0; i < s.p.length; i += 2) c.lineTo(s.p[i], s.p[i + 1]);
+      c.globalAlpha = a * 0.45; c.strokeStyle = s.renk; c.lineWidth = 9; c.stroke();
+      c.globalAlpha = a; c.strokeStyle = '#ffffff'; c.lineWidth = 2.6; c.stroke();
+    }
+    c.restore();
+  }
+
   E.ciz = function (c, dpr) {
+    simsekCiz(c);
     // Parçacıklar
     c.save();
     // toz ve konfeti (normal karışım)
@@ -368,7 +401,7 @@
   };
 
   E.temizle = function () {
-    E.n = 0; E.yazilar.length = 0; E.halkalar.length = 0; E.fisekler.length = 0;
+    E.n = 0; E.yazilar.length = 0; E.halkalar.length = 0; E.fisekler.length = 0; E.simsekler.length = 0;
     E.parilti = null; E.sarsinti = 0; E.donma = 0;
   };
 

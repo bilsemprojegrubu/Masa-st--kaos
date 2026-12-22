@@ -41,6 +41,13 @@
   }
   function miniDemo(id, f) { miniBaslamis(id, f); }
 
+  /* Çöp Fırtınası patlamaları (kayıt ve puan yok) */
+  function firtinaPatlat(tur, adet) {
+    const FR = O.Firtina, m = merkez();
+    FR.puan = 0; FR.zincirNo = 0; FR.kartlar = {}; FR.cilginT = 0;
+    for (let i = 0; i < adet; i++) setTimeout(() => FR.patla({ x: m.x + (i ? Y.rast(-260, 260) : 0), y: m.y + (i ? Y.rast(-150, 150) : 0), tur }), i * A.firtina.patlamaAra * 1000);
+  }
+
   /* Mağaza gösterimi: sahte (kalıcı olmayan) puanla aç */
   function magazaAc(puan, seviye) {
     if (!O.Kayit.veri) O.Kayit.veri = O.Kayit.varsayilan();
@@ -220,6 +227,18 @@
       kay: [['Kısa donma (ms) – orta', 'kombo.ortaDonmaMs.1', 0, 100, 1], ['Kısa donma (ms) – büyük', 'kombo.ortaDonmaMs.2', 0, 100, 1]],
       ses: ['kademeAtla'],
     },
+
+    { bolum: 'Çöp Fırtınası' },
+    {
+      ad: 'Bomba patlaması', aciklama: 'Çevredeki çöpler savrulup kutuya uçar. Zincirde her patlama biraz daha tiz ve güçlüdür.',
+      tuslar: [['▶ Tek', () => firtinaPatlat('bomba', 1)], ['▶ x3 zincir', () => firtinaPatlat('bomba', 3)], ['▶ x6 zincir', () => firtinaPatlat('bomba', 6)]],
+      kay: [['Yarıçap', 'firtina.bombaYaricap', 60, 260, 1], ['Patlama arası (sn)', 'firtina.patlamaAra', 0.05, 0.5, 0.01]],
+      ses: ['bombaPatla'],
+    },
+    { ad: 'Şimşek', aciklama: 'Ekranda aynı türden bütün simgelere ışık çakar, hepsi çöpe uçar.', tuslar: [['▶ Oynat', () => firtinaPatlat('simsek', 1)]], ses: ['simsek'] },
+    { ad: 'Özel simge doğuşu', aciklama: 'Aynı türden 4 simge: bomba. 6 simge: şimşek.', tuslar: [['Bomba', () => { const m = merkez(); O.Firtina.ozelDogur('bomba', m.x, m.y); }], ['Şimşek', () => { const m = merkez(); O.Firtina.ozelDogur('simsek', m.x, m.y); }]], ses: ['ozelDogdu'] },
+    { ad: 'Fırtına sesleri', aciklama: 'Takım bonusu, Çılgınlık anı, seviye atlama, kart seçme, pil uyarısı, pil bitti.', tuslar: [['Takım', () => S().takim(5, 0)], ['Çılgınlık', () => S().cilginlik()], ['Seviye', () => S().seviyeAtla()], ['Kart', () => S().kartSec()], ['Pil az', () => S().pilAz()], ['Pil bitti', () => S().pilBitti()]], ses: ['takim', 'cilginlik', 'seviyeAtla', 'kartSec', 'pilAz', 'pilBitti'] },
+    { ad: 'Hızlanan müzik', aciklama: 'Seviye yükseldikçe müziğe davul katılır ve tempo artar.', tuslar: [['Sakin', () => { S().tempo = 1; S().davul = 0; }], ['Seviye 1', () => { S().tempo = 1.25; S().davul = 1; }], ['Seviye 10', () => { S().tempo = 1.6; S().davul = 2; }]] },
 
     { bolum: 'Çöp kutusu' },
     {

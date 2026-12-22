@@ -47,6 +47,7 @@
   <script src="../js/dogus.js"></script>
   <script src="../js/gelisim.js"></script>
   <script src="../js/kaos.js"></script>
+  <script src="../js/firtina.js"></script>
   <script src="../js/gelistirici.js"></script>
   <script src="../js/ses.js"></script>
   <script src="../js/minioyunlar/temel.js"></script>
@@ -1096,6 +1097,42 @@
         const q = O.Sorular.matematikUret(i);
         if (/[A-Za-zçğıöşüÇĞİÖŞÜ0-9²³]'[a-zçğıöşü]/.test(q.soru)) throw new Error('düz kesme: ' + q.soru);
       }
+    });
+    ekle('Fırtına: puan, şarj ve pil tüketimi doğru yönde büyür', () => {
+      const F = O.Firtina;
+      if (!(F.puanHesapla(8, 1, 1) > 2 * F.puanHesapla(4, 1, 1))) throw new Error('büyük kutu iki küçükten çok kazandırmalı');
+      esit(F.puanHesapla(5, 2, 3, true), F.puanHesapla(5, 1, 1, false) * 12);
+      if (!(F.tuketimHesapla(120) > F.tuketimHesapla(10))) throw new Error('tüketim artmalı');
+      if (!(F.tuketimHesapla(60, 4) < F.tuketimHesapla(60, 0))) throw new Error('tasarruf kartı');
+      if (!(F.tuketimHesapla(60, 0, true) < F.tuketimHesapla(60, 0))) throw new Error('rahat mod');
+      if (!(F.sarjHesapla(5, 2) > F.sarjHesapla(5, 0))) throw new Error('şarj kartı');
+      esit(F.madalya(0), -1); esit(F.madalya(1e9), 3);
+    });
+    ekle('Fırtına: görev hedefleri hep artar, metni ve kartların yazısı var', () => {
+      const F = O.Firtina, MT = O.METIN.firtina;
+      for (const t of Object.keys(F.GOREV)) {
+        if (!MT.gorev[t]) throw new Error('metin yok: ' + t);
+        for (let k = 0; k < 60; k++) if (F.gorevHedef(t, k + 1) < F.gorevHedef(t, k)) throw new Error(t + ' azalıyor');
+        if (!Number.isFinite(F.gorevHedef(t, 500))) throw new Error('sonsuz: ' + t);
+        if (/\{/.test(F.gorevYaz(t, 3))) throw new Error('doldurulmamış: ' + F.gorevYaz(t, 3));
+      }
+      for (const id of Object.keys(F.KARTLAR)) if (!MT.kart[id] || MT.kart[id].length !== 3) throw new Error('kart yazısı: ' + id);
+    });
+    ekle('Fırtına: rütbe yıldızla artar, bütün kartlar ulaşılabilir', () => {
+      const F = O.Firtina;
+      let once = 0;
+      for (let y = 0; y < 300; y++) { const r = F.rutbe(y); if (r.no < once || r.kalan < 1) throw new Error('rütbe ' + y); once = r.no; if (!F.rutbeAd(r.no)) throw new Error('ad'); }
+      for (const id of Object.keys(F.KARTLAR)) if (F.KARTLAR[id].rutbe > once) throw new Error(id);
+    });
+    ekle('Fırtına: bozuk kayıt düzeltilir', () => {
+      const v = O.Kayit.varsayilan();
+      v.firtina = { rekor: -5, yildiz: 'x', gorevler: [null, { tip: 'yok' }, { tip: 'topla', ilerleme: 'a', kademe: -3 }, 5], kademe: [1, 2] };
+      const r = O.Kayit.coz(JSON.stringify(v));
+      esit(r.firtina.rekor, 0); esit(r.firtina.yildiz, 0);
+      if (Array.isArray(r.firtina.kademe)) throw new Error('kademe dizi kaldı');
+      for (const g of r.firtina.gorevler) if (typeof g.tip !== 'string' || !(g.ilerleme >= 0) || !(g.kademe >= 0)) throw new Error('görev bozuk');
+      const e = O.Kayit.varsayilan(); delete e.firtina;
+      esit(O.Kayit.coz(JSON.stringify(e)).firtina.rekor, 0);
     });
     ekle('Dosya: kayıt varsayılanında çift tıkla aç açık', () => {
       esit(O.Kayit.varsayilan().ayarlar.ciftTikAc, true);

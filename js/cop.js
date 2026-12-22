@@ -67,7 +67,8 @@
     const M = O.Masaustu;
     const o = M.olcek;
     for (const b of C.kutular) {
-      b.w = A.cop.gen * o; b.h = A.cop.yuk * o;
+      const by = b.buyume || 1;   // Çöp Fırtınası: her seviyede biraz büyür
+      b.w = A.cop.gen * o * by; b.h = A.cop.yuk * o * by;
       const k = A.cop.kenarBosluk * o;
       const sag = b.kose.indexOf('sag') === 0;
       const alt = b.kose.indexOf('Alt') > 0;

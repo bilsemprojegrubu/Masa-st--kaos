@@ -47,6 +47,7 @@
     K.tamEkranIlkTik();
     O.Serbest.panelHazirla();
     O.Kaos.tuslariBagla();
+    O.Firtina.hazirla();
     O.Magaza.tuslariBagla();
     O.KayitEkrani.bagla();
     O.Gelistirici.bagla();
@@ -150,6 +151,7 @@
 
   /* Menüdeki Kaos Modu tuşunun altında: hangi bölümdesin, kaç gelişim puanın var */
   K.menuYaz = function () {
+    if (O.Firtina) O.Firtina.menuYaz();
     const el = document.getElementById('menuKaosAlt');
     if (!el) return;
     const k = O.Kayit.veri.kaos;
@@ -405,6 +407,7 @@
         e.preventDefault();
         if (document.getElementById('sagMenu').classList.contains('acik')) { document.getElementById('sagMenu').classList.remove('acik'); return; }
         if (U.acikEkran === 'bilgi') { const bt = U.$('bilgiTamam'); if (bt) bt.click(); return; }
+        if (U.acikEkran === 'firtinason') { K.menuyeDon(); return; }
         if (U.acikEkran === 'ayarlar') { U.ayarlarKapat(); return; }
         if (U.acikEkran === 'dosya') { O.DosyaPenceresi.kapat(); return; }
         if (K.tiklaTiklaIptal && K.tiklaTiklaIptal()) return;
@@ -458,6 +461,7 @@
     U.$('duraklatBastan').addEventListener('click', () => {
       O.Arayuz.ekranGizle('duraklat', { sessiz: true });
       if (K.mod === O.Serbest) O.Serbest.baslat(O.Serbest.ayar);
+      else if (K.mod === O.Firtina) O.Firtina.baslat();
       else if (K.mod === O.Kaos) {
         K.duraklatildi = false; document.body.classList.remove('duraklatildi');
         if (O.Kaos.sinavmi) O.Kaos.sinavBaslat(); else O.Kaos.baslat(O.Kaos.bolum);

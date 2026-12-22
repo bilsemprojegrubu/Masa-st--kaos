@@ -79,6 +79,8 @@
           },
           istatistik: { atilanCop: 0, enBuyukKombo: 0, patlatilanVirus: 0, kaybedilenOnemli: 0, bitirilenBolum: 0, kaybedilenBolum: 0 },
         },
+        // Çöp Fırtınası: rekorlar, rütbe yıldızları ve görevler (js/firtina.js)
+        firtina: { rekor: 0, enUzun: 0, enSeviye: 0, oyun: 0, toplam: 0, yildiz: 0, gorevler: [], kademe: {} },
         // başarımlar: kazanilan[id] = {t: zaman, sira, toplam, gelistirici}; sayac: seri/ipucu sayaçları;
         // cevrimici: sayaç servisi için rastgele isimsiz kimlik (isim/e-posta DEĞİL) ve 'oyuncu sayıldı mı'
         basarim: { kazanilan: {}, sayac: { temizSeri: 0, anneYakalan: 0, virusCopte: 0, zincirTamam: 0, ipucu: {} }, cevrimici: { kimlik: '', kayitli: false } },
@@ -149,6 +151,14 @@
       }
       const sb = b.serbest;
       if (sb && sb.rekorlar && typeof sb.rekorlar === 'object') for (const id of Object.keys(sb.rekorlar)) { const v = Number(sb.rekorlar[id]); if (!Number.isFinite(v) || v < 0) delete sb.rekorlar[id]; else sb.rekorlar[id] = v; }
+      const fr = b.firtina;
+      if (fr) {
+        for (const id of ['oyun', 'toplam', 'yildiz', 'enSeviye', 'rekor']) fr[id] = Math.floor(fr[id]);
+        if (!Array.isArray(fr.gorevler)) fr.gorevler = [];
+        fr.gorevler = fr.gorevler.slice(0, 3).filter((g) => g && typeof g === 'object' && typeof g.tip === 'string').map((g) => ({ tip: g.tip.slice(0, 20), kademe: Math.max(0, Math.min(500, Math.floor(Number(g.kademe) || 0))), ilerleme: Math.max(0, Math.min(K.SAYI_ENFAZLA, Number(g.ilerleme) || 0)) }));
+        if (!fr.kademe || typeof fr.kademe !== 'object' || Array.isArray(fr.kademe)) fr.kademe = {};
+        for (const id of Object.keys(fr.kademe)) fr.kademe[id] = Math.max(0, Math.min(500, Math.floor(Number(fr.kademe[id]) || 0)));
+      }
       const ay = b.ayarlar;
       if (ay) for (const id of Object.keys(ay)) { if (/ses$|müzik|muzik/i.test(id) && typeof ay[id] === 'number') ay[id] = Math.max(0, Math.min(1, ay[id])); }
     },
@@ -238,6 +248,11 @@
         if ((so.tumZamanToplam || 0) > (sb.tumZamanToplam || 0)) sb.tumZamanToplam = so.tumZamanToplam;
         if ((so.enBuyukKombo || 0) > (sb.enBuyukKombo || 0)) sb.enBuyukKombo = so.enBuyukKombo;
         if (so.rekorlar && sb.rekorlar) for (const id of Object.keys(so.rekorlar)) { if (!(id in sb.rekorlar) || so.rekorlar[id] < sb.rekorlar[id]) sb.rekorlar[id] = so.rekorlar[id]; } // rekor = en kısa süre
+      }
+      const fb = bizim.firtina, fo = onlar.firtina;
+      if (fb && fo) {
+        if ((fo.yildiz || 0) > (fb.yildiz || 0)) { fb.gorevler = fo.gorevler; fb.kademe = fo.kademe; }
+        for (const id of ['rekor', 'enUzun', 'enSeviye', 'oyun', 'toplam', 'yildiz']) if ((fo[id] || 0) > (fb[id] || 0)) fb[id] = fo[id];
       }
       const bb = bizim.basarim, bo = onlar.basarim;
       if (bb && bo) {

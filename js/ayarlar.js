@@ -40,14 +40,14 @@ Oyun.AYARLAR = {
     },
     // Simge renkleri (her türün hem rengi hem şekli farklı)
     simge: {
-      klasorArka: '#e0952a', klasorOn: '#ffc857', klasorOnAlt: '#f5a937', klasorKagit: '#fff7e6',
+      klasorArka: '#f0b429', klasorArkaAlt: '#d9930d', klasorOn: '#ffe08a', klasorOnAlt: '#ffc533', klasorDip: '#eaa61a',
       sayfa: '#ffffff', sayfaKenar: '#c3cde0', sayfaKivrim: '#dfe6f2', cizgi: '#a3b0c8',
-      belge: '#3d7bf0', sunum: '#ff7a33', tablo: '#1fae78',
+      belge: '#2f7fe8', belgeKoyu: '#174ea6', belgeAcik: '#9cc3f7', sunum: '#f06a3a', sunumKoyu: '#b93a14', sunumAcik: '#f7bda6',
+      tablo: '#21a366', tabloKoyu: '#0f6b3c', tabloAcik: '#9fdcbc', not: '#3aa0e8',
       resimGok: '#7fd3ff', resimDag: '#38b26a', resimDagKoyu: '#25804a', resimGunes: '#ffd34d',
       video: '#8b5cf6', videoKoyu: '#6a3fd6',
       muzik: '#ff5fa2', muzikKoyu: '#e0337f',
-      program: '#2f3b66', programBaslik: '#5b7cff',
-      arsiv: '#b9824a', arsivKoyu: '#8c5a2b', arsivFermuar: '#ffd87a',
+      program: '#5a6b8c', programBaslik: '#1f6fd6', programBaslikAcik: '#4aa3f5',
       golge: 'rgba(10, 6, 30, 0.35)',
     },
     // Parçacık (konfeti, kıvılcım) renkleri
@@ -159,6 +159,61 @@ Oyun.AYARLAR = {
     gelisSuresi: 3,            // atılan klasörlerin yerine yenilerinin gelme süresi
     donumNoktalari: [100, 500, 1000, 5000, 10000, 50000, 100000, 500000, 1000000], // sonsuz modda kutlanan toplamlar
     menuSimgeSayisi: 36,       // ana menünün arkasında yüzen simge sayısı
+  },
+
+  /* ---------------- ÇÖP FIRTINASI (hızlı mod) ----------------
+     1–5 dakikalık kısa eller. Pil sürekli azalır, atılan her çöp pili doldurur. Pil biterse el biter.
+     Aynı türden simgeleri tek kutuda toplamak Bomba / Şimşek üretir; onlar zincirleme patlar. */
+  firtina: {
+    simgeBoyut: 1.12,          // simge büyüklüğü çarpanı (kolay tutulsun)
+    kutu: 170,                 // başlangıç seçim kutusu kenarı (piksel, ekran ölçeğiyle)
+    kutuArtis: 34,             // "Büyük Kutu" kartı başına eklenen piksel
+    // Simge akışı
+    baslangic: 26,             // el başında masaüstündeki simge
+    hedefSimge: [28, 1.6, 52], // masaüstünde tutulmaya çalışılan simge: [ilk seviyede, seviye başına artış, en çok]
+    gelis: 2.6,                // en az saniyede gelen simge
+    gelisEksik: 0.55,          // eksik her simge için saniyede eklenen geliş
+    aile: [2, 4],              // simgeler aynı türden bu kadarlık gruplar hâlinde gelir (tür eşleştirme mümkün olsun)
+    turler: ['klasor', 'belge', 'muzik', 'tablo', 'video'], // sırayla açılan türler
+    turSayisi: [3, 3, 3, 4, 4, 4, 4, 5], // seviyeye göre kaç tür gelir (son değer sürer)
+    adHavuzu: 24,              // bir elde tür başına kullanılan farklı dosya adı (çizim belleği için)
+    onemliOran: [0.05, 0.008, 0.13],   // gelen grubun yanında önemli dosya olasılığı: [ilk, seviye başına, en çok]
+    onemliEnCok: 7,            // aynı anda en fazla önemli dosya
+    onemliBaslar: 2,           // önemli dosyalar bu seviyeden itibaren gelir
+    hiz: [15, 1.7, 44],        // yüzme hızı (piksel/sn): [ilk, seviye başına, en çok]
+    // Pil
+    tuketim: 3.4,              // başlangıçta saniyede azalan pil (yüzde)
+    tuketimArtis: 0.06,        // geçen her saniye tüketime eklenen
+    tuketimHizlanma: 0.00016,  // geçen sürenin karesiyle eklenen (uzun eller de bir yerde biter)
+    sarj: 1.35,                // bir çöpün doldurduğu pil (yüzde)
+    sarjKombo: 0.05,           // kutudaki her ek çöp için şarj çarpanı artışı
+    onemliCeza: 14,            // önemli dosya atınca giden pil
+    kritik: 25,                // pil bunun altındayken uyarı
+    // Puan
+    puanCop: 10, komboArtis: 0.12, takimCarpan: 2,
+    komboKademeler: [7, 13, 22, 35],
+    seriSure: 3.2,             // bu süre içinde yeni kutu atılmazsa seri söner (saniye)
+    seriAdim: 4,               // çarpan bu kadar kutuda bir artar
+    seriEnCok: 5,              // en yüksek seri çarpanı
+    kilPayi: 15,               // önemli dosyanın bu kadar piksel yanından geçen kutu: "Kıl payı!"
+    kilPayiPuan: 50,
+    // Özel simgeler
+    takimEnAz: 3,              // aynı türden bu kadar simge: "Takım!" bonusu
+    bombaIcin: 4,              // aynı türden bu kadar: Bomba doğar
+    simsekIcin: 6,             // aynı türden bu kadar: Şimşek doğar
+    karisikBomba: 11,          // karışık bu kadar simge de Bomba doğurur
+    bombaYaricap: 138,         // patlama yarıçapı (piksel, ekran ölçeğiyle)
+    hediyeBomba: 0.045,        // 2. seviyeden sonra gelen grupla birlikte bedava bomba gelme olasılığı
+    patlamaAra: 0.17,          // zincirdeki iki patlama arası (saniye)
+    // Çılgınlık anı
+    cilginDolum: [55, 18],     // dolması için gereken çöp: [ilk, her çılgınlıktan sonra eklenen]
+    cilginSure: 6,             // saniye: kutu sınırsız, pil azalmaz, puan iki kat
+    cilginGelis: 24, cilginEnCok: 105, // bu sürede saniyede gelen simge ve en çok simge
+    // Seviye
+    seviyeIcin: [16, 14],      // seviye atlamak için çöp: [ilk, her seviyede eklenen]
+    copBuyume: 0.045, copBuyumeEnCok: 1.7, // çöp kutusu her seviyede bu kadar büyür
+    madalya: [25000, 150000, 500000, 1500000], // bronz, gümüş, altın, elmas
+    rahatTuketim: 0.6,         // Rahat mod açıkken pil bu oranda azalır
   },
 
   /* ---------------- KAOS MODU ---------------- */

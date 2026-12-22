@@ -38,6 +38,8 @@
     secimYavas: 1,          // Seçim hızı yükseltmesi: kutu çizerken kutunun yakınındaki simgelerin hız çarpanı
     kutuSinir: 0,           // seçim kutusunun en büyük kenarı (piksel); 0 = sınırsız (Serbest)
     zamanOlcek: 1,          // simgelerin zaman akışı (Yavaşlat gücü: < 1). Uçuşlar etkilenmez.
+    bombaBekler: false,     // Çöp Fırtınası: bomba komşuları seçmez, atılınca patlar
+    tekTikHemen: false,     // Çöp Fırtınası: tek tık beklemeden atar (çift tıkla dosya açma kapalı)
     kacisAcik: false,       // kaçan çöpler imleçten kaçsın mı (Kaos)
     _izGecici: [],
   };
@@ -71,11 +73,11 @@
   M.yeniSimge = function (o) {
     o = o || {};
     const tur = o.tur || 'cop';
-    const ad = o.ad || (tur === 'onemli' ? onemliAdSec() : tur === 'virus' ? Y.sec(O.METIN.virusAdlari) : tur === 'bomba' ? 'bomba klasör' : tur === 'miknatis' ? 'mıknatıs' : adSec());
+    const ad = o.ad || (tur === 'onemli' ? onemliAdSec() : tur === 'virus' ? Y.sec(O.METIN.virusAdlari) : tur === 'bomba' ? 'bomba klasör' : tur === 'miknatis' ? 'mıknatıs' : tur === 'simsek' ? 'şimşek' : adSec());
     const aci = Math.random() * Math.PI * 2;
     const hizCarpan = Y.rast(0.7, 1.3);
     const s = {
-      id: ++M.idSayac, ad, tip: o.tip || (tur === 'virus' ? 'virus' : tur === 'bomba' || tur === 'miknatis' ? 'klasor' : SG.tipBul(ad)),
+      id: ++M.idSayac, ad, tip: o.tip || (tur === 'virus' ? 'virus' : tur === 'bomba' || tur === 'miknatis' || tur === 'simsek' ? 'klasor' : SG.tipBul(ad)),
       x: o.x || 0, y: o.y || 0,
       vx: Math.cos(aci) * M.hedefHiz * hizCarpan, vy: Math.sin(aci) * M.hedefHiz * hizCarpan,
       hizCarpan,
@@ -137,7 +139,7 @@
   M.kenardanEkle = function (stil, o) {
     o = o || {};
     const sn = sinirlar();
-    const s = M.yeniSimge({ tur: o.tur });
+    const s = M.yeniSimge({ tur: o.tur, ad: o.ad });
     const { ik } = SG.olculer();
     const hx = o.hx !== undefined ? Y.sinirla(o.hx, sn.minX, sn.maxX) : Y.rast(sn.minX, sn.maxX);
     const hy = o.hy !== undefined ? Y.sinirla(o.hy, sn.minY, sn.maxY) : Y.rast(sn.minY, sn.maxY);
@@ -472,7 +474,7 @@
       }
       // Çift tıkla dosya aç: açıksa tek tık çöpe gitmeden önce çok kısa bekler
       const D = A.dosya, kayitli = O.Kayit.veri && O.Kayit.veri.ayarlar;
-      const acilabilir = (s.tur === 'cop' || s.tur === 'onemli' || s.tur === 'kacan' || s.tur === 'bolunen') && kayitli && kayitli.ciftTikAc !== false;
+      const acilabilir = !M.tekTikHemen && (s.tur === 'cop' || s.tur === 'onemli' || s.tur === 'kacan' || s.tur === 'bolunen') && kayitli && kayitli.ciftTikAc !== false;
       if (acilabilir) {
         const simdi = performance.now() / 1000;
         if (M.bekleyen && M.bekleyen.s === s && simdi - M.bekleyen.t <= D.cifTikSure) {
@@ -519,7 +521,7 @@
       if (ic[i] && s.tur === 'bomba') bombaVar = true;
     }
     // Bomba Klasör: seçilince çevresindekileri de toplar (yanındaki önemli dosyayı da sürükler)
-    if (bombaVar) {
+    if (bombaVar && !M.bombaBekler) {   // Fırtına'da bomba seçerken değil, atılınca patlar
       const R = A.dogus.bombaYaricap * M.olcek;
       for (let i = 0; i < liste.length; i++) {
         if (!(ic[i] && liste[i].tur === 'bomba')) continue;
