@@ -162,6 +162,8 @@
       ipucuAktif: null, ipucuKuyruk: [], ipucuGorulen: {}, tanitim: null, sonUyari: {}, gp: null,
       ogretici: !sinav && p.ogretici && !kayit.ogreticiBitti,
     });
+    // Eğitim turlarını bitiren oyuncuya aynı ipuçları ikinci kez gösterilmez
+    if (O.Kayit.veri.oyuncu.egitim === 2) KS.ipucuGorulen = { kutuCiz: true, copDoluyor: true, onemli: true };
     KS.simgeCarpani = p.boyut;
     if (O.Basarim) O.Basarim.olay('bolumBasladi');
     O.Cekirdek.yavasT = 0;
@@ -838,6 +840,7 @@
   function ogreticiOlay(ad) {
     if (ad === 'ilkAtis') {
       if (KS.ipucuAktif === 'kutuCiz') { ipucuBitir(); zamanla(0.4, () => ipucu('aferin')); }
+      else if (KS.ipucuGorulen.kutuCiz) zamanla(0.4, () => ipucu('aferin'));
       if (!KS.ipucuGorulen.doluluk) zamanla(9, () => ipucu('doluluk'));
     } else if (ad === 'copDolu') {
       ipucu('copDoluyor');

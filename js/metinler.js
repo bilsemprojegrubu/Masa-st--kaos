@@ -158,8 +158,29 @@ Oyun.METIN = {
     'Çöpü boşalt': 'Çöp dolunca simgeler geri seker. Çöp kutusuna dokun, çıkan "Boşalt" tuşuna bas.',
     'Güçler': 'Kazandığın güçler alttaki yuvada durur; yuvaya dokununca kullanılır. Dalga sonlarında ve büyük kombolarda kazanılır.',
   },
+  /* ---- Eğitim turları (ilk giriş, js/egitim.js) ---- */
+  egitim: {
+    baslik: 'egitim.exe', adim: '{n} / {toplam}', atla: 'Atla', tekrar: 'Eğitimi tekrar oyna',
+    tur: {
+      kutu: 'Boş bir yere bas, sürükle, bırak. Kutunun içinde ne varsa çöpe gider.',
+      bosalt: 'Yine at. Yalnız bu çöp neredeyse dolu.',
+      bosaltDolu: 'Taştı. Çöpün üstüne gel, çıkan Boşalt tuşuna bas. Klavyede E de olur.',
+      bosaltKalan: 'Yer açıldı. Kalanları da at.',
+      onemli: 'Altın çerçeveli dosyalar önemli. Onları kutuya almadan gerisini at.',
+      onemliHata: 'O önemliydi. Eğitim diye geri verdik, oyunda kurtarmak için uğraşacaksın.',
+      virus: 'Bunlar virüs. Çöpe atma, üstüne çift tıkla.',
+      virusHata: 'Virüs çöpü bozdu, geri de geldi. Üstüne çift tıkla.',
+    },
+    dokunmatik: {
+      kutu: 'Boş bir yere parmağını bas, sürükle, bırak. Kutunun içinde ne varsa çöpe gider.',
+      bosaltDolu: 'Taştı. Çöp kutusuna dokun, çıkan Boşalt tuşuna bas.',
+      virus: 'Bunlar virüs. Çöpe atma, üstüne iki kez hızlıca dokun.',
+      virusHata: 'Virüs çöpü bozdu, geri de geldi. Üstüne iki kez hızlıca dokun.',
+    },
+    tamam: { kutu: 'Tamam, bu kadar.', bosalt: 'Çöp boşaldı.', onemli: 'Önemliler yerinde.', virus: 'Virüs kalmadı.' },
+    son: 'Eğitim bitti. Şimdi aynısını masaüstü dolarken yap.',
+  },
   nasil: [
-    ['Çöp Fırtınası', 'Pil bitmeden çöpleri topla! Aynı türden 4 simge bomba, 6 simge şimşek doğurur. Seviye atlayınca bir kart seç.'],
     ['Kutu çiz', 'Boş bir yere bas, sürükle, bırak. Kutunun içindeki her şey çöpe uçar. Tek tık da tek simge atar.'],
     ['Çöpü boşalt', 'Çöp dolunca simgeler geri seker. Boşaltmanın üç yolu var: çöpün üstüne gelince çıkan "Boşalt" tuşu, sağ tık menüsü ya da E tuşu.'],
     ['Önemli dosyalar', 'Altın çerçeveli dosyaları atma! Masaüstünde koruyarak bölümü bitirirsen ek puan alırsın.'],
@@ -167,6 +188,7 @@ Oyun.METIN = {
     ['Kaçan ve bölünen çöp', 'Kaçan çöp imleçten kaçar, köşeye sıkıştır. Bölünen çöp uzun süre atılmazsa ikiye bölünür.'],
     ['Güçler', 'Ctrl+A: bütün çöpleri seç. Boşluk: zamanı yavaşlat. B: kutuyu büyüt. Dalga sonlarında ve büyük kombolarda kazanılır.'],
     ['Doluluk', 'Masaüstünde {sinir} simge olursa bölüm kaybedilir. Son dalgayı atlatırsan bölüm biter.'],
+    ['Çöp Fırtınası', 'Pil bitmeden çöpleri topla! Aynı türden 4 simge bomba, 6 simge şimşek doğurur. Seviye atlayınca bir kart seç.'],
   ],
 
   /* ---- Serbest Mod ayar paneli ---- */

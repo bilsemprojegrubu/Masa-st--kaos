@@ -301,3 +301,37 @@ body.buyuk-yazi .kaydirici-satir > label { grid-column: 1 / -1; }
   .bitis-kart .bitis-tuslar { flex-wrap: nowrap; gap: 6px; } .bitis-kart .bitis-tuslar .tus, .bitis-kart .bitis-tuslar .paylas-tus { flex: 1 1 0; min-height: 44px; padding: 6px 8px; font-size: 15px; }
 }
 @media (max-width: 360px) { .bitis-kart .bitis-tuslar .tus:not(.paylas-tus) { flex: 1 1 110px; padding-left: 6px; padding-right: 6px; } .bitis-kart .ist-satir { padding: 6px 8px; } .bitis-kart .ist-satir .ist-deger, .bitis-kart .rekor-rozet { white-space: nowrap; } .bitis-kart .rekor-rozet { padding: 2px 5px; font-size: 10px; margin-left: 6px; } .bitis-baslik { font-size: 20px; } }
+
+/* ---------- Menüde Kaos Modu öne çıkar: üstte tek başına, diğer iki mod altında yan yana ---------- */
+.menu-tuslar { display: grid; grid-template-columns: 1fr 1fr; }
+#menuKaos { grid-column: 1 / -1; padding: 16px 18px 16px 14px; gap: 18px; background: var(--lacivert) !important; color: #fff !important; }
+#menuKaos:hover, #menuKaos:focus-visible { background: #28549a !important; }
+#menuKaos .tus-ikon { width: 64px; height: 64px; } #menuKaos .tus-ikon svg { width: 40px; height: 40px; }
+#menuKaos .tus-yazilar b { font-size: 28px; } #menuKaosAlt { color: #dfe8f4; font-size: 16px; }
+.menu-tuslar .tus-yazilar { min-width: 0; } .menu-tuslar .tus-yazilar small { white-space: normal; }
+@media (max-width: 700px) {
+  #menuKaos { padding: 14px 12px 14px 10px; gap: 12px; } #menuKaos .tus-ikon { width: 52px; height: 52px; } #menuKaos .tus-yazilar b { font-size: 24px; } #menuKaosAlt { font-size: 14px; }
+  #menuFirtina, #menuSerbest { padding: 8px; gap: 8px; align-items: flex-start; } #menuFirtina .tus-ikon, #menuSerbest .tus-ikon { width: 30px; height: 30px; } #menuFirtina .tus-ikon svg, #menuSerbest .tus-ikon svg { width: 20px; height: 20px; }
+  #menuFirtina .tus-yazilar b, #menuSerbest .tus-yazilar b { font-size: 16px; } #menuFirtina small, #menuSerbest small { font-size: 13px; }
+}
+@media (max-height: 480px) {
+  .menu-tuslar { grid-template-columns: 1.5fr 1fr 1fr; } #menuKaos { grid-column: auto; padding: 8px 10px; gap: 10px; }
+  #menuKaos .tus-ikon { width: 44px; height: 44px; } #menuKaos .tus-yazilar b { font-size: 21px; } #menuKaosAlt { font-size: 13px; }
+}
+
+body.buyuk-yazi .menu-alt-tuslar { flex-wrap: wrap; }
+@media (max-width: 340px) { body.buyuk-yazi #menuFirtina small, body.buyuk-yazi #menuSerbest small { display: none; } }
+
+/* ---------- Eğitim turları ---------- */
+.egitim-panel { display: none; position: fixed; top: 12px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 20px)); z-index: 9; pointer-events: none; background: var(--not); color: #000; border: 1px solid #000; box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3); }
+body.mod-egitim .egitim-panel { display: block; }
+body.mod-egitim .gc-orta { visibility: hidden; }
+.egitim-bas { display: flex; align-items: center; gap: 12px; background: var(--lacivert); color: #fff; padding: 4px 4px 4px 10px; font-size: 15px; }
+.egitim-adim { margin-left: auto; } .egitim-bas .tus { pointer-events: auto; padding: 6px 16px; min-height: 36px; }
+.egitim-metin { margin: 0; padding: 11px 14px 13px; font-size: 18px; line-height: 1.35; }
+.egitim-metin.yeni { animation: egitimYazi 0.25s ease-out; }
+@keyframes egitimYazi { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (hover: none) { .egitim-bas .tus { min-height: 44px; } }
+@media (max-width: 600px), (max-height: 480px) { .egitim-panel { top: 6px; } .egitim-metin { font-size: 16px; padding: 8px 12px 9px; } }
+body.buyuk-yazi .egitim-metin { font-size: 21px; } body.buyuk-yazi .egitim-bas { font-size: 17px; }
+#nasilEgitim { margin-bottom: 8px; }

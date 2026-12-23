@@ -317,7 +317,7 @@
       const ic = eleman('div', 'pencere-icerik');
       const m = eleman('p', 'meydan-metin'); m.id = 'meydanMetin'; ic.appendChild(m);
       const k = eleman('button', 'tus tus-birincil', MT().kabul); k.id = 'meydanKabul';
-      k.addEventListener('click', () => O.Arayuz.ekranGoster('menu'));
+      k.addEventListener('click', () => { if (!(O.Egitim && O.Egitim.ilkGiris())) O.Arayuz.ekranGoster('menu'); });
       ic.appendChild(k); pen.appendChild(ic); ek.appendChild(pen); document.body.appendChild(ek);
     }
     document.getElementById('meydanMetin').textContent = P.meydanMetni(o); // textContent: ad asla HTML sayılmaz

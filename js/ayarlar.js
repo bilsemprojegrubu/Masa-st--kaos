@@ -160,6 +160,22 @@ Oyun.AYARLAR = {
     menuSimgeSayisi: 36,       // ana menünün arkasında yüzen simge sayısı
   },
 
+  /* ---- Eğitim turları (js/egitim.js) ---- */
+  egitim: {
+    simgeBoyut: 1.24,      // simge büyüklüğü (Kaos 1. bölümle aynı)
+    hiz: 4,                // simgelerin yüzme hızı: neredeyse durur
+    kutuBoy: 380,          // kutunun en büyük kenarı (piksel, ekran ölçeğiyle çarpılır)
+    kutuSimge: 12,         // 1. tur: çöp sayısı
+    bosaltSimge: 6,        // 2. tur: çöp sayısı
+    doluKapasite: 7, doluBaslangic: 4,   // 2. tur: çöp kutusu 7'lik ve içinde 4 çöp var, taşması kesin
+    bosaltmaSure: 0.9,     // çöpün boşalma süresi (sn)
+    virus: 3,              // 4. tur: patlatılacak virüs
+    ara: 1.2,              // iki tur arası (sn)
+    sonSure: 2.2,          // son yazının ekranda kalma süresi (sn)
+    elGecikme: 3.5,        // oyuncu bu kadar sn bir şey yapmazsa hayalet imleç gösterir
+    elSure: 2.2,           // hayalet imlecin bir turu (sn)
+  },
+
   /* ---------------- ÇÖP FIRTINASI (hızlı mod) ----------------
      1–5 dakikalık kısa eller. Pil sürekli azalır, atılan her çöp pili doldurur. Pil biterse el biter.
      Aynı türden simgeleri tek kutuda toplamak Bomba / Şimşek üretir; onlar zincirleme patlar. */

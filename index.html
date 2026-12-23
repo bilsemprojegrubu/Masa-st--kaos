@@ -66,22 +66,22 @@
       <div id="menuSinirsizRozet" class="sinirsiz-rozet" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 8.5c-2.2 0-3.5 1.6-3.5 3.5s1.3 3.5 3.5 3.5c3.5 0 5-7 9-7 2.2 0 3.5 1.6 3.5 3.5s-1.3 3.5-3.5 3.5c-4 0-5.500-7-9-7z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 .5)"/></svg><span data-metin="magaza.sinirsiz.rozet"></span></div>
       <p class="menu-alt" data-metin="altBaslik"></p>
       <div class="menu-tuslar">
-        <button id="menuFirtina" class="tus tus-buyuk tus-firtina" data-odak>
-          <span class="tus-ikon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M13.5 2.5L5 13.5h6l-1.5 8L19 10h-6.2z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-          </span>
-          <span class="tus-yazilar">
-            <b data-metin="menuFirtina"></b>
-            <small id="menuFirtinaAlt" data-metin="menuFirtinaAciklama"></small>
-          </span>
-        </button>
-        <button id="menuKaos" class="tus tus-buyuk tus-birincil tus-kaos">
+        <button id="menuKaos" class="tus tus-buyuk tus-birincil tus-kaos" data-odak>
           <span class="tus-ikon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M12 2.5l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 8.9l6-.8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 8v4.5M12 15.2v.3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
           </span>
           <span class="tus-yazilar">
             <b data-metin="menuKaos"></b>
             <small id="menuKaosAlt" data-metin="menuKaosAciklama"></small>
+          </span>
+        </button>
+        <button id="menuFirtina" class="tus tus-buyuk tus-firtina">
+          <span class="tus-ikon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M13.5 2.5L5 13.5h6l-1.5 8L19 10h-6.2z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="tus-yazilar">
+            <b data-metin="menuFirtina"></b>
+            <small id="menuFirtinaAlt" data-metin="menuFirtinaAciklama"></small>
           </span>
         </button>
         <button id="menuSerbest" class="tus tus-buyuk">
@@ -433,6 +433,7 @@
       </div>
       <div class="pencere-icerik">
         <div id="nasilListe" class="nasil-liste"></div>
+        <button id="nasilEgitim" class="tus tus-genis" data-metin="egitim.tekrar"></button>
         <button id="nasilKapat" class="tus tus-birincil tus-genis" data-odak data-metin="nasilTamam"></button>
       </div>
     </div>
@@ -592,6 +593,7 @@
   <script src="js/gelisim.js"></script>
   <script src="js/kaos.js"></script>
   <script src="js/firtina.js"></script>
+  <script src="js/egitim.js"></script>
   <script src="js/magaza.js"></script>
   <script src="js/dogusekrani.js"></script>
   <script src="js/kullaniciekrani.js"></script>

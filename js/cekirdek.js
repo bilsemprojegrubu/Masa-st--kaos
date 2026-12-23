@@ -415,7 +415,7 @@
         if (U.acikEkran === 'nasil' || U.acikEkran === 'gizlilik') { U.ekranGoster('menu'); return; }
         if (U.acikEkran === 'basarimlar') { U.ekranGoster('menu'); return; }
         if (U.acikEkran === 'paylas') { O.Paylas.panelKapat(); return; }
-        if (U.acikEkran === 'meydan') { U.ekranGoster('menu'); return; }
+        if (U.acikEkran === 'meydan') { U.$('meydanKabul').click(); return; }
         if (U.acikEkran === 'kayit') { O.KayitEkrani.kapat(); return; }
         if (U.acikEkran === 'magaza') { const mt = U.$('magazaIkincil'); if (mt) mt.click(); else { O.Magaza.kapat(); K.menuyeDon(); } return; }
         if (K.durum === 'oyun') { if (K.duraklatildi) K.devam(); else K.duraklat(); }
@@ -444,6 +444,7 @@
     U.$('menuNasil').addEventListener('click', () => U.ekranGoster('nasil'));
     U.$('menuGizlilik').addEventListener('click', () => U.ekranGoster('gizlilik'));
     U.$('gizlilikKapat').addEventListener('click', () => U.ekranGoster('menu'));
+    U.$('nasilEgitim').addEventListener('click', () => O.Egitim.baslat(false));
     U.$('nasilKapat').addEventListener('click', () => U.ekranGoster('menu'));
     U.$('menuAyarlar').addEventListener('click', () => U.ayarlarAc());
     U.$('duraklatAyarlar').addEventListener('click', () => U.ayarlarAc());
@@ -463,6 +464,7 @@
       O.Arayuz.ekranGizle('duraklat', { sessiz: true });
       if (K.mod === O.Serbest) O.Serbest.baslat(O.Serbest.ayar);
       else if (K.mod === O.Firtina) O.Firtina.baslat();
+      else if (K.mod === O.Egitim) O.Egitim.baslat();
       else if (K.mod === O.Kaos) {
         K.duraklatildi = false; document.body.classList.remove('duraklatildi');
         if (O.Kaos.sinavmi) O.Kaos.sinavBaslat(); else O.Kaos.baslat(O.Kaos.bolum);

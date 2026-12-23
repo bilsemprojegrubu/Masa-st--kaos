@@ -48,6 +48,7 @@
   <script src="../js/gelisim.js"></script>
   <script src="../js/kaos.js"></script>
   <script src="../js/firtina.js"></script>
+  <script src="../js/egitim.js"></script>
   <script src="../js/gelistirici.js"></script>
   <script src="../js/ses.js"></script>
   <script src="../js/minioyunlar/temel.js"></script>
@@ -1164,6 +1165,21 @@
     }));
     ekle('Dosya: kayıt varsayılanında çift tıkla aç açık', () => {
       esit(O.Kayit.varsayilan().ayarlar.ciftTikAc, true);
+    });
+
+    ekle('Eğitim: yalnızca hiç oynamamış oyuncuya açılır', () => {
+      const v = () => O.Kayit.varsayilan(), G = O.Egitim.gerekli;
+      esit(G(v()), true);
+      let a = v(); a.oyuncu.egitim = 1; esit(G(a), false);
+      a = v(); a.kaos.bolum = 3; esit(G(a), false);
+      a = v(); a.firtina.oyun = 1; esit(G(a), false);
+      a = v(); a.serbest.tumZamanToplam = 5; esit(G(a), false);
+      esit(G(null), false);
+    });
+    ekle('Eğitim: her turun yazısı var ve 2. turda çöp mutlaka taşar', () => {
+      const E = O.AYARLAR.egitim, T = O.METIN.egitim;
+      O.Egitim.TURLAR.forEach((t) => { if (!T.tur[t] || !T.tamam[t]) throw new Error(t); });
+      esit(E.doluBaslangic + E.bosaltSimge > E.doluKapasite && E.bosaltSimge <= E.doluKapasite, true);
     });
 
     zincir.then(() => {

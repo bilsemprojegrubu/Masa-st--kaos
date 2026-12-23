@@ -28,7 +28,7 @@
       })();
       return {
         kayitSurumu: K.SURUM,
-        oyuncu: { ad: '', soruldu: false, kartta: true }, // ad SADECE bu tarayıcıda durur; kartta: paylaşma kartında görünsün mü
+        oyuncu: { ad: '', soruldu: false, kartta: true, egitim: 0 }, // ad SADECE bu tarayıcıda durur; kartta: paylaşma kartında görünsün mü
         ayarlar: {
           sesKapali: false,
           efektSes: O.AYARLAR.ses.efektSes,
@@ -260,6 +260,7 @@
         for (const id of Object.keys(bo.kazanilan || {})) if (!(id in bb.kazanilan)) bb.kazanilan[id] = bo.kazanilan[id];
         if (bo.cevrimici && bb.cevrimici) { if (!bb.cevrimici.kimlik && bo.cevrimici.kimlik) bb.cevrimici.kimlik = bo.cevrimici.kimlik; if (bo.cevrimici.kayitli) bb.cevrimici.kayitli = true; }
       }
+      if (bizim.oyuncu && onlar.oyuncu && onlar.oyuncu.egitim > (bizim.oyuncu.egitim || 0)) bizim.oyuncu.egitim = onlar.oyuncu.egitim;   // eğitim: 0 görmedi, 1 açıldı, 2 bitirdi
       if (bizim.oyuncu && onlar.oyuncu && !bizim.oyuncu.soruldu && onlar.oyuncu.soruldu) { bizim.oyuncu.ad = onlar.oyuncu.ad; bizim.oyuncu.soruldu = true; }   // adı o sekmede girmişse tekrar sorma
     },
 

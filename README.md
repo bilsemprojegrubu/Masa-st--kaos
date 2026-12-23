@@ -19,7 +19,11 @@ Tarayıcıda çalışan, kurulum gerektirmeyen bir oyun.
 
 ## 2. Nasıl oynanır
 
-Ana menüde üç mod var: **Çöp Fırtınası** (hızlı, 1–8 dakikalık eller), **Kaos Modu** (uzun soluklu oyun) ve **Serbest Mod** (rahatlamak için).
+Ana menüde üç mod var: **Kaos Modu** (oyunun asıl modu, en üstteki büyük tuş), **Çöp Fırtınası** (hızlı, 1–8 dakikalık eller) ve **Serbest Mod** (rahatlamak için).
+
+### Eğitim turları (ilk giriş)
+
+Oyuna ilk kez giren oyuncuya 4 kısa tur açılır: kutu çiz, çöpü boşalt, önemli dosyayı koru, virüsü patlat. Yaklaşık yarım dakika sürer, kaybedilmez, **Atla** tuşu hep görünür. Bitince Kaos Modu başlar. Bir daha kendiliğinden açılmaz; tekrar oynamak için **Nasıl oynanır → Eğitimi tekrar oyna**. Kod `js/egitim.js`, sayılar `ayarlar.js` → `egitim`, yazılar `metinler.js` → `egitim`.
 
 ### Çöp Fırtınası (hızlı mod)
 
