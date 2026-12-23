@@ -358,8 +358,8 @@ body.oyunda #gorevCubugu { transform: none; }
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   opacity: 0; transform: translateY(40px) scale(0.9);
 }
-.bitis-ekran.acik .bitis-kart { animation: kartGel 0.6s var(--zipla) 0.9s both; }
-@keyframes kartGel { to { opacity: 1; transform: none; } }
+.bitis-ekran.acik .bitis-kart { animation: bitisKartGel 0.6s var(--zipla) 0.9s both; }
+@keyframes bitisKartGel { to { opacity: 1; transform: none; } }
 .bitis-istatistik { display: flex; flex-direction: column; gap: 4px; }
 .ist-satir {
   display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px;

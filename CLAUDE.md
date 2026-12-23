@@ -27,6 +27,7 @@ Derleme, lint, paket yöneticisi yok. Oyun `index.html` dosyasına çift tıklay
 - **Görünüş dili "eski okul bilgisayarı"** (`css/eski.css`): düz renk, köşeli gri pencere, lacivert başlık, kabartma düğme, sarı bildirim. Renk geçişi, parlama, bulanık cam, yuvarlak kart, mor-pembe ve arayüzde emoji kullanma. İkonlar kodla çizilir, başarım damgası en çok 4 karakterdir. Slogan değil, sade cümle yaz.
 - Mini oyunlar (`js/minioyunlar/*`) önemli dosya kurtarma içindir, `temel.js` ortak çatıdır.
 - Soru havuzu: `data/sorular.js`'te **doğru cevap her zaman İLK seçenektir** (oyun karıştırır). Yeni soru sonrası soru gözatıcıyı ve testleri kontrol et. Matematik soruları şablonla üretilir.
+- `@keyframes` adları bütün `css/` dosyalarında benzersiz olmalı (aynı ad son yüklenenle ezilir, kart görünmez kalabilir).
 - Yeni her efekt `araclar/galeri.js` içine kart olarak da eklenmeli; ses/animasyon cilası her özellikte yapılır.
 - Erişilebilirlik: yanıp sönme saniyede 3'ten az, ekran sarsıntısı ve hareketi azaltma ayarı (`O.Efekt.azaltilmis()`) korunmalı.
 

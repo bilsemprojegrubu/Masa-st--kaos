@@ -67,8 +67,8 @@ body.mod-firtina #afisler { top: 92px; }
   background: linear-gradient(170deg, #40349a, #251a63); border: 2px solid rgba(190, 170, 255, 0.45); box-shadow: 0 6px 0 #170e44, 0 14px 28px rgba(0,0,0,0.4);
   transition: transform 0.18s var(--zipla), border-color 0.15s, filter 0.15s;
 }
-.ekran.acik .f-kart { animation: kartGel 0.42s var(--zipla) backwards; animation-delay: calc(var(--sira) * 70ms); }
-@keyframes kartGel { from { transform: translateY(70px) scale(0.8); opacity: 0; } }
+.ekran.acik .f-kart { animation: firtinaKartGel 0.42s var(--zipla) backwards; animation-delay: calc(var(--sira) * 70ms); }
+@keyframes firtinaKartGel { from { transform: translateY(70px) scale(0.8); opacity: 0; } }
 .f-kart:hover, .f-kart:focus-visible { transform: translateY(-6px) scale(1.03); border-color: #ffe14d; filter: brightness(1.12); }
 .f-kart:active { transform: translateY(3px); }
 .f-kart-simge { font-size: 50px; line-height: 1.1; }

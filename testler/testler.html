@@ -1144,6 +1144,24 @@
       const e = O.Kayit.varsayilan(); delete e.firtina;
       esit(O.Kayit.coz(JSON.stringify(e)).firtina.rekor, 0);
     });
+    // Aynı adlı iki @keyframes olunca kart görünmez kalıyordu: bütün stiller yüklüyken kartlar görünür bitmeli
+    ekle('Görünüm: Serbest Mod sonu ve Fırtına kartı görünür kalır', () => new Promise((tamam, hata) => {
+      const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-2000px;width:900px;height:600px';
+      const css = ['stil', 'magaza', 'dogus', 'kullanici', 'basarim', 'paylas', 'dosya', 'firtina', 'mobil', 'eski'];
+      f.srcdoc = css.map((c) => '<link rel="stylesheet" href="../css/' + c + '.css">').join('') +
+        '<div class="ekran bitis-ekran acik"><div class="bitis-kart">a</div></div><div class="ekran acik"><button class="f-kart">b</button></div>';
+      f.onload = () => {
+        try {
+          for (const s of ['.bitis-kart', '.f-kart']) {
+            const e = f.contentDocument.querySelector(s);
+            e.getAnimations().forEach((n) => n.finish());
+            if (f.contentWindow.getComputedStyle(e).opacity !== '1') throw new Error(s + ' görünmüyor');
+          }
+          tamam();
+        } catch (h) { hata(h); } finally { f.remove(); }
+      };
+      document.body.appendChild(f);
+    }));
     ekle('Dosya: kayıt varsayılanında çift tıkla aç açık', () => {
       esit(O.Kayit.varsayilan().ayarlar.ciftTikAc, true);
     });

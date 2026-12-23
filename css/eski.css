@@ -262,3 +262,42 @@ body.buyuk-yazi .kaydirici-satir > label { grid-column: 1 / -1; }
 
 .basarim-satir .tus { width: fit-content; justify-self: start; align-self: flex-start; padding: 8px 14px; font-size: 14px; }
 .bitis-satir, .ist-satir { background: var(--kagit); border: 1px solid var(--golge-ac); border-radius: 0; margin-top: -1px; }
+
+/* ---------- Serbest Mod sonu: rapor penceresi ---------- */
+.bitis-kart { padding: 3px 3px 16px; width: min(500px, 94vw); }
+.bitis-kart > :not(.pencere-baslik) { margin-left: 16px; margin-right: 16px; }
+.bitis-kart .pencere-baslik { display: flex; align-items: center; gap: 8px; }
+.bitis-baslik { font-size: clamp(22px, 5.4vw, 34px); color: var(--murekkep); text-shadow: none; margin-top: 18px; margin-bottom: 0; letter-spacing: 0; text-align: center; }
+.bitis-ad { color: #4b4840; font-weight: 400; font-size: 16px; }
+.bitis-tekvurus { width: fit-content; margin: 12px auto 0 !important; padding: 5px 16px; font-size: 18px; box-shadow: none; }
+.bitis-istatistik { margin-top: 16px; gap: 0; }
+.bitis-ekran.acik .bitis-kart { animation: bitisKartGel 0.3s ease-out both; }
+
+/* ---------- Yeniden Doğuş: eski bilgisayarın kapanıp açılması ---------- */
+.dogus-kar { background: #0a0a0a; }
+.dogus-yeni { align-items: flex-start; justify-content: flex-start; text-align: left; gap: 16px; padding: clamp(20px, 6vw, 64px); transition: none; font-family: "Courier New", Consolas, monospace; }
+.dogus-yeni h2 { color: #f1f1ea; font-size: clamp(18px, 3vw, 26px); letter-spacing: 0; }
+.dogus-alt { color: #c9cbc2; font-size: clamp(15px, 2.2vw, 19px); font-weight: 400; }
+.dogus-alt p { margin: 0 0 7px; } .dogus-alt p::before { content: '> '; color: #e2a100; }
+.dogus-alt p:not(:last-child)::after { content: '  tamam'; color: #6fc48f; white-space: pre; }
+.dogus-bar { width: min(420px, 80vw); height: 22px; border-radius: 0; border: 2px solid #c9cbc2; background: none; padding: 3px; }
+.dogus-bar i { border-radius: 0; background: repeating-linear-gradient(90deg, #e2a100 0 12px, transparent 12px 16px); }
+.dogus-isik { background: linear-gradient(transparent calc(50% - 2px), #e9efe9 calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)); }
+.dogus-yildiz svg { filter: none; }
+.zincir-hayir.zincir-parla { box-shadow: var(--kabarik), 0 0 0 calc(1px + var(--gerilim, 0) * 4px) #1f7a4d; }
+@keyframes zincirGel { 0% { transform: translateY(-6px); } 100% { transform: none; } }
+.zincir-metin { font-weight: 400; font-size: 17px; }
+
+/* Menüde "Sınırsız" rozeti başlık çubuğunda dursun, beyaz alanı bölmesin */
+.sinirsiz-rozet { position: absolute; top: 7px; right: 8px; margin: 0; padding: 1px 8px; font-size: 13px; line-height: 20px; animation: none; box-shadow: none; }
+.sinirsiz-rozet svg { width: 16px; height: 16px; }
+@media (max-height: 480px) { .sinirsiz-rozet { top: 4px; line-height: 16px; font-size: 12px; } .bitis-baslik { margin-top: 8px; font-size: 22px; } .bitis-istatistik { margin-top: 6px; } .bitis-tekvurus { margin-top: 6px !important; font-size: 15px; padding: 2px 12px; } .bitis-kart { padding-bottom: 8px; } }
+/* Yatay telefon: rapor iki sütun, düğmeler hep görünür */
+@media (max-height: 480px) {
+  .bitis-kart { width: min(720px, 96vw); margin-top: 0; }
+  .bitis-kart .pencere-baslik { min-height: 28px; padding-top: 3px; padding-bottom: 3px; }
+  .bitis-istatistik { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
+  .bitis-istatistik .ist-satir { padding: 4px 10px; } .bitis-istatistik .ist-satir:last-child { grid-column: 1 / -1; }
+  .bitis-kart .bitis-tuslar { flex-wrap: nowrap; gap: 6px; } .bitis-kart .bitis-tuslar .tus, .bitis-kart .bitis-tuslar .paylas-tus { flex: 1 1 0; min-height: 44px; padding: 6px 8px; font-size: 15px; }
+}
+@media (max-width: 360px) { .bitis-kart .bitis-tuslar .tus:not(.paylas-tus) { flex: 1 1 110px; padding-left: 6px; padding-right: 6px; } .bitis-kart .ist-satir { padding: 6px 8px; } .bitis-kart .ist-satir .ist-deger, .bitis-kart .rekor-rozet { white-space: nowrap; } .bitis-kart .rekor-rozet { padding: 2px 5px; font-size: 10px; margin-left: 6px; } .bitis-baslik { font-size: 20px; } }

@@ -358,8 +358,16 @@
 
   /* ---------------------------------------------------------------
      4) Doğuş animasyonu
-     titre → çekim → karar → yeniden başlatılıyor → parlayarak açılış → yıldızlar
+     titre → çekim → ekran çizgiye inip kapanır → açılış yazıları → ekran ortadan açılır → yıldızlar
      --------------------------------------------------------------- */
+  /* Siyah perdenin ortasındaki açıklık: 0 = tam kapalı, 1 = tam açık */
+  function aralik(kar, acik) {
+    if (acik >= 1) { kar.style.opacity = '0'; return; }
+    const u = (50 - acik * 50).toFixed(2), a = (50 + acik * 50).toFixed(2);
+    kar.style.opacity = '1';
+    kar.style.background = acik <= 0 ? '#0a0a0a' : 'linear-gradient(#0a0a0a ' + u + '%, transparent ' + u + '%, transparent ' + a + '%, #0a0a0a ' + a + '%)';
+  }
+
   DE.animasyon = function (sonuc, bitince) {
     const an = DA.anim, az = azHareket();
     const k = az ? 0.45 : 1;
@@ -368,7 +376,7 @@
     const kar = el('div', 'dogus-kar');
     const yeni = el('div', 'dogus-yeni');
     yeni.appendChild(el('h2', '', T().yeniden));
-    const alt = el('p', 'dogus-alt', T().yenidenAlt[0]);
+    const alt = el('div', 'dogus-alt');   // açılış satırları alt alta birikir
     yeni.appendChild(alt);
     const bar = el('div', 'dogus-bar'); const dolgu = el('i'); bar.appendChild(dolgu); yeni.appendChild(bar);
     const isik = el('div', 'dogus-isik');
@@ -417,23 +425,26 @@
           c.drawImage(s.sp.c, -s.sp.cw / 2, -(s.sp.ikY + s.sp.ik / 2), s.sp.cw, s.sp.ch);
         });
         c.globalAlpha = 1;
-        // ortada beliren ışıltı
-        if (p > 0.3) {
+        // eski ekran kapanır: görüntü ortadaki çizgiye iner, çizgi noktaya dönüp söner
+        if (t >= t2) {
+          const q = (t - t2) / (t3 - t2);
+          const en = q < 0.45 ? W : W * Math.pow(1 - (q - 0.45) / 0.55, 2);
           c.setTransform(dpr, 0, 0, dpr, 0, 0);
-          const g = c.createRadialGradient(cx, cy, 0, cx, cy, 30 + 150 * p);
-          g.addColorStop(0, 'rgba(255,216,74,' + (0.65 * p) + ')'); g.addColorStop(1, 'rgba(255,216,74,0)');
-          c.fillStyle = g; c.fillRect(cx - 220, cy - 220, 440, 440);
+          c.fillStyle = '#e9efe9'; c.globalAlpha = Math.min(1, q * 5);
+          c.fillRect(cx - en / 2, cy - 1.5, en, 3);
+          c.globalAlpha = 1;
         }
       }
-      // kararma
-      const kararma = t < t2 ? Math.max(0, (t - t1) / (t2 - t1)) * 0.6 : t < t3 ? 0.6 + 0.4 * ((t - t2) / (t3 - t2)) : 1;
-      kar.style.opacity = t < t4 ? String(kararma) : '1';
-      if (t >= t3 && t < t5) {
+      // siyah alan üstten ve alttan kapanır
+      if (t < t3) aralik(kar, t < t2 ? 1 : Math.max(0, 1 - (t - t2) / (t3 - t2) / 0.4));
+      else if (t < t4) aralik(kar, 0);
+      if (t >= t3 && t < t4) {
         yeni.classList.add('goster');
         const f = Math.min(1, (t - t3) / (t4 - t3));
         dolgu.style.width = (f * 100).toFixed(0) + '%';
         const satirlar = T().yenidenAlt;
-        alt.textContent = satirlar[Math.min(satirlar.length - 1, Math.floor(f * satirlar.length))];
+        const kac = Math.min(satirlar.length, Math.floor(f * satirlar.length) + 1);
+        while (alt.children.length < kac) { alt.appendChild(el('p', '', satirlar[alt.children.length])); if (O.Ses) O.Ses.dogusTik(0); }
         if (!sesler.kar) { sesler.kar = 1; document.body.classList.remove('dogus-titre'); }
       }
       if (t >= t4 && !kaliciAcildi) {
@@ -449,14 +460,14 @@
         if (!az) { O.Efekt.parilt(1.2); }
       }
       if (t >= t4 && t < t5) {
-        // parlayarak açılış: ışık yayılır, perde kalkar
-        const f = (t - t4) / (t5 - t4);
-        kar.style.opacity = String(1 - f);
-        isik.style.opacity = String(Math.sin(Math.min(1, f) * Math.PI) * 0.85);
+        // ekran açılır: ortadaki çizgiden yukarı ve aşağı doğru
+        const f = (t - t4) / (t5 - t4), e = f * f * (3 - 2 * f);
+        aralik(kar, e);
+        isik.style.opacity = f < 0.5 ? String(1 - f * 2) : '0';
       }
       if (t >= t5 && !yildizVerildi) {
         yildizVerildi = true;
-        kar.style.opacity = '0'; isik.style.opacity = '0';
+        aralik(kar, 1); isik.style.opacity = '0';
         yildizlariUcur(sonuc, () => {
           kap.remove();
           if (bitince) bitince();

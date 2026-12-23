@@ -206,6 +206,7 @@ Oyun.METIN = {
   anaMenu: 'Ana menü',
 
   /* ---- Bitiş şovu ---- */
+  bitisPencere: 'temizlik_raporu.txt',
   bitisBaslik: 'MASAÜSTÜ TERTEMİZ!',
   bitisTekVurus: 'Tek vuruşta temizlik!',
   bitisSure: 'Süre',
