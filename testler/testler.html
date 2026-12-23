@@ -1124,6 +1124,16 @@
       for (let y = 0; y < 300; y++) { const r = F.rutbe(y); if (r.no < once || r.kalan < 1) throw new Error('rütbe ' + y); once = r.no; if (!F.rutbeAd(r.no)) throw new Error('ad'); }
       for (const id of Object.keys(F.KARTLAR)) if (F.KARTLAR[id].rutbe > once) throw new Error(id);
     });
+    ekle('Fırtına: tek elde yapılan görevin hedefi üst sınırı aşmaz, birikenler aşabilir', () => {
+      const F = O.Firtina;
+      for (const t of Object.keys(F.GOREV)) { const g = F.GOREV[t]; if (g.ust && F.gorevHedef(t, 400) > g.ust) throw new Error(t); if (!g.birikir && t !== 'puan' && !g.ust) throw new Error('üst sınır yok: ' + t); }
+    });
+    ekle('Fırtına: iki sekme birleşince rekor ve yıldız kaybolmaz', () => {
+      const a = O.Kayit.varsayilan(), b = O.Kayit.varsayilan();
+      a.firtina.rekor = 100; a.firtina.yildiz = 1; b.firtina.rekor = 50; b.firtina.yildiz = 4; b.firtina.kademe = { topla: 3 };
+      O.Kayit.sekmeBirlestir(a, b);
+      esit(a.firtina.rekor, 100); esit(a.firtina.yildiz, 4); esit(a.firtina.kademe.topla, 3);
+    });
     ekle('Fırtına: bozuk kayıt düzeltilir', () => {
       const v = O.Kayit.varsayilan();
       v.firtina = { rekor: -5, yildiz: 'x', gorevler: [null, { tip: 'yok' }, { tip: 'topla', ilerleme: 'a', kademe: -3 }, 5], kademe: [1, 2] };

@@ -118,6 +118,10 @@
     const M = O.Masaustu, U = O.Arayuz, E = O.Efekt, S = O.Ses;
     if (FR._sonSayac) { clearTimeout(FR._sonSayac); FR._sonSayac = null; }
     if (O.MiniOyun) O.MiniOyun.kapat(true);
+    if (FR.aktif && FR.durum !== 'son' && FR.basladi) kaydetEl();   // "Baştan başla": yarım elin rekoru ve görevleri kaybolmasın
+    const kk = kayit();
+    // tek elde yapılacak görevler her elde sıfırdan başlar
+    kk.gorevler.forEach((g) => { if (g && GOREV[g.tip] && !GOREV[g.tip].birikir) g.ilerleme = 0; });
     gorevleriTamamla();
     adHavuzuKur();
     Object.assign(FR, {
@@ -126,7 +130,10 @@
       seriN: 0, seriT: 0, cilginBar: 0, cilginSayi: 0, cilginT: 0,
       atilan: 0, enKutu: 0, enZincir: 0, temizT: 0, kalkan: 0, yedekVar: false,
       patlamalar: [], bekleyen: [], gelisB: 0, robotT: 0, yagmurT: 9, uyariT: 0, riskli: false,
-      rekorGecildi: false, zincirPuan: 0, bitenGorev: [], kurtarmaT: 0, acilanKart: [],
+      rekorGecildi: false, bitenGorev: [], kurtarmaT: 0,
+      zincirNo: 0, zincirT: 0, kartGecikme: 0, kartSecenek: null, _sn: -1,
+      eskiRekor: kk.rekor, kayitRef: kk,      // elin başındaki rekor; kayıt sıfırlanırsa bu el yeni kayda yazılmaz
+      acilanKart: FR.acilanKart || [],         // yarıda bırakılan elde açılan kartlar sonraki el sonunda duyurulsun
       ipucuNo: kayit().oyun < 3 ? 0 : -1, ipucuT: 0,
     });
     U.ekranGizle('firtinason', { sessiz: true }); U.ekranGizle('kart', { sessiz: true });
@@ -477,6 +484,7 @@
       kap.appendChild(b);
     });
     U.ekranGoster('kart', { sessiz: true, odaksiz: true });
+    kap.firstChild.focus({ preventScroll: true });   // klavye: Tab kartlarda gezer, Enter seçer
   }
   FR.kartSec = function (i) {
     if (FR.durum !== 'kart' || !FR.kartSecenek || !FR.kartSecenek[i]) return false;
@@ -499,8 +507,7 @@
 
   function puanEkle(p) {
     FR.puan += p;
-    const k = kayit();
-    if (!FR.rekorGecildi && k.rekor > 0 && FR.puan > k.rekor) {
+    if (!FR.rekorGecildi && FR.eskiRekor > 0 && FR.puan > FR.eskiRekor) {
       FR.rekorGecildi = true;
       O.Arayuz.afis(MT.yeniRekor, '', { sinif: 'afis-rekor', sure: 1700 });
       if (O.Ses) O.Ses.yeniRekor();
@@ -550,7 +557,8 @@
     // çılgınlık
     if (FR.cilginT > 0) {
       FR.cilginT -= dt;
-      FR.gelisB += dt * (n < FA.cilginEnCok ? FA.cilginGelis : 0);
+      const zayif = O.Cekirdek.fps < 42;     // cihaz zorlanıyorsa daha az simge yağsın, oyun akıcı kalsın
+      FR.gelisB += dt * (n < FA.cilginEnCok * (zayif ? 0.65 : 1) ? FA.cilginGelis : 0);
       if (FR.cilginT <= 0) cilginBitir();
     } else {
       const hedef = cizgi(FA.hedefSimge, FR.seviye) * Math.min(1, Math.max(0.55, M.W * M.H / 700000));
@@ -607,11 +615,21 @@
   };
 
   /* ---------- EL BİTTİ ---------- */
+  function enleriYaz(k) {
+    k.rekor = Math.max(k.rekor, FR.puan); k.enUzun = Math.max(k.enUzun, Math.floor(FR.t)); k.enSeviye = Math.max(k.enSeviye, FR.seviye);
+  }
+  /* Sekme kapanır ya da arka plana atılırsa: o ana kadarki rekor ve görevler diske yazılsın */
+  function acilKaydet() {
+    if (!FR.aktif || !FR.basladi || FR.durum === 'son' || kayit() !== FR.kayitRef) return;
+    enleriYaz(kayit());
+    O.Kayit.hemenKaydet();
+  }
   function kaydetEl() {
     const k = kayit();
-    const s = { eskiRekor: k.rekor, yeni: FR.puan > k.rekor && FR.puan > 0 };
-    k.oyun++; k.toplam += FR.atilan;
-    k.rekor = Math.max(k.rekor, FR.puan); k.enUzun = Math.max(k.enUzun, Math.floor(FR.t)); k.enSeviye = Math.max(k.enSeviye, FR.seviye);
+    if (!k.gorevler.length) gorevleriTamamla();
+    const s = { eskiRekor: FR.eskiRekor, yeni: FR.puan > FR.eskiRekor && FR.puan > 0 };
+    if (k === FR.kayitRef) { k.oyun++; k.toplam += FR.atilan; enleriYaz(k); }
+    else s.yeni = false;                     // el sürerken kayıt sıfırlandı ya da başka kayıt yüklendi
     // biten görevlerin yerine yenisi gelsin; tek elde yapılacakların ilerlemesi sıfırlansın
     s.gorevler = k.gorevler.map((g) => ({ tip: g.tip, kademe: g.kademe, ilerleme: g.ilerleme, bitti: !!g.bitti }));
     const biten = k.gorevler.filter((g) => g.bitti);
@@ -673,10 +691,12 @@
     const ac = U.$('fsAcilan'); ac.hidden = !FR.rutbeAtladi; ac.textContent = '';
     if (FR.rutbeAtladi) {
       ac.textContent = Y.doldur(MT.rutbeAtla, { ad: FR.rutbeAd(FR.rutbeAtladi) }) + FR.acilanKart.map((id) => ' · ' + Y.doldur(MT.kartAcildi, { ad: MT.kart[id][0] + ' ' + MT.kart[id][1] })).join('');
-      FR.rutbeAtladi = 0;
+      FR.rutbeAtladi = 0; FR.acilanKart = [];
       if (O.Ses) O.Ses.kilitAcildi();
     }
+    FR.sonZaman = performance.now();
     U.ekranGoster('firtinason', { sessiz: true });
+    const ic = document.querySelector('.fs-icerik'); if (ic) ic.scrollTop = 0;
     if (s.yeni) {
       E.konfeti(M.W / 2, M.H * 0.5, 140, { yayilma: 3.4 });
       if (O.Ses) O.Ses.yeniRekor();
@@ -715,12 +735,21 @@
     $('fsTekrar').querySelector('span').textContent = MT.tekrar; $('fsTekrar').querySelector('kbd').textContent = MT.tekrarTus;
     $('fsMenu').textContent = MT.menu;
     $('fCilginAd').textContent = MT.cilgin;
-    $('fsTekrar').addEventListener('click', () => FR.baslat());
-    $('fsMenu').addEventListener('click', () => O.Cekirdek.menuyeDon());
+    const hazir = () => performance.now() - (FR.sonZaman || 0) > 350;   // hızlı tıklarken yanlışlıkla basılmasın
+    $('fsTekrar').addEventListener('click', () => { if (hazir()) FR.baslat(); });
+    $('fsMenu').addEventListener('click', () => { if (hazir()) O.Cekirdek.menuyeDon(); });
+    window.addEventListener('pagehide', acilKaydet);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) acilKaydet(); });
     const mt = $('menuFirtina'); if (mt) mt.addEventListener('click', () => FR.baslat());
     window.addEventListener('keydown', (e) => {
       if (!FR.aktif || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       if (FR.durum === 'kart' && ['1', '2', '3'].indexOf(e.key) >= 0) { e.preventDefault(); FR.kartSec(Number(e.key) - 1); }
+      else if (FR.durum === 'kart' && (e.key === 'Tab' || e.key.indexOf('Arrow') === 0)) {
+        // odak kartların dışına (arkadaki görev çubuğuna) kaçmasın
+        const l = [...document.querySelectorAll('#kartListe .f-kart')], geri = e.shiftKey || e.key === 'ArrowLeft' || e.key === 'ArrowUp';
+        e.preventDefault();
+        l[(l.indexOf(document.activeElement) + (geri ? l.length - 1 : 1) + l.length) % l.length].focus();
+      }
       else if (FR.durum === 'son' && O.Arayuz.acikEkran === 'firtinason' && (e.key === ' ' || e.key === 'r' || e.key === 'R')) {
         if (document.activeElement && document.activeElement.id === 'fsMenu' && e.key === ' ') return;   // Menü düğmesi seçiliyken Boşluk menüye götürsün
         e.preventDefault(); FR.baslat();
@@ -794,9 +823,15 @@
     }
     c.restore();
   };
+  // Dört kenara içe doğru sönen renk şeridi. Ekranın ortası hiç boyanmaz: zayıf cihazlarda tam ekran boyama yavaş
   function kenar(c, W, Hh, ic, dis) {
-    const r = Math.hypot(W, Hh) / 2, g = c.createRadialGradient(W / 2, Hh / 2, r * 0.5, W / 2, Hh / 2, r);
-    g.addColorStop(0, ic); g.addColorStop(1, dis); c.fillStyle = g; c.fillRect(0, 0, W, Hh);
+    const k = Math.min(110, Math.min(W, Hh) * 0.16);
+    const serit = (x0, y0, x1, y1, x, y, w, h) => {
+      const g = c.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, dis); g.addColorStop(1, ic); c.fillStyle = g; c.fillRect(x, y, w, h);
+    };
+    serit(0, 0, k, 0, 0, 0, k, Hh); serit(W, 0, W - k, 0, W - k, 0, k, Hh);
+    serit(0, 0, 0, k, 0, 0, W, k); serit(0, Hh, 0, Hh - k, 0, Hh - k, W, k);
   }
   FR.cizEkran = function (c, W) {
     const M = O.Masaustu, az = O.Efekt.azaltilmis();

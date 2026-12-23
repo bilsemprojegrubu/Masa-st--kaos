@@ -114,6 +114,7 @@
     const alanH = K.durum === 'oyun' ? H - E.gorevCubuguYuk : H;
     O.Masaustu.boyutla(W, alanH, O.Simgeler.olcek);
     if (K.durum === 'oyun' && K.mod === O.Kaos && O.Kaos.aktif && O.Masaustu.kutuSinir > 0 && !O.Kaos.galeri) O.Masaustu.kutuSinir = O.Kaos.kutuSiniriHesapla();
+    if (K.durum === 'oyun' && K.mod === O.Firtina && O.Firtina.aktif) O.Firtina.kurallariUygula();   // ekran dönünce kutu sınırı ve hız yeni boya uysun
     O.Cop.yerlesim();
     if (O.Dogus) O.Dogus.gorunumUygula();
     O.Arkaplan.ciz(W, H, dpr);
