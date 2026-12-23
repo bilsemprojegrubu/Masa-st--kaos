@@ -217,7 +217,7 @@
       const sag = EG.tur === 'onemli' ? x0 + ik * 1.3 : Math.max(...yakin.map((q) => q.x)) + ik * 0.62;
       const e = Y.e.disKare(Y.sinirla((u - 0.12) / 0.6, 0, 1));
       x = x0 + Math.min(L, sag - x0) * e; y = y0 + Math.min(L, Math.max(...yakin.map((q) => q.y)) + ik * 0.62 - y0) * e;
-      c.save(); c.strokeStyle = '#1c3f73'; c.fillStyle = 'rgba(28, 63, 115, 0.16)'; c.lineWidth = 2; c.setLineDash([7, 5]);
+      c.save(); c.strokeStyle = '#cfe6fb'; c.fillStyle = 'rgba(40, 130, 220, 0.26)'; c.lineWidth = 2; c.setLineDash([7, 5]);
       c.fillRect(x0, y0, x - x0, y - y0); c.strokeRect(x0, y0, x - x0, y - y0); c.restore();
     }
     c.save(); c.translate(x, y); if (bas) c.scale(0.86, 0.86);

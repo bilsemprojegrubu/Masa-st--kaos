@@ -132,36 +132,39 @@
     const c = cv.getContext('2d');
     const n = O.NADIRLIK[d.nad] || O.NADIRLIK.siradan;
     const YT = O.AYARLAR.tema.yaziTipi;
-    // Duvar kâğıdı + açık bir pencere (oyunun kendi görünüşü)
-    c.fillStyle = '#3b7db8'; c.fillRect(0, 0, 1200, 630);
-    c.fillStyle = '#558c49'; c.beginPath(); c.moveTo(0, 520); c.quadraticCurveTo(320, 430, 700, 530); c.quadraticCurveTo(980, 590, 1200, 500); c.lineTo(1200, 630); c.lineTo(0, 630); c.fill();
-    c.fillStyle = 'rgba(0,0,0,0.28)'; c.fillRect(58, 52, 1100, 540);
-    c.fillStyle = '#d9d5ca'; c.fillRect(48, 40, 1100, 540); c.strokeStyle = '#2b2a26'; c.lineWidth = 2; c.strokeRect(48, 40, 1100, 540);
-    c.fillStyle = '#1c3f73'; c.fillRect(54, 46, 1088, 54);
-    c.fillStyle = '#f7f5ee'; c.fillRect(74, 120, 1048, 388); c.strokeStyle = '#a19c8f'; c.strokeRect(74, 120, 1048, 388);
+    // Duvar kâğıdı, açık bir pencere ve görev çubuğu (oyunun kendi görünüşü)
+    const kutu = (x, y, w, h, r) => { O.Y.yuvarlakDik(c, x, y, w, h, r); };
+    O.Arkaplan.anaCiz(c, 1200, 630);
+    c.fillStyle = '#e9eff7'; c.fillRect(0, 578, 1200, 52); c.fillStyle = 'rgba(0,0,0,0.12)'; c.fillRect(0, 577, 1200, 1);
+    [['#0f6cbd', 546, 590, 10, 28], ['#2f8bdc', 559, 590, 13, 13], ['#63aeea', 559, 606, 13, 12]].forEach((p) => { c.fillStyle = p[0]; kutu(p[1], p[2], p[3], p[4], 3); c.fill(); });
+    ['klasor', 'resim'].forEach((t, i) => { c.save(); c.translate(592 + i * 48, 586); O.Simgeler.ikonCiz(c, t, 36); c.restore(); });
+    c.save(); c.shadowColor = 'rgba(0,0,0,0.42)'; c.shadowBlur = 38; c.shadowOffsetY = 12;
+    c.fillStyle = '#f3f3f3'; kutu(56, 34, 1088, 516, 14); c.fill(); c.restore();
+    c.fillStyle = '#fbfbfb'; kutu(80, 92, 1040, 400, 8); c.fill(); c.strokeStyle = '#e1e1e1'; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = '#1b1b1b'; c.lineWidth = 2; c.beginPath(); c.moveTo(982, 63); c.lineTo(998, 63); c.rect(1040, 55, 16, 16); c.moveTo(1098, 55); c.lineTo(1114, 71); c.moveTo(1114, 55); c.lineTo(1098, 71); c.stroke();
     // rozet
-    sekil(c, n.sekil, 260, 314, 135); c.fillStyle = n.renk; c.fill(); c.lineWidth = 5; c.strokeStyle = '#1d1c1a'; c.stroke();
+    sekil(c, n.sekil, 266, 292, 128); c.fillStyle = n.renk; c.fill(); c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,0.2)'; c.stroke();
     c.font = 'bold ' + [0, 120, 104, 76, 58][Math.min(4, String(d.ikon).length)] + 'px ' + YT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#1d1c1a';
-    c.fillText(d.ikon, 260, 318);
+    c.fillText(d.ikon, 266, 296);
     // yazılar
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    c.font = '26px ' + YT; c.fillStyle = '#4b4840';
-    c.fillText((O.METIN.basarim.nadirlik[d.nad] || ''), 470, 180);
+    c.font = '26px ' + YT; c.fillStyle = '#5a5a5a';
+    c.fillText((O.METIN.basarim.nadirlik[d.nad] || ''), 470, 168);
     c.font = 'bold 58px ' + YT; c.fillStyle = '#1d1c1a';
-    const sat = sar(c, d.baslik, 470, 250, 630, 70, 2);
-    c.font = '29px ' + YT; c.fillStyle = '#33312b';
-    let y = 250 + (sat - 1) * 70 + 52;
-    y += sar(c, d.alt, 470, y, 630, 42, 2) * 42;
+    const sat = sar(c, d.baslik, 470, 238, 620, 70, 2);
+    c.font = '29px ' + YT; c.fillStyle = '#404040';
+    let y = 238 + (sat - 1) * 70 + 52;
+    y += sar(c, d.alt, 470, y, 620, 42, 2) * 42;
     if (d.sira) { c.font = 'bold 30px ' + YT; c.fillStyle = '#8a4700'; c.fillText(d.sira, 470, y + 24, 630); y += 60; }
     const ad = O.Kullanici ? O.Kullanici.kartAdi() : '';
-    if (ad) { c.font = 'bold 32px ' + YT; c.fillStyle = '#1c3f73'; c.fillText(ad, 470, Math.min(y + 30, 484)); }
+    if (ad) { c.font = 'bold 32px ' + YT; c.fillStyle = '#0b5cad'; c.fillText(ad, 470, Math.min(y + 30, 470)); }
     // alt bilgi
-    c.font = 'bold 28px ' + YT; c.fillStyle = '#fff'; c.textAlign = 'left';
-    c.fillText(MT().oyunAdi, 72, 83);
-    c.font = '24px ' + YT; c.fillStyle = '#33312b';
+    c.font = '26px ' + YT; c.fillStyle = '#1b1b1b'; c.textAlign = 'left';
+    c.fillText(MT().oyunAdi, 82, 72);
+    c.font = '24px ' + YT; c.fillStyle = '#404040';
     // Yalnızca alan adı yazılır (yol yazılmaz); file:// açılışta yerel yol sızmasın diye yayın adresinin alan adı kullanılır
     let adres = ''; try { adres = new URL(P.taban() || O.AYARLAR.siteAdresi || '').host; } catch (e) { adres = ''; }
-    if (adres) c.fillText(adres, 76, 552);
+    if (adres) c.fillText(adres, 82, 530);
     return cv;
   };
 
@@ -172,9 +175,8 @@
     if (document.getElementById('ekran-paylas')) return;
     const ek = eleman('section', 'ekran pencereli paylas-ekran'); ek.id = 'ekran-paylas'; ek.setAttribute('aria-hidden', 'true');
     const pen = eleman('div', 'pencere paylas-pencere'); pen.setAttribute('role', 'dialog'); pen.setAttribute('aria-modal', 'true');
-    const bas = eleman('div', 'pencere-baslik'); bas.appendChild(eleman('span', 'pb-nokta')); bas.appendChild(eleman('span', '', MT().baslik));
-    const kp = eleman('button', 'pb-kapat', '✕'); kp.setAttribute('aria-label', MT().kapat); kp.addEventListener('click', P.panelKapat);
-    bas.appendChild(kp); pen.appendChild(bas);
+    const bas = eleman('div', 'pencere-baslik'); bas.appendChild(O.Ikon.yap('kisi', 'pb-ikon')); bas.appendChild(eleman('span', '', MT().baslik));
+    pen.appendChild(bas);   // çarpıyı pencere.js ekler
     const ic = eleman('div', 'pencere-icerik');
     const cv = eleman('canvas', 'paylas-kart'); cv.id = 'paylasKart'; cv.setAttribute('role', 'img');
     ic.appendChild(cv);
@@ -186,9 +188,9 @@
     const tus = eleman('div', 'paylas-tuslar');
     const wa = eleman('button', 'tus tus-birincil', MT().whatsapp); wa.id = 'paylasWa';
     wa.addEventListener('click', () => { const m = P.mesaj(sonOlay); if (m) window.open('https://wa.me/?text=' + encodeURIComponent(m), '_blank', 'noopener,noreferrer'); });
-    const ind = eleman('button', 'tus', '⬇ ' + MT().indir); ind.id = 'paylasIndir';
+    const ind = eleman('button', 'tus', MT().indir); ind.id = 'paylasIndir';
     ind.addEventListener('click', P.indir);
-    const sis = eleman('button', 'tus', '↗ ' + MT().paylasSistem); sis.id = 'paylasSistem';
+    const sis = eleman('button', 'tus', MT().paylasSistem); sis.id = 'paylasSistem';
     sis.addEventListener('click', P.sistemPaylas);
     if (typeof navigator.share !== 'function') sis.hidden = true;
     const kop = eleman('button', 'tus', MT().kopyala); kop.id = 'paylasKopyala';
@@ -270,7 +272,7 @@
   /* ---------- Paylaş tuşu üretici (giriş noktaları için) ---------- */
   P.tusYap = function (olay, buyuk) {
     const d = P.icerik(olay);
-    const b = eleman('button', 'tus paylas-tus' + (buyuk && d && d.nad !== 'siradan' ? ' paylas-buyuk' : ' tus-kucuk'), buyuk && d && d.nad !== 'siradan' ? MT().buyukTus : '↗ ' + MT().tus);
+    const b = eleman('button', 'tus paylas-tus' + (buyuk && d && d.nad !== 'siradan' ? ' paylas-buyuk' : ' tus-kucuk'), buyuk && d && d.nad !== 'siradan' ? MT().buyukTus : MT().tus);
     b.type = 'button';
     b.addEventListener('click', (e) => { e.stopPropagation(); P.panelAc(olay); });
     return b;
@@ -282,7 +284,7 @@
     const el = eleman('div', 'mola-toast paylas-teklif'); el.setAttribute('role', 'status');
     el.appendChild(eleman('span', '', MT().teklif));
     const t = P.tusYap(olay, false); t.addEventListener('click', () => el.remove());
-    const x = eleman('button', 'tus tus-kucuk', '✕'); x.setAttribute('aria-label', MT().kapat); x.addEventListener('click', () => el.remove());
+    const x = eleman('button', 'tus tus-kucuk teklif-kapat'); x.appendChild(O.Ikon.yap('carpi')); x.setAttribute('aria-label', MT().kapat); x.addEventListener('click', () => el.remove());
     el.appendChild(t); el.appendChild(x); kap.appendChild(el);
     requestAnimationFrame(() => el.classList.add('gel'));
     setTimeout(() => el.remove(), 14000);
@@ -312,7 +314,7 @@
     if (!document.getElementById('ekran-meydan')) {
       const ek = eleman('section', 'ekran pencereli meydan-ekran'); ek.id = 'ekran-meydan'; ek.setAttribute('aria-hidden', 'true');
       const pen = eleman('div', 'pencere'); pen.setAttribute('role', 'dialog'); pen.setAttribute('aria-modal', 'true');
-      const bas = eleman('div', 'pencere-baslik'); bas.appendChild(eleman('span', 'pb-nokta')); bas.appendChild(eleman('span', '', MT().meydanBaslik));
+      const bas = eleman('div', 'pencere-baslik'); bas.appendChild(O.Ikon.yap('kisi', 'pb-ikon')); bas.appendChild(eleman('span', '', MT().meydanBaslik));
       pen.appendChild(bas);
       const ic = eleman('div', 'pencere-icerik');
       const m = eleman('p', 'meydan-metin'); m.id = 'meydanMetin'; ic.appendChild(m);

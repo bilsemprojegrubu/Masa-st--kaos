@@ -5,27 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#1c3f73">
+  <meta name="theme-color" content="#0b5cad">
   <title>Sayfa bulunamadı · Masaüstü Kaosu</title>
   <style>
+    @font-face { font-family: "Selawik"; font-weight: 400; src: url("/Masa-st--kaos/yazi-tipi/selawik-400.woff2") format("woff2"); }
+    @font-face { font-family: "Selawik"; font-weight: 600; src: url("/Masa-st--kaos/yazi-tipi/selawik-600.woff2") format("woff2"); }
     html, body { height: 100%; margin: 0; }
-    body { display: grid; place-items: center; padding: 20px; box-sizing: border-box; background: #3b7db8; color: #1d1c1a; font: 16px/1.5 Tahoma, "Segoe UI", Arial, sans-serif; }
-    main { width: min(460px, 100%); background: #d9d5ca; border: 1px solid #2b2a26; padding: 3px; box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #55524a, 5px 6px 0 rgba(0,0,0,.28); }
-    .baslik { background: #1c3f73; color: #fff; font-weight: 700; padding: 7px 10px; }
-    .ic { padding: 20px 22px 22px; }
-    h1 { margin: 0 0 8px; font-size: 22px; } p { margin: 0 0 18px; }
-    a { display: inline-block; padding: 10px 20px; background: #d9d5ca; color: #1d1c1a; font-weight: 700; text-decoration: none; border: 1px solid #2b2a26; box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #55524a, inset -2px -2px 0 #a19c8f; }
-    a:hover { background: #e8e5dc; } a:focus-visible { outline: 2px dotted #000; outline-offset: -6px; }
+    body { display: grid; place-items: center; padding: 20px; box-sizing: border-box; background: #1c62a8; color: #1b1b1b; font: 14px/1.5 "Segoe UI", "Selawik", system-ui, Arial, sans-serif; }
+    main { width: min(440px, 100%); background: #fff; border: 1px solid #7a8a9a; border-radius: 8px; box-shadow: 0 16px 40px rgba(0,0,0,.32); overflow: hidden; }
+    .baslik { display: flex; align-items: center; height: 32px; padding-left: 14px; font-size: 12px; background: #f3f3f3; }
+    .baslik a { margin-left: auto; width: 46px; height: 32px; display: grid; place-items: center; color: #1b1b1b; }
+    .baslik a:hover { background: #c42b1c; color: #fff; }
+    .ic { padding: 20px 24px 24px; }
+    h1 { margin: 0 0 8px; font-size: 20px; font-weight: 600; } p { margin: 0; }
+    .alt { padding: 16px 24px; background: #f3f3f3; border-top: 1px solid #e2e2e2; text-align: right; }
+    .alt a { display: inline-block; padding: 6px 20px; background: #0b5cad; color: #fff; text-decoration: none; border-radius: 4px; }
+    .alt a:hover { background: #1a68b6; } a:focus-visible { outline: 2px solid #1b1b1b; outline-offset: 2px; }
   </style>
 </head>
 <body>
   <main>
-    <div class="baslik">404</div>
+    <div class="baslik">404<a href="https://bilsemprojegrubu.github.io/Masa-st--kaos/" aria-label="Kapat ve oyuna dön"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.8 1.8l8.4 8.4M10.2 1.8l-8.4 8.4" stroke="currentColor" stroke-linecap="round"/></svg></a></div>
     <div class="ic">
-    <h1>Bu klasör çöpe gitmiş olabilir</h1>
-    <p>Aradığın sayfayı bulamadık. Adresi yanlış yazmış ya da eski bir bağlantıya tıklamış olabilirsin.</p>
-    <a href="https://bilsemprojegrubu.github.io/Masa-st--kaos/">Masaüstü Kaosu'na dön</a>
+      <h1>Bu klasör çöpe gitmiş olabilir</h1>
+      <p>Aradığın sayfayı bulamadık. Adresi yanlış yazmış ya da eski bir bağlantıya tıklamış olabilirsin.</p>
     </div>
+    <div class="alt"><a href="https://bilsemprojegrubu.github.io/Masa-st--kaos/">Masaüstü Kaosu'na dön</a></div>
   </main>
 </body>
 </html>

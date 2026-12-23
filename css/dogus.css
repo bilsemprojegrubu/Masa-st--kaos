@@ -35,7 +35,6 @@
 .zincir-hayir.zincir-parla { box-shadow: 0 0 calc(10px + var(--gerilim, 0) * 26px) rgba(46, 196, 182, 0.85); }
 .zincir-pencere.zincir-yeni { animation: zincirGel 0.28s var(--zipla); }
 .zincir-pencere { border-color: rgba(255, 107, 74, calc(0.2 + var(--gerilim, 0) * 0.7)); }
-@keyframes zincirGel { 0% { transform: scale(0.92) rotate(-0.6deg); } 60% { transform: scale(1.02) rotate(0.4deg); } 100% { transform: scale(1); } }
 
 /* Doğuş animasyonu */
 body.dogus-titre #sahne { animation: dogusTitre 0.09s linear infinite; }
@@ -64,4 +63,4 @@ body.dogus-titre #sahne { animation: dogusTitre 0.09s linear infinite; }
 @keyframes geriBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .m-kaosplus { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 13px; cursor: pointer; }
 .m-kaosplus small { color: var(--yazi-soluk); font-weight: 600; }
-.menu-unvan { margin: 0 0 6px; font-weight: 800; font-size: 14px; color: var(--vurgu); text-align: center; letter-spacing: .3px; }
+

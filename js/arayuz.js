@@ -17,17 +17,21 @@
   U.$ = (id) => document.getElementById(id);
 
   /* data-metin="anahtar" olan her öğeye metinler.js'deki yazıyı koy */
+  const coz = (k) => k.split('.').reduce((o, a) => (o ? o[a] : undefined), M);   // "magaza.sinirsiz.rozet" gibi iç içe anahtarlar da çalışır
   U.metinleriYerlestir = function (kok) {
     (kok || document).querySelectorAll('[data-metin]').forEach((el) => {
-      const k = el.getAttribute('data-metin');
-      // "magaza.sinirsiz.rozet" gibi iç içe anahtarlar da çalışır
-      const v = k.indexOf('.') < 0 ? M[k] : k.split('.').reduce((o, a) => (o ? o[a] : undefined), M);
+      const v = coz(el.getAttribute('data-metin'));
       if (typeof v === 'string') el.textContent = v;
     });
     (kok || document).querySelectorAll('[data-baslik]').forEach((el) => {
       const k = el.getAttribute('data-baslik');
-      if (typeof M[k] === 'string') { el.title = M[k]; el.setAttribute('aria-label', M[k]); }
+      const v = coz(k);
+      if (typeof v === 'string') { el.title = v; el.setAttribute('aria-label', v); }
     });
+    // görünmeyen ad: yalnızca ekran okuyucu için
+    (kok || document).querySelectorAll('[data-etiket]').forEach((el) => { const v = coz(el.getAttribute('data-etiket')); if (typeof v === 'string') el.setAttribute('aria-label', v); });
+    // açma-kapama anahtarlarının yanındaki "Açık / Kapalı" yazısı (CSS bu özniteliklerden okur)
+    (kok || document).querySelectorAll('.anahtar').forEach((el) => { el.setAttribute('data-acik', M.acik); el.setAttribute('data-kapali', M.kapali); });
   };
 
   /* Tuşlara üzerine gelme / tıklama sesleri */
@@ -54,14 +58,17 @@
       if (el.id !== 'ekran-' + ad) { el.classList.remove('acik'); el.setAttribute('aria-hidden', 'true'); }
     });
     U.acikEkran = ad;
-    if (!ad) return;
+    if (!ad) { pencereSinifi(); if (O.Baslat) O.Baslat.guncelle(); return; }
     const el = U.$('ekran-' + ad);
     if (!el) return;
     // Klavyeyle açıldıysa, pencere kapanınca odak açan düğmeye geri dönsün
     const an = document.activeElement;
     if (!U._acan && an && an !== document.body && !el.contains(an) && an.matches && an.matches(':focus-visible')) U._acan = an;
+    if (O.Pencere) O.Pencere.acildi(el);      // başlık çubuğu düğmeleri
     el.classList.add('acik');
     el.setAttribute('aria-hidden', 'false');
+    pencereSinifi();
+    if (O.Baslat) O.Baslat.guncelle();        // görev çubuğunda açık uygulama
     if (el.classList.contains('pencereli') && !o.sessiz && O.Ses) O.Ses.pencereAc();
     // ilk tuşa odaklan (klavyeyle de kullanılabilsin)
     const ilk = el.querySelector('[data-odak]') || el.querySelector('button');
@@ -80,7 +87,12 @@
       const an = U._acan; U._acan = null;
       if (an && document.contains(an) && an.offsetParent !== null) setTimeout(() => { try { an.focus({ preventScroll: true }); } catch (e) { /* */ } }, 30);
     }
+    pencereSinifi();
+    if (O.Baslat) O.Baslat.guncelle();
   };
+
+  /* Pencere açıkken bildirimler sağ kenara çekilir, pencerenin başlığını örtmez (css: body.pencerede) */
+  function pencereSinifi() { document.body.classList.toggle('pencerede', !!document.querySelector('.ekran.pencereli.acik, .bitis-ekran.acik')); }
 
   /* Sayı yuvarlayıcı: değer değişince sayılar dönerek artar, büyük artışta "pop" */
   U.yuvarlayici = function (el, baslangic) {
@@ -125,16 +137,29 @@
     if (kap) kap.textContent = '';
   };
 
-  /* Ekranın üstünde kayarak gelen afiş (oyunu durdurmaz) */
+  /* Bildirim kartı: oyunda üstte ortada, menüde sağ altta kayarak gelir (oyunu durdurmaz). o.ikon: ikonlar.js'deki ad */
+  const AFIS_IKON = { donum: 'klasor', sinirsiz: 'basarim', alindi: 'magaza', tamam: 'tamam', yeni: 'bilgi', guc: 'tamam', son: 'hata', dalga: 'kaos', bolum: 'kaos', gorev: 'tamam', rekor: 'basarim', cilgin: 'firtina', firtina: 'firtina', 'dunyada-ilk': 'basarim', 'basarim-ipucu': 'basarim' };
   U.afis = function (baslik, alt, o) {
     o = o || {};
     const kap = U.$('afisler');
     if (!kap) return;
     const el = document.createElement('div');
     el.className = 'afis ' + (o.sinif || '');
+    const tur = Object.keys(AFIS_IKON).find((k) => (' ' + (o.sinif || '') + ' ').indexOf(' afis-' + k + ' ') >= 0);
+    const ikon = O.Ikon && O.Ikon.var(o.ikon || AFIS_IKON[tur]) ? o.ikon || AFIS_IKON[tur] : 'bilgi';
+    if (O.Ikon && O.Panel && O.Cekirdek && O.Cekirdek.durum === 'menu') {   // menüde: üstünde uygulama adı ve çarpı olan bildirim; panele de düşer
+      const ust = document.createElement('div'), ad = document.createElement('span'), x = document.createElement('button');
+      ust.className = 'afis-ust'; ad.textContent = M.oyunAdi;
+      x.className = 'afis-kapat'; x.title = M.kapat; x.setAttribute('aria-label', M.kapat); x.appendChild(O.Ikon.yap('carpi'));
+      x.addEventListener('click', () => { el.classList.remove('gel'); el.classList.add('git'); setTimeout(() => el.remove(), 250); });
+      ust.append(O.Ikon.yap('kaos'), ad, x); el.appendChild(ust);
+      O.Panel.bildirim({ ikon, baslik, alt: alt || '' });
+    }
+    if (O.Ikon) el.appendChild(O.Ikon.yap(ikon, 'afis-ikon'));
+    const y = document.createElement('div'); y.className = 'afis-yazi'; el.appendChild(y);
     const b = document.createElement('div'); b.className = 'afis-baslik'; b.textContent = baslik;
-    el.appendChild(b);
-    if (alt) { const a = document.createElement('div'); a.className = 'afis-alt'; a.textContent = alt; el.appendChild(a); }
+    y.appendChild(b);
+    if (alt) { const a = document.createElement('div'); a.className = 'afis-alt'; a.textContent = alt; y.appendChild(a); }
     kap.appendChild(el);
     requestAnimationFrame(() => el.classList.add('gel'));
     setTimeout(() => { el.classList.remove('gel'); el.classList.add('git'); }, o.sure || 2600);
@@ -153,6 +178,7 @@
       if (O.Simgeler.yaziCarpan !== yeni) {
         O.Simgeler.yaziCarpan = yeni;
         O.Simgeler.onbellek.clear(); O.Simgeler.surum++;
+        if (O.Cekirdek && O.Cekirdek.tuval) O.Cekirdek.boyutla();   // görev çubuğu yükseldi: masaüstü alanı değişti
       }
     }
   };
@@ -219,14 +245,34 @@
     U.$('ayarlarKapat').addEventListener('click', kapat);
     U.ayarlarKapat = kapat;
     U.ayarlarYaz = yaz;
+    document.querySelectorAll('#ekran-ayarlar .ayar-yan [data-sayfa]').forEach((b) => b.addEventListener('click', () => U.ayarSayfa(b.dataset.sayfa)));
+    U.ayarSayfa('ses');
+  };
+
+  /* Ayarlar'ın bir bölümünü göster. Geniş ekranda solda liste, sağda tek bölüm; telefonda bölümler alt alta durur. */
+  U.ayarSayfa = function (ad) {
+    const dis = document.querySelector('#ekran-ayarlar .ayar-kap'), yan = document.querySelector('#ekran-ayarlar .ayar-yan');
+    const kaydir = U.acikEkran === 'ayarlar' && dis && yan && getComputedStyle(yan).display === 'none';   // telefonda bölümün tepesine kaydır
+    document.querySelectorAll('#ekran-ayarlar [data-sayfa]').forEach((e) => {
+      const s = e.dataset.sayfa === ad;
+      e.classList.toggle('secili', s);
+      if (e.tagName === 'BUTTON') { if (s) e.setAttribute('aria-current', 'page'); else e.removeAttribute('aria-current'); }
+      else if (s && kaydir) dis.scrollTop += e.getBoundingClientRect().top - dis.getBoundingClientRect().top - 6;
+    });
+    const kap = document.querySelector('#ekran-ayarlar .ayar-sayfalar');
+    if (kap) { kap.classList.toggle('hesap', ad === 'hesap'); kap.scrollTop = 0; }
   };
 
   U.ayarlarAc = function () {
     U._ayarlarDonus = U.acikEkran && U.acikEkran !== 'ayarlar' ? U.acikEkran : 'menu';
     U.ayarlarYaz();
     U.ekranGoster('ayarlar', { odaksiz: true });
+    document.querySelectorAll('#ekran-ayarlar .ayar-kap, #ekran-ayarlar .ayar-sayfalar').forEach((e) => { e.scrollTop = 0; });
     // Odak en alttaki "Geri"ye değil ilk denetime (Tüm sesler) gitsin; yazı kutusuna değil, ki telefonda klavye açılmasın
-    setTimeout(() => { const ilk = document.querySelector('#ekran-ayarlar input:not([type="text"]):not([type="hidden"])'); try { if (ilk) ilk.focus({ preventScroll: true }); } catch (e) { /* */ } }, 60);
+    setTimeout(() => {
+      const ilk = [...document.querySelectorAll('#ekran-ayarlar input:not([type="text"]):not([type="hidden"]), #ekran-ayarlar .ayar-sayfa button')].find((e) => e.offsetParent !== null);
+      try { if (ilk) ilk.focus({ preventScroll: true }); } catch (e) { /* */ }
+    }, 60);
   };
 
   /* Küçük bilgi penceresi (oyunun kendi penceresi; tarayıcının alert'i değil) */

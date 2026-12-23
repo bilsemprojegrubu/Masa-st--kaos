@@ -15,18 +15,22 @@ Oyun.AYARLAR = {
 
   /* ---------------- RENKLER (tema) ---------------- */
   tema: {
-    yaziTipi: 'Tahoma, "Segoe UI", "Helvetica Neue", Roboto, Arial, sans-serif',
-    // Masaüstü duvar kağıdı ("Okulun Arkasındaki Tepe": gündüz, bulutlu)
+    // Bilgisayarda Segoe UI varsa o, yoksa oyunla gelen açık kaynak Selawik (yazi-tipi/ klasörü) kullanılır
+    yaziTipi: '"Segoe UI Variable Text", "Segoe UI", "Selawik", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif',
+    // Masaüstü duvar kâğıdı ("Kâğıt Yaprakları": üst üste binen mavi kâğıtlar; kendi çizimimiz)
     arkaplan: {
-      gok: ['#2a6cab', '#3f83bf', '#6aa5d2', '#9cc6e2'], // yukarıdan aşağı gökyüzü renkleri
-      tepeler: ['#6f9f6a', '#558c49', '#437a38', '#33652b'],          // uzaktan yakına tepe renkleri
-      gunduz: true,          // yıldız ve güneş yerine bulut ve okul çizilir
+      gok: ['#2f7cc4', '#3f8fd4', '#1c5c9f'],                      // zemin (sol üstten sağ alta)
+      isik: 'rgba(170, 215, 248, 0.62)', isikSon: 'rgba(170, 215, 248, 0)',   // ortadaki aydınlık
+      // kâğıtlar arkadan öne: [ışık alan üst renk, gölgede kalan alt renk]
+      yaprak: [['#d9edfb', '#79b5e5'], ['#b4d9f6', '#5b9fd9'], ['#8fc4ef', '#458dcc'], ['#6baee6', '#337cbd'], ['#4b98da', '#256bad'], ['#3382c8', '#195b9b'], ['#216db3', '#104b86'], ['#15599a', '#0b3c70'], ['#0c457f', '#072d57']],
+      gunduz: true,          // kâğıt yaprakları çizilir (false: yıldızlı tepeler, mağaza temaları)
     },
     // Seçim kutusu
-    secimDolgu: 'rgba(120, 200, 255, 0.16)',
-    secimKenar: 'rgba(175, 228, 255, 0.95)',
+    secimDolgu: 'rgba(40, 130, 220, 0.26)',
+    secimKenar: 'rgba(130, 195, 250, 0.98)',
     // Seçili simgenin arkasındaki vurgu
-    vurguKenar: 'rgba(195, 232, 255, 0.90)',
+    vurguDolgu: 'rgba(170, 215, 250, 0.34)',
+    vurguKenar: 'rgba(215, 238, 255, 0.75)',
     // Simge yazıları
     etiketYazi: '#ffffff',
     etiketGolge: 'rgba(12, 8, 40, 0.9)',
@@ -47,7 +51,6 @@ Oyun.AYARLAR = {
       video: '#8b5cf6', videoKoyu: '#6a3fd6',
       muzik: '#ff5fa2', muzikKoyu: '#e0337f',
       program: '#5a6b8c', programBaslik: '#1f6fd6', programBaslikAcik: '#4aa3f5',
-      golge: 'rgba(10, 6, 30, 0.35)',
     },
     // Parçacık (konfeti, kıvılcım) renkleri
     parcacik: ['#ffd166', '#ef476f', '#06d6a0', '#4cc9f0', '#ffffff', '#c77dff', '#ff9f1c'],
@@ -69,7 +72,8 @@ Oyun.AYARLAR = {
     olcekMin: 0.82,        // küçük ekranda simgeler en fazla bu kadar küçülür
     olcekMinTelefon: 0.62, // telefon gibi dar ekranda (genişlik < 700 px) daha da küçülebilir, yoksa ekran dolup taşar
     olcekMax: 1.75,        // büyük (4K) ekranda simgeler en fazla bu kadar büyür
-    gorevCubuguYuk: 52,    // alttaki görev çubuğunun yüksekliği (piksel)
+    gorevCubuguYuk: 48,    // alttaki görev çubuğunun yüksekliği (piksel)
+    gorevCubuguBuyuk: 8,   // Büyük yazı ayarında çubuk bu kadar yükselir (piksel)
   },
 
   /* ---------------- SİMGELER ---------------- */
@@ -85,6 +89,18 @@ Oyun.AYARLAR = {
     gelisSure: 0.5,        // oyun başında simgelerin "pıt" diye belirme süresi
     gelisYayilma: 0.9,     // simgelerin belirmesi kaç saniyeye yayılır
     salinimGenlik: 1.6,    // boşta dururken aşağı-yukarı süzülme miktarı (piksel)
+  },
+
+  /* ---------------- DİZİLİ MASAÜSTÜ ----------------
+     Simgeler oyuna bildik masaüstü gibi ızgaraya dizili başlar, sonra tek tek yerinden kopup yüzer. */
+  dizili: {
+    aralikX: 4, aralikY: 12,     // komşu simgeler arasındaki boşluk (piksel)
+    kenar: 8,                    // ekranın sol ve üst kenarından uzaklık (piksel)
+    titreme: 0.55,               // kopmadan önce kaç saniye titrer
+    kopmaHizi: 3.2,              // koparken normal yüzme hızının kaç katıyla fırlar (hemen yavaşlar)
+    menuBekle: 3,                // ana menüde ilk simge kaç saniye sonra kopar
+    menuAralik: [0.4, 1.3],      // ana menüde sonraki kopmalar arasındaki süre (saniye, en az – en çok)
+    oyunUyan: [0.9, 1.9],        // Kaos ve Serbest Mod başında simgeler kaçıncı saniyede kopar (en az – en çok)
   },
 
   /* ---------------- FİZİK ---------------- */

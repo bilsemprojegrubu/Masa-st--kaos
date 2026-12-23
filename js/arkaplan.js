@@ -1,4 +1,5 @@
-/* Masaüstü Kaosu – duvar kağıdı. Ana tema gündüz: bulutlar, yeşil tepeler, tepede küçük bir okul.
+/* Masaüstü Kaosu – duvar kâğıdı. Ana tema: üst üste binen mavi kâğıt yaprakları (kendi çizimimiz).
+   Mağaza temaları (gunduz: false) yıldızlı tepeler olarak çizilir.
    Bir kez çizilir, pencere boyutu değişince yeniden çizilir. */
 (function () {
   'use strict';
@@ -6,36 +7,39 @@
   const A = O.AYARLAR;
   const Y = O.Y;
 
-  const AP = O.Arkaplan = { tuval: null };
+  const AP = O.Arkaplan = { tuval: null, dpr: 1 };
 
-  /* Düz, elle çizilmiş gibi bulutlar */
-  function bulutlar(c, W, H, rnd) {
-    c.fillStyle = 'rgba(255,255,255,0.55)';
-    [[0.08, 0.2, 1], [0.36, 0.1, 0.7], [0.6, 0.27, 1.15], [0.9, 0.13, 0.85]].forEach(([x, y, b]) => {
-      const u = Math.max(26, Math.min(W, H) * 0.05) * b, X = x * W, Yy = y * H;
-      c.beginPath();
-      [[-1.7, 0, 0.6], [-0.8, -0.4, 0.9], [0.3, -0.65, 1.1], [1.3, -0.2, 0.8], [2.1, 0.1, 0.5]].forEach(([dx, dy, r]) => {
-        const rr = r * u * (0.92 + rnd() * 0.16);
-        c.moveTo(X + dx * u + rr, Yy + dy * u); c.arc(X + dx * u, Yy + dy * u, rr, 0, Math.PI * 2);
-      });
-      c.rect(X - 1.7 * u, Yy, 3.8 * u, 0.6 * u);
-      c.fill();
+  /* Kâğıt yaprakları: üst üste binen, kenarı ışık alan kâğıt katmanları sağa doğru açılır.
+     Sol taraf bilerek sakin ve orta koyulukta: simgelerin beyaz yazıları orada okunur. */
+  function kagitlar(c, W, H, R) {
+    const U = Math.max(W, H);
+    const isik = c.createRadialGradient(W * 0.62, H * 0.3, 0, W * 0.62, H * 0.3, U * 0.55);
+    isik.addColorStop(0, R.isik); isik.addColorStop(1, R.isikSon);
+    c.fillStyle = isik; c.fillRect(0, 0, W, H);
+    const n = R.yaprak.length;
+    R.yaprak.forEach(([ustRenk, altRenk], k) => {
+      const t = k / (n - 1);
+      const ax = W * (0.10 + 0.02 * t), ay = H * 1.06, bx = W * 1.04, by = H * (-0.10 + Math.pow(t, 1.12));
+      const yol = () => { c.moveTo(ax, ay); c.bezierCurveTo(W * (0.34 + 0.14 * t), H * (0.98 + 0.04 * t), W * (0.46 + 0.22 * t), by + H * (0.10 - 0.02 * t), bx, by); };
+      const g = c.createLinearGradient(W * (0.42 + 0.1 * t), H * (0.25 + 0.4 * t), W * (0.8 + 0.1 * t), H * (0.75 + 0.4 * t));
+      g.addColorStop(0, ustRenk); g.addColorStop(1, altRenk);
+      c.save();
+      c.shadowColor = 'rgba(4, 28, 66, 0.42)'; c.shadowBlur = U * 0.026 * AP.dpr; c.shadowOffsetX = -U * 0.003; c.shadowOffsetY = -U * 0.003;
+      c.fillStyle = g; c.beginPath(); yol(); c.lineTo(bx, H * 1.1); c.lineTo(ax, H * 1.1); c.closePath(); c.fill();
+      c.restore();
+      c.strokeStyle = 'rgba(255, 255, 255, ' + (0.5 - 0.3 * t) + ')'; c.lineWidth = Math.max(1, U * 0.0009);
+      c.beginPath(); yol(); c.stroke();
     });
   }
-  /* Uzaktaki tepede küçük okul ve iki ağaç */
-  function okul(c, W, H, zemin) {
-    const x = W * 0.2, u = Math.max(5, Math.min(W, H) * 0.011), y = zemin(x) + u * 1.5;
-    c.fillStyle = '#e9dcc0'; c.fillRect(x - 9 * u, y - 8 * u, 18 * u, 8 * u);
-    c.fillStyle = '#a5492f'; c.fillRect(x - 9.8 * u, y - 9.4 * u, 19.6 * u, 1.8 * u);
-    c.fillStyle = '#4a6f8f';
-    for (let k = 0; k < 2; k++) for (let i = 0; i < 6; i++) if (!(k === 1 && (i === 2 || i === 3))) c.fillRect(x + (-7.8 + i * 2.75) * u, y - (6.4 - k * 3.4) * u, 1.6 * u, 1.9 * u);
-    c.fillStyle = '#6b3d24'; c.fillRect(x - 1.4 * u, y - 3.4 * u, 2.8 * u, 3.4 * u);
-    [[13, 1], [16.5, 0.75]].forEach(([dx, b]) => {
-      const X = x + dx * u, yy = zemin(X) + u;
-      c.fillStyle = '#5d4227'; c.fillRect(X - 0.4 * u, yy - 4 * u * b, 0.8 * u, 4 * u * b);
-      c.fillStyle = '#2f6a35'; c.beginPath(); c.arc(X, yy - 5.6 * u * b, 2.6 * u * b, 0, Math.PI * 2); c.fill();
-    });
-  }
+
+  /* Ana duvar kâğıdını verilen tuvale çizer (paylaşma kartı kullanır). Mağaza teması açıkken de hep ana tema çizilir. */
+  const ASIL = JSON.parse(JSON.stringify(A.tema.arkaplan));
+  AP.anaCiz = function (c, W, H) {
+    const g = c.createLinearGradient(0, 0, W * 0.9, H);
+    ASIL.gok.forEach((renk, i) => g.addColorStop(i / (ASIL.gok.length - 1), renk));
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const eski = AP.dpr; AP.dpr = 1; kagitlar(c, W, H, ASIL); AP.dpr = eski;
+  };
 
   AP.ciz = function (W, H, dpr) {
     const t = AP.tuval || (AP.tuval = document.createElement('canvas'));
@@ -46,14 +50,16 @@
     const R = A.tema.arkaplan;
     const rnd = Y.tohumlu(20240611);
 
-    // Gökyüzü
-    const g = c.createLinearGradient(0, 0, 0, H);
+    AP.dpr = dpr;
+
+    // Zemin
+    const g = R.gunduz ? c.createLinearGradient(0, 0, W * 0.9, H) : c.createLinearGradient(0, 0, 0, H);
     R.gok.forEach((renk, i) => g.addColorStop(i / (R.gok.length - 1), renk));
     c.fillStyle = g;
     c.fillRect(0, 0, W, H);
 
-    if (R.gunduz) bulutlar(c, W, H, rnd);
-    else {
+    if (R.gunduz) { kagitlar(c, W, H, R); return t; }
+    {
     // Yıldızlar (üst kısımda)
     c.fillStyle = R.yildiz;
     const yildizSayi = Math.round((W * H) / 9000);
@@ -96,10 +102,6 @@
       c.lineTo(W, H);
       c.closePath();
       c.fill();
-      if (R.gunduz && k === 1) okul(c, W, H, (x) => {
-        const u = x / W;
-        return taban - Math.sin(u * Math.PI * frek + faz) * genlik - Math.sin(u * Math.PI * frek * 2.3 + faz * 1.7) * genlik * 0.35;
-      });
     });
 
     return t;

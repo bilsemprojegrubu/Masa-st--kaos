@@ -103,15 +103,11 @@
 @keyframes magazaTitre { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
 
 /* afişler: satın alma ve Sınırsız */
-.afis-alindi { background: linear-gradient(90deg, #2ec4b6, #4cc9f0); }
-.afis-sinirsiz { background: linear-gradient(90deg, #ffd166, #ff9f1c, #ff5fa2); color: #3a1500; font-size: 1.25em; box-shadow: 0 0 60px rgba(255, 200, 87, 0.8); }
+
 .sinirsiz-kutlama #ekran-magaza .pencere { animation: sinirsizSalla 0.5s ease-out 3; }
 @keyframes sinirsizSalla { 0%, 100% { transform: none; } 30% { transform: scale(1.012) rotate(0.2deg); } 60% { transform: scale(0.996) rotate(-0.2deg); } }
 
 /* menü: mağaza işareti ve Sınırsız rozeti */
-.menu-isaret { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 4px; border-radius: 50%; background: #c81e66; color: #fff; font-style: normal; font-weight: 900; font-size: 12px; animation: magazaNabiz 1.2s ease-in-out infinite; }
-.sinirsiz-rozet { display: inline-flex; align-items: center; gap: 6px; margin: 4px auto 0; padding: 3px 14px 3px 10px; border-radius: 22px; border: 2.5px solid #ffc857; background: linear-gradient(135deg, rgba(255, 200, 87, 0.25), rgba(255, 159, 28, 0.15)); color: #ffd166; font-weight: 900; letter-spacing: 0.5px; box-shadow: 0 0 16px rgba(255, 200, 87, 0.4); }
-.sinirsiz-rozet svg { width: 22px; height: 22px; }
 
 @media (max-width: 900px) { .magaza-kartlar { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 600px) { .magaza-kartlar { grid-template-columns: 1fr; } .m-onizle { width: 110px; } }

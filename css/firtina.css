@@ -2,12 +2,6 @@
    ÇÖP FIRTINASI – gösterge, kart seçimi, el sonu
    ===================================================================== */
 .tus-firtina { --renk: #7c3aed; --renk-koyu: #4c1d95; background: linear-gradient(135deg, #4f46e5, #9333ea 55%, #c026d3); text-shadow: 0 1px 2px rgba(20, 8, 50, 0.6); }
-#menuFirtina { padding-top: 22px; padding-bottom: 22px; box-shadow: 0 5px 0 var(--renk-koyu), 0 10px 26px rgba(147, 51, 234, 0.55), inset 0 1px 0 rgba(255,255,255,0.25); }
-#menuFirtina .tus-yazilar b { font-size: 26px; }
-#menuFirtina .tus-ikon { color: #ffe14d; }
-#menuKaos { padding-top: 12px; padding-bottom: 12px; }
-#menuKaos .tus-ikon { width: 42px; height: 42px; }
-#menuKaos .tus-yazilar b { font-size: 19px; }
 
 /* Üst gösterge */
 .f-hud {
@@ -16,7 +10,7 @@
   transition: transform 0.45s var(--zipla);
 }
 body.mod-firtina .f-hud { display: grid; transform: translate(-50%, 0); }
-body.mod-firtina .gc-orta { visibility: hidden; }
+
 .f-pil, .f-orta, .f-sag { background: rgba(20, 14, 58, 0.78); border: 1px solid rgba(190, 170, 255, 0.3); border-radius: 14px; box-shadow: 0 6px 18px rgba(0,0,0,0.28); }
 .f-pil { display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; }
 .f-pil svg { width: 24px; height: 24px; color: #ffe14d; flex: none; }
@@ -41,13 +35,7 @@ body.firtina-kritik .f-pil { animation: kritikNabiz 0.9s ease-in-out infinite; b
 .f-cb.cilgin i { background: linear-gradient(90deg, #ff5fa2, #ffd166, #2fd37a, #4cc9f0); }
 body.firtina-cilgin .f-pil-kap i { background: linear-gradient(90deg, #ff5fa2, #ffd166, #2fd37a, #4cc9f0); }
 body.firtina-cilgin .f-orta { border-color: #ffd166; box-shadow: 0 0 26px rgba(255, 209, 102, 0.6); }
-body.mod-firtina #afisler { top: 92px; }
-.afis.afis-firtina { background: linear-gradient(120deg, rgba(79,70,229,0.97), rgba(192,38,211,0.97)); }
-.afis-firtina .afis-alt { color: #f3e8ff; }
-.afis.afis-cilgin { background: linear-gradient(100deg, #d6336c, #b45309 35%, #15803d 68%, #1d4ed8); }
-.afis-cilgin .afis-alt { color: #fff; }
-.afis.afis-gorev { background: linear-gradient(120deg, rgba(15,118,110,0.97), rgba(29,78,216,0.97)); }
-.afis-gorev .afis-baslik { font-size: 20px; } .afis-gorev .afis-alt { color: #e6fffb; }
+
 .f-ipucu {
   position: fixed; left: 50%; bottom: calc(var(--gc-yuk) + 18px); transform: translate(-50%, 30px); opacity: 0; pointer-events: none; z-index: 9;
   width: max-content; max-width: min(560px, calc(100vw - 150px)); padding: 11px 20px; border-radius: 14px; text-align: center; font-weight: 800; font-size: 17px; line-height: 1.35;
@@ -108,22 +96,22 @@ body.mod-firtina #afisler { top: 92px; }
   .f-pil { padding: 5px 12px 5px 6px; } .f-orta { padding: 3px 12px 4px; min-width: 104px; } .f-orta b { font-size: 24px; } .f-orta small { font-size: 10px; }
   .f-sag { grid-column: 1 / -1; padding: 4px 12px 5px 6px; } .f-cubuklar { grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; }
   .f-seri b { font-size: 20px; }
-  body.mod-firtina #afisler { top: 116px; }
+
   .f-ipucu { font-size: 15px; padding: 9px 14px; max-width: calc(100vw - 120px); left: 14px; transform: translate(0, 30px); } .f-ipucu.acik { transform: none; }
   .kart-liste { grid-template-columns: 1fr; gap: 10px; } .kart-baslik { font-size: 32px; } .kart-alt { margin-bottom: 8px; }
   .f-kart { flex-direction: row; text-align: left; padding: 12px 14px; gap: 14px; } .f-kart-simge { font-size: 36px; } .f-kart-yazi { flex: 1; } .f-kart b { font-size: 17px; } .f-kart small { font-size: 13px; }
   .f-kart kbd { display: none; } .f-kart-nokta { margin: 0; padding: 0; flex-wrap: wrap; max-width: 48px; justify-content: flex-end; }
-  #menuFirtina { padding-top: 15px; padding-bottom: 15px; } #menuFirtina .tus-yazilar b { font-size: 22px; }
+
   .fs-puan { font-size: 44px; } .fs-satir b { font-size: 15px; } .fs-satir small { font-size: 10px; }
 }
 @media (max-height: 480px) {
   .f-hud { top: 4px; } .f-orta b { font-size: 22px; } .f-orta { padding: 2px 14px 3px; } .f-orta small { font-size: 10px; } .f-pil { padding: 4px 12px 4px 6px; } .f-sag { padding: 3px 12px 4px 6px; }
-  body.mod-firtina #afisler { top: 58px; } .f-ipucu { bottom: calc(var(--gc-yuk) + 6px); font-size: 14px; padding: 7px 14px; }
+   .f-ipucu { bottom: calc(var(--gc-yuk) + 6px); font-size: 14px; padding: 7px 14px; }
   .kart-baslik { font-size: 26px; } .kart-alt { margin: 0 0 6px; font-size: 14px; } .kart-kutu { padding: 4px; } .kart-tus { display: none; }
   .f-kart { padding: 10px; gap: 4px; } .f-kart-simge { font-size: 32px; } .f-kart b { font-size: 16px; } .f-kart small { font-size: 12px; }
   .fs-icerik { gap: 6px; padding: 8px 14px 10px; } .fs-pencere { width: min(680px, 96vw); } .fs-puan { font-size: 34px; } .fs-madalya { font-size: 32px; min-width: 36px; } .fs-gorev { padding: 4px 10px; font-size: 13px; }
-  .fs-pencere .pencere-baslik { padding: 6px 14px; } .fs-satir { padding: 3px; }
-  #menuFirtina { padding-top: 8px; padding-bottom: 8px; } #menuFirtina .tus-yazilar b { font-size: 18px; }
+   .fs-satir { padding: 3px; }
+
 }
 body.az-hareket .f-kart, body.az-hareket .kart-baslik, body.az-hareket .fs-madalya { animation: none !important; }
 body.buyuk-yazi .fs-gorev, body.buyuk-yazi .fs-mesaj, body.buyuk-yazi .fs-rutbe { font-size: 16px; }

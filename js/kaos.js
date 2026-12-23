@@ -190,7 +190,7 @@
     document.body.classList.add('mod-kaos');
     O.Cekirdek.oyunaGec(KS);        // boyutlandırma burada (simge büyüklüğü bölüme göre)
     M.kutuSinir = KS.kutuSiniriHesapla();
-    M.doldur(p.baslangic, { giris: true, turSec: () => KS.turSec(p), hazirla: hazirla });
+    M.doldur(p.baslangic, { giris: true, dizili: true, turSec: () => KS.turSec(p), hazirla: hazirla });
 
     gorevCubuguKur();
     // Kalıcı avantaj: Güçle Başla (Son Sınav'da yok)

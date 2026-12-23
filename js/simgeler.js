@@ -51,13 +51,6 @@
   };
 
   /* ---------- Ortak parçalar ---------- */
-  function golge(c, u) {
-    c.fillStyle = T.golge;
-    c.beginPath();
-    c.ellipse(24 * u, 45.5 * u, 16 * u, 2.6 * u, 0, 0, Math.PI * 2);
-    c.fill();
-  }
-
   // Köşesi kıvrık sayfa
   function sayfa(c, u) {
     c.beginPath();
@@ -118,8 +111,34 @@
   }
 
   const CIZ = {
+    // Menüdeki masaüstünün iki sabit simgesi: çöp kutusu ve bilgisayar
+    copkutusu(c, u, bos) {
+      // ağzından taşan buruşuk kâğıtlar
+      if (!bos) [[17, 12, 7, '#f7fafc'], [27, 10, 7.5, '#ffffff'], [34, 13.5, 5.5, '#e6edf4']].forEach(([x, y, r, renk]) => {
+        c.fillStyle = renk; c.strokeStyle = '#b9c6d4'; c.lineWidth = 0.9 * u;
+        c.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + x, rr = r * (i % 2 ? 0.86 : 1.06); c.lineTo((x + Math.cos(a) * rr) * u, (y + Math.sin(a) * rr) * u); } c.closePath(); c.fill(); c.stroke();
+      });
+      const g = c.createLinearGradient(9 * u, 0, 39 * u, 0);
+      g.addColorStop(0, A.tema.cop.govdeAcik); g.addColorStop(0.45, A.tema.cop.govde); g.addColorStop(1, A.tema.cop.govdeKoyu);
+      c.fillStyle = g;
+      c.beginPath(); c.moveTo(8.5 * u, 17 * u); c.lineTo(39.5 * u, 17 * u); c.lineTo(36.2 * u, 42 * u); c.quadraticCurveTo(35.8 * u, 45 * u, 32.8 * u, 45 * u); c.lineTo(15.2 * u, 45 * u); c.quadraticCurveTo(12.2 * u, 45 * u, 11.8 * u, 42 * u); c.closePath(); c.fill();
+      c.fillStyle = A.tema.cop.kapakKoyu; yd(c, 7 * u, 14.6 * u, 34 * u, 4.4 * u, 2.2 * u); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,0.65)'; c.lineWidth = 1.8 * u; c.lineCap = 'round';
+      [[17.6, 18.8], [24, 24], [30.4, 29.2]].forEach(([a, b]) => { c.beginPath(); c.moveTo(a * u, 23.5 * u); c.lineTo(b * u, 40 * u); c.stroke(); });
+    },
+    copkutusubos(c, u) { CIZ.copkutusu(c, u, true); },   // içi boşaltılmış
+    bilgisayar(c, u) {
+      c.fillStyle = '#8fa0b3'; c.fillRect(20 * u, 34 * u, 8 * u, 7 * u);
+      c.fillStyle = '#aebccb'; yd(c, 13 * u, 40 * u, 22 * u, 3.6 * u, 1.8 * u); c.fill();
+      c.fillStyle = '#e9eef4'; yd(c, 3 * u, 6 * u, 42 * u, 29 * u, 2.8 * u); c.fill();
+      c.lineWidth = 0.9 * u; c.strokeStyle = '#8fa0b3'; c.stroke();
+      const g = c.createLinearGradient(5 * u, 8 * u, 43 * u, 33 * u);
+      g.addColorStop(0, '#5fb2f0'); g.addColorStop(1, '#1b63ae');
+      c.fillStyle = g; c.fillRect(5.6 * u, 8.6 * u, 36.8 * u, 23.8 * u);
+      c.fillStyle = 'rgba(255,255,255,0.32)';
+      c.beginPath(); c.moveTo(5.6 * u, 32.4 * u); c.bezierCurveTo(16 * u, 30 * u, 24 * u, 14 * u, 42.4 * u, 12 * u); c.lineTo(42.4 * u, 32.4 * u); c.closePath(); c.fill();
+    },
     klasor(c, u) {
-      golge(c, u);
       // arka kapak + eğimli sekme
       let g = c.createLinearGradient(0, 7 * u, 0, 26 * u);
       g.addColorStop(0, T.klasorArka); g.addColorStop(1, T.klasorArkaAlt);
@@ -145,14 +164,13 @@
       yd(c, 3 * u, 39.6 * u, 42 * u, 2.4 * u, 1.2 * u); c.fill();
     },
     belge(c, u) {
-      golge(c, u); sayfa(c, u); sagSatir(c, u, T.belgeAcik);
+      sayfa(c, u); sagSatir(c, u, T.belgeAcik);
       karo(c, u, T.belge, T.belgeKoyu);
       c.fillStyle = '#ffffff';   // paragraf işareti: dört satır
       [[6, 24.2, 13], [6, 28, 13], [6, 31.8, 13], [6, 35.6, 8]].forEach(([x, y, w]) => { yd(c, x * u, (y - 1) * u, w * u, 2.1 * u, 1 * u); c.fill(); });
     },
     metin(c, u) {
       // not defteri: üstte mavi cilt ve halkalar
-      golge(c, u);
       c.fillStyle = '#ffffff';
       yd(c, 8 * u, 7 * u, 32 * u, 37 * u, 2.6 * u); c.fill();
       c.lineWidth = 1 * u; c.strokeStyle = T.sayfaKenar; c.stroke();
@@ -165,7 +183,7 @@
       satirlar(c, u, 19, 5, T.cizgi, [0.9, 1, 0.75, 1, 0.5]);
     },
     sunum(c, u) {
-      golge(c, u); sayfa(c, u); sagSatir(c, u, T.sunumAcik);
+      sayfa(c, u); sagSatir(c, u, T.sunumAcik);
       karo(c, u, T.sunum, T.sunumKoyu);
       // pasta grafik
       c.fillStyle = '#ffffff';
@@ -173,7 +191,7 @@
       c.beginPath(); c.moveTo(13.6 * u, 28.4 * u); c.arc(13.6 * u, 28.4 * u, 6 * u, -Math.PI / 2, 0); c.closePath(); c.fill();
     },
     tablo(c, u) {
-      golge(c, u); sayfa(c, u);
+      sayfa(c, u);
       // sağda hücreler
       c.fillStyle = T.tabloAcik;
       for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) { if (y > 1 && x === 0) continue; c.globalAlpha = (x + y) % 2 ? 1 : 0.6; c.fillRect((14 + x * 7.4) * u, (15.5 + y * 5) * u, 6.6 * u, 4.2 * u); }
@@ -185,7 +203,6 @@
     },
     resim(c, u) {
       // fotoğraf: mavi gökyüzü, güneş, iki dağ; ince beyaz kenar
-      golge(c, u);
       c.fillStyle = '#ffffff';
       yd(c, 3 * u, 7 * u, 42 * u, 35 * u, 3 * u); c.fill();
       c.strokeStyle = 'rgba(40,60,100,0.25)'; c.lineWidth = 0.8 * u; c.stroke();
@@ -204,7 +221,6 @@
     },
     video(c, u) {
       // film karesi + ortada oynat düğmesi
-      golge(c, u);
       const g = c.createLinearGradient(0, 8 * u, 0, 42 * u);
       g.addColorStop(0, T.video); g.addColorStop(1, T.videoKoyu);
       c.fillStyle = g;
@@ -217,7 +233,7 @@
       c.beginPath(); c.moveTo(21 * u, 19.3 * u); c.lineTo(29.5 * u, 24.5 * u); c.lineTo(21 * u, 29.7 * u); c.closePath(); c.fill();
     },
     muzik(c, u) {
-      golge(c, u); sayfa(c, u);
+      sayfa(c, u);
       // sayfanın üstünde pembe daire içinde nota
       const g = c.createLinearGradient(10 * u, 14 * u, 36 * u, 42 * u);
       g.addColorStop(0, T.muzik); g.addColorStop(1, T.muzikKoyu);
@@ -231,7 +247,6 @@
     },
     program(c, u) {
       // uygulama penceresi: beyaz gövde, mavi başlık çubuğu, sağda üç düğme
-      golge(c, u);
       c.fillStyle = '#ffffff';
       yd(c, 3 * u, 7 * u, 42 * u, 34 * u, 3 * u); c.fill();
       c.save(); yd(c, 3 * u, 7 * u, 42 * u, 34 * u, 3 * u); c.clip();
@@ -264,7 +279,6 @@
 
   /* Virüs: dikenli, yeşil, sevimli ama haylaz bir yaratık (Kaos Modu) */
   CIZ.virus = function (c, u) {
-    golge(c, u);
     const K = A.tema;
     const cx = 24 * u, cy = 25 * u;
     // dikenler (yuvarlak uçlu)
@@ -426,11 +440,11 @@
       const parca = kalan.slice(0, bit);
       const kirilma = Math.max(parca.lastIndexOf(' '), parca.lastIndexOf('_'), parca.lastIndexOf('-'));
       const nokta = kalan.lastIndexOf('.');
-      if (satirlar.length < maksSatir - 1 && nokta > 0 && nokta < bit && bit < kalan.length && kalan.length - nokta <= 6) {
-        bit = nokta;   // kesim uzantının içine düşüyor: uzantıyı bölme, noktadan önce kır (ör. "ders kaydı" / ".mp3")
-      } else if (kirilma > 0 && kirilma <= bit * 0.45 && satirlar.length < maksSatir - 1 && c.measureText(kalan.slice(kirilma + 1)).width <= gen) {
-        bit = kirilma + 1;   // ayraç erken ama kalan parça tek satıra sığıyor: kelimeyi ortadan bölmektense ayraçtan kır ("aile_" / "fotoğrafları.jpg")
-      } else if (kirilma > bit * 0.45 && satirlar.length < maksSatir - 1) bit = kirilma + 1;
+      if (satirlar.length < maksSatir - 1) {
+        // bildik masaüstlerindeki gibi: kelime ortasından bölme, son ayraçtan kır ("süper" / "kahraman (2).png")
+        if (kirilma > 0) bit = kirilma + 1;
+        else if (nokta > 0 && nokta < bit && kalan.length - nokta <= 6) bit = nokta;   // ayraç yok, kesim uzantının içinde: noktadan önce kır
+      }
       satirlar.push(kalan.slice(0, bit).trim());
       kalan = kalan.slice(bit).trimStart();
     }
@@ -496,11 +510,8 @@
     const c = t.getContext('2d');
     c.scale(d, d);
     yd(c, 1, 1, vw - 2, vh - 2, 3 * SG.olcek);   // bildik masaüstü seçimi: hafif köşeli mavi çerçeve
-    const g = c.createLinearGradient(0, 0, 0, vh);
-    g.addColorStop(0, 'rgba(140, 210, 255, 0.42)');
-    g.addColorStop(1, 'rgba(110, 190, 255, 0.18)');
-    c.fillStyle = g; c.fill();
-    c.lineWidth = 1.5; c.strokeStyle = A.tema.vurguKenar; c.stroke();
+    c.fillStyle = A.tema.vurguDolgu; c.fill();
+    c.lineWidth = 1; c.strokeStyle = A.tema.vurguKenar; c.stroke();
     return { c: t, cw: t.width / d, ch: t.height / d, ox };
   }
 
@@ -547,7 +558,7 @@
     c.restore();
     // yazı
     const punto = A.simge.etiketPunto * SG.olcek * (SG.yaziCarpan || 1);
-    c.font = '700 ' + punto + 'px ' + A.tema.yaziTipi;
+    c.font = '400 ' + punto + 'px ' + A.tema.yaziTipi;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     const satirlar = satirlaraBol(c, ad, cw - 6 * SG.olcek, A.simge.etiketSatir);

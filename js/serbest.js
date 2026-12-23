@@ -136,7 +136,7 @@
     M.carpismaIzinli = ayar.carpisma !== false;
     O.Cop.kur([O.Cop.olustur({ kose: 'sagAlt', kapasite: Infinity, bosaltirkenKabul: true })]);
     M.modOlay = SB.olay;
-    M.doldur(ayar.sayi, { giris: true });
+    M.doldur(ayar.sayi, { giris: true, dizili: true });
 
     O.Cekirdek.oyunaGec(SB);
     SB.sayacKur();

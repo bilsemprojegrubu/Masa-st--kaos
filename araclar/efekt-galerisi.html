@@ -12,62 +12,56 @@
   <link rel="stylesheet" href="../css/paylas.css">
   <link rel="stylesheet" href="../css/dosya.css">
   <link rel="stylesheet" href="../css/firtina.css">
-  <link rel="stylesheet" href="../css/eski.css">
+  <link rel="stylesheet" href="../css/tema.css">
+  <link rel="stylesheet" href="../css/masaustu.css">
   <style>
-    /* ---- Galeri paneli ---- */
+    /* ---- Galeri paneli: oyunun pencereleriyle aynı dil (açık gri, ince çizgi, mavi vurgu) ---- */
     #galeri {
       position: fixed; left: 0; top: 0; bottom: 0; width: 400px; z-index: 40;
-      display: flex; flex-direction: column;
-      background: rgba(20, 15, 55, 0.94); border-right: 1px solid rgba(170,160,255,0.3);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      box-shadow: 8px 0 30px rgba(0,0,0,0.35);
-      user-select: none;
+      display: flex; flex-direction: column; color: #1b1b1b;
+      background: #f3f3f3; border-right: 1px solid #c8c8c8; box-shadow: 4px 0 18px rgba(0,0,0,0.18);
+      user-select: none; transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
     }
     #galeri.gizli { transform: translateX(-100%); }
-    #galeri { transition: transform 0.35s cubic-bezier(0.22,1,0.36,1); }
-    .g-ust { padding: 14px 16px 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
-    .g-ust h1 { margin: 0 0 4px; font-size: 20px; font-weight: 900; }
-    .g-ust p { margin: 0 0 10px; font-size: 13px; color: #b9b2e6; line-height: 1.4; }
+    .g-ust { padding: 14px 16px 12px; border-bottom: 1px solid #dcdcdc; }
+    .g-ust h1 { margin: 0 0 4px; font-size: 20px; font-weight: 600; }
+    .g-ust p { margin: 0 0 10px; font-size: 13px; color: #505050; line-height: 1.45; }
     .g-ust-tuslar { display: flex; gap: 6px; flex-wrap: wrap; }
     .g-tus {
-      border: none; cursor: pointer; border-radius: 10px; padding: 8px 12px;
-      font: 800 13px var(--yazi-tipi); color: #fff; background: #3a3280;
-      box-shadow: 0 3px 0 #241d5c; transition: transform 0.15s cubic-bezier(0.34,1.56,0.64,1), filter 0.15s;
+      cursor: pointer; border-radius: 4px; padding: 6px 11px; font: 400 13px var(--yazi-tipi); color: #1b1b1b;
+      background: #fdfdfd; border: 1px solid #d0d0d0; border-bottom-color: #b9b9b9; transition: background 0.12s;
     }
-    .g-tus:hover { transform: translateY(-1px); filter: brightness(1.15); }
-    .g-tus:active { transform: translateY(2px); box-shadow: 0 1px 0 #241d5c; }
-    .g-tus.yesil { background: #2ec4b6; box-shadow: 0 3px 0 #178f84; }
-    .g-tus.pembe { background: #ff4d6d; box-shadow: 0 3px 0 #c22a48; }
-    .g-tus.oynat { background: #2ec4b6; box-shadow: 0 3px 0 #178f84; padding: 7px 11px; }
-    .g-liste { flex: 1; overflow-y: auto; padding: 8px 12px 30px; }
-    .g-bolum { margin: 16px 4px 6px; font-size: 12px; font-weight: 900; color: #ffc857; text-transform: uppercase; letter-spacing: 1px; }
-    .g-kart { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 10px 12px; margin: 6px 0; }
+    .g-tus:hover { background: #f0f0f0; }
+    .g-tus:active { background: #e6e6e6; color: #5a5a5a; }
+    .g-tus.yesil, .g-tus.oynat { background: #0b5cad; border-color: #0b5cad; border-bottom-color: #084a8c; color: #fff; }
+    .g-tus.yesil:hover, .g-tus.oynat:hover { background: #1a68b6; }
+    .g-tus.yesil:active, .g-tus.oynat:active { background: #0a5199; color: #dbe8f5; }
+    .g-tus:focus-visible { outline: 2px solid #1b1b1b; outline-offset: 2px; }
+    .g-liste { flex: 1; overflow-y: auto; padding: 4px 12px 30px; }
+    .g-bolum { margin: 18px 4px 6px; font-size: 14px; font-weight: 600; }
+    .g-kart { background: #fbfbfb; border: 1px solid #e3e3e3; border-radius: 4px; padding: 10px 12px; margin: 4px 0; }
     .g-kart-ust { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
-    .g-kart-ad { font-weight: 900; font-size: 15px; flex: 1 0 120px; }
+    .g-kart-ad { font-weight: 600; font-size: 14px; flex: 1 0 120px; }
     .g-kart-tuslar { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
-    .g-aciklama { font-size: 12px; color: #b9b2e6; margin: 3px 0 0; line-height: 1.35; }
-    .g-kay { display: grid; grid-template-columns: 118px 1fr 50px; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; margin-top: 6px; color: #e4defc; }
-    .g-kay input { width: 100%; accent-color: #ff5fa2; }
-    .g-kay .deger { text-align: right; font-variant-numeric: tabular-nums; font-weight: 900; }
-    .g-kay.degisti .deger { color: #ffc857; }
+    .g-aciklama { font-size: 12px; color: #5c5c5c; margin: 4px 0 0; line-height: 1.4; }
+    .g-kay { display: grid; grid-template-columns: 118px 1fr 50px; align-items: center; gap: 8px; font-size: 12px; margin-top: 6px; color: #333; }
+    .g-kay input { width: 100%; accent-color: #0b5cad; }
+    .g-kay .deger { text-align: right; font-variant-numeric: tabular-nums; }
+    .g-kay.degisti .deger { color: #0b5cad; font-weight: 600; }
     details.g-ses { margin-top: 6px; }
-    details.g-ses summary { cursor: pointer; font-size: 12px; font-weight: 800; color: #7df9ff; }
-    .g-ses-ad { font-size: 12px; font-weight: 900; margin-top: 8px; color: #fff; }
+    details.g-ses summary { cursor: pointer; font-size: 12px; color: #0b5cad; }
+    .g-ses-ad { font-size: 12px; font-weight: 600; margin-top: 8px; }
     #gizleTus { position: fixed; left: 408px; top: 10px; z-index: 41; transition: left 0.35s cubic-bezier(0.22,1,0.36,1); }
     #galeri.gizli + #gizleTus { left: 10px; }
-    /* bitiş penceresi panelin değil, oyun alanının ortasında dursun */
-    #ekran-bitis { left: 400px; transition: opacity 0.25s ease, left 0.35s cubic-bezier(0.22,1,0.36,1); }
-    body.panel-gizli #ekran-bitis { left: 0; }
-    #ekran-bolumsonu, #ekran-bolumkaybi, #ekran-magaza { left: 400px; transition: opacity 0.25s ease, left 0.35s cubic-bezier(0.22,1,0.36,1); }
-    body.panel-gizli #ekran-bolumsonu, body.panel-gizli #ekran-bolumkaybi, body.panel-gizli #ekran-magaza { left: 0; }
+    /* pencereler panelin değil, oyun alanının ortasında dursun */
+    .ekran, .mini-katman { left: 400px !important; bottom: 0 !important; padding-bottom: 0; }
+    body.panel-gizli .ekran, body.panel-gizli .mini-katman { left: 0 !important; }
     .ipucu-balon { left: calc(50% + 200px); bottom: 30px; }
-    .mini-katman { left: 400px; padding-bottom: 0; transition: opacity 0.25s ease, background 0.3s ease, left 0.35s cubic-bezier(0.22,1,0.36,1); }
-    body.panel-gizli .mini-katman { left: 0; }
     body.panel-gizli .ipucu-balon { left: 50%; }
-    .g-guc-cubuk { position: fixed; right: 150px; bottom: 16px; z-index: 12; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 14px; background: rgba(20,14,58,0.85); border: 1px solid rgba(190,170,255,0.3); font: 800 12px var(--yazi-tipi); color: #b9b2e6; }
-    body:not(.panel-gizli) .bitis-baslik { font-size: clamp(36px, 5.2vw, 80px); }
-    #kopyaKutu { width: 100%; height: 150px; margin-top: 8px; display: none; background: rgba(0,0,0,0.35); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; font: 12px monospace; user-select: text; }
-    .g-bilgi { font-size: 12px; color: #4ade80; font-weight: 800; min-height: 16px; margin-top: 6px; }
+    #afisler { left: 400px; } body.panel-gizli #afisler { left: 0; }
+    .g-guc-cubuk { position: fixed; right: 150px; bottom: 16px; z-index: 12; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 8px; background: #f3f3f3; border: 1px solid #c8c8c8; color: #1b1b1b; font-size: 13px; }
+    #kopyaKutu { width: 100%; height: 150px; margin-top: 8px; display: none; box-sizing: border-box; background: #fff; color: #1b1b1b; border: 1px solid #c8c8c8; border-radius: 4px; font: 12px monospace; user-select: text; }
+    .g-bilgi { font-size: 12px; color: #0b6a0b; min-height: 16px; margin-top: 6px; }
   </style>
 </head>
 <body>
@@ -77,13 +71,13 @@
   <!-- Galeri paneli (içi aşağıdaki kodla doldurulur) -->
   <aside id="galeri">
     <div class="g-ust">
-      <h1>🎛️ Efekt Galerisi</h1>
+      <h1>Efekt galerisi</h1>
       <p>Oyundaki her animasyonu ve sesi buradan tek tek oynat. Kaydırıcılarla ayarla, beğenince
         <b>"Ayarları kopyala"</b>ya bas ve çıkan yazıyı <code>js/ayarlar.js</code>'e işle. Sağdaki masaüstünde normal oyun gibi kutu da çizebilirsin.</p>
       <div class="g-ust-tuslar">
-        <button class="g-tus yesil" id="kopyalaTus">📋 Ayarları kopyala</button>
-        <button class="g-tus" id="sifirlaTus">↺ Sıfırla</button>
-        <button class="g-tus" id="sesTus">🔊 Ses açık</button>
+        <button class="g-tus yesil" id="kopyalaTus">Ayarları kopyala</button>
+        <button class="g-tus" id="sifirlaTus">Sıfırla</button>
+        <button class="g-tus" id="sesTus">Ses açık</button>
       </div>
       <div class="g-bilgi" id="gBilgi"></div>
       <textarea id="kopyaKutu" readonly></textarea>
@@ -159,8 +153,8 @@
     <div class="pencere pencere-dosya" role="dialog" aria-modal="true" aria-labelledby="dosyaBaslikYazi">
       <div class="pencere-baslik">
         <button id="dosyaGeri" class="dosya-tus" type="button" hidden></button>
-        <span class="pb-nokta" aria-hidden="true"></span><span id="dosyaBaslikYazi" class="dosya-baslik-yazi"></span>
-        <button id="dosyaKapat" class="dosya-tus dosya-kapat" type="button" data-odak>✕</button>
+        <span id="dosyaSimge" class="pb-ikon" aria-hidden="true"></span><span id="dosyaBaslikYazi" class="dosya-baslik-yazi"></span>
+        <button id="dosyaKapat" class="pb-kapat" type="button" data-odak><svg aria-hidden="true"><use href="#ik-carpi"/></svg></button>
       </div>
       <div class="pencere-icerik"><div id="dosyaGovde" class="dosya-govde"></div></div>
     </div>
@@ -169,7 +163,7 @@
   <section id="ekran-magaza" class="ekran pencereli magaza-ekran" aria-hidden="true">
     <div class="pencere magaza-pencere" role="dialog" aria-modal="true" aria-labelledby="magazaBaslikYazi">
       <div class="pencere-baslik">
-        <span class="pb-nokta" aria-hidden="true"></span>
+        <svg class="pb-ikon" aria-hidden="true"><use href="#ik-magaza"/></svg>
         <span id="magazaBaslikYazi" data-metin="magazaBaslik"></span>
         <span id="magazaRozet" class="magaza-rozet" hidden></span>
       </div>
@@ -192,7 +186,7 @@
 
   <section id="ekran-bolumsonu" class="ekran pencereli bolumsonu-ekran" aria-hidden="true">
     <div class="pencere" role="dialog">
-      <div class="pencere-baslik"><span class="pb-nokta" aria-hidden="true"></span><span id="bsBaslik"></span></div>
+      <div class="pencere-baslik"><svg class="pb-ikon" aria-hidden="true"><use href="#ik-kaos"/></svg><span id="bsBaslik"></span></div>
       <div class="pencere-icerik">
         <div class="alan-baslik" data-metin="bsPuanBaslik"></div>
         <div id="bsKalemler" class="bs-kalemler"></div>
@@ -205,9 +199,9 @@
   </section>
   <section id="ekran-bolumkaybi" class="ekran pencereli bolumkaybi-ekran" aria-hidden="true">
     <div class="pencere pencere-dar kayip-pencere" role="alertdialog">
-      <div class="pencere-baslik"><span class="pb-nokta kirmizi" aria-hidden="true"></span><span data-metin="bkBaslik"></span></div>
+      <div class="pencere-baslik"><svg class="pb-ikon" aria-hidden="true"><use href="#ik-kaos"/></svg><span data-metin="bkBaslik"></span></div>
       <div class="pencere-icerik">
-        <div class="kayip-yuz" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#ffd166"/><circle cx="22" cy="27" r="4" fill="#2b2140"/><circle cx="42" cy="27" r="4" fill="#2b2140"/><circle cx="23.3" cy="25.6" r="1.3" fill="#fff"/><circle cx="43.3" cy="25.6" r="1.3" fill="#fff"/><path d="M21 45c6-6 16-6 22 0" fill="none" stroke="#2b2140" stroke-width="3.2" stroke-linecap="round"/><path class="kayip-ter" d="M50 14c3 5 4 7 4 9a4 4 0 0 1-8 0c0-2 1-4 4-9z" fill="#8fd3ff"/></svg></div>
+        <div class="kayip-yuz" aria-hidden="true">:(</div>
         <p id="bkAlt" class="pencere-alt"></p>
         <div id="bkIstatistik" class="bitis-istatistik"></div>
         <div class="bitis-tuslar"><button id="bkTekrar" class="tus tus-birincil" data-metin="kapat"></button></div>
@@ -229,6 +223,7 @@
   <script src="../js/ayarlar.js"></script>
   <script src="../js/metinler.js"></script>
   <script src="../js/yardimci.js"></script>
+  <script src="../js/ikonlar.js"></script>
   <script src="../js/kayit.js"></script>
   <script src="../data/yasakli-kelimeler.js"></script>
   <script src="../js/kullanici.js"></script>
@@ -272,6 +267,8 @@
   <script src="../js/minioyunlar/sunum.js"></script>
   <script src="../js/minioyunlar/sistem.js"></script>
   <script src="../js/minioyunlar/gunluk.js"></script>
+  <script src="../js/paneller.js"></script>
+  <script src="../js/baslat.js"></script>
   <script src="../js/cekirdek.js"></script>
   <script src="galeri.js"></script>
 </body>

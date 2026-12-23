@@ -33,33 +33,35 @@
   let kars = null;
   function karsilamaKur() {
     if (kars) return kars;
-    const ek = el('section', 'ekran pencereli karsilama-ekran'); ek.id = 'ekran-karsilama'; ek.setAttribute('aria-hidden', 'true');
-    const pen = el('div', 'pencere karsilama-pencere'); pen.setAttribute('role', 'dialog'); pen.setAttribute('aria-modal', 'true');
-    const bas = el('div', 'pencere-baslik'); bas.appendChild(el('span', 'pb-nokta')); bas.appendChild(el('span', '', T().karsilamaBaslik));
-    pen.appendChild(bas);
-    const g = el('div', 'karsilama-govde');
-    g.appendChild(el('h2', 'karsilama-soru', T().karsilamaSoru));
+    // Bilgisayarın oturum açma ekranı gibi: duvar kâğıdının yumuşatılmış hâli, saat, resim, ad kutusu
+    const ek = el('section', 'ekran karsilama-ekran'); ek.id = 'ekran-karsilama'; ek.setAttribute('aria-hidden', 'true');
+    const arka = el('canvas', 'ks-arka'); arka.width = 64; arka.height = 36; arka.setAttribute('aria-hidden', 'true'); ek.appendChild(arka);
+    const saat = el('div', 'ks-saat'); saat.setAttribute('aria-hidden', 'true');
+    const saatYazi = el('b'), gun = el('span'); saat.appendChild(saatYazi); saat.appendChild(gun); ek.appendChild(saat);
+    const pen = el('div', 'ks-kutu'); pen.setAttribute('role', 'dialog'); pen.setAttribute('aria-modal', 'true'); pen.setAttribute('aria-label', T().karsilamaSoru);
+    if (O.Ikon) pen.appendChild(O.Ikon.yap('kisi', 'ks-resim'));
+    pen.appendChild(el('h2', 'karsilama-soru', T().karsilamaSoru));
     const kutu = adKutusu('');
-    g.appendChild(kutu.kap);
-    const not = el('p', 'karsilama-not', T().karsilamaNot);
-    g.appendChild(not);
-    const mesaj = el('p', 'karsilama-mesaj'); mesaj.setAttribute('role', 'status'); g.appendChild(mesaj);
+    const basla = el('button', 'ks-gir'); basla.title = T().baslaTus; basla.setAttribute('aria-label', T().baslaTus); basla.setAttribute('data-odak', '');
+    if (O.Ikon) basla.appendChild(O.Ikon.yap('geri')); else basla.textContent = T().baslaTus;
+    kutu.kap.appendChild(basla);
+    pen.appendChild(kutu.kap);
+    pen.appendChild(el('p', 'karsilama-not', T().karsilamaNot));
+    const mesaj = el('p', 'karsilama-mesaj'); mesaj.setAttribute('role', 'status'); pen.appendChild(mesaj);
     const oneri = el('div', 'karsilama-oneri'); oneri.hidden = true;
     const oneriYazi = el('b', 'karsilama-oneri-ad');
-    const kabul = el('button', 'tus tus-kucuk', T().onerKabul);
-    const baska = el('button', 'tus tus-kucuk', T().onerBaska);
+    const kabul = el('button', 'ks-tus dolu', T().onerKabul);
+    const baska = el('button', 'ks-tus', T().onerBaska);
     oneri.appendChild(oneriYazi); oneri.appendChild(kabul); oneri.appendChild(baska);
-    g.appendChild(oneri);
-    pen.appendChild(g);
+    pen.appendChild(oneri);
     const alt = el('div', 'karsilama-alt');
-    const basla = el('button', 'tus tus-birincil', T().baslaTus); basla.setAttribute('data-odak', '');
-    const oner = el('button', 'tus', T().onerTus);
-    const adsiz = el('button', 'tus tus-kucuk tus-soluk', T().adsizTus);
-    alt.appendChild(basla); alt.appendChild(oner); alt.appendChild(adsiz);
+    const oner = el('button', 'ks-tus', T().onerTus);
+    const adsiz = el('button', 'ks-tus', T().adsizTus);
+    alt.appendChild(oner); alt.appendChild(adsiz);
     pen.appendChild(alt);
     ek.appendChild(pen);
     document.body.appendChild(ek);
-    kars = { ek, kutu, mesaj, oneri, oneriYazi, kabul, baska, basla, oner, adsiz, onerilen: '' };
+    kars = { ek, arka, saatYazi, gun, kutu, mesaj, oneri, oneriYazi, kabul, baska, basla, oner, adsiz, onerilen: '' };
 
     const oneriGoster = () => { kars.onerilen = Kul.oner(kars.onerilen); kars.oneriYazi.textContent = kars.onerilen; kars.oneri.hidden = false; };
     const bitir = () => {
@@ -92,6 +94,10 @@
   KE.karsilamaAc = function () {
     const k = karsilamaKur();
     k.kutu.inp.value = ''; k.kutu.guncelle(); k.mesaj.textContent = ''; k.oneri.hidden = true;
+    const kay = O.Arkaplan && O.Arkaplan.tuval, d = new Date();
+    if (kay && kay.width) { const c = k.arka.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(kay, 0, 0, k.arka.width, k.arka.height); }
+    k.saatYazi.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    k.gun.textContent = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
     O.Arayuz.ekranGoster('karsilama', { odaksiz: true });
     setTimeout(() => { try { k.kutu.inp.focus(); } catch (e) { /* */ } }, 120);
   };
@@ -99,18 +105,16 @@
   /* ---------- Tekrar hoş geldin ---------- */
   KE.hosgeldin = function () {
     const m = Kul.karsilamaMesaji(); if (!m) return;
-    const t = el('div', 'karsilama-toast'); t.textContent = m; t.setAttribute('role', 'status');
-    document.body.appendChild(t);
-    setTimeout(() => t.classList.add('git'), A.kullanici.karsilamaSure);
-    setTimeout(() => t.remove(), A.kullanici.karsilamaSure + 600);
+    O.Arayuz.afis(m, '', { sure: A.kullanici.karsilamaSure, ikon: 'kisi' });
   };
 
   /* ---------- Ayarlar'daki ad alanı ---------- */
   KE.ayarlarHazirla = function () {
-    const icerik = document.querySelector('#ekran-ayarlar .pencere-icerik');
+    const icerik = document.getElementById('ayarHesapSayfa');
     if (!icerik || document.getElementById('ayarAdBolum')) return;
+    icerik.appendChild(el('h2', 'alan-baslik', MT.ayarHesap));
     const bol = el('div', 'ad-bolum'); bol.id = 'ayarAdBolum';
-    bol.appendChild(el('div', 'alan-baslik', T().ayarBaslik));
+    bol.appendChild(el('b', 'ad-etiket', T().ayarBaslik));
     const kutu = adKutusu(Kul.ad());
     const kaydet = el('button', 'tus tus-kucuk', T().ayarKaydet);
     const sat = el('div', 'ad-satir'); sat.appendChild(kutu.kap); sat.appendChild(kaydet);
@@ -121,8 +125,8 @@
     const an = el('span', 'anahtar'); an.setAttribute('aria-hidden', 'true');
     const yz = el('span', 'anahtar-yazi'); yz.appendChild(el('b', '', T().ayarKartta)); yz.appendChild(el('small', '', T().ayarKartNot));
     lab.appendChild(cb); lab.appendChild(an); lab.appendChild(yz);
-    bol.appendChild(lab);
-    icerik.insertBefore(bol, icerik.firstChild);
+    icerik.appendChild(bol); icerik.appendChild(lab);
+    O.Arayuz.metinleriYerlestir(icerik);
     const yenile = () => { kutu.inp.value = Kul.ad(); kutu.guncelle(); cb.checked = Kul.kartta(); mesaj.textContent = ''; };
     kaydet.addEventListener('click', () => {
       const ham = kutu.inp.value.trim();

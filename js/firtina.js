@@ -38,13 +38,13 @@
   const PIL = (d) => cz('M3 10h23v12H3zM26 13h3v6h-3z', '#fff') + '<path d="M5 12h' + d + 'v8H5z" fill="#37a863"/>';
   const BOMBA = (x, y, r) => daire(x, y, r, '#3a3a3a') + hat('M' + (x + r * 0.6) + ' ' + (y - r * 0.8) + 'l3-4 3 1', '#8a4700') + daire(x + r * 0.6 + 6.5, y - r * 0.8 - 3, 1.8, '#f0bf2c');
   const KART_CIZIM = {
-    kutu: '<path d="M4 6h24v20H4z" fill="#cfe0f2" stroke="#1c3f73" stroke-width="1.6" stroke-dasharray="3 2"/>' + cz('M9 11h7v6H9z', '#ffcf4d') + hat('M20 18l5 5m0-4v4h-4', '#1c3f73'),
+    kutu: '<path d="M4 6h24v20H4z" fill="#cfe0f2" stroke="#0f62ac" stroke-width="1.6" stroke-dasharray="3 2"/>' + cz('M9 11h7v6H9z', '#ffcf4d') + hat('M20 18l5 5m0-4v4h-4', '#0f62ac'),
     sarj: cz('M10 8h12v9a6 6 0 0 1-12 0z', '#5b6b80') + hat('M13 8V3m6 5V3M16 23v7', '#1d1c1a', 2.4),
     tasarruf: PIL(16), dolum: PIL(19) + cz('M16 7l-6 10h5l-2 8 8-11h-5l3-7z', '#f0bf2c'),
     yedek: PIL(5) + cz('M20 3h4v4h4v4h-4v4h-4v-4h-4V7h4z', '#d9402a'),
     bombaci: BOMBA(14, 19, 9), yagmur: BOMBA(8, 11, 4.5) + BOMBA(21, 14, 4.5) + BOMBA(12, 25, 4.5), ikiz: BOMBA(9, 20, 6) + BOMBA(21, 20, 6),
     cilgin: daire(16, 17, 11, '#fff') + hat('M16 10v7l5 3') + hat('M13 3h6M16 3v3', '#1d1c1a', 2.4) + '<path d="M16 17V6a11 11 0 0 1 9.500 5.500z" fill="#e2a100"/>',
-    takim: cz('M4 6h9v7H4zM19 6h9v7h-9zM11.500 18h9v7h-9z', '#ffcf4d') + hat('M13 9.500h6M8.500 13l5 5M23.500 13l-5 5', '#1c3f73', 1.6),
+    takim: cz('M4 6h9v7H4zM19 6h9v7h-9zM11.500 18h9v7h-9z', '#ffcf4d') + hat('M13 9.500h6M8.500 13l5 5M23.500 13l-5 5', '#0f62ac', 1.6),
     robot: cz('M7 10h18v14H7z', '#b9c3cf') + daire(12.5, 16, 2, '#fff') + daire(19.5, 16, 2, '#fff') + hat('M12 21h8M16 10V5M10 24v4m12-4v4') + daire(16, 4.5, 1.6, '#d9402a'),
     kalkan: cz('M16 3l11 4v8c0 7-5 11-11 14C10 26 5 22 5 15V7z', '#2d6fae') + hat('M11 15l4 4 7-8', '#fff', 2.6),
     miknatis: cz('M6 5h7v12a3 3 0 0 0 6 0V5h7v12a10 10 0 0 1-20 0z', '#d9402a') + cz('M6 5h7v5H6zM19 5h7v5h-7z', '#fff'),
@@ -746,7 +746,7 @@
     kr.appendChild(kk); document.body.appendChild(kr);
 
     const sn = el('section', 'ekran pencereli'); sn.id = 'ekran-firtinason'; sn.setAttribute('aria-hidden', 'true');
-    sn.innerHTML = '<div class="pencere fs-pencere" role="dialog" aria-modal="true" aria-labelledby="fsBaslik"><div class="pencere-baslik"><span class="pb-nokta" aria-hidden="true"></span><span id="fsBaslik"></span></div>' +
+    sn.innerHTML = '<div class="pencere fs-pencere" role="dialog" aria-modal="true" aria-labelledby="fsBaslik"><div class="pencere-baslik"><svg class="pb-ikon" aria-hidden="true"><use href="#ik-firtina"/></svg><span id="fsBaslik"></span></div>' +
       '<div class="pencere-icerik fs-icerik"><p id="fsSoz" class="pencere-alt"></p><div class="fs-ust"><span id="fsMadalya" role="img"></span><b id="fsPuan" class="fs-puan">0</b></div><p id="fsMesaj" class="fs-mesaj"></p>' +
       '<div id="fsSatirlar" class="fs-satirlar"></div><div id="fsGorevler" class="fs-gorevler"></div><p id="fsRutbe" class="fs-rutbe"></p><p id="fsAcilan" class="fs-acilan" hidden></p>' +
       '<div class="bitis-tuslar"><button id="fsTekrar" class="tus tus-firtina" data-odak><span></span> <kbd></kbd></button><button id="fsMenu" class="tus"></button></div></div></div>';

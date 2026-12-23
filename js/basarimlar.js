@@ -180,7 +180,7 @@
     const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 48 48'); s.setAttribute('class', 'rozet-svg'); s.setAttribute('aria-hidden', 'true');
     const yol = { daire: 'M24 4a20 20 0 1 1 0 40 20 20 0 0 1 0-40z', elmas: 'M24 3L43 24 24 45 5 24z', altigen: 'M24 3l18 10.5v21L24 45 6 34.5v-21z', yildiz: 'M24 3l6.2 13.4 14.6 1.7-10.8 10 2.9 14.5L24 35.4 11.1 42.6 14 28.1 3.2 18.1l14.6-1.7z' }[n.sekil];
     const p = document.createElementNS(NS, 'path'); p.setAttribute('d', yol);
-    p.setAttribute('fill', soluk ? '#cfcabd' : n.renk); p.setAttribute('stroke', soluk ? '#8d887c' : '#1d1c1a'); p.setAttribute('stroke-width', '2.2'); p.setAttribute('stroke-linejoin', 'round');
+    p.setAttribute('fill', soluk ? '#cfcabd' : n.renk); p.setAttribute('stroke', soluk ? '#b5b1a7' : 'rgba(0,0,0,0.28)'); p.setAttribute('stroke-width', '1.6'); p.setAttribute('stroke-linejoin', 'round');
     s.appendChild(p);
     const t = document.createElementNS(NS, 'text'); t.setAttribute('x', '24'); t.setAttribute('y', '30'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-weight', '700'); t.setAttribute('fill', '#1d1c1a');
     const damga = soluk ? '?' : (ikon || '★');   // damga: en çok 4 karakter
@@ -316,9 +316,8 @@
     const el = (t, c, m) => { const e = document.createElement(t); if (c) e.className = c; if (m !== undefined) e.textContent = m; return e; };
     const ek = el('section', 'ekran pencereli basarim-ekran'); ek.id = 'ekran-basarimlar'; ek.setAttribute('aria-hidden', 'true');
     const pen = el('div', 'pencere basarim-pencere'); pen.setAttribute('role', 'dialog'); pen.setAttribute('aria-modal', 'true');
-    const bas = el('div', 'pencere-baslik'); bas.appendChild(el('span', 'pb-nokta')); bas.appendChild(el('span', '', MT().baslik));
-    const kapat = el('button', 'pb-kapat', '✕'); kapat.setAttribute('aria-label', MT().kapat); kapat.addEventListener('click', () => O.Arayuz.ekranGoster('menu'));
-    bas.appendChild(kapat); pen.appendChild(bas);
+    const bas = el('div', 'pencere-baslik'); bas.appendChild(O.Ikon.yap('basarim', 'pb-ikon')); bas.appendChild(el('span', '', MT().baslik));
+    pen.appendChild(bas);   // düğmeleri pencere.js ekler
     const ic = el('div', 'pencere-icerik basarim-icerik');
     const ilerle = el('div', 'basarim-ilerleme'); const yaz = el('b', 'bi-yazi'); const cubuk = el('div', 'bi-cubuk'); const dolu = el('i'); cubuk.appendChild(dolu);
     ilerle.appendChild(yaz); ilerle.appendChild(cubuk); ic.appendChild(ilerle);

@@ -19,7 +19,18 @@ Tarayıcıda çalışan, kurulum gerektirmeyen bir oyun.
 
 ## 2. Nasıl oynanır
 
-Ana menüde üç mod var: **Kaos Modu** (oyunun asıl modu, en üstteki büyük tuş), **Çöp Fırtınası** (hızlı, 1–8 dakikalık eller) ve **Serbest Mod** (rahatlamak için).
+Oyun bir bilgisayar masaüstü gibi açılır; ana menü **Başlat menüsüdür**. İçinde üç mod var: **Kaos Modu** (oyunun asıl modu, en üstteki büyük kutu), **Çöp Fırtınası** (hızlı, 1–8 dakikalık eller) ve **Serbest Mod** (rahatlamak için).
+
+### Masaüstü (ana menü)
+
+- **Başlat** görev çubuğunun ortasındadır. Kapatınca masaüstü kalır; boş yere tıklayınca ya da **Esc** ile geri gelir. Yazmaya başlayınca uygulamalarda, ayarlarda ve masaüstündeki dosyalarda arar.
+- **Simgeler** ızgarada dizili durur, bir süre sonra teker teker kopup yüzmeye başlar. Çift tıklayınca açılırlar, sağ tık menüsündeki **Simgeleri hizala** hepsini yerine koyar.
+- **Bu bilgisayar** ve **Geri Dönüşüm Kutusu** dosya gezginini açar.
+- **Pencereler** başlığından tutulup taşınır; sağ üstte küçült, ekranı kapla ve kapat düğmeleri vardır.
+- **Saatin yanı:** hoparlör, ağ ve pil simgesi **hızlı ayarları** (ses, müzik, büyük yazı, az hareket, tam ekran, uçak modu), saat ise **takvimi ve bildirimleri** açar.
+- **Güç düğmesi:** Uyku, Kapat (kapanmıyor) ve Yeniden başlat.
+
+Kod `js/baslat.js`, `js/paneller.js`, `js/pencere.js`; görünüş `css/masaustu.css`.
 
 ### Eğitim turları (ilk giriş)
 
@@ -37,7 +48,7 @@ Pil sürekli azalır, attığın her çöp pili doldurur. Pil biterse el biter; 
 - **Görevler ve rütbe:** Üç görev hep açıktır, süre sınırı yoktur. Görev bitirdikçe rütben artar, yeni kartlar açılır. Günlük ödül yoktur.
 
 Kod `js/firtina.js`, sayılar `ayarlar.js` → `firtina`, yazılar `metinler.js` → `firtina`.
-Menüdeki **Nasıl oynanır?** tuşu kuralları kısaca gösterir.
+Başlat'taki **Nasıl oynanır** uygulaması kuralları kısaca gösterir.
 
 ### Kaos Modu
 - Masaüstü **dalga dalga** yeni simgelerle dolar. Her bölüm **3 dalga**dır; son dalgayı atlatınca bölüm biter.
@@ -159,7 +170,7 @@ Süre ya da kaybetme yok. Klasörleri istediğin kadar at.
 - Sonsuz mod kapalıyken bütün klasörleri atınca **bitiş şovu** başlar ve süren kaydedilir.
 
 ### Ayarlar
-Ana menüdeki **Ayarlar** tuşuyla (ya da oyunda Esc → Ayarlar) açılır:
+Başlat'taki ya da görev çubuğundaki **Ayarlar** ile (oyunda Esc → Ayarlar) açılır. Solda beş sayfa var: Hesap, Ses, Görüntü, Erişilebilirlik, Kayıt.
 - **Sesler açık/kapalı**, **efekt sesleri** düzeyi, **müzik** açık/kapalı ve **müzik düzeyi**.
 - **Ekran sarsıntısı:** büyük kombolarda ekran hafifçe sallanır; istemezsen kapat.
 - **Azaltılmış hareket ve parlama:** daha az parçacık, sarsıntı ve parıltı. Bilgisayarında
@@ -174,10 +185,10 @@ Ayarların hatırlanır; oyunu kapatıp açınca aynen kalır.
 
 `araclar/efekt-galerisi.html` dosyasına çift tıkla.
 - Soldaki listede oyundaki **her animasyon ve ses** var. **Kaos Modu** bölümünde virüs, önemli dosya,
-  kaçan ve bölünen çöp, güçler, dalga afişi, kritik doluluk, bölüm sonu ve bölüm kaybı da var. **▶** tuşuna basınca o efekt tek başına oynar.
+  kaçan ve bölünen çöp, güçler, dalga afişi, kritik doluluk, bölüm sonu ve bölüm kaybı da var. Mavi tuşa basınca o efekt tek başına oynar.
   Sağdaki masaüstünde normal oyundaki gibi kutu çizip çöpe de atabilirsin.
 - Her efektin altındaki **kaydırıcılarla** süreyi, büyüklüğü, sarsıntıyı… değiştirip hemen tekrar dene.
-- **🔊 Ses ayarı** kısmını açınca her sesin **düzeyini** ve **perdesini** (incelik/kalınlık) ayrı ayrı ayarlayabilirsin.
+- **Ses ayarı** kısmını açınca her sesin **düzeyini** ve **perdesini** (incelik/kalınlık) ayrı ayrı ayarlayabilirsin.
 - Değiştirdiğin kaydırıcının adı renklenir. Beğendiğin hâle gelince **Ayarları kopyala**'ya bas.
   Çıkan yazı sana `js/ayarlar.js` içinde hangi sayıyı neyle değiştireceğini satır satır söyler.
   Ses ayarları için hazır bir `efektAyar: {...},` satırı verir; `ayarlar.js`'deki `efektAyar: {},`
@@ -222,8 +233,14 @@ hepsi yeşilse her şey yolunda.
 | `js/sorular.js` | Soru motoru: 47 matematik şablonu, zorluk, tekrar etmeme, soru seçimi |
 | `data/sorular.js` | 466 elle yazılmış soru (Fen, Türkçe, İnkılap, İngilizce) |
 | `js/simgeler.js` | Simgelerin kodla çizilmesi |
-| `js/arkaplan.js` | Masaüstü duvar kağıdı (gündüz, bulutlar, tepede okul) |
-| `css/eski.css` | Oyunun genel görünüşü: eski okul bilgisayarı (en son yüklenir) |
+| `js/arkaplan.js` | Masaüstü duvar kâğıdı: üst üste duran mavi kâğıtlar (kendi çizimimiz) |
+| `js/ikonlar.js` | Arayüzdeki bütün simgeler (kendi çizimlerimiz, SVG) |
+| `js/baslat.js` | Başlat menüsü, arama, güç menüsü, görev çubuğu, menüdeki masaüstü |
+| `js/paneller.js` | Hızlı ayarlar, takvim ve bildirimler |
+| `js/pencere.js` | Pencereleri taşıma, küçültme, büyütme, kapatma |
+| `css/tema.css` | Oyunun renkleri ve ortak parçaları |
+| `css/masaustu.css` | Başlat, görev çubuğu, pencere çerçevesi, Ayarlar, dosya gezgini (en son yüklenir) |
+| `yazi-tipi/` | Selawik yazı tipi. Açık lisanslıdır (SIL OFL 1.1), lisansı klasörün içinde |
 | `js/ses.js` | Bütün sesler (kodla üretilir, hazır ses dosyası yok) |
 | `js/efektler.js` | Parçacıklar, sarsıntı, havai fişek |
 | `js/arayuz.js` | Pencereler, sayaçlar, afişler |

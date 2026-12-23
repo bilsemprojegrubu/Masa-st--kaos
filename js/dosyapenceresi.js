@@ -78,11 +78,24 @@
 
   /* ---------- İçerik türleri ---------- */
   /* Dosyanın masaüstündeki kendi simgesi (küçük canvas) */
-  function simgeKoy(kap, ad, boyut) {
+  function simgeKoy(kap, ad, boyut, tip) {
     const cv = document.createElement('canvas'); cv.width = cv.height = boyut * 2; cv.style.width = cv.style.height = boyut + 'px'; cv.setAttribute('aria-hidden', 'true');
-    try { const x = cv.getContext('2d'); x.scale(2, 2); O.Simgeler.ikonCiz(x, O.Simgeler.tipBul(ad), boyut); } catch (e) { /* çizilemezse boş kalsın */ }
+    try { const x = cv.getContext('2d'); x.scale(2, 2); O.Simgeler.ikonCiz(x, tip || O.Simgeler.tipBul(ad), boyut); } catch (e) { /* çizilemezse boş kalsın */ }
     kap.textContent = ''; kap.appendChild(cv);
     return kap;
+  }
+
+  /* Klasör pencerelerinin adres satırı: geri düğmesi ve "Bu bilgisayar > Masaüstü > klasör" yolu */
+  function adresCubugu(o) {
+    const c = el('div', 'gz-cubuk');
+    const g = el('button', 'gz-geri'); g.setAttribute('aria-label', T().geri); g.title = T().geri; g.disabled = !yigin.length;
+    if (O.Ikon) g.appendChild(O.Ikon.yap('geri')); else g.textContent = '←';
+    g.addEventListener('click', P.geri);
+    const yol = el('div', 'gz-yol');
+    const kok = (yigin[0] || o).tip;   // çöp kutusu ve "Bu bilgisayar" zaten en üsttedir
+    (kok === 'copkutusu' || kok === 'bilgisayar' ? [] : T().yol).concat(yigin.map((y) => y.ad), [o.ad]).forEach((x) => yol.appendChild(el('span', null, x)));
+    c.append(g, yol);
+    return c;
   }
 
   const CIZ = {
@@ -92,11 +105,16 @@
       o.cumleler.forEach((c) => sayfa.appendChild(el('p', null, c)));
       g.appendChild(sayfa);
     },
-    yazi(o, g) {
+    yazi(o, g) {   // not defteri: üstte menü, altta durum çubuğu (ikisi de süs)
+      const menu = el('div', 'nd-menu'); menu.setAttribute('aria-hidden', 'true');
+      T().notMenu.forEach((m) => menu.appendChild(el('span', null, m)));
       const n = el('div', 'dosya-notdefteri');
-      if (o.baslik) n.appendChild(el('div', 'dosya-nd-baslik', o.baslik));
+      if (o.baslik && o.baslik !== o.ad) n.appendChild(el('div', 'dosya-nd-baslik', o.baslik));
       o.satirlar.forEach((s) => n.appendChild(el('div', 'dosya-nd-satir', s)));
-      g.appendChild(n);
+      const durum = el('div', 'nd-durum'); durum.setAttribute('aria-hidden', 'true');
+      const harf = o.satirlar.join('').length + (o.baslik || '').length;
+      T().notDurum.forEach((m) => durum.appendChild(el('span', null, O.Y.doldur(m, { n: harf }))));
+      g.append(menu, n, durum);
     },
     resim(o, g) {
       const cv = el('canvas', 'dosya-tuval'); cv.width = 640; cv.height = 400;
@@ -212,45 +230,98 @@
       oynat.addEventListener('click', () => { not.textContent = T().videoSaka; oynat.style.display = 'none'; });
       g.appendChild(bilgi);
     },
-    klasor(o, g) {
-      g.appendChild(el('div', 'dosya-klasor-not', o.icindekiler.length + ' ' + T().oge));
-      const liste = el('div', 'dosya-liste');
+    klasor(o, g) {   // dosya gezgini: üstte adres, solda bildik klasörler, sağda içindekiler
+      const orta = el('div', 'gz-orta'), yan = el('nav', 'gz-yan'), liste = el('div', 'dosya-liste'), durum = el('div', 'gz-durum');
+      const bildik = {}; T().yan.forEach((y) => { bildik[y[0]] = y[1]; });
+      const yanTus = (ad, ikon, tip) => {
+        const b = el('button', o.ad === ad ? 'secili' : null);
+        if (O.Ikon) b.appendChild(O.Ikon.yap(ikon));
+        b.appendChild(el('span', null, ad));
+        b.addEventListener('click', () => { if (o.ad !== ad) P.yandan(ad, tip); });
+        yan.appendChild(b);
+      };
+      T().yan.forEach((y) => yanTus(y[0], y[1], 'klasor'));
+      yan.appendChild(el('hr'));
+      const sabit = O.METIN.masaSabit;
+      yanTus(sabit[1][0], 'goruntu', sabit[1][1]); yanTus(sabit[0][0], 'k-cop', sabit[0][1]);
+
+      const sayiYaz = () => { durum.textContent = o.icindekiler.length + (o.suruculer ? o.suruculer.length : 0) + ' ' + T().oge; };
+      const baslik = (m, n) => liste.appendChild(el('h3', 'gz-baslik', m + ' (' + n + ')'));
+      if (o.tip === 'copkutusu' && P.copBos) o.icindekiler = [];
+      if (o.suruculer) baslik(T().klasorler, o.icindekiler.length);
       o.icindekiler.forEach((ad) => {
-        const b = el('button', 'dosya-oge');
-        b.append(simgeKoy(el('span', 'dosya-oge-simge'), ad, 26), el('span', 'dosya-oge-ad', ad));
+        const b = el('button', 'dosya-oge'), s = el('span', 'dosya-oge-simge');
+        if (o.tip === 'bilgisayar' && bildik[ad] && O.Ikon) s.appendChild(O.Ikon.yap(bildik[ad])); else simgeKoy(s, ad, 48);
+        b.append(s, el('span', 'dosya-oge-ad', ad.replace(/_/g, '_\u200b')));   // alt çizgiden sonra satır kırılabilsin
         b.addEventListener('click', () => P.icinde(ad));
         liste.appendChild(b);
       });
-      g.appendChild(liste);
+      if (o.suruculer) {
+        baslik(T().suruculer, o.suruculer.length);
+        o.suruculer.forEach((d) => {
+          const b = el('button', 'gz-disk' + (d.dolu > 0.9 ? ' dolu' : '')), y = el('span', 'gz-disk-yazi'), c = el('i'), ic = el('i');
+          ic.style.width = Math.round(d.dolu * 100) + '%'; c.appendChild(ic);
+          y.append(el('b', null, d.ad), c, el('small', null, d.yazi));
+          if (O.Ikon) b.appendChild(O.Ikon.yap('k-disk'));
+          b.appendChild(y); b.addEventListener('click', () => P.icinde(d.ad));
+          liste.appendChild(b);
+        });
+      }
+      const bosYaz = () => { liste.textContent = ''; liste.appendChild(el('p', 'gz-bos', o.tip === 'copkutusu' ? T().copBos : T().bosKlasor)); };
+      if (!o.icindekiler.length) bosYaz();
+      const parca = [adresCubugu(o)];
+      if (o.tip === 'copkutusu') {   // araç satırı: kutuyu gerçekten boşaltır, masaüstündeki simgesi de boşalır
+        const arac = el('div', 'gz-arac'), b = el('button', null);
+        if (O.Ikon) b.appendChild(O.Ikon.yap('cop'));
+        b.appendChild(el('span', null, T().copBosalt)); b.disabled = !o.icindekiler.length;
+        b.addEventListener('click', () => {
+          b.disabled = true; P.copBos = true;
+          const l = [...liste.children], ara = O.Efekt.azaltilmis() ? 0 : 55;
+          l.forEach((x, i) => { x.disabled = true; x.style.animationDelay = i * ara + 'ms'; x.classList.add('uctu'); });
+          if (O.Ses) O.Ses.copBosalt(0.6, 0);
+          setTimeout(() => { o.icindekiler = []; if (liste.isConnected) { bosYaz(); sayiYaz(); } }, l.length * ara + 260);
+          const s = O.Masaustu.simgeler.find((x) => x.tip === 'copkutusu'); if (s) s.tip = 'copkutusubos';
+        });
+        arac.appendChild(b); parca.push(arac);
+      }
+      sayiYaz(); orta.append(yan, liste);
+      g.append(...parca, orta, durum);
     },
     arsiv(o, g) {
-      g.appendChild(el('div', 'dosya-klasor-not', o.not));
       const liste = el('div', 'dosya-liste');
       o.icindekiler.forEach((ad) => {
         const b = el('div', 'dosya-oge');
-        b.append(simgeKoy(el('span', 'dosya-oge-simge'), ad, 26), el('span', 'dosya-oge-ad', ad));
+        b.append(simgeKoy(el('span', 'dosya-oge-simge'), ad, 48), el('span', 'dosya-oge-ad', ad.replace(/_/g, '_\u200b')));
         liste.appendChild(b);
       });
-      g.appendChild(liste);
+      g.append(adresCubugu(o), el('p', 'dosya-klasor-not', o.not), liste, el('div', 'gz-durum', o.icindekiler.length + ' ' + T().oge));
     },
-    program(o, g) {
-      const k = el('div', 'dosya-program');
-      k.appendChild(el('div', 'dosya-prog-baslik', o.baslik));
-      k.appendChild(el('div', 'dosya-prog-mesaj', o.mesaj));
-      const tamam = el('button', 'tus tus-birincil', T().tamam);
+    program(o, g) {   // ileti kutusu: solda işaret, sağda yazı, altta gri şeritte "Tamam"
+      const k = el('div', 'dosya-program'), y = el('div');
+      if (O.Ikon) k.appendChild(O.Ikon.yap('hata'));
+      y.append(el('div', 'dosya-prog-baslik', o.baslik), el('div', 'dosya-prog-mesaj', o.mesaj));
+      k.appendChild(y);
+      const dip = el('div', 'dosya-prog-dip'), tamam = el('button', 'tus tus-birincil', T().tamam);
       tamam.addEventListener('click', () => P.kapat());
-      k.appendChild(tamam); g.appendChild(k);
+      dip.appendChild(tamam); g.append(k, dip);
     },
     yok(o, g) { g.appendChild(el('p', 'dosya-ipucu', T().acilmadi)); },
   };
 
+  const GC_IKON = { bilgisayar: 'goruntu', copkutusu: 'k-cop', klasor: 'klasor', arsiv: 'klasor', resim: 'k-resim', muzik: 'k-muzik', video: 'k-video' };
   function ciz(o) {
     clearInterval(zamanlayici); temizle();
     govde.textContent = '';
     govde.scrollTop = 0;
+    const pen = govde.closest('.pencere');
+    if (pen) pen.setAttribute('data-tur', o.tur);      // görünüş türe göre değişir (masaustu.css)
     (CIZ[o.tur] || CIZ.yok)(o, govde);
     baslikEl.textContent = o.ad;
-    geriTus.hidden = yigin.length === 0;
+    const simge = document.getElementById('dosyaSimge');
+    if (simge) simgeKoy(simge, o.ad, 16, o.tip);
+    const gc = document.querySelector('#gorevCubugu [data-uyg="dosya"] use');   // görev çubuğundaki düğme de ne açıksa onu göstersin
+    if (gc) gc.setAttribute('href', '#ik-' + (GC_IKON[o.tip] || GC_IKON[o.tur] || 'sayfa'));
+    geriTus.hidden = yigin.length === 0 || o.tur === 'klasor' || o.tur === 'arsiv';   // klasörde geri düğmesi adres satırındadır
   }
 
   /* Klasörün içindeki bir dosyayı aç (geri tuşuyla dönülür) */
@@ -259,8 +330,17 @@
     if (mevcut) yigin.push(mevcut);
     P._ac(ad, O.Simgeler.tipBul(ad));
   };
+  /* Gezginin sol bölmesinden: "Bu bilgisayar"ın altındaki bildik klasör ya da çöp kutusu */
+  P.yandan = function (ad, tip) {
+    const ust = O.METIN.masaSabit[1];
+    yigin = [];
+    if (tip === 'klasor') { const k = D().icerik(ust[0], ust[1]); k.tip = ust[1]; yigin.push(k); }
+    P._ac(ad, tip);
+  };
   P._ac = function (ad, tip) {
+    if (tip === 'copkutusubos') tip = 'copkutusu';
     const o = D().icerik(ad, tip);
+    o.tip = tip;
     P._simdiki = o;
     ciz(o);
   };
@@ -271,7 +351,7 @@
     if (!govde) P.hazirla();
     if (U.acikEkran === 'dosya') return;
     yigin = [];
-    durdurduk = !K.duraklatildi;
+    durdurduk = K.durum !== 'menu' && !K.duraklatildi;   // menüdeki masaüstünde durdurulacak oyun yok
     if (durdurduk) {
       K.duraklatildi = true;
       document.body.classList.add('duraklatildi');
@@ -301,9 +381,10 @@
     govde = document.getElementById('dosyaGovde');
     baslikEl = document.getElementById('dosyaBaslikYazi');
     geriTus = document.getElementById('dosyaGeri');
-    geriTus.textContent = '←'; geriTus.setAttribute('aria-label', T().geri);
+    geriTus.setAttribute('aria-label', T().geri); geriTus.title = T().geri;
+    geriTus.textContent = ''; if (O.Ikon) geriTus.appendChild(O.Ikon.yap('geri')); else geriTus.textContent = '←';
     const kapat = document.getElementById('dosyaKapat');
-    kapat.setAttribute('aria-label', T().kapat);
+    kapat.setAttribute('aria-label', T().kapat); kapat.title = T().kapat;
     kapat.addEventListener('click', P.kapat);
     geriTus.addEventListener('click', P.geri);
     document.getElementById('ekran-dosya').addEventListener('pointerdown', (e) => { if (e.target.id === 'ekran-dosya') P.kapat(); });

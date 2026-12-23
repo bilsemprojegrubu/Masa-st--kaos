@@ -99,6 +99,22 @@
     return d;
   }
 
+  /* "Resimler", "Müzik" gibi klasörler: havuzdan o türde 9 dosya; oturum boyunca aynı kalır */
+  const karisik = {};
+  function karisikAdlar(klasor, tip) {
+    if (!karisik[klasor]) {
+      const s = new Set();
+      for (let i = 0; i < 40 && s.size < 9; i++) s.add(D.rastAd(tip));
+      karisik[klasor] = [...s];
+    }
+    return karisik[klasor];
+  }
+  /* "Masaüstü" klasörü: şu an masaüstünde gerçekten ne varsa o */
+  function canliAdlar() {
+    const sabit = O.METIN.masaSabit.map((x) => x[0]).slice(0, 2);
+    return ((O.Masaustu && O.Masaustu.simgeler) || []).filter((s) => !s.tur && sabit.indexOf(s.ad) < 0).map((s) => s.ad).slice(0, 48);
+  }
+
   /* Bir dosya adının içeriğini üret. Havuzda yoksa (önemli dosya, eski kayıt…) uzantıdan türe bakıp uygun bir konu seçer. */
   D.icerik = function (ad, tip) {
     kur();
@@ -128,7 +144,12 @@
       case 'tablo': o.baslik = k.baslik; o.kolonlar = k.kolonlar; o.satirlar = k.satirlar; break;
       case 'muzik': o.sarki = k.sarki; o.sanatci = k.sanatci; o.album = k.album; o.sure = k.sure; o.sozler = k.sozler; break;
       case 'video': o.baslik = k.baslik; o.sure = k.sure; o.ozet = k.ozet; o.emoji = k.emoji; o.arka = k.arka; break;
-      case 'klasor': o.icindekiler = karistir(azalt(k.icindekiler, r, 5, g.ek % 2), r); break;
+      case 'klasor':
+        o.icindekiler = k.sabit ? k.icindekiler.slice() : karistir(azalt(k.icindekiler, r, 5, g.ek % 2), r);
+        o.suruculer = k.suruculer;
+        if (k.karisik) o.icindekiler = o.icindekiler.concat(karisikAdlar(ad, k.karisik));
+        if (k.canli) { const l = canliAdlar(); if (l.length) o.icindekiler = l; }
+        break;
       case 'arsiv': o.icindekiler = azalt(k.icindekiler, r, 4, g.ek % 2); o.not = k.not; break;
       case 'program': o.baslik = k.baslik; o.mesaj = k.mesaj; break;
       default: break;

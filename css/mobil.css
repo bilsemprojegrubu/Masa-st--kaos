@@ -10,7 +10,7 @@ html, body {
   overscroll-behavior: none;
   -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
 }
-button, .tus, .secenek, .anahtar-satir, .pb-kapat, input[type="range"] { touch-action: manipulation; }
+button,  .tus,  .secenek,  input[type="range"] { touch-action: manipulation; }
 
 /* Adres çubuğu açılıp kapanınca yükseklik şaşmasın */
 @supports (height: 100dvh) {
@@ -20,24 +20,10 @@ button, .tus, .secenek, .anahtar-satir, .pb-kapat, input[type="range"] { touch-a
 }
 
 /* Menü küçük ekranda kaydırılabilsin (son çare) */
-.menu-ekran { overflow-y: auto; -webkit-overflow-scrolling: touch; }
-.menu-kutu { margin: auto; }
 
 /* ---------- Dar ekran (telefon dikey) ---------- */
 @media (max-width: 600px) {
-  .menu-kutu { width: 100%; max-width: 460px; padding: 12px 14px; gap: 8px; }
-  .logo-sahne { width: 66px; height: 66px; }
-  .logo { font-size: clamp(30px, 10.4vw, 60px); letter-spacing: 0; text-shadow: 0 3px 0 #8a3ffc, 0 6px 0 #4d1fa8, 0 10px 18px rgba(0,0,0,0.45); }
-  .menu-alt { margin: 2px 0 8px; font-size: 16px; }
-  .menu-tuslar { width: 100%; gap: 10px; }
-  .tus-buyuk { min-width: 0; padding: 12px 14px 12px 12px; gap: 12px; }
-  .tus-ikon { flex: none; }
-  .tus-yazilar { min-width: 0; }
-  .tus-yazilar b { font-size: 19px; }
-  .tus-yazilar small { font-size: 13px; white-space: normal; line-height: 1.25; }
-  .menu-alt-tuslar { flex-wrap: wrap; width: 100%; gap: 8px; }
-  .menu-alt-tuslar .tus-kucuk { flex: 1 1 42%; justify-content: center; padding: 11px 10px; font-size: 14px; min-height: 44px; }
-  .menu-ipucu { margin-top: 12px; font-size: 13px; text-align: left; }
+
   .pencere { max-width: 96vw; }
   .tus { min-height: 44px; }
   .bitis-tuslar { flex-wrap: wrap; }
@@ -46,30 +32,17 @@ button, .tus, .secenek, .anahtar-satir, .pb-kapat, input[type="range"] { touch-a
 
 /* ---------- Yatay telefon (ekran kısa) ---------- */
 @media (max-height: 520px) {
-  .logo-sahne { display: none; }
-  .menu-kutu { padding: 6px 12px; gap: 6px; max-width: 760px; }
-  .logo { font-size: clamp(28px, 9vh, 44px); text-shadow: 0 2px 0 #8a3ffc, 0 4px 0 #4d1fa8, 0 6px 12px rgba(0,0,0,0.4); }
-  .menu-alt { margin: 0 0 4px; font-size: 14px; }
-  .menu-tuslar { flex-direction: row; width: 100%; gap: 10px; }
-  .menu-tuslar .tus-buyuk { flex: 1 1 0; min-width: 0; padding: 8px 12px 8px 10px; gap: 10px; }
-  .tus-ikon { width: 40px; height: 40px; }
-  .tus-ikon svg { width: 24px; height: 24px; }
-  .tus-yazilar b { font-size: 17px; }
-  .tus-yazilar small { font-size: 12px; white-space: normal; line-height: 1.2; }
-  .menu-alt-tuslar { flex-wrap: wrap; width: 100%; gap: 6px; }
-  .menu-alt-tuslar .tus-kucuk { flex: 1 1 auto; justify-content: center; padding: 8px 10px; font-size: 13px; }
-  .menu-ipucu { display: none; }
+
   .pencere-icerik { max-height: calc(100vh - 64px); overflow-y: auto; }
 }
 
 /* Dokunmatik ekranda üzerine gelme (hover) animasyonları takılı kalmasın */
 @media (hover: none) {
   .tus:hover { transform: none; filter: none; }
-  .tus-buyuk:hover .tus-ikon svg, .tus-kucuk:hover svg, .logo .harf:hover { animation: none; }
+  .tus-kucuk:hover svg { animation: none; }
 }
 
 /* Çok kısa dikey ekran (küçük telefon): logo klasörü yer açsın */
-@media (max-width: 600px) and (max-height: 700px) { .logo-sahne { display: none; } }
 
 /* Dosya penceresi görev çubuğunun üstünde kalsın */
 @media (max-width: 900px), (max-height: 520px) {
@@ -93,22 +66,7 @@ button, .tus, .secenek, .anahtar-satir, .pb-kapat, input[type="range"] { touch-a
 body.buyuk-yazi .ekran.pencereli .pencere { max-height: calc((100vh - 16px) / 1.25); }
 
 /* Dar telefon (320–480 px): görev çubuğu sığsın, yazılar kesilmesin */
-@media (max-width: 480px) {
-  #gorevCubugu { gap: 4px; padding: 0 5px; }
-  .gc-logo { padding: 6px 8px; min-width: 0; }
-  .gc-orta { gap: 4px; min-width: 0; flex: 1 1 0; justify-content: space-between; }
-  .gc-sayac { padding: 4px 6px; gap: 4px; }
-  .gc-etiket { font-size: 10px; letter-spacing: 0; }
-  .gck-blok { width: auto; min-width: 0; padding: 3px 6px; flex: 1 1 auto; }
-  .gck-bolum, .gck-doluluk { width: auto; }
-  .gck-ust { white-space: nowrap; gap: 0; font-size: 11px; flex-direction: column; align-items: flex-start; line-height: 1.1; }
-  .gck-ust b { font-size: 14px; }
-  .gck-bolum .gck-ust b { font-size: 13px; }
-  .gck-doluluk .gck-ust span { display: none; }   /* "Doluluk" yazısı gitsin, sayı ve çubuk kalsın */
-  .gck-puan { flex: 0 1 auto; }
-  .gc-sag { gap: 3px; }
-  .gc-tus { width: 36px; height: 36px; }
-}
+
 /* İpucu balonu dar ekranda kısa ve geniş olsun (yoksa ekranın yarısına sıkışıp uzar) */
 .ipucu-balon { width: max-content; }
 @media (max-width: 600px) {
@@ -118,7 +76,7 @@ body.buyuk-yazi .ekran.pencereli .pencere { max-height: calc((100vh - 16px) / 1.
 }
 /* Dokunmatik: görev çubuğu tuşları rahat basılsın */
 @media (pointer: coarse) {
-  .gc-tus { width: 44px; height: 44px; }
+
   #bosaltTusu { min-height: 44px; }
 }
 
@@ -127,7 +85,7 @@ body.buyuk-yazi .ekran.pencereli .pencere { max-height: calc((100vh - 16px) / 1.
    ===================================================================== */
 
 /* --- Ayarlar: gizli onay kutusu dışarı taşıyıp ikinci kaydırıcı çıkarıyordu --- */
-.anahtar-satir { position: relative; }
+
 /* Pencere zaten kendi içinde kayıyor: içerik ayrıca kaymasın (çift kaydırma çubuğu olmasın) */
 .ekran.pencereli .pencere .pencere-icerik,
 body.buyuk-yazi .ekran.pencereli .pencere .pencere-icerik,
@@ -156,7 +114,6 @@ body.buyuk-yazi #ekran-ayarlar .pencere-icerik { max-height: none !important; ov
 .kalici-ekran .m-acik { -webkit-line-clamp: unset; display: block; }
 
 /* --- Menü alt düğmeleri büyük yazıda taşmasın --- */
-.menu-alt-tuslar { flex-wrap: wrap; max-width: 100%; }
 
 /* --- Bitiş (serbest mod) ekranı: kısa ekranda kayabilsin, düğmeler sarsın --- */
 .bitis-ekran { overflow-y: auto; justify-content: safe center; }
@@ -182,54 +139,26 @@ body.buyuk-yazi #ekran-ayarlar .pencere-icerik { max-height: none !important; ov
 
 /* --- Dokunma hedefleri en az 44 px --- */
 @media (pointer: coarse) {
-  .pb-kapat, #dosyaKapat, .gc-logo { min-width: 44px; min-height: 44px; }
+
   .tus-kucuk, .m-al { min-height: 44px; }
   input[type="range"] { min-height: 44px; }
-  .anahtar-satir input + .anahtar { min-height: 30px; }
-  .gck-yuva kbd, #bosaltTusu kbd { display: none; }
+  
+  #bosaltTusu kbd { display: none; }
 }
 
 /* --- Odak çizgisi hiçbir yerde kapanmasın --- */
-.dosya-tus:focus-visible, .dosya-oynat:focus-visible, button.dosya-oge:focus-visible, .sayi-kutu:focus-visible, .ad-giris:focus-visible {
+.dosya-oynat:focus-visible, button.dosya-oge:focus-visible, .sayi-kutu:focus-visible, .ad-giris:focus-visible {
   outline: 3px solid #4cc9f0; outline-offset: 2px;
 }
 .ad-giris { border-color: rgba(190, 182, 255, 0.85); }
-.pb-kapat, #dosyaKapat { background: rgba(20, 12, 60, 0.55); }
 
 /* --- Okunaklı yazı: açık gradyan üstünde beyaz yazılar koyu gölgeyle --- */
-.afis-baslik { text-shadow: 0 2px 0 rgba(60, 10, 40, 0.85), 0 0 10px rgba(30, 0, 30, 0.55); }
-.tus-kaos, .tus-dogus, #menuKaosAlt { text-shadow: 0 1px 2px rgba(20, 8, 50, 0.8), 0 0 6px rgba(20, 8, 50, 0.5); }
+
+.tus-kaos, .tus-dogus { text-shadow: 0 1px 2px rgba(20, 8, 50, 0.8), 0 0 6px rgba(20, 8, 50, 0.5); }
 
 /* --- Görev çubuğu: bloklar ezilmesin, rozet ekran dışına taşmasın --- */
-.gck-yuva kbd { bottom: -5px; }
-@media (max-width: 720px) {
-  /* .gck-aktif telefonda görev çubuğunun üstünde gösterilir (aşağıdaki "Telefonda aktif güçler" bloğu) */
-  #gckDalga { display: none; }   /* ilerleme çubuğu dalgayı zaten gösteriyor */
-  .gck-bolum { width: auto; min-width: 0; }
-}
-@media (max-width: 480px) {
-  #gorevCubugu { gap: 3px; padding: 0 4px; }
-  #gckDalga { display: none; }
-  .gc-logo { width: 40px; min-width: 40px; padding: 0; justify-content: center; }
-  .gc-tus { width: 38px; height: 38px; }
-  .gc-orta { gap: 3px; flex: 1 1 0; min-width: 0; }
-  .gck-blok { min-width: 0; padding: 2px 5px; overflow: hidden; }
-  .gck-bolum, .gck-doluluk { min-width: 0; width: auto; }
-  .gck-bolum { flex: 1 1 0; }
-  .gck-doluluk { flex: 1.5 1 0; }
-  .gck-puan { flex: 0 1 auto; min-width: 34px; }
-  .gck-ust { font-size: 10px; }
-  .gck-ust b, .gck-bolum .gck-ust b { font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
-  .gck-yuva { width: 34px; height: 34px; }
-  .gck-yuva svg { width: 20px; height: 20px; }
-  .gck-puan { padding: 2px 5px; gap: 4px; }
-  .gck-puan .gc-deger { min-width: 2ch; font-size: 14px; }
-}
-@media (max-width: 360px) { #gcSes { display: none; } }   /* ses ayarı Ayarlar'da da var; dar ekranda yer açar */
-@media (max-width: 480px) and (pointer: coarse) {
-  .gc-tus { width: 40px; height: 40px; }
-  .gc-logo { min-width: 40px; min-height: 40px; }
-}
+
+   /* ses ayarı Ayarlar'da da var; dar ekranda yer açar */
 
 /* =====================================================================
    Mini oyunlar: kısa (yatay telefon) ve büyük yazı
@@ -270,8 +199,7 @@ body.buyuk-yazi #ekran-ayarlar .pencere-icerik { max-height: none !important; ov
 /* Yatay telefonda mini oyun başlığı ve ipucu satırı yer açsın */
 @media (max-height: 520px) {
   .mini-pencere { max-height: calc(100vh - var(--gc-yuk) - 6px); }
-  .mini-pencere .pencere-baslik { padding-top: 5px; padding-bottom: 5px; gap: 8px; }
-  .mini-pencere .pencere-baslik .mini-ikon, .mini-ikon, .mini-ikon canvas { width: 26px; height: 26px; }
+
   .mini-ust { padding-top: 4px; }
 }
 @supports (height: 100dvh) {
@@ -324,19 +252,13 @@ body.buyuk-yazi #ekran-ayarlar .pencere-icerik { max-height: none !important; ov
 /* İpucu balonu: telefonda bölüm afişinin altında, tablette çöp kutularının arasında kalsın */
 @media (max-width: 600px) { .ipucu-balon { top: 96px; } }
 @media (min-width: 601px) and (max-width: 1100px) { .ipucu-balon { max-width: min(560px, calc(100vw - 300px)); } }
-@media (min-width: 721px) and (max-width: 980px) { .gck-bolum { width: 156px; } }
+
 /* Geniş ana düğmeler (Başla vb.) pencere kayarken de altta görünsün */
 @media (max-height: 700px), (max-width: 480px) {
   .ekran.pencereli .pencere .tus-genis { position: sticky; bottom: 6px; z-index: 3; box-shadow: 0 6px 0 rgba(0,0,0,0.25), 0 -8px 12px rgba(30,24,76,0.9); }
 }
 
 /* --- Telefonda aktif güçler: görev çubuğunun hemen üstünde küçük rozetler (çubukta yer yok) --- */
-@media (max-width: 720px) {
-  .gck-aktif { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); z-index: 4; pointer-events: none; flex-wrap: nowrap; }
-  .gck-aktif:empty { display: none; }
-  .gck-cip { height: 30px; padding: 0 8px; background-clip: padding-box; box-shadow: 0 3px 10px rgba(0,0,0,0.4); }
-  .gck-cip-cubuk { width: 36px; }
-}
 
 /* --- Küçük dikey telefon (320-380 px genişlik): Ödev, Sistem ve Günlük pencereye sığsın --- */
 @media (max-width: 380px) and (max-height: 700px) {
@@ -347,9 +269,8 @@ body.buyuk-yazi #ekran-ayarlar .pencere-icerik { max-height: none !important; ov
 /* --- Erişilebilirlik: kapalı/gizli öğelere Tab ile ulaşılamasın (opaklık 0 ya da ekran dışı olsa da) --- */
 .mini-katman:not(.acik) { visibility: hidden; transition: opacity 0.25s ease, background 0.3s ease, visibility 0s linear 0.3s; }
 .mini-giris:not(.acik), .mini-sonuc:not(.acik) { visibility: hidden; transition: opacity 0.25s ease, visibility 0s linear 0.25s; }
-.sag-menu:not(.acik) { visibility: hidden; transition: opacity 0.12s ease, transform 0.25s var(--zipla), visibility 0s linear 0.25s; }
+
 .bosalt-tusu:not(.acik) { visibility: hidden; }
-body:not(.oyunda) #gorevCubugu { visibility: hidden; transition: transform 0.45s var(--zipla), visibility 0s linear 0.45s; }
 
 /* --- Sarsıntı kapalı / hareket azaltılmış: CSS sallanmaları da durur --- */
 body.sarsinti-yok .mini-pencere.sallan, body.sarsinti-yok .mini-pencere.titre,
@@ -359,27 +280,14 @@ body.sarsinti-yok .tus.titre, body.sarsinti-yok .magaza-tus.titre { animation: n
 
 /* --- Büyük yazı: görev çubuğu yazıları, bölüm afişi ve ipucu balonu da büyüsün --- */
 body.buyuk-yazi { --gc-yuk: 60px; }
-body.buyuk-yazi .gc-etiket { font-size: 15px; }
-body.buyuk-yazi .gc-deger { font-size: 25px; }
-body.buyuk-yazi .gck-bolum .gck-ust b, body.buyuk-yazi .gck-doluluk .gck-ust b { font-size: 17px; }
-body.buyuk-yazi .gck-bolum .gck-ust span, body.buyuk-yazi .gck-doluluk .gck-ust span { font-size: 14px; }
-body.buyuk-yazi .afis { zoom: 1.2; }
+
 body.buyuk-yazi .ipucu-balon { font-size: 1.2em; }
-body.buyuk-yazi .gc-saat { font-size: 1.2em; }
-@media (min-width: 981px) {
-  body.buyuk-yazi .gck-bolum { width: 190px; }
-  body.buyuk-yazi .gck-doluluk { width: 224px; }
-}
 
 /* --- Renk kontrastı: beyaz yazı için gradyan uçları koyulaştırıldı (WCAG: büyük yazıda 3:1, küçükte 4.5:1) --- */
-.pencere-baslik { background: linear-gradient(100deg, #5a3df0 0%, #a03bef 55%, #dc3f7b 100%); }
-.afis { background: linear-gradient(120deg, rgba(204,106,20,0.97), rgba(190,50,112,0.97)); }
+
 .tus-kaos { background: linear-gradient(135deg, #d9651f, #d63a58 60%, #b02470); }
 .bosalt-tusu { background: #d92e4b; box-shadow: 0 4px 0 #a01f36, 0 8px 16px rgba(0,0,0,0.3); }
 .guc-hepsiniSec { background: linear-gradient(135deg, #1f8fc0, #3a53d8); }
-.gck-cip.guc-yavaslat, .gck-cip.guc-hepsiniSec { color: #fff; }
-
-
 
 /* =====================================================================
    Kısa (yatay telefon) ekranda Ödev / Şifre / Sistem / giriş kartı:

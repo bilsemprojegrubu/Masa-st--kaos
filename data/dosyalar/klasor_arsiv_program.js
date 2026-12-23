@@ -220,6 +220,20 @@ window.Oyun = window.Oyun || {};
    Anahtar: dosya adı (tam). Değer: konu ile aynı biçim (tur, alanlar). Gerçek kişi/marka/şifre yok.
    --------------------------------------------------------------------- */
 window.Oyun.DOSYA_OZEL = Object.assign(window.Oyun.DOSYA_OZEL || {}, {
+  'Geri Dönüşüm Kutusu': { tur: 'klasor', icindekiler: ['belki_lazım_olur.zip', 'ödev_ilk_hali.docx', 'Yeni klasör (14)', 'adsız.png', 'silmesem_mi.txt', 'eski_telefon_resimleri.zip', 'hesap_ama_yanlış.xlsx'] },
+'Bu bilgisayar': { tur: 'klasor', sabit: true, icindekiler: ['Masaüstü', 'İndirilenler', 'Belgeler', 'Resimler', 'Müzik', 'Videolar'],
+    suruculer: [{ ad: 'Yerel Disk (C:)', dolu: 0.99, yazi: '3 MB boş, toplam 476 GB' }, { ad: 'Yerel Disk (D:)', dolu: 0.01, yazi: '930 GB boş. Kimse kullanmıyor.' }] },
+  'Masaüstü': { tur: 'klasor', canli: true, icindekiler: ['ödev.docx', 'ödev_son.docx', 'yeni klasör', 'yeni klasör (2)', 'ekran_görüntüsü.png'] },
+  'İndirilenler': { tur: 'klasor', sabit: true, icindekiler: ['kurulum.exe', 'kurulum (1).exe', 'kurulum (2).exe', 'kurulum (3).exe', 'form_boş.pdf', 'form_boş (1).pdf', 'resim.jpg', 'resim (1).jpg', 'bedava_ödev.zip', 'adsız indirme.txt'] },
+  'Belgeler': { tur: 'klasor', karisik: 'belge', sabit: true, icindekiler: ['Ödevler'] },
+  'Resimler': { tur: 'klasor', karisik: 'resim', sabit: true, icindekiler: ['Ekran görüntüleri'] },
+  'Müzik': { tur: 'klasor', karisik: 'muzik', sabit: true, icindekiler: ['Çalma listeleri'] },
+  'Videolar': { tur: 'klasor', karisik: 'video', sabit: true, icindekiler: ['Yarım kalanlar'] },
+  'Yerel Disk (C:)': { tur: 'klasor', sabit: true, icindekiler: ['Kullanıcılar', 'Program Dosyaları', 'Program Dosyaları (kopya)', 'Sistem', 'bunu_silme.dll', 'bunu_da_silme.dll', 'neden_doldu.txt'] },
+  'Yerel Disk (D:)': { tur: 'klasor', sabit: true, icindekiler: ['yedek', 'yedeğin yedeği', 'taşınacaklar', 'burayı_kullan.txt'] },
+  'neden_doldu.txt': { tur: 'yazi', baslik: 'Disk neden doldu?', satirlar: ['1. ödev_son.docx', '2. ödev_son_son.docx', '3. ödev_son_son_bu.docx', '4. Bunların zip hâli', '5. Zipin yedeği', 'Çözüm: D: diski bomboş duruyor.', 'Yapılacak: Yarın.'] },
+  'burayı_kullan.txt': { tur: 'yazi', baslik: 'D: diskinden mektup', satirlar: ['Merhaba.', 'Ben buradayım. 930 GB yerim var.', 'C: diski her gün "doldum" diye şikâyet ediyor.', 'Kimse bana bir şey kaydetmiyor.', 'Bu dosyayı bile yanlışlıkla buraya koydunuz.'] },
+  'Ödevler': { tur: 'klasor', icindekiler: ['ödev.docx', 'ödev_son.docx', 'ödev_son_gerçek.docx', 'ödev_son_gerçek_bu.docx', 'kaynakça.txt', 'kapak_sayfası.docx', 'yarın_yapılacaklar.txt'] },
   'aile_fotoğrafları.jpg': { tur: 'resim', emoji: ['👨‍👩‍👧', '🏠', '📷'], arka: 'bahce', yazi: 'Aile fotoğrafı: herkes gülümsüyor, biri tam o an gözünü kırpmış.' },
   'ödev.docx': { tur: 'belge', baslik: 'Ödev: Teslim Tarihi Yarın', cumleler: [
     'Konu: "Ödevini zamanında yapmanın hayattaki yeri."',

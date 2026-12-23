@@ -25,6 +25,7 @@
   <script src="../js/ayarlar.js"></script>
   <script src="../js/metinler.js"></script>
   <script src="../js/yardimci.js"></script>
+  <script src="../js/ikonlar.js"></script>
   <script src="../js/kayit.js"></script>
   <script src="../data/yasakli-kelimeler.js"></script>
   <script src="../data/test-isimler.js"></script>
@@ -33,7 +34,9 @@
   <script src="../js/basarimlar.js"></script>
   <script src="../js/paylas.js"></script>
   <script src="../js/sayac.js"></script>
+  <script src="../js/arkaplan.js"></script>
   <script src="../js/simgeler.js"></script>
+  <script src="../js/masaustu.js"></script>
   <script src="../data/dosyalar/belge_okul.js"></script>
   <script src="../data/dosyalar/belge_hayat.js"></script>
   <script src="../data/dosyalar/yazi.js"></script>
@@ -1062,7 +1065,7 @@
       const yasak = /[\u{1F972}\u{1F977}-\u{1F979}\u{1F90C}\u{1F9A3}\u{1F9A4}\u{1F9AB}\u{1F9AC}\u{1F9CB}\u{1F9CC}\u{1F6D6}\u{1F6D7}\u{1F6DC}-\u{1F6DF}\u{1F6FB}\u{1F6FC}\u{1FA74}\u{1FA83}-\u{1FA86}\u{1FA96}-\u{1FAFF}]/u;
       for (const k of O.DOSYA_KONULARI) { const m = yasak.exec(JSON.stringify(k)); if (m) throw new Error('yeni emoji (' + m[0] + ') konu: ' + k.ad); }
     });
-    ekle('Simge adı: uzantı kelime ortasından bölünmez (satirlaraBol)', () => {
+    ekle('Simge adı: kelime ve uzantı ortasından bölünmez (satirlaraBol)', () => {
       const SG = O.Simgeler, cizilen = [];
       const orj = CanvasRenderingContext2D.prototype.fillText;
       CanvasRenderingContext2D.prototype.fillText = function (t) { cizilen.push(t); return orj.apply(this, arguments); };
@@ -1072,7 +1075,7 @@
       } finally { CanvasRenderingContext2D.prototype.fillText = orj; SG.onbellek.clear(); }
       const satir = Array.from(new Set(cizilen));
       if (satir.some((x) => /^[a-z]{1,2}3$/.test(x) || x === 'p3' || x === 'mp')) throw new Error('uzantı bölündü: ' + satir.join(' / '));
-      esit(satir.join('|'), 'ders kaydı|.mp3');
+      esit(satir.join('|'), 'ders|kaydı.mp3');
     });
     ekle('Simge önbelleği: tuval belleği bütçeyi (onbellekMB) aşmaz, eskiler atılır', () => {
       const SG = O.Simgeler, eskiMB = O.AYARLAR.simge.onbellekMB;
@@ -1148,7 +1151,7 @@
     // Aynı adlı iki @keyframes olunca kart görünmez kalıyordu: bütün stiller yüklüyken kartlar görünür bitmeli
     ekle('Görünüm: Serbest Mod sonu ve Fırtına kartı görünür kalır', () => new Promise((tamam, hata) => {
       const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-2000px;width:900px;height:600px';
-      const css = ['stil', 'magaza', 'dogus', 'kullanici', 'basarim', 'paylas', 'dosya', 'firtina', 'mobil', 'eski'];
+      const css = ['stil', 'magaza', 'dogus', 'kullanici', 'basarim', 'paylas', 'dosya', 'firtina', 'mobil', 'tema', 'masaustu'];
       f.srcdoc = css.map((c) => '<link rel="stylesheet" href="../css/' + c + '.css">').join('') +
         '<div class="ekran bitis-ekran acik"><div class="bitis-kart">a</div></div><div class="ekran acik"><button class="f-kart">b</button></div>';
       f.onload = () => {
@@ -1165,6 +1168,28 @@
     }));
     ekle('Dosya: kayıt varsayılanında çift tıkla aç açık', () => {
       esit(O.Kayit.varsayilan().ayarlar.ciftTikAc, true);
+    });
+
+    ekle('Masaüstü: dizili simgeler üst üste binmez, ekrandan taşmaz', () => {
+      const M = O.Masaustu, SG = O.Simgeler, eski = [M.W, M.H, M.simgeler];
+      try {
+        SG.ayarla(1, 1);
+        const { cw, ch } = SG.olculer();
+        for (const [w, h, n] of [[1366, 720, 40], [1920, 1032, 120], [844, 342, 20], [390, 790, 24], [320, 520, 16]]) for (const sirali of [true, false]) {
+          M.W = w; M.H = h; M.simgeler = [];
+          for (let i = 0; i < n; i++) M.simgeler.push(M.yeniSimge({ ad: 'dosya ' + i + '.txt' }));
+          M.diz(M.simgeler, { sirali });
+          const l = M.simgeler.filter((s) => s.dizili), yer = new Set(l.map((s) => Math.round(s.x) + ',' + Math.round(s.y)));
+          if (yer.size !== l.length || l.length < n * 0.8) throw new Error(w + 'x' + h + ': ' + l.length + ' simge, ' + yer.size + ' yer');
+          for (const s of l) if (s.x < cw / 2 - 1 || s.x > w - cw / 2 + 1 || s.y < 0 || s.y > h - ch * 0.4) throw new Error(w + 'x' + h + ' taştı: ' + s.x + ',' + s.y);
+        }
+      } finally { [M.W, M.H, M.simgeler] = eski; }
+    });
+    ekle('Masaüstü: sabit simgeler ve "Bu bilgisayar" içindeki her klasör, disk açılır', () => {
+      const D = O.Dosya, dolu = (ad, tip) => { const o = D.icerik(ad, tip); if (!o.icindekiler || !o.icindekiler.length) throw new Error(ad + ' boş'); return o; };
+      for (const [ad, tip] of O.METIN.masaSabit) dolu(ad, tip);
+      const pc = dolu('Bu bilgisayar', 'bilgisayar');
+      pc.icindekiler.forEach((ad) => dolu(ad, 'klasor')); pc.suruculer.forEach((s) => dolu(s.ad, 'klasor'));
     });
 
     ekle('Eğitim: yalnızca hiç oynamamış oyuncuya açılır', () => {

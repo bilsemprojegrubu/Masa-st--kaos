@@ -66,7 +66,7 @@
     const pen = el('div', 'pencere magaza-pencere');
     pen.setAttribute('role', 'dialog'); pen.setAttribute('aria-modal', 'true');
     const bas = el('div', 'pencere-baslik');
-    bas.appendChild(el('span', 'pb-nokta')); bas.appendChild(el('span', '', t.kaliciBaslik));
+    bas.appendChild(O.Ikon.yap('magaza', 'pb-ikon')); bas.appendChild(el('span', '', t.kaliciBaslik));
     pen.appendChild(bas);
     const ust = el('div', 'magaza-ust');
     const bak = el('div', 'magaza-bakiye kalici-bakiye');
@@ -244,7 +244,7 @@
     ek.setAttribute('aria-hidden', 'true');
     const pen = el('div', 'pencere zincir-pencere');
     pen.setAttribute('role', 'alertdialog'); pen.setAttribute('aria-modal', 'true');
-    const bas = el('div', 'pencere-baslik'); bas.appendChild(el('span', 'pb-nokta'));
+    const bas = el('div', 'pencere-baslik'); bas.appendChild(O.Ikon.yap('bilgi', 'pb-ikon'));
     const baslik = el('span', ''); bas.appendChild(baslik);
     pen.appendChild(bas);
     const govde = el('div', 'zincir-govde');

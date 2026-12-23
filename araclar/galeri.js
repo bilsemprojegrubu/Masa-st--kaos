@@ -24,6 +24,7 @@
       } else G.birikim = 0;
       if (O.Serbest.sov) O.Serbest.guncelle(dt);
       KS.galeriGuncelle(dt);
+      O.Panel.adim(dt);           // kâğıt uçak
     },
     olay(ad, a, b, c) { KS.galeriOlay(ad, a, b, c); }, // galeride sayaç yok; Kaos parçaları çalışsın
     cizSimgeUstu: (c, d, x, y) => KS.cizSimgeUstu(c, d, x, y),
@@ -195,7 +196,7 @@
     { bolum: 'Seçim kutusu ve çöpe uçuş' },
     {
       ad: 'Kutu çiz ve at', aciklama: 'Kutu açılır, simgeler zıplayarak seçilir, bırakınca hazırlık hareketiyle çöpe uçarlar.',
-      tuslar: [['▶ Oynat', kutuDemo]],
+      tuslar: [['Oynat', kutuDemo]],
       kay: [['Kutu açılma süresi', 'secim.acilisSure', 0.02, 0.4, 0.01], ['Hazırlık süresi', 'ucus.hazirlikSure', 0, 0.2, 0.005], ['Hazırlık mesafesi', 'ucus.hazirlikMesafe', 0, 40, 1],
         ['Uçuş yayı', 'ucus.yayYukseklik', 0, 0.9, 0.01], ['En kısa uçuş', 'ucus.sureMin', 0.15, 1.2, 0.01], ['En uzun uçuş', 'ucus.sureMaks', 0.3, 1.8, 0.01],
         ['Dönme (en çok tur)', 'ucus.donusMaks', 0, 4, 0.1], ['Çöpte küçülme', 'ucus.sonOlcek', 0.05, 1, 0.01]],
@@ -209,7 +210,7 @@
     },
     {
       ad: 'Çöpe giriş (kombo merdiveni)', aciklama: 'Oyunun imza sesi: art arda giren her simgede nota bir basamak yükselir.',
-      tuslar: [['▶ 8 nota', () => merdivenDemo(8)], ['▶ 20 nota', () => merdivenDemo(20)]],
+      tuslar: [['8 nota', () => merdivenDemo(8)], ['20 nota', () => merdivenDemo(20)]],
       kay: [['Notalar arası (ms)', 'ses.notaAraligiMs', 10, 120, 1]],
       ses: ['copGiris'],
     },
@@ -217,7 +218,7 @@
     { bolum: 'Kombo' },
     ...[0, 1, 2, 3].map((k) => ({
       ad: ['Küçük', 'Orta', 'Büyük', 'Dev'][k] + ' kombo', aciklama: 'Kombo için gereken simge: ' + A.kombo.kademeler[k],
-      tuslar: [['▶ Oynat', () => { const m = merkez(); M.komboKutla(A.kombo.kademeler[k], m.x, m.y); }]],
+      tuslar: [['Oynat', () => { const m = merkez(); M.komboKutla(A.kombo.kademeler[k], m.x, m.y); }]],
       kay: [['Gereken simge', 'kombo.kademeler.' + k, 2, 400, 1], ['Sarsıntı', 'kombo.sarsinti.' + k, 0, 1, 0.01], ['Kısa donma (ms)', 'kombo.donmaMs.' + k, 0, 150, 1], ['Parçacık', 'kombo.parcacik.' + k, 0, 400, 1]],
       ses: ['kombo'],
     })),
@@ -231,11 +232,11 @@
     { bolum: 'Çöp Fırtınası' },
     {
       ad: 'Bomba patlaması', aciklama: 'Çevredeki çöpler savrulup kutuya uçar. Zincirde her patlama biraz daha tiz ve güçlüdür.',
-      tuslar: [['▶ Tek', () => firtinaPatlat('bomba', 1)], ['▶ x3 zincir', () => firtinaPatlat('bomba', 3)], ['▶ x6 zincir', () => firtinaPatlat('bomba', 6)]],
+      tuslar: [['Tek', () => firtinaPatlat('bomba', 1)], ['x3 zincir', () => firtinaPatlat('bomba', 3)], ['x6 zincir', () => firtinaPatlat('bomba', 6)]],
       kay: [['Yarıçap', 'firtina.bombaYaricap', 60, 260, 1], ['Patlama arası (sn)', 'firtina.patlamaAra', 0.05, 0.5, 0.01]],
       ses: ['bombaPatla'],
     },
-    { ad: 'Şimşek', aciklama: 'Ekranda aynı türden bütün simgelere ışık çakar, hepsi çöpe uçar.', tuslar: [['▶ Oynat', () => firtinaPatlat('simsek', 1)]], ses: ['simsek'] },
+    { ad: 'Şimşek', aciklama: 'Ekranda aynı türden bütün simgelere ışık çakar, hepsi çöpe uçar.', tuslar: [['Oynat', () => firtinaPatlat('simsek', 1)]], ses: ['simsek'] },
     { ad: 'Özel simge doğuşu', aciklama: 'Aynı türden 4 simge: bomba. 6 simge: şimşek.', tuslar: [['Bomba', () => { const m = merkez(); O.Firtina.ozelDogur('bomba', m.x, m.y); }], ['Şimşek', () => { const m = merkez(); O.Firtina.ozelDogur('simsek', m.x, m.y); }]], ses: ['ozelDogdu'] },
     { ad: 'Fırtına sesleri', aciklama: 'Takım bonusu, Çılgınlık anı, seviye atlama, kart seçme, pil uyarısı, pil bitti.', tuslar: [['Takım', () => S().takim(5, 0)], ['Çılgınlık', () => S().cilginlik()], ['Seviye', () => S().seviyeAtla()], ['Kart', () => S().kartSec()], ['Pil az', () => S().pilAz()], ['Pil bitti', () => S().pilBitti()]], ses: ['takim', 'cilginlik', 'seviyeAtla', 'kartSec', 'pilAz', 'pilBitti'] },
     { ad: 'Hızlanan müzik', aciklama: 'Seviye yükseldikçe müziğe davul katılır ve tempo artar.', tuslar: [['Sakin', () => { S().tempo = 1; S().davul = 0; }], ['Seviye 1', () => { S().tempo = 1.25; S().davul = 1; }], ['Seviye 10', () => { S().tempo = 1.6; S().davul = 2; }]] },
@@ -243,64 +244,64 @@
     { bolum: 'Çöp kutusu' },
     {
       ad: 'Çöpü boşalt', aciklama: 'Kutu sallanır, kâğıtlar yağmur gibi fışkırır, sonunda temiz bir çın.',
-      tuslar: [['▶ Oynat', () => { copuDoldur(60); const b = O.Cop.kutular[0]; b.bosaltmaSuresi = A.serbest.bosaltmaSuresi; O.Cop.bosalt(b); }]],
+      tuslar: [['Oynat', () => { copuDoldur(60); const b = O.Cop.kutular[0]; b.bosaltmaSuresi = A.serbest.bosaltmaSuresi; O.Cop.bosalt(b); }]],
       kay: [['Süre', 'serbest.bosaltmaSuresi', 0.5, 4, 0.1]],
       ses: ['copBosalt'],
     },
     {
       ad: 'Çöp görünümleri', aciklama: 'Yeniden Doğuş Mağazası\'ndaki görünümler: altın (parıltı), roket (kanat ve alev), kara delik (simgeler spiral çizerek çekilir), canavar (diş, dil, şapır). Bir görünüş seç, sonra "Yut" ya da "Çöpe at" ile dene.',
       tuslar: [['Klasik', () => O.Cop.denemeSec('')], ['Altın', () => O.Cop.denemeSec('altin')], ['Roket', () => O.Cop.denemeSec('roket')], ['Kara delik', () => O.Cop.denemeSec('karadelik')], ['Canavar', () => O.Cop.denemeSec('canavar')],
-        ['▶ Yut', () => { O.Cop.al(O.Cop.kutular[0], null); }], ['▶ Çöpe at', () => turFirlat('cop')]],
+        ['Yut', () => { O.Cop.al(O.Cop.kutular[0], null); }], ['Çöpe at', () => turFirlat('cop')]],
       ses: ['copOzel'],
     },
     {
       ad: 'Yutkunma ve kapak', aciklama: 'Çöp her simgede yutkunur; kapak simge gelirken açılır, sonra kapanır.',
-      tuslar: [['▶ Yutkun', () => { const b = O.Cop.kutular[0]; O.Cop.al(b, null); }], ['▶ Kapak', () => { O.Cop.gelenVar(true); setTimeout(() => O.Cop.gelenVar(false), 600); }],
-        ['▶ Zıpla', () => { const b = O.Cop.kutular[0]; b.zipla.h -= 90 * M.olcek; b.mutlu = 1; }]],
+      tuslar: [['Yutkun', () => { const b = O.Cop.kutular[0]; O.Cop.al(b, null); }], ['Kapak', () => { O.Cop.gelenVar(true); setTimeout(() => O.Cop.gelenVar(false), 600); }],
+        ['Zıpla', () => { const b = O.Cop.kutular[0]; b.zipla.h -= 90 * M.olcek; b.mutlu = 1; }]],
       ses: ['kapakAc', 'kapakKapan'],
     },
     {
       ad: 'Boş çöpü boşaltmak', aciklama: 'Boş kutu boşaltılmaya çalışılınca küçük bir silkelenme.',
-      tuslar: [['▶ Oynat', () => { O.Cop.kutular[0].sayi = 0; O.Cop.bosalt(O.Cop.kutular[0]); }]],
+      tuslar: [['Oynat', () => { O.Cop.kutular[0].sayi = 0; O.Cop.bosalt(O.Cop.kutular[0]); }]],
       ses: ['arayuzTik'],
     },
 
     { bolum: 'Kutlamalar' },
     {
       ad: 'Bitiş şovu', aciklama: 'Sessizlik → parıltı → çöp şişip konfeti gibi patlar → zafer melodisi → istatistikler.',
-      tuslar: [['▶ Oynat', () => { O.Serbest.sovKapat(); O.Serbest.sovDemo(); }]],
+      tuslar: [['Oynat', () => { O.Serbest.sovKapat(); O.Serbest.sovDemo(); }]],
       ses: ['parilti', 'patlama', 'zaferMelodisi', 'yeniRekor'],
     },
     {
       ad: 'Dönüm noktası', aciklama: 'Sonsuz modda 100, 500, 1.000… klasörde çıkan kutlama.',
-      tuslar: [['▶ 1.000', () => O.Serbest.donumDemo(1000)], ['▶ 50.000', () => O.Serbest.donumDemo(50000)]],
+      tuslar: [['1.000', () => O.Serbest.donumDemo(1000)], ['50.000', () => O.Serbest.donumDemo(50000)]],
       ses: ['donumNoktasi'],
     },
     {
       ad: 'Havai fişek', aciklama: 'Aşağıdan fırlar, tepede patlar.',
-      tuslar: [['▶ 1', () => E.fisek(merkez().x, M.H * 0.25)], ['▶ 5', () => { for (let i = 0; i < 5; i++) E.fisek(Y.rast(solBosluk() + 60, M.W - 50), Y.rast(M.H * 0.1, M.H * 0.4), { gecikme: i * 0.25 }); }]],
+      tuslar: [['1', () => E.fisek(merkez().x, M.H * 0.25)], ['5', () => { for (let i = 0; i < 5; i++) E.fisek(Y.rast(solBosluk() + 60, M.W - 50), Y.rast(M.H * 0.1, M.H * 0.4), { gecikme: i * 0.25 }); }]],
       ses: ['fisekKalkis', 'fisekPatlama'],
     },
     {
       ad: 'Temizlik parıltısı', aciklama: 'Ekranı çapraz geçen yumuşak ışık (yanıp sönme yok).',
-      tuslar: [['▶ Oynat', () => { E.parilt(1.2); S().parilti(); }]],
+      tuslar: [['Oynat', () => { E.parilt(1.2); S().parilti(); }]],
       ses: ['parilti'],
     },
     {
       ad: 'Yeni rekor', aciklama: 'Kişisel rekor kırılınca kısa bir zafer.',
-      tuslar: [['▶ Oynat', () => { const m = merkez(); E.yazi(O.METIN.bitisYeniRekor, m.x, m.y, { boyut: 46, renk: '#ffd166', sure: 1.4 }); E.patlat(m.x, m.y, 80, { renkler: ['#ffd166', '#ffffff', '#ff9f1c'] }); S().yeniRekor(); }]],
+      tuslar: [['Oynat', () => { const m = merkez(); E.yazi(O.METIN.bitisYeniRekor, m.x, m.y, { boyut: 46, renk: '#ffd166', sure: 1.4 }); E.patlat(m.x, m.y, 80, { renkler: ['#ffd166', '#ffffff', '#ff9f1c'] }); S().yeniRekor(); }]],
       ses: ['yeniRekor'],
     },
     {
       ad: 'Halka', aciklama: 'Tek başına genişleyen halka (E.halka). Patlamalarda, havai fişekte ve vurgularda kullanılır; hızlı hareketi azaltma ayarı açıkken de kısa tutulur.',
-      tuslar: [['▶ Küçük', () => { const m = merkez(); E.halka(m.x, m.y, { r1: 70 }); }], ['▶ Büyük', () => { const m = merkez(); E.halka(m.x, m.y, { r0: 10, r1: 220, sure: 0.8, renk: 'rgba(255, 209, 102, 0.9)', kalinlik: 6 }); }],
-        ['▶ İç içe', () => { const m = merkez(); [0, 1, 2].forEach((i) => setTimeout(() => E.halka(m.x, m.y, { r1: 90 + i * 50, sure: 0.5 + i * 0.15, kalinlik: 4 - i }), i * 160)); }]],
+      tuslar: [['Küçük', () => { const m = merkez(); E.halka(m.x, m.y, { r1: 70 }); }], ['Büyük', () => { const m = merkez(); E.halka(m.x, m.y, { r0: 10, r1: 220, sure: 0.8, renk: 'rgba(255, 209, 102, 0.9)', kalinlik: 6 }); }],
+        ['İç içe', () => { const m = merkez(); [0, 1, 2].forEach((i) => setTimeout(() => E.halka(m.x, m.y, { r1: 90 + i * 50, sure: 0.5 + i * 0.15, kalinlik: 4 - i }), i * 160)); }]],
     },
 
     { bolum: 'Kaos Modu' },
     {
       ad: 'Kutu sınırı', aciklama: 'Kaos Modu\'nda kutu sınırsız büyümez. Sınıra gelince kenar kırmızı yanar, "tık" sesi gelir.',
-      tuslar: [['Sınırı aç', () => sinirAyarla(true)], ['Kapat', () => sinirAyarla(false)], ['▶ Oynat', () => { if (!KS.galeriSinir) sinirAyarla(true); kutuDemo(); }]],
+      tuslar: [['Sınırı aç', () => sinirAyarla(true)], ['Kapat', () => sinirAyarla(false)], ['Oynat', () => { if (!KS.galeriSinir) sinirAyarla(true); kutuDemo(); }]],
       kay: [['1 cm kaç piksel', 'kaos.cmPiksel', 20, 80, 1], ['İlk kademe (cm)', 'kaos.kutuKademeleriCm.0', 1, 10, 0.5]],
       ses: ['kutuSinir'],
     },
@@ -312,18 +313,18 @@
     },
     {
       ad: 'Kritik doluluk', aciklama: 'Masaüstü %80 dolunca kalp atışı duyulur, ekran kenarları kırmızı atar (yanıp sönmez, yavaşça nabız gibi).',
-      tuslar: [['▶ 4 saniye', () => KS.demo.kalp()]],
+      tuslar: [['4 saniye', () => KS.demo.kalp()]],
       ses: ['kalpAtisi'],
     },
     {
       ad: 'Virüs', aciklama: 'Çift tıklayınca patlar. Çöpe atılırsa çöp kutusu birkaç saniye bozulur, cızırdar, sonra kendini onarır.',
-      tuslar: [['Virüs ekle', () => turEkle('virus')], ['▶ Patlat', () => { const s = M.simgeler.find((x) => x.tur === 'virus'); if (s) KS.demo.virusPatlat(s); else bilgi('Önce virüs ekle.'); }], ['▶ Çöpe at', () => turFirlat('virus')]],
+      tuslar: [['Virüs ekle', () => turEkle('virus')], ['Patlat', () => { const s = M.simgeler.find((x) => x.tur === 'virus'); if (s) KS.demo.virusPatlat(s); else bilgi('Önce virüs ekle.'); }], ['Çöpe at', () => turFirlat('virus')]],
       kay: [['Bozulma süresi', 'kaos.virusBozulma', 1, 10, 0.5], ['Çift tık aralığı', 'kaos.ciftTikSure', 0.2, 0.8, 0.01]],
       ses: ['virusTik', 'virusPatla', 'virusCopte', 'cizirti', 'copOnarildi'],
     },
     {
       ad: 'Önemli dosya', aciklama: 'Altın çerçeveli, yıldızlı. Fırlatınca her şey bir an ağır çekime girer ("eyvah!"), çöpe girerse kötü haber sesi.',
-      tuslar: [['Ekle', () => turEkle('onemli')], ['▶ Fırlat', () => turFirlat('onemli')], ['▶ Sadece ses/yazı', () => KS.demo.onemliGitti()]],
+      tuslar: [['Ekle', () => turEkle('onemli')], ['Fırlat', () => turFirlat('onemli')], ['Sadece ses/yazı', () => KS.demo.onemliGitti()]],
       kay: [['Ağır çekim süresi', 'kaos.onemliYavasSure', 0, 2, 0.05], ['Ağır çekim hızı', 'kaos.onemliYavasOlcek', 0.05, 1, 0.05]],
       ses: ['onemliAtildi'],
     },
@@ -335,7 +336,7 @@
     },
     {
       ad: 'Bölünen çöp', aciklama: 'Çatlak ve "×2" rozetli. Süresi bitmeye yakın titrer, tıklar, sonra ikiye bölünür.',
-      tuslar: [['Ekle (5 sn)', () => turEkle('bolunen', { bolunT: 5 })], ['▶ Hemen böl', () => { const s = M.simgeler.find((x) => x.tur === 'bolunen'); if (s) KS.demo.bol(s); else bilgi('Önce bölünen çöp ekle.'); }]],
+      tuslar: [['Ekle (5 sn)', () => turEkle('bolunen', { bolunT: 5 })], ['Hemen böl', () => { const s = M.simgeler.find((x) => x.tur === 'bolunen'); if (s) KS.demo.bol(s); else bilgi('Önce bölünen çöp ekle.'); }]],
       kay: [['Uyarı süresi', 'kaos.bolunmeUyari', 0.5, 6, 0.5]],
       ses: ['bolunmeTik', 'bolunme'],
     },
@@ -346,14 +347,14 @@
     },
     {
       ad: 'Güç kullan', aciklama: 'Ctrl+A bütün çöpleri seçip fırlatır. Boşluk zamanı yavaşlatır (mavi ton). B kutuyu bir kademe büyütür (altın sınır).',
-      tuslar: [['▶ Ctrl+A', () => KS.demo.gucKullan('hepsiniSec')], ['▶ Yavaşlat', () => KS.demo.gucKullan('yavaslat')], ['▶ Büyük kutu', () => { if (!KS.galeriSinir) sinirAyarla(true); KS.demo.gucKullan('buyukKutu'); }]],
+      tuslar: [['Ctrl+A', () => KS.demo.gucKullan('hepsiniSec')], ['Yavaşlat', () => KS.demo.gucKullan('yavaslat')], ['Büyük kutu', () => { if (!KS.galeriSinir) sinirAyarla(true); KS.demo.gucKullan('buyukKutu'); }]],
       kay: [['Yavaşlatma süresi', 'kaos.yavaslatSure', 1, 12, 0.5], ['Yavaşlatma hızı', 'kaos.yavaslatOlcek', 0.1, 0.9, 0.05], ['Büyük kutu süresi', 'kaos.buyukKutuSure', 3, 30, 1]],
       ses: ['gucKullan', 'yavaslatBitti', 'buyukKutuBitti'],
     },
     {
       ad: 'Puan ve dolu çöp', aciklama: 'Atılan çöpler puan yazar. Çöp doluysa simgeler geri seker ("boing").',
-      tuslar: [['▶ +Puan', () => { const b = O.Cop.kutular[0]; const a = O.Cop.agiz(b); E.yazi('+120', a.x - 26, a.y - b.h * 0.75, { boyut: 30, renk: '#ffe08a', sure: 0.9, vy: -70 }); S().puan(true); }],
-        ['▶ Geri sekme', geriSekmeDemo]],
+      tuslar: [['+Puan', () => { const b = O.Cop.kutular[0]; const a = O.Cop.agiz(b); E.yazi('+120', a.x - 26, a.y - b.h * 0.75, { boyut: 30, renk: '#ffe08a', sure: 0.9, vy: -70 }); S().puan(true); }],
+        ['Geri sekme', geriSekmeDemo]],
       ses: ['puan', 'geriSekme'],
     },
     {
@@ -368,12 +369,12 @@
     },
     {
       ad: 'Bölüm tamam', aciklama: 'Afiş, parıltı, havai fişek ve zafer melodisi; ardından puanlar tek tek sayılır.',
-      tuslar: [['▶ Kutlama', () => KS.demo.tamam()], ['▶ Puan sayımı', () => KS.demo.bolumSonu()]],
+      tuslar: [['Kutlama', () => KS.demo.tamam()], ['Puan sayımı', () => KS.demo.bolumSonu()]],
       ses: ['puanKalem', 'puanAkor', 'zaferMelodisi', 'yeniRekor'],
     },
     {
       ad: 'Bölüm kaybı', aciklama: 'Masaüstü taşar: simgeler yağmur gibi ekranı doldurur, komik "vah vah" sesi, hafif bir teselli.',
-      tuslar: [['▶ Oynat', () => KS.demo.kaybet()]],
+      tuslar: [['Oynat', () => KS.demo.kaybet()]],
       ses: ['tasma', 'bolumKaybi'],
     },
 
@@ -385,7 +386,7 @@
     },
     {
       ad: 'Başarımlar ekranı', aciklama: 'Kazanılanlar renkli, kilitliler soluk, gizliler "???". Üstte "N / M" ilerlemesi. Galeride birkaçı sahte kazanılmış olarak gelir.',
-      tuslar: [['▶ Aç', () => { basarimHazir(); ['ilkTemizlik', 'kombo10', 'ilkBolum', 'bosKutu'].forEach((i) => { O.Kayit.veri.basarim.kazanilan[i] = { t: Date.now(), sira: null, toplam: null, gelistirici: false }; }); O.Basarim.ekranAc(); }]],
+      tuslar: [['Aç', () => { basarimHazir(); ['ilkTemizlik', 'kombo10', 'ilkBolum', 'bosKutu'].forEach((i) => { O.Kayit.veri.basarim.kazanilan[i] = { t: Date.now(), sira: null, toplam: null, gelistirici: false }; }); O.Basarim.ekranAc(); }]],
     },
     {
       ad: 'Dünyada ilk / Öncü / İlk 100 (hazır sıra)', aciklama: 'Sıra bilgisi çevrimiçi sayaçla gelir. Burada hazır örnek sayılarla üç özel kutlama gösterilir: 1. kişi (altın çerçeve, konfeti, efsanevi fanfar), ilk 10 (öncü), ilk 100.',
@@ -403,20 +404,20 @@
     },
     {
       ad: 'Yaklaşma ipucu', aciklama: 'Bir başarıma çok yaklaşınca küçük bir ipucu çıkar. Her başarım için yalnızca bir kez.',
-      tuslar: [['▶ Göster', () => { basarimHazir(); O.Basarim.ipucuGoster({ ipucu: 'komboUstasi', fark: 2 }); }]],
+      tuslar: [['Göster', () => { basarimHazir(); O.Basarim.ipucuGoster({ ipucu: 'komboUstasi', fark: 2 }); }]],
       ses: ['basarimIpucu'],
     },
     {
       ad: 'YENİ REKOR', aciklama: 'Rekor kırılınca üstten afiş ve konfeti (ad varsa adla).',
-      tuslar: [['▶ Adsız', () => { basarimHazir(); O.Kayit.veri.oyuncu.ad = ''; O.Basarim.rekor(false); }], ['▶ Adlı', () => { basarimHazir(); O.Kayit.veri.oyuncu.ad = 'Ali'; O.Basarim.rekor(false); }]],
+      tuslar: [['Adsız', () => { basarimHazir(); O.Kayit.veri.oyuncu.ad = ''; O.Basarim.rekor(false); }], ['Adlı', () => { basarimHazir(); O.Kayit.veri.oyuncu.ad = 'Ali'; O.Basarim.rekor(false); }]],
     },
     {
       ad: 'Oturum özeti', aciklama: 'Menüye dönünce, en az 100 klasör attıysan kısa bir özet.',
-      tuslar: [['▶ Göster', () => { basarimHazir(); O.Basarim.oturum.klasor = 250; O.Basarim.oturum.kazanilan = 2; O.Basarim.oturumOzeti(); }]],
+      tuslar: [['Göster', () => { basarimHazir(); O.Basarim.oturum.klasor = 250; O.Basarim.oturum.kazanilan = 2; O.Basarim.oturumOzeti(); }]],
     },
     {
       ad: 'Mola hatırlatması', aciklama: 'Uzun süre oynayınca nazik bir hatırlatma ("Su içmeye ne dersin?"). Ayarlardan kapatılabilir.',
-      tuslar: [['▶ Göster', () => { basarimHazir(); O.Basarim.molaGoster(); }]],
+      tuslar: [['Göster', () => { basarimHazir(); O.Basarim.molaGoster(); }]],
     },
 
     { bolum: 'Paylaşma' },
@@ -430,7 +431,7 @@
     },
     {
       ad: 'Paylaşma teklifi', aciklama: 'Sınırsız Kutu ve Yeniden Doğuş anında çıkan küçük "Paylaş" balonu. Kendiliğinden hiçbir şey paylaşılmaz.',
-      tuslar: [['▶ Göster', () => { basarimHazir(); O.Paylas.teklif({ tip: 'n' }); }]],
+      tuslar: [['Göster', () => { basarimHazir(); O.Paylas.teklif({ tip: 'n' }); }]],
     },
     {
       ad: 'Meydan okuma ekranı', aciklama: 'Arkadaşın bağlantısıyla gelince görünen ekran. Dört örnek: sıralı, adı sansürlenen, bozuk bağlantı (hiçbir şey çıkmaz) ve rekor.',
@@ -439,12 +440,12 @@
     { bolum: 'Kullanıcı adı' },
     {
       ad: 'İlk açılış karşılaması', aciklama: '"Sana nasıl seslenelim?" Boş bırakınca komik takma ad önerir; uygunsuz adı reddeder (hangi sözcük olduğunu söylemez). Galeride gerçek ad kaydedilmez.',
-      tuslar: [['▶ Aç', () => { if (!O.Kayit.veri) O.Kayit.veri = O.Kayit.varsayilan(); O.KullaniciEkrani.karsilamaAc(); }]],
+      tuslar: [['Aç', () => { if (!O.Kayit.veri) O.Kayit.veri = O.Kayit.varsayilan(); O.KullaniciEkrani.karsilamaAc(); }]],
       ses: ['kasa', 'yetmez'],
     },
     {
       ad: 'Tekrar hoş geldin', aciklama: 'Ad varsa menüde kısa, olumlu bir karşılama yazısı çıkar (suçlu hissettiren mesaj yok).',
-      tuslar: [['▶ Göster', () => { if (!O.Kayit.veri) O.Kayit.veri = O.Kayit.varsayilan(); O.Kayit.veri.oyuncu.ad = 'Ali'; O.KullaniciEkrani.hosgeldin(); }]],
+      tuslar: [['Göster', () => { if (!O.Kayit.veri) O.Kayit.veri = O.Kayit.varsayilan(); O.Kayit.veri.oyuncu.ad = 'Ali'; O.KullaniciEkrani.hosgeldin(); }]],
     },
 
     { bolum: 'Dosya penceresi (çift tık)' },
@@ -460,22 +461,22 @@
     { bolum: 'Yeniden Doğuş' },
     {
       ad: 'Kalıcı Mağaza', aciklama: 'Doğuş Yıldızıyla alınan avantajlar ve görünüm ödülleri. Sekmelerle değiş, bir şey satın al.',
-      tuslar: [['▶ Aç (20 ★)', () => { dogusHazir(20); O.DogusEkrani.sekme = 'avantaj'; O.DogusEkrani.kaliciAc('menu'); }], ['Görünüm sekmesi', () => { dogusHazir(60); O.DogusEkrani.sekme = 'gorunum'; O.DogusEkrani.kaliciAc('menu'); }]],
+      tuslar: [['Aç (20 ★)', () => { dogusHazir(20); O.DogusEkrani.sekme = 'avantaj'; O.DogusEkrani.kaliciAc('menu'); }], ['Görünüm sekmesi', () => { dogusHazir(60); O.DogusEkrani.sekme = 'gorunum'; O.DogusEkrani.kaliciAc('menu'); }]],
       ses: ['kasa', 'yetmez'],
     },
     {
       ad: 'Onay zinciri', aciklama: 'Yeniden Başlat: ciddi ilk pencere, sonra giderek saçmalaşan 10–20 mesaj. "Evet" bazen kaçar ama birkaç saniyede yakalanır. "Hayır" büyür ve parlar.',
-      tuslar: [['▶ Başlat', () => { dogusHazir(0); O.DogusEkrani.zincirAc(); }]],
+      tuslar: [['Başlat', () => { dogusHazir(0); O.DogusEkrani.zincirAc(); }]],
       ses: ['dogusTik', 'dogusKac', 'dogusIptal'],
     },
     {
       ad: 'Doğuş animasyonu', aciklama: 'Masaüstü titrer, simgeler ortaya çekilir, ekran kararır, "yeniden başlatılıyor", parlayarak açılış, yıldızlar uçar.',
-      tuslar: [['▶ Oynat (7 ★)', () => { dogusHazir(0); O.Kayit.veri.kaos.dogus.sayi = 1; O.Kayit.veri.kaos.dogus.yildiz = 7; O.DogusEkrani.animasyon({ ok: true, yildiz: 7, sayi: 1, yeni: ['geceTemasi'] }); }]],
+      tuslar: [['Oynat (7 ★)', () => { dogusHazir(0); O.Kayit.veri.kaos.dogus.sayi = 1; O.Kayit.veri.kaos.dogus.yildiz = 7; O.DogusEkrani.animasyon({ ok: true, yildiz: 7, sayi: 1, yeni: ['geceTemasi'] }); }]],
       ses: ['dogusCekim', 'dogusAcilis', 'dogusYildiz'],
     },
     {
       ad: 'Süpürge Yardımcısı', aciklama: 'Minik, sevimli bir süpürge karakteri kenardan gelir, bir çöpü süpürüp çıkar. Önemli dosyalara dokunmaz.',
-      tuslar: [['▶ Oynat', () => KS.demo.supurge()]],
+      tuslar: [['Oynat', () => KS.demo.supurge()]],
       ses: ['supurge'],
     },
     {
@@ -485,23 +486,23 @@
     },
     {
       ad: 'Geri Yükle', aciklama: 'Önemli dosya çöpe gidince birkaç saniyelik "geri yükle?" sorusu çıkar.',
-      tuslar: [['▶ Sor', () => { dogusHazir(0); O.Kayit.veri.kaos.dogus.kalici.geriYukle = 2; KS.demo.geriSor(); }]],
+      tuslar: [['Sor', () => { dogusHazir(0); O.Kayit.veri.kaos.dogus.kalici.geriYukle = 2; KS.demo.geriSor(); }]],
     },
 
     { bolum: 'Gelişim Mağazası' },
     {
       ad: 'Mağaza ekranı', aciklama: 'Gelişim Mağazası: yükseltme kartları, önizlemeler, Sınırsız Kutu ilerleme çizgisi ve kilitli "???" kartı.',
-      tuslar: [['▶ Aç (420 GP)', () => magazaAc(420, 0)], ['Zengin (50.000 GP)', () => magazaAc(50000, 3)], ['Kapat', () => O.Magaza.kapat()]],
+      tuslar: [['Aç (420 GP)', () => magazaAc(420, 0)], ['Zengin (50.000 GP)', () => magazaAc(50000, 3)], ['Kapat', () => O.Magaza.kapat()]],
       ses: ['kartUzeri', 'yetmez'],
     },
     {
       ad: 'Satın alma', aciklama: 'Altın paralar karta uçar, kart parlar, konfeti patlar, "kasa" sesi çalar. Basamak yükseldikçe zil tizleşir.',
-      tuslar: [['▶ Kutuyu satın al', () => { magazaAc(5000, 0); setTimeout(() => O.Magaza.al('kutu'), 700); }], ['Yetmeyince (sallanır)', () => { magazaAc(10, 0); setTimeout(() => O.Magaza.al('kutu'), 700); }]],
+      tuslar: [['Kutuyu satın al', () => { magazaAc(5000, 0); setTimeout(() => O.Magaza.al('kutu'), 700); }], ['Yetmeyince (sallanır)', () => { magazaAc(10, 0); setTimeout(() => O.Magaza.al('kutu'), 700); }]],
       ses: ['kasa', 'yetmez'],
     },
     {
       ad: 'Sınırsız Kutu', aciklama: 'Oyunun en büyük kutlaması: altın afiş, havai fişekler, konfeti, yükselen akorlar.',
-      tuslar: [['▶ Kutlamayı oynat', () => { magazaAc(900000, 0); O.Magaza.sinirsizKutla(); }]],
+      tuslar: [['Kutlamayı oynat', () => { magazaAc(900000, 0); O.Magaza.sinirsizKutla(); }]],
       ses: ['sinirsizKutlama'],
     },
     {
@@ -519,13 +520,13 @@
     },
     {
       ad: 'Fotoğrafı Kurtar', aciklama: 'aile_fotoğrafları.jpg: soluk çizgilerin üstünden geçerek fotoğrafı yeniden çiz. Annen yaklaşırken ayak sesleri sıklaşır.',
-      tuslar: [['▶ Aç', () => miniAc('foto')], ['Otomatik çiz %50', () => miniDemo('foto', (o) => o.otomatikCiz(0.5))], ['▶ Başarı', () => miniSonuc('foto', true)], ['▶ Yakalandın', () => miniSonuc('foto', false)]],
+      tuslar: [['Aç', () => miniAc('foto')], ['Otomatik çiz %50', () => miniDemo('foto', (o) => o.otomatikCiz(0.5))], ['Başarı', () => miniSonuc('foto', true)], ['Yakalandın', () => miniSonuc('foto', false)]],
       kay: [['Kazanma eşiği', 'mini.foto.hedef', 0.3, 1, 0.01], ['Süre (sn)', 'mini.sureler.foto', 15, 60, 1]],
       ses: ['firca', 'ayakSesi', 'bagir'],
     },
     {
       ad: 'Ödevi Yeniden Yap', aciklama: 'ödev.docx: 3 soru (8. sınıf, 5 ders karışık), en az 2 doğru. Yanlışta öğretici açıklama çıkar, okunurken süre durur. Sorular bölüm ilerledikçe zorlaşır: “Kolay sorular” 1. bölüm, “Zor sorular” 16. bölüm gibi açar.',
-      tuslar: [['▶ Aç', () => miniAc('odev')], ['Kolay sorular', () => odevZorluk(1)], ['Zor sorular', () => odevZorluk(16)], ['📚 Bütün sorular', () => window.open('soru-gozatici.html', '_blank')], ['Doğru cevapla', () => miniDemo('odev', (o) => { const no = odevNo(); o.cevapla(o.sorular()[no].dogru); })],
+      tuslar: [['Aç', () => miniAc('odev')], ['Kolay sorular', () => odevZorluk(1)], ['Zor sorular', () => odevZorluk(16)], ['📚 Bütün sorular', () => window.open('soru-gozatici.html', '_blank')], ['Doğru cevapla', () => miniDemo('odev', (o) => { const no = odevNo(); o.cevapla(o.sorular()[no].dogru); })],
         ['Yanlış cevapla', () => miniDemo('odev', (o) => { const no = odevNo(); o.cevapla((o.sorular()[no].dogru + 1) % 4); })],
         ['Doğru sesi', () => S().dogru(1 + Math.floor(Math.random() * 4))], ['Yanlış sesi', () => S().yanlis()]],
       kay: [['Açıklama süresi', 'mini.odev.aciklamaSure', 1, 6, 0.1], ['Süre (sn)', 'mini.sureler.odev', 20, 90, 1]],
@@ -533,37 +534,37 @@
     },
     {
       ad: 'Ritmi Tut', aciklama: 'çalma_listem.mp3: notalar inerken D F J K. Kaçan notalar şarkıyı bozar: görüntü dalgalanır, kenarlarda renk kayar.',
-      tuslar: [['▶ Aç', () => miniAc('ritim')], ['Nota (4 kulvar)', () => [0, 1, 2, 3].forEach((k) => setTimeout(() => S().ritimNota(k, k === 3), k * 160))], ['Kaçırma', () => S().ritimKacir(1)], ['Davul', () => { S().ritimVurus(true); setTimeout(() => S().ritimVurus(false), 270); }]],
+      tuslar: [['Aç', () => miniAc('ritim')], ['Nota (4 kulvar)', () => [0, 1, 2, 3].forEach((k) => setTimeout(() => S().ritimNota(k, k === 3), k * 160))], ['Kaçırma', () => S().ritimKacir(1)], ['Davul', () => { S().ritimVurus(true); setTimeout(() => S().ritimVurus(false), 270); }]],
       kay: [['Hız (BPM)', 'mini.ritim.bpm', 70, 160, 1], ['Düşme süresi', 'mini.ritim.dusmeSure', 0.8, 3, 0.05], ['Kaçırma bozulması', 'mini.ritim.kacirmaBozulma', 0.02, 0.3, 0.01]],
       ses: ['ritimNota', 'ritimKacir', 'ritimVurus'],
     },
     {
       ad: 'Kaydı Birleştir', aciklama: 'oyun_kaydı.sav: 9 parçalık yapboz. Doğru yere yaklaşınca parça "tık" diye oturur. Kardeşin kapıyı çaldıkça pencere titrer.',
-      tuslar: [['▶ Aç', () => miniAc('kayit')], ['3 parça yerleştir', () => miniDemo('kayit', (o) => o.hepsiniYerlestir(3))], ['Kapı', () => S().kapiVur(0.8)], ['Oturdu', () => S().parcaOturdu(Math.floor(Math.random() * 8))]],
+      tuslar: [['Aç', () => miniAc('kayit')], ['3 parça yerleştir', () => miniDemo('kayit', (o) => o.hepsiniYerlestir(3))], ['Kapı', () => S().kapiVur(0.8)], ['Oturdu', () => S().parcaOturdu(Math.floor(Math.random() * 8))]],
       kay: [['Yapışma mesafesi', 'mini.kayit.yapisma', 10, 80, 1]],
       ses: ['parcaAl', 'parcaBirak', 'parcaOturdu', 'kapiVur'],
     },
     {
       ad: 'Şifreyi Hatırla', aciklama: 'şifreler.txt: şifre kısa süre görünür, kartlar dönüp gizlenir, sen yazarsın. 3 tur, her turda uzar. Sonunda güvenlik hatırlatması.',
-      tuslar: [['▶ Aç', () => miniAc('sifre')], ['Göster', () => S().sifreGoster()], ['Gizle', () => S().sifreGizle()], ['Harf', () => S().harf()]],
+      tuslar: [['Aç', () => miniAc('sifre')], ['Göster', () => S().sifreGoster()], ['Gizle', () => S().sifreGizle()], ['Harf', () => S().harf()]],
       kay: [['Gösterme taban süresi', 'mini.sifre.gosterTaban', 0.5, 4, 0.1], ['Harf başına süre', 'mini.sifre.gosterHarfBasi', 0.1, 1, 0.05]],
       ses: ['sifreGoster', 'sifreGizle', 'harf'],
     },
     {
       ad: 'Slaytları Diz', aciklama: 'sunum_yarın.pptx: 5 slaytı doğru sıraya koy. Sürükle-bırak, tıkla-tıkla ya da 1–5 tuşları. Kartlar yer değiştirirken kayar.',
-      tuslar: [['▶ Aç', () => miniAc('sunum')], ['Rastgele değiştir', () => miniDemo('sunum', (o) => o.degistir(Math.floor(Math.random() * 5), Math.floor(Math.random() * 5)))], ['Çöz', () => miniDemo('sunum', (o) => o.coz())]],
+      tuslar: [['Aç', () => miniAc('sunum')], ['Rastgele değiştir', () => miniDemo('sunum', (o) => o.degistir(Math.floor(Math.random() * 5), Math.floor(Math.random() * 5)))], ['Çöz', () => miniDemo('sunum', (o) => o.coz())]],
       ses: ['slaytKay', 'onarildi'],
     },
     {
       ad: 'Bilgisayarı Kurtar', aciklama: 'sistem_dosyası.dll: özgün turuncu "Hay aksi!" ekranı. Çıkan tuşa halka bitmeden bas. Hiçbir şey saniyede 3\'ten hızlı yanıp sönmez.',
-      tuslar: [['▶ Aç', () => miniAc('sistem')], ['Doğru tuş', () => miniDemo('sistem', (o) => o.bas(o.hedef()))], ['Hata bip', () => S().hataBip()], ['Onarıldı', () => S().onarildi()]],
+      tuslar: [['Aç', () => miniAc('sistem')], ['Doğru tuş', () => miniDemo('sistem', (o) => o.bas(o.hedef()))], ['Hata bip', () => S().hataBip()], ['Onarıldı', () => S().onarildi()]],
       kay: [['Gereken basış', 'mini.sistem.gereken', 4, 30, 1], ['İlk tuş süresi', 'mini.sistem.tusSure.0', 0.6, 4, 0.1], ['Son tuş süresi', 'mini.sistem.tusSure.1', 0.4, 3, 0.1]],
       ses: ['hataBip', 'onarildi'],
     },
 
     {
       ad: 'Günlüğü Sakla', aciklama: 'günlük.txt (3. doğuştan sonra): kardeş içeri girmeden günlüğü saklayacağın yere taşı. Kardeşin baktığı yer kırmızı çerçeveyle belli.',
-      tuslar: [['▶ Aç', () => miniAc('gunluk')]],
+      tuslar: [['Aç', () => miniAc('gunluk')]],
     },
 
     { bolum: 'Ekran efektleri' },
@@ -590,18 +591,41 @@
     { bolum: 'Simgeler' },
     {
       ad: 'Simgeler belirsin', aciklama: 'Oyun başında simgeler "pıt pıt" belirir.',
-      tuslar: [['▶ 30 simge', () => { M.doldur(30, { giris: true }); }]],
+      tuslar: [['30 simge', () => { M.doldur(30, { giris: true }); }]],
       kay: [['Belirme süresi', 'simge.gelisSure', 0.1, 1.5, 0.01], ['Yayılma', 'simge.gelisYayilma', 0, 3, 0.05]],
       ses: ['gelis'],
     },
     {
       ad: 'Duvara ve birbirine çarpma', aciklama: 'Simgeler kenara ya da birbirine çarpınca hafifçe ezilip seker.',
-      tuslar: [['▶ Hızlandır', () => { M.simgeler.forEach((s) => { s.vx *= 8; s.vy *= 8; }); }]],
+      tuslar: [['Hızlandır', () => { M.simgeler.forEach((s) => { s.vx *= 8; s.vy *= 8; }); }]],
       kay: [['Ezilme miktarı', 'fizik.duvarEzilme', 0, 0.5, 0.01], ['Normale dönüş', 'fizik.hizToparlanma', 0.2, 5, 0.1], ['Simge sayısı', 'galeri.hedef', 0, 400, 1]],
       ses: ['duvar', 'carpisma'],
     },
 
+    { bolum: 'Masaüstü ve Başlat' },
+    {
+      ad: 'Dizili simgeler kopuyor', aciklama: 'Oyun, simgeler ızgarada dizili başlar. Sonra teker teker titrer, yerinden kopar ve yüzmeye başlar.',
+      tuslar: [['Diz ve bekle', () => { M.simgeler.length = 0; M.doldur(40, { giris: true, dizili: true }); }],
+        ['Hepsini kopar', () => { const m = merkez(); M.simgeler.forEach((s) => { if (s.dizili) M.kopar(s, m.x, m.y); }); S().kacis(0); }]],
+      kay: [['Titreme süresi', 'dizili.titreme', 0.1, 2, 0.05], ['Kopma hızı', 'dizili.kopmaHizi', 0.5, 8, 0.1]],
+      ses: ['kacis'],
+    },
+    {
+      ad: 'Kâğıt uçak', aciklama: 'Hızlı ayarlarda "Uçak modu". Kâğıt uçak ekranı geçer, yanından geçtiği dizili simgeleri koparır.',
+      tuslar: [['Uçur', () => { if (!M.simgeler.some((s) => s.dizili)) { M.simgeler.length = 0; M.doldur(40, { dizili: true, giris: false }); } O.Panel.ucakUcur(); }]],
+      ses: ['slaytKay'],
+    },
+    {
+      ad: 'Uyku ve güncelleme ekranı', aciklama: 'Başlat menüsündeki güç düğmesinden. Herhangi bir tuş ya da dokunuş kapatır.',
+      tuslar: [['Uyku', () => O.Baslat.guc.uyku()], ['Yeniden başlat', () => O.Baslat.guc.yeniden()]],
+    },
+
     { bolum: 'Arayüz' },
+    {
+      ad: 'Bildirim', aciklama: 'Oyundaki bütün bildirimler aynı kartla gelir; yalnızca simgesi değişir.',
+      tuslar: [['Bilgi', () => O.Arayuz.afis('Bilgi', 'Bir şey oldu.', { sure: 3000, ikon: 'bilgi' })], ['Tamam', () => O.Arayuz.afis('Tamam', 'Bitti.', { sure: 3000, ikon: 'tamam' })],
+        ['Uyarı', () => O.Arayuz.afis('Uyarı', 'Çöp kutusu doldu.', { sure: 3000, ikon: 'hata' })]],
+    },
     {
       ad: 'Tuş sesleri', aciklama: 'Tuşların üstüne gelince ve tıklayınca yumuşak sesler.',
       tuslar: [['Üzerine gel', () => S().arayuzUzeri()], ['Tıkla', () => S().arayuzTik()], ['Kaydırıcı', () => S().kaydirici(Math.random())], ['Sayı tık', () => S().sayacTik(3)]],
@@ -694,7 +718,7 @@
     (oge.kay || []).forEach(([et, yol, mn, mx, ad2]) => kaydiriciEkle(kart, et, yol, mn, mx, ad2));
     if (oge.ses && oge.ses.length) {
       const d = document.createElement('details'); d.className = 'g-ses';
-      const sm = document.createElement('summary'); sm.textContent = '🔊 Ses ayarı (' + oge.ses.length + ' ses)';
+      const sm = document.createElement('summary'); sm.textContent = 'Ses ayarı (' + oge.ses.length + ' ses)';
       d.appendChild(sm);
       oge.ses.forEach((sad) => {
         const baslik = document.createElement('div'); baslik.className = 'g-ses-ad'; baslik.textContent = sad;
@@ -765,7 +789,7 @@
   sesTus.addEventListener('click', () => {
     const a = O.Kayit.veri.ayarlar; a.sesKapali = !a.sesKapali;
     if (O.Ses) { O.Ses.baslat(); O.Ses.ayarlariUygula(); }
-    sesTus.textContent = a.sesKapali ? '🔇 Ses kapalı' : '🔊 Ses açık';
+    sesTus.textContent = a.sesKapali ? 'Ses kapalı' : 'Ses açık';
   });
   document.getElementById('gizleTus').addEventListener('click', () => {
     const gizli = document.getElementById('galeri').classList.toggle('gizli');

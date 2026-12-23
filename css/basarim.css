@@ -24,10 +24,10 @@
 .basarim-kart .rozet-svg { width: 54px; height: 54px; }
 .bk-ust { font-size: 12px; font-weight: 800; color: var(--nad); }
 .bk-ad { font-size: 19px; }
-.bk-ac { font-size: 13px; color: var(--yazi-soluk); font-weight: 700; }
+.bk-ac { font-size: 13px; color: var(--yazi-soluk); font-weight: 400; }
 .bk-sira { font-size: 13px; font-weight: 800; color: var(--vurgu); margin-top: 3px; }
 .bk-govde { min-width: 0; }
-.afis-rekor .afis-baslik { color: var(--vurgu); }
+
 .mola-toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); z-index: 130; display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-radius: 99px; background: rgba(255, 247, 230, 0.97); color: #3a2a6e; font-weight: 800; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); opacity: 0; transition: opacity 0.4s, transform 0.4s var(--zipla); max-width: 94vw; }
 .mola-toast.gel { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { .basarim-kart, .mola-toast { transition: opacity 0.2s; transform: none; } }
@@ -40,6 +40,6 @@ body.az-hareket .basarim-kart, body.az-hareket .mola-toast { transition: opacity
 .bk-sira.pop { animation: sira-pop 0.8s var(--zipla) 1; }
 @keyframes sira-pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); } }
 .bs-bekliyor { color: var(--yazi-soluk); font-weight: 700; }
-.afis-dunyada-ilk .afis-baslik { color: #ffe08a; }
+
 @media (prefers-reduced-motion: reduce) { .bk-sira.pop { animation: none; } }
 body.az-hareket .bk-sira.pop { animation: none; }

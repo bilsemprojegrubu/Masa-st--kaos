@@ -88,6 +88,7 @@
       gelis: 1, gelisGecikme: 0,
       icerde: true,
       yol: null,
+      dizili: null,         // ızgarada duruyorsa { sira | sut, sat, uyan }; yüzüyorsa null
       tur,                  // 'cop' | 'onemli' | 'virus' | 'kacan' | 'bolunen'
       kaciyor: false, kacisT: 0,   // kaçan çöp: şu an kaçıyor mu
       bolunT: 0,                   // bölünen çöp: bölünmeye kalan süre (Kaos ayarlar)
@@ -132,6 +133,58 @@
       }
       M.simgeler.push(s);
     }
+    if (o.dizili) M.diz(n ? M.simgeler.slice(-n) : [], { uyan: A.dizili.oyunUyan });
+  };
+
+  /* ---------- Dizili masaüstü (ızgara) ----------
+     Bildik masaüstü gibi: sütun sütun, sol üstten aşağı. n verilirse hepsi sığsın diye aralık daralır. */
+  function izgaraOlcu(n) {
+    const D = A.dizili, o = SG.olcek, { ik, cw, ch, ust } = SG.olculer();
+    const kx = D.kenar * o, ky = D.kenar * o;
+    const gen = M.W - kx * 2, yuk = M.H - ky * 2;
+    let gx = cw + D.aralikX * o, gy = ch + D.aralikY * o;
+    let sut = Math.max(1, Math.floor(gen / gx)), sat = Math.max(1, Math.floor(yuk / gy));
+    if (n > sut * sat) {                       // çok kalabalık: aralıkları eşit oranda daralt, hizayı bozma
+      const k = Math.sqrt(gen * yuk / (n * gx * gy));
+      sut = Math.max(1, Math.ceil(gen / (gx * k))); sat = Math.max(1, Math.ceil(n / sut));
+      gx = (gen - cw) / Math.max(1, sut - 1); gy = (yuk - ch) / Math.max(1, sat - 1);
+    }
+    return { gx, gy, sut, sat, x0: kx + cw / 2, y0: ky + ust + ik / 2 };
+  }
+  function hucreyeKoy(s, g) {
+    const h = s.dizili, sut = h.sira !== undefined ? Math.floor(h.sira / g.sat) : Math.min(h.sut, g.sut - 1), sat = h.sira !== undefined ? h.sira % g.sat : Math.min(h.sat, g.sat - 1);
+    s.x = g.x0 + sut * g.gx; s.y = g.y0 + sat * g.gy;
+  }
+
+  /* Simgeleri ızgaraya koy ve ne zaman kopacaklarını belirle.
+     o.sirali: sol üstten sıra sıra (menü); yoksa rastgele gözlere (oyun başı).  o.uyan: [en az, en çok] saniye */
+  M.diz = function (liste, o) {
+    const g = izgaraOlcu(liste.length), cop = O.Cop && O.Cop.kutular;
+    let gozler = null;
+    if (!o.sirali) {
+      gozler = [];
+      for (let i = 0; i < g.sut; i++) for (let j = 0; j < g.sat; j++) {
+        const x = g.x0 + i * g.gx, y = g.y0 + j * g.gy;
+        if (!(cop || []).some((b) => Math.abs(x - b.x) < b.w * 1.1 && Math.abs(y - (b.y - b.h / 2)) < b.h * 1.05)) gozler.push([i, j]);
+      }
+      for (let i = gozler.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const a = gozler[i]; gozler[i] = gozler[j]; gozler[j] = a; }
+    }
+    liste.forEach((s, k) => {
+      if (gozler && !gozler[k]) return;        // göz kalmadıysa rastgele yerinde yüzerek başlar
+      s.dizili = o.sirali ? { sira: k } : { sut: gozler[k][0], sat: gozler[k][1] };
+      s.dizili.uyan = o.uyan ? Y.rast(o.uyan[0], o.uyan[1]) : Infinity;   // belirme gecikmesinden sonra saymaya başlar
+      hucreyeKoy(s, g);
+    });
+  };
+
+  /* Dizili simge yerinden kopar: hoplar, (kx, ky) verilirse oradan uzağa fırlar, sonra yüzmeye başlar.
+     Zaten yüzen simge de aynı şekilde ürküp uzaklaşır. */
+  M.kopar = function (s, kx, ky) {
+    s.dizili = null; s.titreme = 0;
+    const h = M.hedefHiz * s.hizCarpan * A.dizili.kopmaHizi;
+    const a = kx === undefined ? Math.random() * Math.PI * 2 : Math.atan2(s.y - ky, s.x - kx) + Y.rast(-0.5, 0.5);
+    s.vx = Math.cos(a) * h; s.vy = Math.sin(a) * h;
+    s.ol.h += 5; s.ezY.h -= 2;
   };
 
   /* Sonsuz mod: yeni simge kenarlardan süzülerek ya da yukarıdan yağarak gelir.
@@ -167,7 +220,9 @@
   M.boyutla = function (W, H, olcek) {
     M.W = W; M.H = H; M.olcek = olcek;
     const sn = sinirlar();
+    const g = M.simgeler.some((s) => s.dizili) ? izgaraOlcu(M.simgeler.length) : null;
     for (const s of M.simgeler) {
+      if (s.dizili) { hucreyeKoy(s, g); continue; }
       if (!s.icerde) continue;
       s.x = Y.sinirla(s.x, sn.minX, Math.max(sn.minX, sn.maxX));
       s.y = Y.sinirla(s.y, sn.minY, Math.max(sn.minY, sn.maxY));
@@ -192,7 +247,7 @@
     bas.fill(0, 0, hucre + 1);
     for (let i = 0; i < n; i++) {
       const s = liste[i];
-      if (!s.icerde || s.gelisGecikme > 0) { no[i] = -1; continue; }
+      if (!s.icerde || s.dizili || s.gelisGecikme > 0) { no[i] = -1; continue; }
       const cx = Y.sinirla((s.x / cs) | 0, 0, gx - 1), cy = Y.sinirla((s.y / cs) | 0, 0, gy - 1);
       const c = cy * gx + cx;
       no[i] = c; bas[c + 1]++;
@@ -267,6 +322,18 @@
         continue;
       }
       if (s.gelis < 1) s.gelis = Math.min(1, s.gelis + dt / A.simge.gelisSure);
+      if (s.dizili) {
+        // ızgarada kıpırdamadan durur; sırası gelince (ya da ürkünce) titrer ve kopar
+        const d = s.dizili;
+        d.uyan -= dt;
+        if (s.kaciyor && d.uyan > 0) d.uyan = 0;
+        if (d.uyan < A.dizili.titreme) s.titreme = Y.sinirla(1 - d.uyan / A.dizili.titreme, 0, 1) * 0.8;
+        if (d.uyan <= 0 && !s.secili) M.kopar(s);
+        Y.yay(s.ol, s.secili ? A.simge.secimBuyume : 1, F.yaySertlik, F.yaySonum, dt);
+        if (s.ezX.d !== 0 || s.ezX.h !== 0) Y.yay(s.ezX, 0, F.ezilmeSertlik, F.ezilmeSonum, dt);
+        if (s.ezY.d !== 0 || s.ezY.h !== 0) Y.yay(s.ezY, 0, F.ezilmeSertlik, F.ezilmeSonum, dt);
+        continue;
+      }
       if (s.yol) {
         // sonsuz mod gelişi: hedefe süzülme / yağma
         const y = s.yol;
@@ -772,7 +839,7 @@
       const g = s.gelis < 1 ? Math.max(0, Y.e.disGeri(s.gelis, 2.4)) : 1;
       const sc = s.ol.d * g;
       const sxk = sc * (1 - s.ezX.d + s.ezY.d), syk = sc * (1 + s.ezX.d - s.ezY.d);
-      const bob = Math.sin(z * 1.3 + s.faz) * salinim;
+      const bob = s.dizili ? 0 : Math.sin(z * 1.3 + s.faz) * salinim;
       const ox = sp.cw / 2, oy = sp.ikY + sp.ik / 2;
       let px = s.x, py = s.y + bob;
       // titreme: bölünmek üzere olan çöp, haylaz virüs, telaşla kaçan çöp
@@ -918,16 +985,6 @@
     c.globalAlpha = alfa;
     c.fillStyle = T.secimDolgu;
     c.fillRect(rx, ry, rw, rh);
-    // iç parıltı
-    const g = c.createLinearGradient(rx, ry, rx, ry + rh);
-    g.addColorStop(0, 'rgba(255,255,255,0.10)');
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    c.fillStyle = g;
-    c.fillRect(rx, ry, rw, Math.min(rh, 40));
-    // dış ışıma
-    c.strokeStyle = 'rgba(140, 210, 255, 0.28)';
-    c.lineWidth = 5;
-    c.strokeRect(rx - 1, ry - 1, rw + 2, rh + 2);
     // kutudaki simge sayısı kombo kademesine ulaştıkça kutu renklenir ve parlar:
     // oyuncu bırakmadan "bu büyük kombo olacak" diye hisseder
     const kk = k.aktif ? komboKademe(k.sayi) : -1;
@@ -942,7 +999,7 @@
     }
     const ozelRenk = O.Dogus && O.Kayit.veri ? O.Dogus.kutuRenk(M.zaman) : null;
     c.strokeStyle = kk >= 1 ? A.tema.kombo[kk] : (ozelRenk || T.secimKenar);
-    c.lineWidth = 1.5 + Math.max(0, kk) * 0.5;
+    c.lineWidth = 1 + Math.max(0, kk) * 0.75;
     c.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
     // Yıldız tozu / ateş izi (Doğuş ödülü): kutu köşelerinden minik parçacıklar
     if (ozelRenk && k.aktif && !O.Efekt.azaltilmis() && Math.random() < 0.5) {
@@ -951,8 +1008,8 @@
       if (kind === 'ates') O.Efekt.ekle(O.Efekt.TIP.KIVILCIM, px, py, Y.rast(-20, 20), Y.rast(-70, -20), 0.5, 3, Math.random() < 0.5 ? '#ff7a2f' : '#ffd166', -20, 2);
       else if (kind === 'yildizToz') O.Efekt.ekle(O.Efekt.TIP.YILDIZ, px, py, Y.rast(-15, 15), Y.rast(-25, 10), 0.6, 4, '#fff3b0', 0, 2);
     }
-    // kenarda akan parıltı
-    if (!O.Efekt.azaltilmis()) {
+    // büyük kombo yaklaşınca kenarda akan parıltı (sade kutuda yok)
+    if (kk >= 1 && !O.Efekt.azaltilmis()) {
       c.setLineDash([10, 22]);
       c.lineDashOffset = -M.zaman * 60;
       c.strokeStyle = 'rgba(255,255,255,0.85)';
@@ -985,13 +1042,6 @@
       }
       c.restore();
     }
-    // köşe noktaları
-    c.fillStyle = '#ffffff';
-    const kn = 2.5;
-    c.fillRect(rx - kn, ry - kn, kn * 2, kn * 2);
-    c.fillRect(rx + rw - kn, ry - kn, kn * 2, kn * 2);
-    c.fillRect(rx - kn, ry + rh - kn, kn * 2, kn * 2);
-    c.fillRect(rx + rw - kn, ry + rh - kn, kn * 2, kn * 2);
     // seçili sayısı rozeti (imlecin yanında)
     if (k.aktif && k.sayi > 0) {
       k.sayiPop = Math.max(0, (k.sayiPop || 0) - gercekDt * 6);

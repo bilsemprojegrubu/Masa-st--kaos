@@ -34,14 +34,16 @@
 
     O.Arayuz.metinleriYerlestir();
     O.Arayuz.tusSesleri();
-    K.logoHarfle();
     K.saatGuncelle();
     setInterval(K.saatGuncelle, 5000);
     document.body.classList.toggle('az-hareket', !!O.Kayit.veri.ayarlar.azaltilmisHareket);
     O.Arayuz.buyukYaziUygula();
     K.boyutla();
     window.addEventListener('resize', K.boyutla);
+    // yazı tipi dosyası sonradan yüklenirse simge adları yeni yazıyla yeniden çizilsin
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { O.Simgeler.onbellek.clear(); O.Simgeler.surum++; K._duraklatKare = 0; });
 
+    O.Baslat.hazirla();
     K.girisBagla();
     K.tuslariBagla();
     K.tamEkranIlkTik();
@@ -67,34 +69,16 @@
     requestAnimationFrame(K.dongu);
   };
 
-  /* Logo harfleri tek tek zıplayarak gelsin; ikinci kelime renkli */
-  K.logoHarfle = function () {
-    const el = document.getElementById('logo');
-    const metin = O.METIN.oyunAdi;
-    el.textContent = '';
-    el.setAttribute('aria-label', metin);
-    let kelime = 0;
-    Array.from(metin).forEach((h, i) => {
-      if (h === ' ') { kelime++; el.appendChild(document.createTextNode(' ')); return; }
-      const sp = document.createElement('span');
-      sp.className = 'harf' + (kelime % 2 === 1 ? ' renk1' : '');
-      sp.setAttribute('aria-hidden', 'true');
-      sp.style.animationDelay = (0.1 + i * 0.05) + 's';
-      sp.textContent = h;
-      sp.addEventListener('pointerenter', () => {
-        sp.style.animation = 'none'; void sp.offsetWidth; sp.style.animation = 'harfZipla 0.5s cubic-bezier(0.34,1.56,0.64,1)';
-        if (O.Ses) O.Ses.secim(i * 3, 0);
-      });
-      el.appendChild(sp);
-    });
-  };
-
   K.saatGuncelle = function () {
     const el = document.getElementById('gcSaat');
     if (!el) return;
     const d = new Date();
-    el.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    const iki = (n) => String(n).padStart(2, '0');
+    el.textContent = iki(d.getHours()) + ':' + iki(d.getMinutes()) + '\n' + iki(d.getDate()) + '.' + iki(d.getMonth() + 1) + '.' + d.getFullYear();
   };
+
+  /* Görev çubuğunun yüksekliği (büyük yazıda biraz artar) */
+  K.gcYuk = () => A.ekran.gorevCubuguYuk + (document.body.classList.contains('buyuk-yazi') ? A.ekran.gorevCubuguBuyuk : 0);
 
   /* Pencere boyutu değişince her şeyi yeniden ölçekle */
   K.boyutla = function () {
@@ -111,14 +95,13 @@
     // Kaos Modu'nda simge büyüklüğü bölüme göre değişir (1. bölümde iri, sonra küçülür)
     const carpan = K.durum === 'oyun' && K.mod && K.mod.simgeCarpani ? K.mod.simgeCarpani : 1;
     O.Simgeler.ayarla(Math.round(olcek * carpan * 100) / 100, dpr);
-    const alanH = K.durum === 'oyun' ? H - E.gorevCubuguYuk : H;
-    O.Masaustu.boyutla(W, alanH, O.Simgeler.olcek);
+    O.Masaustu.boyutla(W, H - K.gcYuk(), O.Simgeler.olcek);
     if (K.durum === 'oyun' && K.mod === O.Kaos && O.Kaos.aktif && O.Masaustu.kutuSinir > 0 && !O.Kaos.galeri) O.Masaustu.kutuSinir = O.Kaos.kutuSiniriHesapla();
     if (K.durum === 'oyun' && K.mod === O.Firtina && O.Firtina.aktif) O.Firtina.kurallariUygula();   // ekran dönünce kutu sınırı ve hız yeni boya uysun
     O.Cop.yerlesim();
     if (O.Dogus) O.Dogus.gorunumUygula();
     O.Arkaplan.ciz(W, H, dpr);
-    document.documentElement.style.setProperty('--gc-yuk', E.gorevCubuguYuk + 'px');
+    document.documentElement.style.setProperty('--gc-yuk', K.gcYuk() + 'px');
     if (O.Cop._tusAcik) O.Cop.tusYerlestir();
   };
 
@@ -133,17 +116,21 @@
     O.Cop.tusGizle();
     O.Arayuz.afislerTemizle();
     K.boyutla();
-    // menünün arkasında sakin yüzen simgeler
+    // menünün arkasında düzenli bir masaüstü: simgeler ızgarada durur, zamanla kopup yüzmeye başlar (baslat.js)
     const M = O.Masaustu;
     O.Efekt.temizle();
     M.temizle();
     M.modOlay = null;
     M.komboCarpan = 1;
+    M.kutuSinir = 0;
     M.girisKilit = true;
     M.hizAyarla(A.serbest.hizlar.sakin);
     M.carpismaIzinli = true;
     O.Cop.kur([]);
+    O.METIN.masaSabit.forEach((x) => M.simgeler.push(M.yeniSimge({ ad: x[0], tip: x[1] })));
     M.doldur(A.serbest.menuSimgeSayisi, { giris: true });
+    M.diz(M.simgeler, { sirali: true });
+    O.Baslat.masaKur();
     K.yavasT = 0;
     K.menuYaz();
     if (!ilk && O.Basarim) O.Basarim.oturumOzeti();
@@ -162,8 +149,10 @@
       : O.METIN.menuKaosAciklama;
     const rozet = document.getElementById('menuSinirsizRozet');
     if (rozet) rozet.hidden = !k.sinirsiz;
+    const kad = O.Kullanici.ad();
+    ['basAd', 'ayarKisiAd'].forEach((id) => { const e = document.getElementById(id); if (e) e.textContent = kad || O.METIN.basMisafir; });
     const unv = document.getElementById('menuUnvan');
-    if (unv && O.Dogus) { unv.hidden = !(O.Dogus.sayi() > 0); const kad = O.Kullanici.ad(); unv.hidden = !(kad || O.Dogus.sayi() > 0); unv.textContent = kad ? Y.doldur(O.METIN.kullanici.unvanAdli, { ad: kad, unvan: O.Dogus.unvan(), sayi: O.Dogus.sayi() }) : Y.doldur(O.METIN.dogusUI.unvanSatiri, { unvan: O.Dogus.unvan(), sayi: O.Dogus.sayi() }); }
+    if (unv && O.Dogus) { const d = O.Dogus.sayi(); unv.hidden = !(kad || d > 0); unv.textContent = d > 0 ? Y.doldur(O.METIN.basUnvanDogus, { unvan: O.Dogus.unvan(), sayi: Y.sayi(d) }) : O.Dogus.unvan(); }
     if (O.Magaza && O.Magaza.menuIsareti) O.Magaza.menuIsareti();
   };
 
@@ -179,6 +168,7 @@
   K.girisTemizle = function () {
     try { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); } catch (e) { /* */ }
     const sm = document.getElementById('sagMenu'); if (sm) sm.classList.remove('acik');
+    if (O.Panel) O.Panel.temizle();
     if (K.tiklaTiklaIptal) K.tiklaTiklaIptal();
   };
 
@@ -227,6 +217,7 @@
   };
 
   /* ---------- Fare ---------- */
+  K.konum = konum;
   function konum(e) {
     const r = K.tuval.getBoundingClientRect();
     const M = O.Masaustu;
@@ -256,6 +247,7 @@
     t.addEventListener('pointerdown', (e) => {
       if (O.Ses) O.Ses.baslat();
       if (ikiTik && (e.button === 2 || !K.oynaniyor())) { K.tiklaTiklaIptal(); return; }
+      if (K.durum === 'menu' && O.Baslat && !O.Arayuz.acikEkran) { O.Baslat.masaBas(e); return; }   // menüdeki masaüstü
       if (e.button !== 0 || !K.oynaniyor()) return;
       e.preventDefault();
       const p = konum(e);
@@ -287,7 +279,7 @@
         M.surukle(p.x, p.y);
       } else if (K.oynaniyor()) {
         O.Cop.fareKontrol(p.x, p.y, false);
-      }
+      } else if (K.durum === 'menu' && O.Baslat) O.Baslat.masaSurukle(e);
     };
     t.addEventListener('pointermove', hareket);
 
@@ -315,6 +307,8 @@
     };
     t.addEventListener('contextmenu', (e) => { if (ikiTik) { e.preventDefault(); K.tiklaTiklaIptal(); } });
     t.addEventListener('pointerup', birak);
+    t.addEventListener('pointerup', (e) => { if (K.durum === 'menu' && O.Baslat) O.Baslat.masaBirak(e); });
+    t.addEventListener('pointercancel', () => { if (O.Baslat) O.Baslat.masaIptal(); });
     t.addEventListener('pointercancel', birak);
     t.addEventListener('lostpointercapture', (e) => { if (basiliId !== null && e.pointerId === basiliId) birak(e); });
     t.addEventListener('pointerleave', () => { if (basiliId === null) M.fare.icerde = false; });
@@ -328,24 +322,27 @@
 
     // Sağ tık: tarayıcının menüsü değil, oyunun kendi menüsü
     const sagMenu = document.getElementById('sagMenu');
+    const sagAc = (e) => {
+      sagMenu.classList.add('acik');
+      // menü görev çubuğunun üstünde ve ekran içinde kalsın (gerçek ölçüsüne göre)
+      const mw = sagMenu.offsetWidth || 190, mh = sagMenu.offsetHeight || 54, alt = window.innerHeight - K.gcYuk() - 8;
+      sagMenu.style.left = Math.max(4, Math.min(e.clientX, window.innerWidth - mw - 6)) + 'px';
+      sagMenu.style.top = Math.max(4, Math.min(e.clientY, alt - mh)) + 'px';
+      if (O.Ses) O.Ses.arayuzUzeri();
+    };
     window.addEventListener('contextmenu', (e) => {
-      if (e.target.closest && e.target.closest('input')) return;
+      if (e.target.closest && e.target.closest('input, textarea')) return;
       e.preventDefault();
-      if (!K.oynaniyor() || (K.mod && K.mod.bitti)) { sagMenu.classList.remove('acik'); return; }   // bitiş ekranında menü açılmaz
-      const p = konum(e);
-      const b = O.Cop.uzerinde(p.x, p.y);
-      if (b) {
-        sagMenu._kutu = b;
-        sagMenu.classList.add('acik');
-        // menü görev çubuğunun üstünde ve ekran içinde kalsın (gerçek ölçüsüne göre)
-        const gcEl = document.getElementById('gorevCubugu');
-        const mw = sagMenu.offsetWidth || 190, mh = sagMenu.offsetHeight || 54;
-        const alt = window.innerHeight - (gcEl ? gcEl.offsetHeight : 52) - 8;
-        sagMenu.style.left = Math.max(4, Math.min(e.clientX, window.innerWidth - mw - 6)) + 'px';
-        sagMenu.style.top = Math.max(4, Math.min(e.clientY, alt - mh)) + 'px';
-        O.Cop.tusGizle();
-        if (O.Ses) O.Ses.arayuzUzeri();
-      } else sagMenu.classList.remove('acik');
+      sagMenu.classList.remove('acik');
+      const menude = K.durum === 'menu';
+      sagMenu.classList.toggle('masa', menude);       // menüde masaüstü seçenekleri, oyunda yalnızca "Boşalt"
+      if (menude) { if (O.Baslat && O.Baslat.sagTik(e, sagMenu)) sagAc(e); return; }
+      if (!K.oynaniyor() || (K.mod && K.mod.bitti)) return;   // bitiş ekranında menü açılmaz
+      const p = konum(e), b = O.Cop.uzerinde(p.x, p.y);
+      if (!b) return;
+      sagMenu._kutu = b;
+      sagAc(e);
+      O.Cop.tusGizle();
     });
     document.getElementById('sagMenuBosalt').addEventListener('click', () => {
       sagMenu.classList.remove('acik');
@@ -360,7 +357,7 @@
       if (document.hidden) { K.duraklat(); if (O.Ses) O.Ses.kis(true); }
       else { if (O.Ses) O.Ses.kis(false); K.sonZaman = performance.now(); }
     });
-    window.addEventListener('blur', () => { if (basiliId !== null) { basiliId = null; M.birak(); } K.duraklat(); });
+    window.addEventListener('blur', () => { if (basiliId !== null) { basiliId = null; M.birak(); } if (O.Baslat) O.Baslat.masaIptal(); K.duraklat(); });
   };
 
   /* ---------- Tam ekran ----------
@@ -400,6 +397,9 @@
     const gc = document.getElementById('gorevCubugu');
     if (gc) gc.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button'); if (b && e.detail > 0) b.blur(); });
     const U = O.Arayuz;
+    // Fareyle ya da dokunarak oynanırken klavye çerçevesi görünmez; tuşla gezilince geri gelir (masaustu.css → body.fare)
+    window.addEventListener('pointerdown', () => document.body.classList.add('fare'), true);
+    window.addEventListener('keydown', (e) => { if (/^(Tab|Enter|Escape|Arrow)/.test(e.key)) document.body.classList.remove('fare'); }, true);
     // ses kilidi klavyeyle de açılır (Enter / Boşluk / Tab)
     window.addEventListener('keydown', (e) => { if (O.Ses && (e.key === 'Enter' || e.key === ' ' || e.key === 'Tab')) O.Ses.baslat(); }, true);
     window.addEventListener('keydown', (e) => {
@@ -407,6 +407,7 @@
       if (e.key === 'Escape') {
         e.preventDefault();
         if (document.getElementById('sagMenu').classList.contains('acik')) { document.getElementById('sagMenu').classList.remove('acik'); return; }
+        if (O.Panel.kapat(true)) return;
         if (U.acikEkran === 'bilgi') { const bt = U.$('bilgiTamam'); if (bt) bt.click(); return; }
         if (U.acikEkran === 'firtinason') { K.menuyeDon(); return; }
         if (U.acikEkran === 'ayarlar') { U.ayarlarKapat(); return; }
@@ -420,9 +421,11 @@
         if (U.acikEkran === 'magaza') { const mt = U.$('magazaIkincil'); if (mt) mt.click(); else { O.Magaza.kapat(); K.menuyeDon(); } return; }
         if (K.durum === 'oyun') { if (K.duraklatildi) K.devam(); else K.duraklat(); }
         else if (U.acikEkran === 'serbest') K.menuyeDon();
+        else if (U.acikEkran === 'menu') { if (!O.Baslat.gucKapat()) O.Baslat.kapa(); }
+        else if (!U.acikEkran) O.Baslat.ac(true);
         return;
       }
-      if (yaziAlani) return;
+      if (yaziAlani || (document.activeElement && document.activeElement.id === 'basAra')) return;
       if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) { K.tamEkranDegistir(); return; }
       if (K.durum === 'oyun') {
         // tarayıcının normal işlevlerini engelle (boşluk sayfayı kaydırmasın, Ctrl+A her şeyi seçmesin)
@@ -448,9 +451,9 @@
     U.$('nasilKapat').addEventListener('click', () => U.ekranGoster('menu'));
     U.$('menuAyarlar').addEventListener('click', () => U.ayarlarAc());
     U.$('duraklatAyarlar').addEventListener('click', () => U.ayarlarAc());
-    U.$('gcMenu').addEventListener('click', () => K.duraklat());
     U.$('gcDuraklat').addEventListener('click', () => K.duraklat());
     U.$('gcSes').addEventListener('click', () => {
+      if (K.durum === 'menu') return;      // menüde hızlı ayarlar açılır (paneller.js)
       const a = O.Kayit.veri.ayarlar;
       a.sesKapali = !a.sesKapali;
       O.Kayit.kaydet();
@@ -514,6 +517,7 @@
   };
 
   K.adim = function (dt) {
+    if (K.durum === 'menu' && O.Baslat) O.Baslat.adim(dt);
     O.Masaustu.guncelle(dt);
     O.Cop.guncelle(dt);
     O.Efekt.guncelle(dt);
@@ -529,8 +533,9 @@
     E.sxDpr = sx; E.syDpr = sy;
     c.setTransform(dpr, 0, 0, dpr, sx, sy);
     const M = O.Masaustu;
-    if (gercekDt > 0 && K.oynaniyor() && !M.kutu.aktif && !M.basili) M.uzerindeki = M.fare.icerde ? M.uzerindeBul(M.fare.x, M.fare.y) : null;
-    else if (M.kutu.aktif) M.uzerindeki = null;
+    const masa = K.durum === 'menu' && !O.Arayuz.acikEkran;   // menüde Başlat kapalı: simgelerin üzerine gelinebilir
+    if (gercekDt > 0 && (K.oynaniyor() || masa) && !M.kutu.aktif && !M.basili) M.uzerindeki = M.fare.icerde ? M.uzerindeBul(M.fare.x, M.fare.y) : null;
+    else if (M.kutu.aktif || K.durum === 'menu') M.uzerindeki = null;
     M.ciz(c, dpr, sx, sy);
     if (K.mod && K.mod.cizSimgeUstu) K.mod.cizSimgeUstu(c, dpr, sx, sy);
     O.Cop.cizArka(c, dpr, sx, sy);
@@ -556,6 +561,7 @@
     K.c = K.tuval.getContext('2d', { alpha: false });
     O.Arayuz.metinleriYerlestir();
     O.Arayuz.tusSesleri();
+    if (O.Baslat) O.Baslat.hazirla();
     K.mod = mod;
     K.durum = 'oyun';
     document.body.classList.add('oyunda');
