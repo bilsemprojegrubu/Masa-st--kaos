@@ -206,7 +206,7 @@
         x.strokeRect(8, 8, GEN - 16, YUK - 16);
         // benzerlik göstergesi
         const bx = 18, by = 18, bw = 190, bh = 12;
-        x.fillStyle = 'rgba(40, 30, 70, 0.75)';
+        x.fillStyle = 'rgba(35, 38, 43, 0.85)';
         Y.yuvarlakDik(x, bx - 8, by - 6, bw + 16, 44, 10); x.fill();
         x.fillStyle = 'rgba(255,255,255,0.18)';
         Y.yuvarlakDik(x, bx, by + 18, bw, bh, 6); x.fill();
@@ -226,7 +226,7 @@
           const z = performance.now() / 1000;
           const k = (z * 0.6) % 1;
           const px = 30 + k * 540, py = 318;
-          x.fillStyle = 'rgba(58, 42, 110, 0.8)';
+          x.fillStyle = 'rgba(35, 38, 43, 0.85)';
           x.beginPath(); x.arc(px, py, 6, 0, Math.PI * 2); x.fill();
         }
       }

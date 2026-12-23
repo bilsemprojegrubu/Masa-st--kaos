@@ -88,11 +88,11 @@
       d.mesajSablon = d.sira ? M.mesajBasarimSira : M.mesajBasarim;
       d.v = { ad: t.ad, sira: olay.sira ? Y.sayi(olay.sira) : '' };
     } else if (olay.tip === 'r') {
-      d.nad = 'nadir'; d.ikon = '⏱'; d.baslik = M.rekorBaslik;
+      d.nad = 'nadir'; d.ikon = 'SN'; d.baslik = M.rekorBaslik;
       d.alt = Y.doldur(M.rekorAlt, { sayi: olay.sayi, sure: P.sureMetni(olay.deger) });
       d.mesajSablon = M.mesajRekor; d.v = { sayi: olay.sayi, sure: P.sureMetni(olay.deger) };
     } else if (olay.tip === 'k') {
-      d.nad = 'nadir'; d.ikon = '📁'; d.baslik = Y.doldur(M.bolumBaslik, { deger: olay.deger }); d.alt = M.bolumAlt;
+      d.nad = 'nadir'; d.ikon = '✓'; d.baslik = Y.doldur(M.bolumBaslik, { deger: olay.deger }); d.alt = M.bolumAlt;
       d.mesajSablon = M.mesajBolum; d.v = { deger: olay.deger };
     } else if (olay.tip === 'd') {
       d.nad = 'destansi'; d.ikon = '⟳'; d.baslik = Y.doldur(M.dogusBaslik, { deger: olay.deger }); d.alt = M.dogusAlt;
@@ -131,36 +131,37 @@
     cv.width = 1200; cv.height = 630;
     const c = cv.getContext('2d');
     const n = O.NADIRLIK[d.nad] || O.NADIRLIK.siradan;
-    const g = c.createLinearGradient(0, 0, 1200, 630);
-    g.addColorStop(0, '#1b1650'); g.addColorStop(1, '#3a2a8c');
-    c.fillStyle = g; c.fillRect(0, 0, 1200, 630);
-    c.globalAlpha = 0.16; c.fillStyle = n.renk;
-    for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(80 + i * 140, 640 + (i % 2) * 20, 60 + (i % 3) * 14, 0, Math.PI * 2); c.fill(); }
-    c.globalAlpha = 1;
-    c.lineWidth = 10; c.strokeStyle = n.renk; c.strokeRect(24, 24, 1152, 582);
+    const YT = O.AYARLAR.tema.yaziTipi;
+    // Duvar kâğıdı + açık bir pencere (oyunun kendi görünüşü)
+    c.fillStyle = '#3b7db8'; c.fillRect(0, 0, 1200, 630);
+    c.fillStyle = '#558c49'; c.beginPath(); c.moveTo(0, 520); c.quadraticCurveTo(320, 430, 700, 530); c.quadraticCurveTo(980, 590, 1200, 500); c.lineTo(1200, 630); c.lineTo(0, 630); c.fill();
+    c.fillStyle = 'rgba(0,0,0,0.28)'; c.fillRect(58, 52, 1100, 540);
+    c.fillStyle = '#d9d5ca'; c.fillRect(48, 40, 1100, 540); c.strokeStyle = '#2b2a26'; c.lineWidth = 2; c.strokeRect(48, 40, 1100, 540);
+    c.fillStyle = '#1c3f73'; c.fillRect(54, 46, 1088, 54);
+    c.fillStyle = '#f7f5ee'; c.fillRect(74, 120, 1048, 388); c.strokeStyle = '#a19c8f'; c.strokeRect(74, 120, 1048, 388);
     // rozet
-    sekil(c, n.sekil, 250, 300, 150); c.fillStyle = '#251c66'; c.fill(); c.lineWidth = 12; c.strokeStyle = n.renk; c.stroke();
-    c.font = '130px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff';
-    c.fillText(d.ikon, 250, 304);
+    sekil(c, n.sekil, 260, 314, 135); c.fillStyle = n.renk; c.fill(); c.lineWidth = 5; c.strokeStyle = '#1d1c1a'; c.stroke();
+    c.font = 'bold ' + [0, 120, 104, 76, 58][Math.min(4, String(d.ikon).length)] + 'px ' + YT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#1d1c1a';
+    c.fillText(d.ikon, 260, 318);
     // yazılar
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    c.font = 'bold 30px sans-serif'; c.fillStyle = n.renk;
-    c.fillText((O.METIN.basarim.nadirlik[d.nad] || '').toUpperCase(), 470, 170);
-    c.font = 'bold 66px sans-serif'; c.fillStyle = '#fff';
-    const sat = sar(c, d.baslik, 470, 250, 680, 76, 2);
-    c.font = '32px sans-serif'; c.fillStyle = '#d9d4ff';
-    let y = 250 + (sat - 1) * 76 + 56;
-    y += sar(c, d.alt, 470, y, 680, 42, 2) * 42;
-    if (d.sira) { c.font = 'bold 34px sans-serif'; c.fillStyle = '#ffd24a'; c.fillText(d.sira, 470, y + 24, 680); y += 60; }
+    c.font = '26px ' + YT; c.fillStyle = '#4b4840';
+    c.fillText((O.METIN.basarim.nadirlik[d.nad] || ''), 470, 180);
+    c.font = 'bold 58px ' + YT; c.fillStyle = '#1d1c1a';
+    const sat = sar(c, d.baslik, 470, 250, 630, 70, 2);
+    c.font = '29px ' + YT; c.fillStyle = '#33312b';
+    let y = 250 + (sat - 1) * 70 + 52;
+    y += sar(c, d.alt, 470, y, 630, 42, 2) * 42;
+    if (d.sira) { c.font = 'bold 30px ' + YT; c.fillStyle = '#8a4700'; c.fillText(d.sira, 470, y + 24, 630); y += 60; }
     const ad = O.Kullanici ? O.Kullanici.kartAdi() : '';
-    if (ad) { c.font = 'bold 36px sans-serif'; c.fillStyle = '#fff'; c.fillText('— ' + ad, 470, Math.min(y + 30, 480)); }
+    if (ad) { c.font = 'bold 32px ' + YT; c.fillStyle = '#1c3f73'; c.fillText(ad, 470, Math.min(y + 30, 484)); }
     // alt bilgi
-    c.font = 'bold 34px sans-serif'; c.fillStyle = '#fff'; c.textAlign = 'center';
-    c.fillText(MT().oyunAdi, 600, 560);
-    c.font = '24px sans-serif'; c.fillStyle = '#b9b3f0';
+    c.font = 'bold 28px ' + YT; c.fillStyle = '#fff'; c.textAlign = 'left';
+    c.fillText(MT().oyunAdi, 72, 83);
+    c.font = '24px ' + YT; c.fillStyle = '#33312b';
     // Yalnızca alan adı yazılır (yol yazılmaz); file:// açılışta yerel yol sızmasın diye yayın adresinin alan adı kullanılır
     let adres = ''; try { adres = new URL(P.taban() || O.AYARLAR.siteAdresi || '').host; } catch (e) { adres = ''; }
-    if (adres) c.fillText(adres, 600, 595);
+    if (adres) c.fillText(adres, 76, 552);
     return cv;
   };
 
@@ -183,14 +184,14 @@
     adSatir.appendChild(ck); adSatir.appendChild(eleman('span', '', MT().adGoster)); adSatir.id = 'paylasAdSatir';
     ic.appendChild(adSatir);
     const tus = eleman('div', 'paylas-tuslar');
-    const wa = eleman('button', 'tus tus-birincil', '💬 ' + MT().whatsapp); wa.id = 'paylasWa';
+    const wa = eleman('button', 'tus tus-birincil', MT().whatsapp); wa.id = 'paylasWa';
     wa.addEventListener('click', () => { const m = P.mesaj(sonOlay); if (m) window.open('https://wa.me/?text=' + encodeURIComponent(m), '_blank', 'noopener,noreferrer'); });
     const ind = eleman('button', 'tus', '⬇ ' + MT().indir); ind.id = 'paylasIndir';
     ind.addEventListener('click', P.indir);
     const sis = eleman('button', 'tus', '↗ ' + MT().paylasSistem); sis.id = 'paylasSistem';
     sis.addEventListener('click', P.sistemPaylas);
     if (typeof navigator.share !== 'function') sis.hidden = true;
-    const kop = eleman('button', 'tus', '🔗 ' + MT().kopyala); kop.id = 'paylasKopyala';
+    const kop = eleman('button', 'tus', MT().kopyala); kop.id = 'paylasKopyala';
     kop.addEventListener('click', P.kopyala);
     [wa, ind, sis, kop].forEach((b) => tus.appendChild(b));
     ic.appendChild(tus);

@@ -13,7 +13,7 @@
   const Y = O.Y;
   const GEN = 600, YUK = 340;
   const CIZGI = 286;                 // vuruş çizgisinin y'si
-  const RENK = ['#ff5fa2', '#ffd166', '#4cc9f0', '#06d6a0'];
+  const RENK = ['#d9402a', '#e2a100', '#3f8fd0', '#37a863'];
   const KW = GEN / 4;
 
   /* Şarkıyı (nota listesini) üret */
@@ -132,7 +132,7 @@
             n.durum = 2;
             kacan++; seri = 0;
             if (O.Ses) O.Ses.ritimKacir(n.k);
-            yazi(n.k, MT.kacti, '#b9b2e6');
+            yazi(n.k, MT.kacti, '#d0ccc0');
             boz(AY.kacirmaBozulma);
             if (bozulma > 0.5) api.sallan();
           }
@@ -153,10 +153,7 @@
         x.save();
         x.clearRect(0, 0, GEN, YUK);
         // sahne
-        const g = x.createLinearGradient(0, 0, 0, YUK);
-        g.addColorStop(0, '#120c3a');
-        g.addColorStop(1, '#2a1660');
-        x.fillStyle = g;
+        x.fillStyle = '#23262b';
         x.fillRect(0, 0, GEN, YUK);
         // arka plan ekolayzer çubukları (vuruşla zıplar)
         x.globalAlpha = 0.18;
@@ -196,17 +193,11 @@
           const sap = dalga ? Math.sin(y * 0.05 + zaman * 9) * dalga : 0;
           const cx = n.k * KW + KW / 2 + sap;
           x.globalAlpha = n.durum === 2 ? 0.3 : 1;
-          x.fillStyle = n.durum === 2 ? '#6c6690' : RENK[n.k];
-          x.shadowColor = RENK[n.k];
-          x.shadowBlur = n.durum === 2 || az ? 0 : 12;
-          Y.yuvarlakDik(x, cx - 46, y - 13, 92, 26, 13);
-          x.fill();
-          x.shadowBlur = 0;
-          x.fillStyle = 'rgba(255,255,255,0.55)';
-          Y.yuvarlakDik(x, cx - 40, y - 10, 80, 8, 4);
+          x.fillStyle = n.durum === 2 ? '#6b6b6b' : RENK[n.k];
+          Y.yuvarlakDik(x, cx - 46, y - 13, 92, 26, 2);
           x.fill();
           // küçük nota işareti
-          x.fillStyle = 'rgba(30,20,70,0.75)';
+          x.fillStyle = '#1d1c1a';
           x.beginPath(); x.ellipse(cx - 4, y + 4, 5, 4, -0.4, 0, Math.PI * 2); x.fill();
           x.fillRect(cx, y - 8, 2, 12);
           x.globalAlpha = 1;
@@ -226,11 +217,11 @@
         for (let k = 0; k < 4; k++) {
           const cx = k * KW + KW / 2, bas = basili[k];
           x.fillStyle = bas > 0.3 ? RENK[k] : 'rgba(255,255,255,0.1)';
-          Y.yuvarlakDik(x, cx - 22, CIZGI + 14 + bas * 3, 44, 34, 9);
+          Y.yuvarlakDik(x, cx - 22, CIZGI + 14 + bas * 3, 44, 34, 2);
           x.fill();
           x.strokeStyle = RENK[k]; x.lineWidth = 2;
           x.stroke();
-          x.fillStyle = bas > 0.3 ? '#1a1240' : '#fff';
+          x.fillStyle = bas > 0.3 ? '#1d1c1a' : '#fff';
           x.fillText(AY.tuslar[k].toLocaleUpperCase('tr-TR'), cx, CIZGI + 31 + bas * 3);
         }
         // uçan yazılar

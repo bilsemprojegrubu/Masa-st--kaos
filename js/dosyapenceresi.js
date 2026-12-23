@@ -77,10 +77,12 @@
   const D = () => O.Dosya;
 
   /* ---------- İçerik türleri ---------- */
-  const SIMGE = { docx: '📄', txt: '📝', jpg: '🖼️', png: '🖼️', pptx: '📊', xlsx: '📈', mp3: '🎵', mp4: '🎬', zip: '🗜️', exe: '⚙️', pdf: '📕' };
-  function simgeBul(ad) {
-    const m = /\.([a-z0-9]+)$/i.exec(ad);
-    return m ? (SIMGE[m[1].toLowerCase()] || '📄') : '📁';
+  /* Dosyanın masaüstündeki kendi simgesi (küçük canvas) */
+  function simgeKoy(kap, ad, boyut) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = boyut * 2; cv.style.width = cv.style.height = boyut + 'px'; cv.setAttribute('aria-hidden', 'true');
+    try { const x = cv.getContext('2d'); x.scale(2, 2); O.Simgeler.ikonCiz(x, O.Simgeler.tipBul(ad), boyut); } catch (e) { /* çizilemezse boş kalsın */ }
+    kap.textContent = ''; kap.appendChild(cv);
+    return kap;
   }
 
   const CIZ = {
@@ -154,7 +156,7 @@
     },
     muzik(o, g) {
       const k = el('div', 'dosya-muzik');
-      k.appendChild(el('div', 'dosya-plak', '🎵'));
+      k.appendChild(el('div', 'dosya-plak'));
       k.appendChild(el('div', 'dosya-sarki', o.sarki));
       k.appendChild(el('div', 'dosya-sanatci', o.sanatci + ' · ' + o.album));
       const cubuk = el('div', 'dosya-cubuk'), dolu = el('span'); cubuk.appendChild(dolu);
@@ -215,7 +217,7 @@
       const liste = el('div', 'dosya-liste');
       o.icindekiler.forEach((ad) => {
         const b = el('button', 'dosya-oge');
-        b.append(el('span', 'dosya-oge-simge', simgeBul(ad)), el('span', 'dosya-oge-ad', ad));
+        b.append(simgeKoy(el('span', 'dosya-oge-simge'), ad, 26), el('span', 'dosya-oge-ad', ad));
         b.addEventListener('click', () => P.icinde(ad));
         liste.appendChild(b);
       });
@@ -226,7 +228,7 @@
       const liste = el('div', 'dosya-liste');
       o.icindekiler.forEach((ad) => {
         const b = el('div', 'dosya-oge');
-        b.append(el('span', 'dosya-oge-simge', simgeBul(ad)), el('span', 'dosya-oge-ad', ad));
+        b.append(simgeKoy(el('span', 'dosya-oge-simge'), ad, 26), el('span', 'dosya-oge-ad', ad));
         liste.appendChild(b);
       });
       g.appendChild(liste);

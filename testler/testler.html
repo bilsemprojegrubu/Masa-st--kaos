@@ -1116,7 +1116,7 @@
         if (!Number.isFinite(F.gorevHedef(t, 500))) throw new Error('sonsuz: ' + t);
         if (/\{/.test(F.gorevYaz(t, 3))) throw new Error('doldurulmamış: ' + F.gorevYaz(t, 3));
       }
-      for (const id of Object.keys(F.KARTLAR)) if (!MT.kart[id] || MT.kart[id].length !== 3) throw new Error('kart yazısı: ' + id);
+      for (const id of Object.keys(F.KARTLAR)) if (!MT.kart[id] || MT.kart[id].length !== 2) throw new Error('kart yazısı: ' + id);
     });
     ekle('Fırtına: rütbe yıldızla artar, bütün kartlar ulaşılabilir', () => {
       const F = O.Firtina;

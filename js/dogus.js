@@ -112,9 +112,9 @@
     canavar: { govde: '#7ac943', govdeKoyu: '#4a8f1f', govdeAcik: '#c4f58a', kapak: '#9b5de5', kapakKoyu: '#5f2fa8', ic: '#2d1a4a' },
   };
   const TEMA = {
-    gece: { gok: ['#05071a', '#0b1033', '#16204f', '#243a7a', '#3d5fa3'], tepeler: ['#1a2350', '#121a3d', '#0b1230', '#060a22'], yildiz: 'rgba(255,255,255,0.95)', gunes: '#d9e6ff' },
-    okyanus: { gok: ['#0b3d6b', '#126fa8', '#2aa3c9', '#7fd6d6', '#d4f5e9'], tepeler: ['#145a85', '#0f4a70', '#0a3a5a', '#052840'], yildiz: 'rgba(255,255,255,0.7)', gunes: '#fff4b0' },
-    orman: { gok: ['#10351f', '#1f5a34', '#4a8f4f', '#a8d27a', '#f4e8a0'], tepeler: ['#1c4d2c', '#143a22', '#0e2c19', '#082010'], yildiz: 'rgba(255,255,255,0.6)', gunes: '#fff0a0' },
+    gece: { gunduz: false, gok: ['#05071a', '#0b1033', '#16204f', '#243a7a', '#3d5fa3'], tepeler: ['#1a2350', '#121a3d', '#0b1230', '#060a22'], yildiz: 'rgba(255,255,255,0.95)', gunes: '#d9e6ff' },
+    okyanus: { gunduz: false, gok: ['#0b3d6b', '#126fa8', '#2aa3c9', '#7fd6d6', '#d4f5e9'], tepeler: ['#145a85', '#0f4a70', '#0a3a5a', '#052840'], yildiz: 'rgba(255,255,255,0.7)', gunes: '#fff4b0' },
+    orman: { gunduz: false, gok: ['#10351f', '#1f5a34', '#4a8f4f', '#a8d27a', '#f4e8a0'], tepeler: ['#1c4d2c', '#143a22', '#0e2c19', '#082010'], yildiz: 'rgba(255,255,255,0.6)', gunes: '#fff0a0' },
   };
   const PAKET = { neon: 'saturate(1.9) contrast(1.15) brightness(1.1)', pastel: 'saturate(0.6) brightness(1.25)', retro: 'sepia(0.7) saturate(1.3) hue-rotate(-12deg)' };
   let orijinal = null;

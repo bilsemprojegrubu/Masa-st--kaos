@@ -1,4 +1,4 @@
-/* Masaüstü Kaosu – duvar kağıdı: "Gün Batımı Tepeleri" (oyunun kendi özgün teması)
+/* Masaüstü Kaosu – duvar kağıdı. Ana tema gündüz: bulutlar, yeşil tepeler, tepede küçük bir okul.
    Bir kez çizilir, pencere boyutu değişince yeniden çizilir. */
 (function () {
   'use strict';
@@ -7,6 +7,35 @@
   const Y = O.Y;
 
   const AP = O.Arkaplan = { tuval: null };
+
+  /* Düz, elle çizilmiş gibi bulutlar */
+  function bulutlar(c, W, H, rnd) {
+    c.fillStyle = 'rgba(255,255,255,0.55)';
+    [[0.08, 0.2, 1], [0.36, 0.1, 0.7], [0.6, 0.27, 1.15], [0.9, 0.13, 0.85]].forEach(([x, y, b]) => {
+      const u = Math.max(26, Math.min(W, H) * 0.05) * b, X = x * W, Yy = y * H;
+      c.beginPath();
+      [[-1.7, 0, 0.6], [-0.8, -0.4, 0.9], [0.3, -0.65, 1.1], [1.3, -0.2, 0.8], [2.1, 0.1, 0.5]].forEach(([dx, dy, r]) => {
+        const rr = r * u * (0.92 + rnd() * 0.16);
+        c.moveTo(X + dx * u + rr, Yy + dy * u); c.arc(X + dx * u, Yy + dy * u, rr, 0, Math.PI * 2);
+      });
+      c.rect(X - 1.7 * u, Yy, 3.8 * u, 0.6 * u);
+      c.fill();
+    });
+  }
+  /* Uzaktaki tepede küçük okul ve iki ağaç */
+  function okul(c, W, H, zemin) {
+    const x = W * 0.2, u = Math.max(5, Math.min(W, H) * 0.011), y = zemin(x) + u * 1.5;
+    c.fillStyle = '#e9dcc0'; c.fillRect(x - 9 * u, y - 8 * u, 18 * u, 8 * u);
+    c.fillStyle = '#a5492f'; c.fillRect(x - 9.8 * u, y - 9.4 * u, 19.6 * u, 1.8 * u);
+    c.fillStyle = '#4a6f8f';
+    for (let k = 0; k < 2; k++) for (let i = 0; i < 6; i++) if (!(k === 1 && (i === 2 || i === 3))) c.fillRect(x + (-7.8 + i * 2.75) * u, y - (6.4 - k * 3.4) * u, 1.6 * u, 1.9 * u);
+    c.fillStyle = '#6b3d24'; c.fillRect(x - 1.4 * u, y - 3.4 * u, 2.8 * u, 3.4 * u);
+    [[13, 1], [16.5, 0.75]].forEach(([dx, b]) => {
+      const X = x + dx * u, yy = zemin(X) + u;
+      c.fillStyle = '#5d4227'; c.fillRect(X - 0.4 * u, yy - 4 * u * b, 0.8 * u, 4 * u * b);
+      c.fillStyle = '#2f6a35'; c.beginPath(); c.arc(X, yy - 5.6 * u * b, 2.6 * u * b, 0, Math.PI * 2); c.fill();
+    });
+  }
 
   AP.ciz = function (W, H, dpr) {
     const t = AP.tuval || (AP.tuval = document.createElement('canvas'));
@@ -23,6 +52,8 @@
     c.fillStyle = g;
     c.fillRect(0, 0, W, H);
 
+    if (R.gunduz) bulutlar(c, W, H, rnd);
+    else {
     // Yıldızlar (üst kısımda)
     c.fillStyle = R.yildiz;
     const yildizSayi = Math.round((W * H) / 9000);
@@ -46,21 +77,6 @@
     gg.addColorStop(1, R.gunes);
     c.fillStyle = gg;
     c.beginPath(); c.arc(gx, gy, gr, 0, Math.PI * 2); c.fill();
-    // güneşin üstündeki çizgiler (retro dokunuş)
-    c.fillStyle = 'rgba(217,102,143,0.55)';
-    for (let i = 0; i < 5; i++) {
-      const yy = gy + gr * (0.15 + i * 0.18);
-      c.fillRect(gx - gr, yy, gr * 2, 2 + i * 1.6);
-    }
-
-    // Yumuşak "bokeh" daireleri
-    for (let i = 0; i < 14; i++) {
-      const x = rnd() * W, y = rnd() * H * 0.75, r = 30 + rnd() * 110;
-      const bg = c.createRadialGradient(x, y, 0, x, y, r);
-      bg.addColorStop(0, 'rgba(255,255,255,' + (0.03 + rnd() * 0.05) + ')');
-      bg.addColorStop(1, 'rgba(255,255,255,0)');
-      c.fillStyle = bg;
-      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
     }
 
     // Tepeler (uzaktan yakına, katman katman)
@@ -80,18 +96,11 @@
       c.lineTo(W, H);
       c.closePath();
       c.fill();
-      // tepelerin üst kenarında hafif ışık
-      c.strokeStyle = 'rgba(255,190,160,' + (0.18 - k * 0.04) + ')';
-      c.lineWidth = 1.5;
-      c.stroke();
+      if (R.gunduz && k === 1) okul(c, W, H, (x) => {
+        const u = x / W;
+        return taban - Math.sin(u * Math.PI * frek + faz) * genlik - Math.sin(u * Math.PI * frek * 2.3 + faz * 1.7) * genlik * 0.35;
+      });
     });
-
-    // Kenarlarda yumuşak karartma (gözü ortaya çeker)
-    const v = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
-    v.addColorStop(0, 'rgba(0,0,0,0)');
-    v.addColorStop(1, 'rgba(10,5,30,0.35)');
-    c.fillStyle = v;
-    c.fillRect(0, 0, W, H);
 
     return t;
   };

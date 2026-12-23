@@ -180,10 +180,12 @@
     const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 48 48'); s.setAttribute('class', 'rozet-svg'); s.setAttribute('aria-hidden', 'true');
     const yol = { daire: 'M24 4a20 20 0 1 1 0 40 20 20 0 0 1 0-40z', elmas: 'M24 3L43 24 24 45 5 24z', altigen: 'M24 3l18 10.5v21L24 45 6 34.5v-21z', yildiz: 'M24 3l6.2 13.4 14.6 1.7-10.8 10 2.9 14.5L24 35.4 11.1 42.6 14 28.1 3.2 18.1l14.6-1.7z' }[n.sekil];
     const p = document.createElementNS(NS, 'path'); p.setAttribute('d', yol);
-    p.setAttribute('fill', soluk ? '#2a2650' : n.renk); p.setAttribute('stroke', soluk ? '#4a4580' : '#fff'); p.setAttribute('stroke-width', '2.2'); p.setAttribute('stroke-linejoin', 'round');
+    p.setAttribute('fill', soluk ? '#cfcabd' : n.renk); p.setAttribute('stroke', soluk ? '#8d887c' : '#1d1c1a'); p.setAttribute('stroke-width', '2.2'); p.setAttribute('stroke-linejoin', 'round');
     s.appendChild(p);
-    const t = document.createElementNS(NS, 'text'); t.setAttribute('x', '24'); t.setAttribute('y', '30'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', '17');
-    t.textContent = soluk ? '?' : (ikon || '★'); s.appendChild(t);
+    const t = document.createElementNS(NS, 'text'); t.setAttribute('x', '24'); t.setAttribute('y', '30'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-weight', '700'); t.setAttribute('fill', '#1d1c1a');
+    const damga = soluk ? '?' : (ikon || '★');   // damga: en çok 4 karakter
+    t.setAttribute('font-size', String([0, 19, 16, 12, 10][Math.min(4, damga.length)]));
+    t.textContent = damga; s.appendChild(t);
     return s;
   };
 

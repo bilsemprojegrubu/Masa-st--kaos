@@ -218,7 +218,8 @@ hepsi yeşilse her şey yolunda.
 | `js/sorular.js` | Soru motoru: 47 matematik şablonu, zorluk, tekrar etmeme, soru seçimi |
 | `data/sorular.js` | 466 elle yazılmış soru (Fen, Türkçe, İnkılap, İngilizce) |
 | `js/simgeler.js` | Simgelerin kodla çizilmesi |
-| `js/arkaplan.js` | Masaüstü duvar kağıdı |
+| `js/arkaplan.js` | Masaüstü duvar kağıdı (gündüz, bulutlar, tepede okul) |
+| `css/eski.css` | Oyunun genel görünüşü: eski okul bilgisayarı (en son yüklenir) |
 | `js/ses.js` | Bütün sesler (kodla üretilir, hazır ses dosyası yok) |
 | `js/efektler.js` | Parçacıklar, sarsıntı, havai fişek |
 | `js/arayuz.js` | Pencereler, sayaçlar, afişler |

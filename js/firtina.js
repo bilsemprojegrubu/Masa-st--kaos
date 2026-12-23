@@ -31,6 +31,27 @@
     fan: { max: 3, rutbe: 5 }, seri: { max: 3, rutbe: 6 }, ikiz: { max: 1, rutbe: 7 }, yedek: { max: 1, rutbe: 8 },
   };
 
+  /* Kartların küçük çizimleri (32x32, düz renk) */
+  const cz = (d, r, k) => '<path d="' + d + '" fill="' + r + '" stroke="#1d1c1a" stroke-width="' + (k || 1.4) + '" stroke-linejoin="round"/>';
+  const hat = (d, r, k) => '<path d="' + d + '" fill="none" stroke="' + (r || '#1d1c1a') + '" stroke-width="' + (k || 2) + '"/>';
+  const daire = (x, y, r, f) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '" stroke="#1d1c1a" stroke-width="1.4"/>';
+  const PIL = (d) => cz('M3 10h23v12H3zM26 13h3v6h-3z', '#fff') + '<path d="M5 12h' + d + 'v8H5z" fill="#37a863"/>';
+  const BOMBA = (x, y, r) => daire(x, y, r, '#3a3a3a') + hat('M' + (x + r * 0.6) + ' ' + (y - r * 0.8) + 'l3-4 3 1', '#8a4700') + daire(x + r * 0.6 + 6.5, y - r * 0.8 - 3, 1.8, '#f0bf2c');
+  const KART_CIZIM = {
+    kutu: '<path d="M4 6h24v20H4z" fill="#cfe0f2" stroke="#1c3f73" stroke-width="1.6" stroke-dasharray="3 2"/>' + cz('M9 11h7v6H9z', '#ffcf4d') + hat('M20 18l5 5m0-4v4h-4', '#1c3f73'),
+    sarj: cz('M10 8h12v9a6 6 0 0 1-12 0z', '#5b6b80') + hat('M13 8V3m6 5V3M16 23v7', '#1d1c1a', 2.4),
+    tasarruf: PIL(16), dolum: PIL(19) + cz('M16 7l-6 10h5l-2 8 8-11h-5l3-7z', '#f0bf2c'),
+    yedek: PIL(5) + cz('M20 3h4v4h4v4h-4v4h-4v-4h-4V7h4z', '#d9402a'),
+    bombaci: BOMBA(14, 19, 9), yagmur: BOMBA(8, 11, 4.5) + BOMBA(21, 14, 4.5) + BOMBA(12, 25, 4.5), ikiz: BOMBA(9, 20, 6) + BOMBA(21, 20, 6),
+    cilgin: daire(16, 17, 11, '#fff') + hat('M16 10v7l5 3') + hat('M13 3h6M16 3v3', '#1d1c1a', 2.4) + '<path d="M16 17V6a11 11 0 0 1 9.500 5.500z" fill="#e2a100"/>',
+    takim: cz('M4 6h9v7H4zM19 6h9v7h-9zM11.500 18h9v7h-9z', '#ffcf4d') + hat('M13 9.500h6M8.500 13l5 5M23.500 13l-5 5', '#1c3f73', 1.6),
+    robot: cz('M7 10h18v14H7z', '#b9c3cf') + daire(12.5, 16, 2, '#fff') + daire(19.5, 16, 2, '#fff') + hat('M12 21h8M16 10V5M10 24v4m12-4v4') + daire(16, 4.5, 1.6, '#d9402a'),
+    kalkan: cz('M16 3l11 4v8c0 7-5 11-11 14C10 26 5 22 5 15V7z', '#2d6fae') + hat('M11 15l4 4 7-8', '#fff', 2.6),
+    miknatis: cz('M6 5h7v12a3 3 0 0 0 6 0V5h7v12a10 10 0 0 1-20 0z', '#d9402a') + cz('M6 5h7v5H6zM19 5h7v5h-7z', '#fff'),
+    fan: daire(16, 16, 12.5, '#e4e0d5') + cz('M16 16C10 12 12 6 16 5c3 3 2 7 0 11zM16 16c6-4 11 0 11 4-4 2-8 0-11-4zM16 16c1 7-5 9-9 7 0-5 4-7 9-7z', '#5b8fbf') + daire(16, 16, 2, '#1d1c1a'),
+    seri: cz('M4 22h6v6H4zM13 15h6v13h-6zM22 7h6v21h-6z', '#d9402a') + hat('M4 15l8-7 4 2 7-7', '#1d1c1a', 1.8),
+  };
+
   /* ---------- Görevler: 3 tane açık durur, biten yenilenir ve biraz zorlaşır ----------
      birikir: ilerleme eller arasında toplanır; değilse tek elde ulaşılmalı */
   const GOREV = FR.GOREV = {
@@ -468,9 +489,9 @@
     kap.textContent = '';
     U.$('kartBaslik').textContent = Y.doldur(MT.seviyeAtla, { n: FR.seviye - FR.kartBekliyor });
     FR.kartSecenek.forEach((id, i) => {
-      const [simge, ad, acik] = MT.kart[id], k = kart(id), max = KARTLAR[id] ? KARTLAR[id].max : 0;
+      const [ad, acik] = MT.kart[id], k = kart(id), max = KARTLAR[id] ? KARTLAR[id].max : 0;
       const b = el('button', 'f-kart'); b.style.setProperty('--sira', i);
-      b.appendChild(el('span', 'f-kart-simge', simge));
+      const sm = el('span', 'f-kart-simge'); sm.setAttribute('aria-hidden', 'true'); sm.innerHTML = '<svg viewBox="0 0 32 32">' + KART_CIZIM[id] + '</svg>'; b.appendChild(sm);
       const yz = el('span', 'f-kart-yazi');
       yz.appendChild(el('b', '', ad)); yz.appendChild(el('small', '', acik)); b.appendChild(yz);
       if (max) {
@@ -500,7 +521,7 @@
     kurallariUygula();
     O.Arayuz.ekranGizle('kart', { sessiz: true });
     if (O.Ses) O.Ses.kartSec();
-    E.yazi(MT.kart[id][0] + ' ' + MT.kart[id][1], M.W / 2, M.H * 0.34, { boyut: 28, renk: '#ffffff', sure: 1, vy: -24 });
+    E.yazi(MT.kart[id][0], M.W / 2, M.H * 0.34, { boyut: 28, renk: '#ffffff', sure: 1, vy: -24 });
     hudYaz(true);
     return true;
   };
@@ -530,7 +551,7 @@
         const r0 = FR.rutbe(k.yildiz).no;
         k.yildiz++;
         const r1 = FR.rutbe(k.yildiz).no;
-        O.Arayuz.afis('⭐ ' + MT.gorevTamam, gorevYaz(tip, g.kademe), { sinif: 'afis-gorev', sure: 1900 });
+        O.Arayuz.afis(MT.gorevTamam, gorevYaz(tip, g.kademe), { sinif: 'afis-gorev', sure: 1900 });
         if (O.Ses) O.Ses.basarimIpucu();
         if (r1 > r0) Object.keys(KARTLAR).forEach((id) => { if (KARTLAR[id].rutbe === r1) FR.acilanKart.push(id); });
         FR.rutbeAtladi = r1 > r0 ? r1 : FR.rutbeAtladi;
@@ -606,7 +627,7 @@
       if (M.ucanlar.length || FR.patlamalar.length) FR.pil = 0.01;   // havadaki çöpler son anda kurtarabilir
       else if (FR.yedekVar) {
         FR.yedekVar = false; FR.pil = 50;
-        E.yazi('🩹 ' + MT.ilkYardim, M.W / 2, M.H * 0.32, { boyut: 32, renk: '#8dffb8', sure: 1.4 }); E.parilt(0.9);
+        E.yazi(MT.ilkYardim, M.W / 2, M.H * 0.32, { boyut: 32, renk: '#8dffb8', sure: 1.4 }); E.parilt(0.9);
         if (O.Ses) O.Ses.onarildi();
       } else { bitir(); return; }
     }
@@ -660,7 +681,7 @@
     const U = O.Arayuz, E = O.Efekt, M = O.Masaustu, k = kayit();
     const m = FR.madalya(FR.puan);
     U.$('fsSoz').textContent = Y.sec(MT.bittiSozler);
-    const md = U.$('fsMadalya'); md.className = 'fs-madalya m' + m; md.textContent = m < 0 ? '·' : ['🥉', '🥈', '🥇', '💎'][m];
+    const md = U.$('fsMadalya'); md.className = 'fs-madalya m' + m; md.textContent = m < 0 ? '·' : ['3.', '2.', '1.', 'E'][m];
     md.title = m < 0 ? MT.madalyaYok : MT.madalya[m]; md.setAttribute('aria-label', md.title);
     if (!FR.sonSayac) FR.sonSayac = U.yuvarlayici(U.$('fsPuan'), 0);
     FR.sonSayac.ayarla(0, true); FR.sonSayac.ayarla(FR.puan);
@@ -680,17 +701,17 @@
     const gl = U.$('fsGorevler'); gl.textContent = '';
     s.gorevler.forEach((g) => {
       const h = FR.gorevHedef(g.tip, g.kademe), e = el('div', 'fs-gorev' + (g.bitti ? ' bitti' : ''));
-      e.appendChild(el('span', 'fs-g-yildiz', g.bitti ? '⭐' : '☆'));
+      e.appendChild(el('span', 'fs-g-yildiz', g.bitti ? '✓' : '•'));
       const yz = el('span', 'fs-g-yazi'); yz.appendChild(el('span', '', gorevYaz(g.tip, g.kademe)));
       const cb = el('span', 'fs-g-cubuk'), ic = el('i'); ic.style.transform = 'scaleX(' + Math.min(1, g.ilerleme / h).toFixed(3) + ')'; cb.appendChild(ic); yz.appendChild(cb);
       e.appendChild(yz); e.appendChild(el('small', '', g.bitti ? '' : Y.sayi(Math.floor(g.ilerleme)) + ' / ' + Y.sayi(h)));
       gl.appendChild(e);
     });
     const r = FR.rutbe(k.yildiz);
-    U.$('fsRutbe').textContent = '🎖️ ' + Y.doldur(MT.rutbeYaz, { ad: FR.rutbeAd(r.no), n: r.kalan });
+    U.$('fsRutbe').textContent = Y.doldur(MT.rutbeYaz, { ad: FR.rutbeAd(r.no), n: r.kalan });
     const ac = U.$('fsAcilan'); ac.hidden = !FR.rutbeAtladi; ac.textContent = '';
     if (FR.rutbeAtladi) {
-      ac.textContent = Y.doldur(MT.rutbeAtla, { ad: FR.rutbeAd(FR.rutbeAtladi) }) + FR.acilanKart.map((id) => ' · ' + Y.doldur(MT.kartAcildi, { ad: MT.kart[id][0] + ' ' + MT.kart[id][1] })).join('');
+      ac.textContent = Y.doldur(MT.rutbeAtla, { ad: FR.rutbeAd(FR.rutbeAtladi) }) + FR.acilanKart.map((id) => ' · ' + Y.doldur(MT.kartAcildi, { ad: MT.kart[id][0] })).join('');
       FR.rutbeAtladi = 0; FR.acilanKart = [];
       if (O.Ses) O.Ses.kilitAcildi();
     }

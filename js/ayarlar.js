@@ -15,13 +15,12 @@ Oyun.AYARLAR = {
 
   /* ---------------- RENKLER (tema) ---------------- */
   tema: {
-    yaziTipi: '"Nunito", "Segoe UI", "Trebuchet MS", system-ui, -apple-system, Roboto, Arial, sans-serif',
-    // Masaüstü duvar kağıdı ("Gün Batımı Tepeleri")
+    yaziTipi: 'Tahoma, "Segoe UI", "Helvetica Neue", Roboto, Arial, sans-serif',
+    // Masaüstü duvar kağıdı ("Okulun Arkasındaki Tepe": gündüz, bulutlu)
     arkaplan: {
-      gok: ['#1b1f5e', '#3a2f8a', '#7a3f9d', '#d9668f', '#ffa477'], // yukarıdan aşağı gökyüzü renkleri
-      tepeler: ['#5a2f7f', '#40246a', '#2a1a52', '#1a1240'],          // uzaktan yakına tepe renkleri
-      yildiz: 'rgba(255,255,255,0.8)',
-      gunes: '#ffd27a',
+      gok: ['#2a6cab', '#3f83bf', '#6aa5d2', '#9cc6e2'], // yukarıdan aşağı gökyüzü renkleri
+      tepeler: ['#6f9f6a', '#558c49', '#437a38', '#33652b'],          // uzaktan yakına tepe renkleri
+      gunduz: true,          // yıldız ve güneş yerine bulut ve okul çizilir
     },
     // Seçim kutusu
     secimDolgu: 'rgba(120, 200, 255, 0.16)',

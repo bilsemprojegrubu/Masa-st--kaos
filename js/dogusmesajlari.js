@@ -150,14 +150,14 @@ O.METIN.dogusZinciri = {
     'Peki, son kez söylüyorum: Güle güle, eski masaüstü.'
   ],
   iptal: [
-    'Akıllıca bir karar 😌',
+    'Akıllıca bir karar.',
     'Klasörler rahat bir nefes aldı.',
     'İlerlemen güvende. Çöp kutusu da mutlu.',
     'Hayır dedin, Süpürge Yardımcı alkışlıyor.',
-    'Vazgeçmek de bir cesaret işi 🙂',
+    'Vazgeçmek de bir cesaret işi.',
     'Her şey yerli yerinde, masaüstü huzurlu.',
     'Tamam, hiçbir şey sıfırlanmadı. Çay molası!',
-    'Oyuna devam. İstediğin zaman buraya dönebilirsin 😊'
+    'Oyuna devam. İstediğin zaman buraya dönebilirsin.'
   ],
   evet: [
     'Evet',
