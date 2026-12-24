@@ -98,7 +98,7 @@
     panel.adim.textContent = Y.doldur(MT.adim, { n: no + 1, toplam: TURLAR.length });
     yaz(tur);
     // yerleşim: hepsi ekranın ortasında, yazının altında kalan alanda
-    const ik = O.Simgeler.olculer().ik, m = EG.merkez();
+    const { ik, cw, ch } = O.Simgeler.olculer(), m = EG.merkez();
     const koy = (dx, dy, t, i) => {
       const s = M.yeniSimge({ tur: t }), sn = M.sinirlar();
       s.x = Y.sinirla(m.x + dx * ik, sn.minX, sn.maxX); s.y = Y.sinirla(m.y + dy * ik, sn.minY, sn.maxY);
@@ -113,7 +113,8 @@
     } else {
       const n = tur === 'bosalt' ? EA.bosaltSimge : M.H < 420 ? 8 : EA.kutuSimge,   // yatay telefonda iki sıra sığar
          sut = tur === 'kutu' ? 4 : 3, sat = Math.ceil(n / sut);
-      for (let i = 0; i < n; i++) koy(((i % sut) - (sut - 1) / 2) * 1.5, (Math.floor(i / sut) - (sat - 1) / 2) * (M.H < 420 ? 1.6 : 1.75), 'cop', i);
+      const ara = Math.min(Math.max(1.5, (cw + 4) / ik), M.W * 0.9 / (sut * ik));   // dosya adları üst üste binmesin, dar ekrandan taşmasın
+      for (let i = 0; i < n; i++) koy(((i % sut) - (sut - 1) / 2) * ara, (Math.floor(i / sut) - (sat - 1) / 2) * (M.H < 420 ? 1.6 : Math.max(1.75, ch / ik)), 'cop', i);
     }
   }
   EG.turKur = turKur;

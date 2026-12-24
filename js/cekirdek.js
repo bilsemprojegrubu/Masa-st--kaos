@@ -412,6 +412,7 @@
         if (U.acikEkran === 'firtinason') { K.menuyeDon(); return; }
         if (U.acikEkran === 'ayarlar') { U.ayarlarKapat(); return; }
         if (U.acikEkran === 'dosya') { O.DosyaPenceresi.kapat(); return; }
+        if (U.acikEkran === 'kalici') { O.DogusEkrani.kaliciKapat(); return; }
         if (K.tiklaTiklaIptal && K.tiklaTiklaIptal()) return;
         if (U.acikEkran === 'nasil' || U.acikEkran === 'gizlilik') { U.ekranGoster('menu'); return; }
         if (U.acikEkran === 'basarimlar') { U.ekranGoster('menu'); return; }

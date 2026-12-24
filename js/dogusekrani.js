@@ -90,6 +90,7 @@
     pen.appendChild(el('p', 'magaza-not', t.kaliciNot));
     const alt = el('div', 'magaza-alt');
     const geri = el('button', 'tus tus-birincil', t.kaliciGeri); geri.setAttribute('data-odak', '');
+    geri.id = 'kaliciGeri';
     geri.addEventListener('click', () => DE.kaliciKapat());
     const bs = el('button', 'tus tus-dogus', t.kartBaslat);
     bs.addEventListener('click', () => DE.zincirAc());

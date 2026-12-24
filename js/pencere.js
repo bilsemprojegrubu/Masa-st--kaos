@@ -12,7 +12,7 @@
   // Uygulama pencereleri küçülür ve büyür; soru, bilgi ve sonuç pencerelerinde yalnızca çarpı vardır
   const UYGULAMA = ['ayarlar', 'magaza', 'kalici', 'basarimlar', 'nasil', 'gizlilik', 'kayit', 'serbest', 'dosya'];
   // Esc ile kapanmayan pencerelerde çarpı bu düğmeye basar
-  const KAPATAN = { bitis: 'bitisMenu', bolumsonu: 'bsMenu', bolumkaybi: 'bkMenu', firtinason: 'fsMenu', gelpanel: 'gelPanelKapat', gelsifre: 'gelSifreKapat' };
+  const KAPATAN = { bitis: 'bitisMenu', bolumsonu: 'bsMenu', bolumkaybi: 'bkMenu', firtinason: 'fsMenu', gelpanel: 'gelPanelKapat', gelsifre: 'gelSifreKapat', kalici: 'kaliciGeri' };
 
   function dugme(ad, ikon, baslik, tikla) {
     const b = document.createElement('button');

@@ -319,7 +319,8 @@ body:not(.oyunda) .afis-yazi { flex: 1; min-width: 0; } body:not(.oyunda) .afis-
   .gck-guclar { gap: 3px; margin-right: 3px; } .gck-yuva { width: 34px; height: 34px; } .gck-yuva svg { width: 20px; height: 20px; }
 }
 @media (max-width: 360px) { #gcSes { display: none; } }   /* ses ayarı Ayarlar'da da var; dar ekranda yer açar */
-@media (pointer: coarse) { .gc-tus { width: 40px; height: 44px; } .gck-yuva kbd, .sag-menu kbd { display: none; } .sag-menu button { min-height: 44px; } .tus, .tus-kucuk, .ks-tus { min-height: 44px; } .pencere-baslik { height: 44px; } .pb-tus { display: none; } .pb-kapat { display: grid; width: 48px; } .pb-geri, .dosya-tus, .gz-geri { width: 44px; height: 44px; } .gz-yol { height: 38px; } .ayar-yan button { min-height: 44px; } .bas-guc { width: 44px; height: 44px; } .ad-giris { font-size: 16px; } .bas-ara { height: 44px; border-radius: 22px; } .bas-ara input { font-size: 16px; } }
+@media (pointer: coarse) { .bas-hap, #tkTemizle { min-height: 40px; } .afis-kapat { min-width: 40px; min-height: 40px; }
+  .gc-tus { width: 40px; height: 44px; } .gck-yuva kbd, .sag-menu kbd { display: none; } .sag-menu button { min-height: 44px; } .tus, .tus-kucuk, .ks-tus { min-height: 44px; } .pencere-baslik { height: 44px; } .pb-tus { display: none; } .pb-kapat { display: grid; width: 48px; } .pb-geri, .dosya-tus, .gz-geri { width: 44px; height: 44px; } .gz-yol { height: 38px; } .ayar-yan button { min-height: 44px; } .bas-guc { width: 44px; height: 44px; } .ad-giris { font-size: 16px; } .bas-ara { height: 44px; border-radius: 22px; } .bas-ara input { font-size: 16px; } }
 
 /* Dik telefon: Başlat ekranı kaplar, ayar bölümleri alt alta dizilir */
 @media (max-width: 700px) {
