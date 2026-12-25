@@ -168,6 +168,7 @@
     const kutu = O.Cop.olustur({ kose: 'sagAlt', kapasite: Infinity, bosaltirkenKabul: true });
     O.Cop.kur([kutu]);
     M.modOlay = FR.olay;
+    O.Seri.basla('firtina');
     document.body.classList.add('mod-firtina');
     O.Cekirdek.oyunaGec(FR);
     kurallariUygula();
@@ -195,7 +196,7 @@
     const M = O.Masaustu;
     if (FR.aktif && FR.durum !== 'son' && FR.basladi) kaydetEl();   // yarıda bırakılan elde de rekor ve görevler sayılsın
     if (FR._sonSayac) { clearTimeout(FR._sonSayac); FR._sonSayac = null; }
-    FR.aktif = false; FR.durum = 'yok';
+    FR.aktif = false; FR.durum = 'yok'; O.Seri.bitir();
     M.kutuSinir = 0; M.komboKademeleri = null; M.zamanOlcek = 1; M.bombaBekler = false; M.tekTikHemen = false; M.girisKilit = false;
     if (O.Ses) { O.Ses.tempo = 1; O.Ses.davul = 0; }
     document.body.classList.remove('mod-firtina', 'firtina-cilgin', 'firtina-kritik');
@@ -253,6 +254,8 @@
     if (!FR.aktif) return;
     if (ad === 'kutuBirakildi') kutuAtildi(b, c);
     else if (ad === 'simgeIndi') indi(a, b);
+    // oyuncunun attıkları ve patlattıkları seriye sayılır, robotunkiler sayılmaz
+    else if (ad === 'zincirBitti') { if (a.inenCop > 0 && !a.robot && FR.seriN > 0 && FR.durum === 'oyun') O.Seri.ekle(a.inenCop, b >= 0 ? a.y : null); }
     else if (ad === 'kutuBasladi') { FR.basladi = true; }
   };
 
@@ -278,10 +281,11 @@
     zincir.sarj = n ? FR.sarjHesapla(n, kart('sarj')) / n : 0;
     // özel simgeler: kaynağı ne olursa olsun patlama sırasına girer
     ozel.forEach((s, i) => FR.patlamalar.push({ x: s.x, y: s.y, tur: s.tur, tip: s.hedefTip, t: 0.1 + i * FA.patlamaAra }));
-    if (_kaynak === 'robot') { puanEkle(FR.puanHesapla(n, 1, 1, FR.cilginT > 0)); return; }
+    if (_kaynak === 'robot') { zincir.robot = true; puanEkle(FR.puanHesapla(n, 1, 1, FR.cilginT > 0)); return; }
     if (_kaynak === 'patlama') return;   // puanı patlama kendisi verir
 
     // --- oyuncunun kutusu ---
+    O.Seri.titre();
     if (ozel.length) FR.zincirNo = 0;
     if (n > FR.enKutu) { FR.enKutu = n; gorev('tekKutu', n); }
     if (onemli) onemliHata(onemli, zincir);
@@ -618,6 +622,7 @@
     const sn = Math.floor(FR.t);
     if (sn !== FR._sn) { FR._sn = sn; gorev('sure', sn); gorev('temiz', Math.floor(FR.temizT)); }
     if (FR.seriT > 0 && FR.cilginT <= 0) { FR.seriT -= dt; if (FR.seriT <= 0) FR.seriN = 0; }
+    O.Seri.izle(dt, FR.seriN > 0 ? FR.seriT / (FA.seriSure + kart('seri') * 0.6) : 0);
     if (FR.cilginT <= 0) FR.pil -= dt * FR.tuketimHesapla(FR.t, kart('tasarruf'), O.Kayit.veri.ayarlar.rahatMod);
     // düşük pil uyarısı
     const kritik = FR.pil < FA.kritik;
@@ -664,7 +669,7 @@
 
   function bitir() {
     const M = O.Masaustu, E = O.Efekt;
-    FR.durum = 'son'; FR.pil = 0;
+    FR.durum = 'son'; FR.pil = 0; O.Seri.bitir();
     M.girisKilit = true; M.kutu.aktif = false; M.basili = null; M.zamanOlcek = 0.12;
     M.simgeler.forEach((s) => { s.secili = false; });
     document.body.classList.remove('firtina-kritik', 'firtina-cilgin');
@@ -829,6 +834,7 @@
   /* ---------- Çizim ---------- */
   FR.cizSimgeUstu = function (c) {
     if (!FR.aktif) return;
+    O.Seri.ciz(c);
     const M = O.Masaustu, az = O.Efekt.azaltilmis(), ik = O.Simgeler.olculer().ik;
     c.save();
     for (const s of M.simgeler) {

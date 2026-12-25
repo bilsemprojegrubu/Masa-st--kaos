@@ -49,6 +49,7 @@
   <script src="../js/dogusmesajlari.js"></script>
   <script src="../js/dogus.js"></script>
   <script src="../js/gelisim.js"></script>
+  <script src="../js/seri.js"></script>
   <script src="../js/kaos.js"></script>
   <script src="../js/firtina.js"></script>
   <script src="../js/egitim.js"></script>
@@ -240,15 +241,19 @@
       const p = { virus: 0.1, kacan: 0.2, bolunen: 0.3 };
       esit(KS.turSec(p, 0.05), 'virus'); esit(KS.turSec(p, 0.15), 'kacan'); esit(KS.turSec(p, 0.35), 'bolunen'); esit(KS.turSec(p, 0.95), 'cop');
     });
-    test('Kaos: seri toplanıyor, molada durup atış gelmeyince sönüyor, puan vermiyor', () => {
-      const M = O.Masaustu, T = KS.seriTest, eskiS = M.simgeler, eskiD = KS.durum, eskiP = KS.puan, cop = O.Cop;
+    test('Seri: toplanıyor, beklemede duruyor, atış gelmeyince sönüyor', () => {
+      const S = O.Seri, sure = O.AYARLAR.seri.sure;
+      S.basla('kaos'); S.ekle(3); S.ekle(2); esit(S.n, 5);
+      S.guncelle(60, true); esit(S.n, 5);
+      S.guncelle(sure * 0.5, false); esit(S.n, 5);
+      S.guncelle(sure, false); esit(S.n, 0);
+    });
+    test('Seri: Fırtına sayacı çarpanın süresini izliyor; tek atış basamak kutlaması yapmıyor', () => {
+      const S = O.Seri, eski = S.kutla; let k = 0; S.kutla = () => { k++; };
       try {
-        O.Cop = { kutular: [] }; M.simgeler = new Array(10).fill({}); T.bitir();
-        T.ekle(3); T.ekle(2); esit(KS.seri, 5); esit(KS.puan, eskiP);
-        KS.durum = 'mola'; T.guncelle(60); esit(KS.seri, 5);
-        KS.durum = 'dalga'; T.guncelle(KA.seri.sure * 0.5); esit(KS.seri, 5);
-        T.guncelle(KA.seri.sure); esit(KS.seri, 0);
-      } finally { M.simgeler = eskiS; KS.durum = eskiD; O.Cop = cop; T.bitir(); }
+        S.basla('firtina'); S.ekle(60); esit(k, 0); S.ekle(100); esit(k, 1);
+        S.izle(0.1, 0.4); esit(S.kalan, 0.4); esit(S.n, 160); S.izle(0.1, 0); esit(S.n, 0);
+      } finally { S.kutla = eski; S.bitir(); }
     });
     test('Kaos: tek kutuda daha çok çöp = daha çok puan', () => {
       esit(KS.zincirPuani(10, 1), 10);

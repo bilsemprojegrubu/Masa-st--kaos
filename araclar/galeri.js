@@ -230,9 +230,9 @@
     },
 
     {
-      ad: 'Seri basamağı (Kaos)', aciklama: 'Ara vermeden atılan çöpler toplanır. Basamaklarda yazı, halka, konfeti, telefonda kısa titreşim ve zıplayan çöp kutusu gelir.',
-      tuslar: [['10', () => O.Kaos.seriDemo(0)], ['50', () => O.Kaos.seriDemo(2)], ['200', () => O.Kaos.seriDemo(4)]],
-      kay: [['Sönme süresi (sn)', 'kaos.seri.sure', 1, 8, 0.1]],
+      ad: 'Seri basamağı (üç mod)', aciklama: 'Ara vermeden atılan çöpler toplanır. Basamaklarda yazı, halka, konfeti, telefonda kısa titreşim ve zıplayan çöp kutusu gelir.',
+      tuslar: [['10', () => O.Seri.kutla(0)], ['50', () => O.Seri.kutla(2)], ['200', () => O.Seri.kutla(4)]],
+      kay: [['Sönme süresi (sn)', 'seri.sure', 1, 8, 0.1]],
       ses: ['kombo'],
     },
 

@@ -136,6 +136,7 @@
     M.carpismaIzinli = ayar.carpisma !== false;
     O.Cop.kur([O.Cop.olustur({ kose: 'sagAlt', kapasite: Infinity, bosaltirkenKabul: true })]);
     M.modOlay = SB.olay;
+    O.Seri.basla('serbest');
     M.doldur(ayar.sayi, { giris: true, dizili: true });
 
     O.Cekirdek.oyunaGec(SB);
@@ -180,6 +181,8 @@
       }
       if (SB.gelisKuyrugu === 0) { SB.gelisBirikim = 0; SB.gelisHizi = 0; }
     }
+    const M = O.Masaustu;
+    O.Seri.guncelle(dt, M.ucanlar.length > 0 || M.zincirler.length > 0 || M.simgeler.length <= 2 || O.Cop.kutular.some((b) => b.bosaltiliyor));
     if (SB.sov) sovGuncelle(dt);
   };
 
@@ -192,6 +195,7 @@
     } else if (ad === 'kutuBirakildi') {
       SB.basladi = true;
       SB.kutuSayisi++;
+      O.Seri.titre();
       if (O.Basarim) O.Basarim.olay('kutu', { yakalanan: a });
       if (SB.ayar.sonsuz) {
         SB.gelisKuyrugu += a;
@@ -211,6 +215,8 @@
     } else if (ad === 'zincirBitti') {
       if (O.Basarim) O.Basarim.olay('zincir', { inen: a.inen });
       if (a.inen > SB.enBuyukKombo) SB.enBuyukKombo = a.inen;
+      // son atışta seri kutlaması yok: hemen ardından bitiş şovu geliyor
+      if (a.inen > 0 && !SB.bitti && (SB.ayar.sonsuz || SB.kalan() > 0)) O.Seri.ekle(a.inen, b >= 0 ? a.y : null);
       if (a.inen > O.Kayit.veri.serbest.enBuyukKombo) O.Kayit.veri.serbest.enBuyukKombo = a.inen;
       O.Kayit.kaydet();
       if (SB.ayar.sonsuz) {
@@ -255,6 +261,7 @@
   /* ---------- BİTİŞ ŞOVU ---------- */
   SB.bitisSovu = function () {
     SB.bitti = true;
+    O.Seri.bitir();
     O.Masaustu.girisKilit = true;
     O.Masaustu.kutu.aktif = false;
     O.Cop.tusGizle();   // bitiş ekranında Boşalt tuşu ve sağ tık menüsü kalmasın
@@ -408,8 +415,11 @@
     SB.baslat(SB.ayar);
   };
 
+  SB.cizSimgeUstu = function (c) { if (SB.aktif) O.Seri.ciz(c); };
+
   SB.durdur = function () {
     SB.aktif = false;
+    O.Seri.bitir();
     SB.sov = null;
     SB.bitti = false;
     if (O.MiniOyun) O.MiniOyun.kapat(true);   // duraklatıp menüye dönünce mini pencere kalmasın

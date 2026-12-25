@@ -159,7 +159,6 @@
       gelisBirikim: 0, sonrakiGrup: 1, onemliZamanlari: [],
       puan: 0, atilan: 0, enBuyukKombo: 0, kaybedilen: 0, patlatilan: 0, kurtarilan: 0, miniKuyruk: [],
       guclar: [], geriYuklenen: 0, geriBekliyor: 0, supurge: null, supurgeT: 0, yavasT: 0, buyukT: 0, nabiz: 0, kalpT: 0, zamanlayicilar: [],
-      seri: 0, seriAtis: 0, seriT: 0, seriPop: 0,
       ipucuAktif: null, ipucuKuyruk: [], ipucuGorulen: {}, tanitim: null, sonUyari: {}, gp: null,
       ogretici: !sinav && p.ogretici && !kayit.ogreticiBitti,
     });
@@ -175,7 +174,7 @@
     U.ekranGizle('bolumkaybi', { sessiz: true });
 
     if (O.MiniOyun) O.MiniOyun.kapat(true);
-    seriBitir();
+    O.Seri.basla('kaos');
     E.temizle();
     M.temizle();
     M.girisKilit = false;
@@ -224,7 +223,7 @@
     O.Masaustu.uyariIsigi = false;
     KS.aktif = false; KS.bitti = false; KS.sinavmi = false;
     M.kutuSinir = 0; M.kacisAcik = false; M.komboKademeleri = null; M.zamanOlcek = 1; M.kutuSinirRenk = null;
-    KS.simgeCarpani = 1; seriBitir();
+    KS.simgeCarpani = 1; O.Seri.bitir();
     KS.zamanlayicilar.length = 0;
     document.body.classList.remove('mod-kaos');
     ipucuGizle(true);
@@ -346,7 +345,9 @@
     }
     gucZamanlari(dt);
     ozelSimgeler(dt);
-    seriGuncelle(dt);
+    // seri süresi, oyuncunun elinde olmayan beklemelerde akmaz: mola, havadaki çöp, boşalan kutu, boş ekran, mini oyun
+    O.Seri.guncelle(dt * M.zamanOlcek, KS.durum !== 'dalga' || M.ucanlar.length > 0 || M.zincirler.length > 0 || M.simgeler.length <= KA.bosEkranEsik ||
+      O.Cop.kutular.some((b) => b.bosaltiliyor) || !!(O.MiniOyun && O.MiniOyun.aktif));
     kaliciGuncelle(dt);
     if (!KS.galeri && !KS.sinavmi && (KS.durum === 'dalga' || KS.durum === 'mola')) O.Kayit.veri.kaos.oynananSure += dt;
     if (KS.tanitim) { KS.tanitim.t -= dt; if (KS.tanitim.t <= 0 || M.simgeler.indexOf(KS.tanitim.s) < 0) KS.tanitim = null; }
@@ -485,7 +486,7 @@
     const M = O.Masaustu, E = O.Efekt;
     if (ad === 'bosCopBosaltildi' && O.Basarim) O.Basarim.olay('bosKutu');
     if (ad === 'kutuBirakildi') {
-      E.titre(KA.seri.titresim[0]);
+      O.Seri.titre();
       // listede önemli dosya varsa: her şey bir an yavaşlar ("eyvah!")
       if (c && c.some((s) => s.tur === 'onemli')) O.Cekirdek.yavasla(KA.onemliYavasSure, KA.onemliYavasOlcek);
     } else if (ad === 'simgeIndi') {
@@ -507,7 +508,7 @@
       const z = a, kademe = b;
       const n = z.inenCop;
       if (n > 0 && O.Basarim) O.Basarim.olay('zincir', { inen: n });
-      if (n > 0) seriEkle(n, kademe >= 0 ? z.y : null);
+      if (n > 0) O.Seri.ekle(n, kademe >= 0 ? z.y : null);
       if (n > 0 && z.puanTaban) {
         const kazanc = KS.zincirPuani(z.puanTaban, n);
         puanEkle(kazanc);
@@ -539,68 +540,6 @@
     }
   };
 
-  /* ---------- Seri: ara vermeden atılan çöpler ----------
-     Kutu küçükken tek atışta kombo zor çıkar; seri küçük atışları birbirine bağlar.
-     Yalnızca his: sayaç, tizleşen merdiven ve basamak kutlaması. Puan vermez. */
-  function seriEkle(n, komboY) {
-    const once = KS.seri;
-    KS.seri += n; KS.seriAtis++; KS.seriT = KA.seri.sure; KS.seriPop = 1;
-    if (O.Ses) O.Ses.merdivenBas = KS.seriAtis;
-    let yeni = -1;
-    KA.seri.basamak.forEach((b, i) => { if (once < b && KS.seri >= b) yeni = i; });
-    if (yeni >= 0) seriKutla(yeni, komboY);
-  }
-  function seriBitir() { KS.seri = KS.seriAtis = KS.seriT = KS.seriPop = 0; if (O.Ses) O.Ses.merdivenBas = 0; }
-  function seriGuncelle(dt) {
-    const M = O.Masaustu;
-    KS.seriPop = Math.max(0, KS.seriPop - dt * 5);
-    if (!KS.seri) return;
-    // oyuncunun elinde olmayan beklemelerde süre akmaz: mola, havadaki çöp, boşalan kutu, boş ekran, mini oyun
-    if (KS.durum !== 'dalga' || M.ucanlar.length || M.zincirler.length || M.simgeler.length <= KA.bosEkranEsik ||
-        O.Cop.kutular.some((b) => b.bosaltiliyor) || (O.MiniOyun && O.MiniOyun.aktif)) return;
-    KS.seriT -= dt * M.zamanOlcek;
-    if (KS.seriT <= 0) seriBitir();
-  }
-  function seriKutla(i, komboY) {
-    const M = O.Masaustu, E = O.Efekt, cop = O.Cop.kutular[0];
-    if (!cop) return;
-    const a = O.Cop.agiz(cop), k = Math.min(3, i), renk = A.tema.kombo[k];
-    // aynı anda kombo yazısı da çıktıysa ekranın öbür yarısına yaz: üst üste binmesinler
-    const y = M.H * (typeof komboY === 'number' && komboY < M.H * 0.5 ? 0.66 : 0.28);
-    E.yazi(MT.kaosSeri + ' ' + Y.sayi(KS.seri || KA.seri.basamak[i]), M.W / 2, y, { boyut: (30 + k * 7) * Math.min(1.25, M.olcek), renk, sure: 1.1, vy: -26, alt: MT.kaosSeriSozleri[Math.min(i, MT.kaosSeriSozleri.length - 1)] });
-    E.halka(a.x, a.y, { r1: 90 + k * 30, sure: 0.5, renk, kalinlik: 4 });
-    E.konfeti(a.x, a.y, 18 + k * 16, { yayilma: 1.1 });
-    E.sars(0.1 + k * 0.05);
-    E.titre(KA.seri.titresim[1]);
-    cop.mutlu = Math.max(cop.mutlu, 0.7 + k * 0.3); cop.zipla.h -= (90 + k * 40) * M.olcek; cop.olY.h += 1.5 + k * 0.5;
-    if (O.Ses) O.Ses.kombo(Math.min(2, i), E.pan(a.x));
-  }
-  /* Çöp kutusunun yanındaki sayaç ve azalan süre çizgisi */
-  function seriCiz(c) {
-    const M = O.Masaustu, cop = O.Cop.kutular[0];
-    if (!cop || !(KS.seri >= KA.seri.goster)) return;
-    let i = -1; KA.seri.basamak.forEach((b, j) => { if (KS.seri >= b) i = j; });
-    const o = Math.min(1.25, M.olcek), kalan = Y.sinirla(KS.seriT / KA.seri.sure, 0, 1);
-    const x = cop.x + (cop.x > M.W / 2 ? -1 : 1) * (cop.w * 0.62 + 44 * o), y = cop.y - cop.h * 0.42, g = 58 * o;
-    c.save();
-    c.translate(x, y); c.globalAlpha = Math.min(1, 0.35 + kalan * 1.6);
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-    c.strokeStyle = 'rgba(12,32,64,0.85)'; c.fillStyle = '#ffffff';
-    c.font = '700 ' + 14 * o + 'px ' + A.tema.yaziTipi; c.lineWidth = 3.5;
-    c.strokeText(MT.kaosSeri, 0, -25 * o); c.fillText(MT.kaosSeri, 0, -25 * o);
-    c.save();
-    const s = 1 + (O.Efekt.azaltilmis() ? 0 : KS.seriPop * 0.28); c.scale(s, s);
-    c.font = '800 ' + (28 + Math.max(0, Math.min(3, i)) * 3) * o + 'px ' + A.tema.yaziTipi; c.lineWidth = 5;
-    c.fillStyle = i >= 0 ? A.tema.kombo[Math.min(3, i)] : '#ffffff';
-    c.strokeText(Y.sayi(KS.seri), 0, 0); c.fillText(Y.sayi(KS.seri), 0, 0);
-    c.restore();
-    c.fillStyle = 'rgba(12,32,64,0.55)'; Y.yuvarlakDik(c, -g / 2, 21 * o, g, 5 * o, 2.5 * o); c.fill();
-    if (kalan > 0.04) { c.fillStyle = '#ffffff'; Y.yuvarlakDik(c, -g / 2, 21 * o, g * kalan, 5 * o, Math.min(2.5 * o, g * kalan / 2)); c.fill(); }
-    c.restore();
-  }
-  KS.seriDemo = seriKutla;   // efekt galerisi
-  KS.seriTest = { ekle: seriEkle, guncelle: seriGuncelle, bitir: seriBitir };
-
   function uyariZamani(ad, sn) {
     const simdi = performance.now() / 1000;
     if (KS.sonUyari[ad] && simdi - KS.sonUyari[ad] < sn) return false;
@@ -616,7 +555,7 @@
   /* Önemli dosya çöpe gitti (Aşama 4'te burada mini oyun açılacak) */
   /* Önemli dosya çöpe gitti: kısa panik anı, ardından o dosyanın mini oyunu açılır */
   function onemliGitti(s, cop, miniYok) {
-    seriBitir();
+    O.Seri.bitir();
     const M = O.Masaustu, E = O.Efekt;
     if (O.Basarim) O.Basarim.olay('onemliAtildi', { dosya: s.ad });
     const ag = O.Cop.agiz(cop);
@@ -1228,7 +1167,7 @@
     if (!KS.aktif && !KS.galeri) return;
     const M = O.Masaustu;
     supurgeCiz(c);
-    seriCiz(c);
+    O.Seri.ciz(c);
     const { ik } = O.Simgeler.olculer();
     const z = M.zaman;
     for (const s of M.simgeler) {
