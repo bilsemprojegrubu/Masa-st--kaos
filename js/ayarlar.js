@@ -290,6 +290,13 @@ Oyun.AYARLAR = {
     dalgaArasi: 4,             // dalgalar arasındaki nefes molası (yeni simge gelmez)
     baslangicSimge: [10, 7, 110],     // bölüm başında masaüstündeki simge sayısı
     gelisHizi: [0.3, 0.09, 2.6],      // dalgada saniyede gelen yeni simge (ilk dalga)
+    // SERİ: ara vermeden atılan çöpler toplanır, basamaklarda kutlanır. Yalnızca histir; puan ve zorluğa etkisi yoktur.
+    seri: {
+      sure: 3.2,                      // yeni atış gelmezse seri bu kadar saniyede söner
+      goster: 4,                      // sayaç bu kadar çöpten sonra görünür
+      basamak: [10, 25, 50, 100, 200, 350, 500],   // kutlama basamakları (toplam çöp)
+      titresim: [12, 30],             // telefonda titreşim (ms): [her atış, seri basamağı]
+    },
     ilkBolumSimge: [18, 21],          // 1. ve 2. bölüm en az bu kadar simgeyle başlar (açılış boş durmasın)
     ilkBolumHiz: [0.45, 0.47],        // ... ve ilk dalgada saniyede en az bu kadar yeni simge gelir
     bosEkranEsik: 2,                  // masaüstünde bu kadar ya da daha az simge kalırsa ekran "boş" sayılır

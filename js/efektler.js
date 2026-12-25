@@ -152,6 +152,13 @@
     E.sarsinti = Math.min(1, E.sarsinti + miktar);
   };
 
+  /* Telefonda kısa titreşim. "Ekran sarsıntısı" kapalıysa ya da hareket azaltılmışsa çalışmaz. */
+  E.titre = function (ms) {
+    const a = ayar();
+    if (!a.sarsinti || a.azaltilmisHareket || !navigator.vibrate) return;
+    try { navigator.vibrate(ms); } catch (e) { /* desteklenmiyor */ }
+  };
+
   /* Kısa donma (hit-stop) */
   E.don = function (ms) {
     if (E.azaltilmis()) ms *= 0.5;

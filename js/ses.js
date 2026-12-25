@@ -275,7 +275,9 @@
     const simdi = performance.now();
     let z = S.zincirler[zincirNo];
     if (!z) {
-      z = S.zincirler[zincirNo] = { adim: 0, son: simdi };
+      // seri sürüyorsa merdiven baştan başlamaz: her atış bir öncekinden bir basamak yukarıdan çalar
+      const tavan = A.ses.komboMerdiveni.length - A.ses.merdivenDongu;
+      z = S.zincirler[zincirNo] = { adim: Math.min(S.merdivenBas || 0, tavan), son: simdi };
       // eski zincirleri temizle
       for (const k in S.zincirler) if (simdi - S.zincirler[k].son > 6000) delete S.zincirler[k];
     }

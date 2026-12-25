@@ -102,6 +102,8 @@ Oyun.METIN = {
   gcBolum: 'Bölüm {bolum}',
   gcDalga: 'Dalga {dalga}/{toplam}',
   gcMola: 'Mola',
+  kaosSeri: 'Seri',
+  kaosSeriSozleri: ['Isındın!', 'Akıyor!', 'Durma!', 'Elin alıştı!', 'Masaüstü korktu!'],
   gcDoluluk: 'Doluluk',
   gcPuan: 'Puan',
   gcGucBos: 'Boş güç yuvası',

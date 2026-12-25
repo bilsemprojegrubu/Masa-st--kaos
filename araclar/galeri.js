@@ -229,6 +229,13 @@
       ses: ['kademeAtla'],
     },
 
+    {
+      ad: 'Seri basamağı (Kaos)', aciklama: 'Ara vermeden atılan çöpler toplanır. Basamaklarda yazı, halka, konfeti, telefonda kısa titreşim ve zıplayan çöp kutusu gelir.',
+      tuslar: [['10', () => O.Kaos.seriDemo(0)], ['50', () => O.Kaos.seriDemo(2)], ['200', () => O.Kaos.seriDemo(4)]],
+      kay: [['Sönme süresi (sn)', 'kaos.seri.sure', 1, 8, 0.1]],
+      ses: ['kombo'],
+    },
+
     { bolum: 'Çöp Fırtınası' },
     {
       ad: 'Bomba patlaması', aciklama: 'Çevredeki çöpler savrulup kutuya uçar. Zincirde her patlama biraz daha tiz ve güçlüdür.',

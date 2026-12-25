@@ -240,6 +240,16 @@
       const p = { virus: 0.1, kacan: 0.2, bolunen: 0.3 };
       esit(KS.turSec(p, 0.05), 'virus'); esit(KS.turSec(p, 0.15), 'kacan'); esit(KS.turSec(p, 0.35), 'bolunen'); esit(KS.turSec(p, 0.95), 'cop');
     });
+    test('Kaos: seri toplanıyor, molada durup atış gelmeyince sönüyor, puan vermiyor', () => {
+      const M = O.Masaustu, T = KS.seriTest, eskiS = M.simgeler, eskiD = KS.durum, eskiP = KS.puan, cop = O.Cop;
+      try {
+        O.Cop = { kutular: [] }; M.simgeler = new Array(10).fill({}); T.bitir();
+        T.ekle(3); T.ekle(2); esit(KS.seri, 5); esit(KS.puan, eskiP);
+        KS.durum = 'mola'; T.guncelle(60); esit(KS.seri, 5);
+        KS.durum = 'dalga'; T.guncelle(KA.seri.sure * 0.5); esit(KS.seri, 5);
+        T.guncelle(KA.seri.sure); esit(KS.seri, 0);
+      } finally { M.simgeler = eskiS; KS.durum = eskiD; O.Cop = cop; T.bitir(); }
+    });
     test('Kaos: tek kutuda daha çok çöp = daha çok puan', () => {
       esit(KS.zincirPuani(10, 1), 10);
       if (KS.zincirPuani(100, 10) <= 100) return 'kombo artışı yok';
