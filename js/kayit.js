@@ -205,7 +205,7 @@
       }
       const v = K.coz(ham);
       if (v) {
-        K.veri = v;
+        K.veri = v; K._esKaos = JSON.stringify(v.kaos);
         Y.Depo.yaz(K.SON_IYI_ANAHTAR, ham); // sağlam açıldı: bir kopyasını sakla
       } else {
         // Bozuk kayıt: silmiyoruz, yedek olarak ayırıyoruz
@@ -232,17 +232,22 @@
       const p = d.split('|');
       return { zaman: Number(p[0]) || 0, kimlik: p[1] || '' };
     },
-    /* İlerleme karşılaştırma: büyük olan daha ileridir (doğuş sayısı > yıldız > gelişim > bölüm > atılan çöp) */
+    /* İlerleme karşılaştırma: büyük olan daha ileridir (doğuş sayısı > yıldız > gelişim > satın alınanlar > bölüm > atılan çöp) */
     _kaosPuani(k) {
       const dg = (k && k.dogus) || {}, ist = (k && k.istatistik) || {};
-      return [dg.sayi || 0, dg.toplamYildiz || 0, (k && k.toplamGelisim) || 0, (k && k.enYuksekBolum) || 0, ist.atilanCop || 0];
+      const topla = (o) => Object.values(o || {}).reduce((t, x) => t + (Number(x) || 0), 0);
+      const alinan = topla(k && k.yukseltmeler) + topla(dg.kalici) + topla(dg.sahip) + (k && k.sinirsiz ? 1 : 0);
+      return [dg.sayi || 0, dg.toplamYildiz || 0, (k && k.toplamGelisim) || 0, alinan, (k && k.enYuksekBolum) || 0, ist.atilanCop || 0];
     },
     _daha(a, b) { for (let i = 0; i < a.length; i++) { if (a[i] !== b[i]) return a[i] > b[i]; } return false; },
     _yerineKoy(hedef, kaynak) { for (const k of Object.keys(hedef)) delete hedef[k]; Object.assign(hedef, JSON.parse(JSON.stringify(kaynak))); },
     /* bizim: bu sekmenin verisi (yerinde değişir), onlar: diğer sekmenin yazdığı kayıt */
     sekmeBirlestir(bizim, onlar) {
       if (!bizim || !onlar) return;
-      if (onlar.kaos && bizim.kaos && K._daha(K._kaosPuani(onlar.kaos), K._kaosPuani(bizim.kaos))) K._yerineKoy(bizim.kaos, onlar.kaos);
+      // bu sekmede Kaos'ta hiçbir şey değişmediyse öteki sekmeninki (ör. yeni alınan yükseltme) olduğu gibi alınır
+      const dokunulmadi = K._esKaos && bizim === K.veri && JSON.stringify(bizim.kaos) === K._esKaos;
+      if (onlar.kaos && bizim.kaos && dokunulmadi) K._yerineKoy(bizim.kaos, onlar.kaos);
+      else if (onlar.kaos && bizim.kaos && K._daha(K._kaosPuani(onlar.kaos), K._kaosPuani(bizim.kaos))) K._yerineKoy(bizim.kaos, onlar.kaos);
       const sb = bizim.serbest, so = onlar.serbest;
       if (sb && so) {
         if ((so.tumZamanToplam || 0) > (sb.tumZamanToplam || 0)) sb.tumZamanToplam = so.tumZamanToplam;
@@ -288,6 +293,7 @@
         if (ok) {
           const z = Math.max(Date.now(), (K._bilinenZaman.zaman || 0) + 1);
           K._bilinenZaman = { zaman: z, kimlik: K._sekmeKimlik };
+          K._esKaos = JSON.stringify(K.veri.kaos);
           Y.Depo.yaz(K.ZAMAN_ANAHTAR, z + '|' + K._sekmeKimlik);
         } else K.yazilamadi();
         // en az yarım dakikada bir "son sağlam kopya" da tazelenir (kayıt bozulursa buradan dönülür)
@@ -374,6 +380,18 @@
       K.hemenKaydet(true);
     },
   };
+
+  /* Başka sekme kaydedince bu sekme de güncellensin: eski puan ve eski yükseltmeler ekranda kalmasın */
+  window.addEventListener('storage', (e) => {
+    if (e.key !== K.ZAMAN_ANAHTAR || !e.newValue || !K.veri || K._zamanlayici) return;
+    const d = K.depoZamani();
+    if (!d.kimlik || d.kimlik === K._sekmeKimlik || JSON.stringify(K.veri.kaos) !== K._esKaos) return;
+    const onlar = K.coz(Y.Depo.oku(K.ANAHTAR));
+    if (!onlar) return;
+    K.sekmeBirlestir(K.veri, onlar);
+    K._bilinenZaman = d; K._esKaos = JSON.stringify(K.veri.kaos);
+    if (O.Cekirdek && O.Cekirdek.durum === 'menu' && O.Cekirdek.menuYaz) O.Cekirdek.menuYaz();
+  });
 
   /* Sekme kapanırken / gizlenirken bekleyen kayıt (400 ms gecikmeli) hemen yazılsın: ayarı değiştirip hemen yenileyince kaybolmasın */
   const beklemedekiniYaz = () => { if (K._zamanlayici) K.hemenKaydet(); };

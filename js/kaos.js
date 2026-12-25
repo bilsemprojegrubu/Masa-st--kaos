@@ -570,20 +570,18 @@
     if (miniYok) return;
     if (KS.sinavmi) { zamanla(0.5, kaybet); return; } // Son Sınav: geri yükleme yok, sınav biter
     const D = O.Dogus;
-    if (D && D.geriYukleHak() > KS.geriYuklenen + KS.geriBekliyor && !KS.galeri) { geriSor(s.ad); return; }
-    if (O.MiniOyun && O.MiniOyun.dosyadan(s.ad)) {
-      KS.miniKuyruk.push(s.ad);
-      zamanla(O.AYARLAR.mini.acilisGecikme, miniSiradaki);
-    } else miniBitti(false, s.ad); // mini oyunu olmayan bir dosya: doğrudan ceza
+    if (D && D.geriYukleHak() > KS.geriYuklenen + KS.geriBekliyor && !KS.galeri) { geriSor(s.ad, s.kurtarildi); return; }
+    normalAkis(s.ad, s.kurtarildi);
   }
   KS.onemliGitti = onemliGitti;
 
   /* Kalıcı avantaj: Geri Yükle. Birkaç saniye içinde karar verilir; yoksa her zamanki mini oyun açılır. */
-  function normalAkis(ad) {
-    if (O.MiniOyun && O.MiniOyun.dosyadan(ad)) { KS.miniKuyruk.push(ad); zamanla(O.AYARLAR.mini.acilisGecikme, miniSiradaki); }
-    else miniBitti(false, ad);
+  /* odulsuz: bu dosya daha önce kurtarılmıştı. Aynı dosyayı atıp kurtararak puan kasılmasın diye ödül bir kez verilir */
+  function normalAkis(ad, odulsuz) {
+    if (O.MiniOyun && O.MiniOyun.dosyadan(ad)) { KS.miniKuyruk.push({ ad, odulsuz: !!odulsuz }); zamanla(O.AYARLAR.mini.acilisGecikme, miniSiradaki); }
+    else miniBitti(false, ad); // mini oyunu olmayan bir dosya: doğrudan ceza
   }
-  function geriSor(ad) {
+  function geriSor(ad, odulsuz) {
     const T = MT.dogusUI, sure = A.dogus.geriYukleSoruSure;
     const kap = document.createElement('div');
     kap.className = 'geri-soru';
@@ -601,7 +599,7 @@
       if (bitti) return; bitti = true; kap.remove(); KS.geriBekliyor = Math.max(0, KS.geriBekliyor - 1);
       if (!KS.aktif || KS.durum === 'bitti' || KS.durum === 'kaybedildi') return;
       if (geri) { KS.geriYuklenen++; if (O.Ses) O.Ses.dogusIptal(); miniBitti(true, ad, true); }
-      else normalAkis(ad);
+      else normalAkis(ad, odulsuz);
     };
     evet.addEventListener('click', () => karar(true));
     hayir.addEventListener('click', () => karar(false));
@@ -615,17 +613,17 @@
     if (!MO || MO.aktif || !KS.miniKuyruk.length) return;
     if (!KS.aktif && !KS.galeri) return;
     if (KS.durum === 'bitti' || KS.durum === 'kaybedildi') return;
-    const ad = KS.miniKuyruk.shift();
+    const { ad, odulsuz } = KS.miniKuyruk.shift();
     const M = O.Masaustu;
     M.girisKilit = true; M.kutu.aktif = false; M.basili = null;
     M.simgeler.forEach((x) => { x.secili = false; });
     O.Cop.tusGizle();
     if (KS.ipucuAktif) ipucuGizle(false);
-    MO.baslat(MO.dosyadan(ad), { dosyaAdi: ad, bitince: (b) => miniBitti(b, ad) });
+    MO.baslat(MO.dosyadan(ad), { dosyaAdi: ad, odulsuz, bitince: (b) => miniBitti(b, ad, odulsuz, odulsuz) });
   }
 
   /* Mini oyun bitti: kurtarıldıysa dosya çöpten masaüstüne geri uçar */
-  function miniBitti(basarili, ad, puansiz) {
+  function miniBitti(basarili, ad, puansiz, tekrar) {
     const M = O.Masaustu, E = O.Efekt, AM = O.AYARLAR.mini;
     if (KS.durum === 'dalga' || KS.durum === 'mola' || KS.galeri) M.girisKilit = false;
     const cop = O.Cop.hedefSec(M.W, M.H);
@@ -639,6 +637,7 @@
       s.x = ag.x; s.y = ag.y;
       s.yol.x0 = ag.x; s.yol.y0 = ag.y; s.yol.stil = 'yagmur';
       s.yeniOnemli = 3;
+      s.kurtarildi = !puansiz || !!tekrar;
       E.konfeti(M.W / 2, M.H * 0.8, 70);
       E.halka(ag.x, ag.y, { r1: 120 * M.olcek, sure: 0.5, renk: '#06d6a0', kalinlik: 5 });
       if (!puansiz) E.yazi('+' + AM.puanBasari, ag.x - 30 * M.olcek, ag.y - (cop ? cop.h : 60), { boyut: 30, renk: '#8ff0c9', sure: 1.2, vy: -60 });

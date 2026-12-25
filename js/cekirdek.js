@@ -176,6 +176,7 @@
     K.girisTemizle();
     K.mod = mod;
     K.durum = 'oyun';
+    K.rahatKullanildi = !!O.Kayit.veri.ayarlar.rahatMod;   // bu elde Rahat mod açıldı mı: açıldıysa el bitene kadar başarım yok
     K.duraklatildi = false;
     document.body.classList.add('oyunda');
     document.body.classList.remove('duraklatildi');

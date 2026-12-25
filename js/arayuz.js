@@ -228,7 +228,7 @@
     });
     az.addEventListener('change', () => { a().azaltilmisHareket = az.checked; uygula(); });
     bUyuk.addEventListener('change', () => { a().buyukYazi = bUyuk.checked; uygula(); });
-    rahat.addEventListener('change', () => { a().rahatMod = rahat.checked; uygula(); });
+    rahat.addEventListener('change', () => { a().rahatMod = rahat.checked; if (rahat.checked) O.Cekirdek.rahatKullanildi = true; uygula(); });
     tt.addEventListener('change', () => { a().tiklaTikla = tt.checked; uygula(); if (!tt.checked && O.Cekirdek.tiklaTiklaIptal) O.Cekirdek.tiklaTiklaIptal(); });
     ct.addEventListener('change', () => { a().ciftTikAc = ct.checked; uygula(); });
     mola.addEventListener('change', () => { a().molaHatirlat = mola.checked; uygula(); });

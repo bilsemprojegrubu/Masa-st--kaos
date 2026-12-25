@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <!-- CSP notu: connect-src'deki https://*.supabase.co şimdilik GEREKSİZ (çevrimiçi sayaç kapalı: js/ayarlar.js sayac.url boş, hiçbir istek yapılmaz).
-       Sayaç açılınca bu adres, kurulan Supabase projesinin tam adresine (https://PROJE.supabase.co) daraltılıp bırakılmalı; sayaç hiç açılmayacaksa tamamen silinebilir. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <!-- CSP: oyun kendi adresinden başka hiçbir yere bağlanamaz. Çevrimiçi sayaç açılırsa (README, Adım 5) connect-src'ye
+       yalnızca kendi Supabase projenin tam adresi eklenir. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Masaüstü Kaosu</title>
   <meta name="description" content="Masaüstündeki yüzen klasörleri seçim kutusuyla yakala, çöpe fırlat! Tarayıcıda oynanan ücretsiz bir oyun.">
   <link rel="canonical" href="https://bilsemprojegrubu.github.io/Masa-st--kaos/">

@@ -920,6 +920,19 @@
       esit(SY.cevapGecerli({ sira: 1, toplam: 1 }), true);
       esit(SY.cevapGecerli({ sira: 37, toplam: 1200 }), true);
     });
+    test('Kayıt: öteki sekmede alınan yükseltme eski sekme kaydedince silinmiyor', () => {
+      const KK = O.Kayit, a = KK.varsayilan(), b = KK.varsayilan();
+      a.kaos.toplamGelisim = b.kaos.toplamGelisim = 1000; a.kaos.gelisimPuani = 1000; a.kaos.istatistik.atilanCop = 50;
+      b.kaos.gelisimPuani = 400; b.kaos.yukseltmeler.kutu = 1;
+      KK.sekmeBirlestir(a, b); esit(a.kaos.yukseltmeler.kutu, 1); esit(a.kaos.gelisimPuani, 400);
+    });
+    test('Rahat mod: oyun ortasında kapatılsa da o elde başarım verilmiyor', () => {
+      const eskiV = O.Kayit.veri, eskiC = O.Cekirdek; O.Kayit.veri = O.Kayit.varsayilan();
+      try {
+        O.Cekirdek = { durum: 'oyun', rahatKullanildi: true }; esit(O.Basarim.ver('ilkTemizlik'), false);
+        O.Cekirdek = { durum: 'oyun', rahatKullanildi: false }; esit(O.Basarim.ver('ilkTemizlik'), true);
+      } finally { O.Kayit.veri = eskiV; O.Cekirdek = eskiC; }
+    });
     test('Rahat mod: ayar var, süre çarpanı tanımlı ve kayıtta kapalı başlar', () => {
       esit(O.Kayit.varsayilan().ayarlar.rahatMod, false);
       esit(O.AYARLAR.mini.rahatSureCarpan > 1, true);

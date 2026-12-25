@@ -733,6 +733,7 @@ Oyun.METIN.mini = {
   sure: 'Süre',
   kurtarildi: 'KURTARILDI!',
   kurtarildiAlt: 'Dosya masaüstüne geri döndü.',
+  bonusYok: 'Bu dosyayı zaten kurtarmıştın, bonus yok.',
   bonus: '+{puan} puan',
   ceza: '−{puan} puan',
   teselli: 'Olsun! Bir sonraki dosyayı kurtarırsın.',

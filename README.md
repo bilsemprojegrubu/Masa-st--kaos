@@ -353,6 +353,9 @@ sayac: {
 }
 ```
 
+Sonra `index.html` dosyasında `connect-src 'self';` yazan yeri bul ve kendi adresini ekle: `connect-src 'self' https://abcdefgh.supabase.co;`
+Bunu yapmazsan tarayıcı sayaca bağlanmayı engeller (güvenlik için böyle: oyun izin vermediğin hiçbir adrese bağlanamaz).
+
 Dosyayı kaydet. Siteyi GitHub'a yüklediysen yeni sürümü gönder (push); 1–2 dakika sonra siteyi **Ctrl + Shift + R** ile yenile.
 
 **Adım 6 – Dene.** Oyunda bir başarım kazan (örneğin Serbest Mod'da bir masaüstünü temizle). Kartta önce "Sıran hesaplanıyor…", sonra sıran çıkmalı. Supabase'te **Table Editor** → `basarim_kayitlari` tablosunda yeni satırı görürsün. Orada isim, e-posta gibi bir şey **olmamalı**; sadece numara ve başarım adı vardır.

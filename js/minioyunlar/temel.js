@@ -146,7 +146,7 @@
     const a = MO.aktif = {
       id, t, m, sure, rahat, kalan: sure, durum: 'giris', girisT: 0, ilk,
       tehdit: 0, tehditElle: false, sesT: 0.8, sonSaniye: Math.ceil(sure),
-      sonuc: null, sonucT: 0, bitince: o.bitince, dosyaAdi: o.dosyaAdi || t.dosya, oyun: null,
+      sonuc: null, sonucT: 0, bitince: o.bitince, odulsuz: !!o.odulsuz, dosyaAdi: o.dosyaAdi || t.dosya, oyun: null,
       acan: acanOge(), bitinceYapildi: false,
     };
     // pencereyi hazırla
@@ -351,7 +351,7 @@
     $('miniSonucBalon').textContent = basarili ? a.m.basariSoz : MO.soz(a.m);
     $('miniDamga').textContent = MT.kurtarildi;
     $('miniSonucAlt').textContent = basarili ? MT.kurtarildiAlt : MT.teselli;
-    $('miniSonucPuan').textContent = basarili ? Y.doldur(MT.bonus, { puan: A.mini.puanBasari }) : Y.doldur(MT.ceza, { puan: A.mini.puanCeza });
+    $('miniSonucPuan').textContent = basarili ? a.odulsuz ? MT.bonusYok : Y.doldur(MT.bonus, { puan: A.mini.puanBasari }) : Y.doldur(MT.ceza, { puan: A.mini.puanCeza });
     $('miniSonucNot').textContent = a.t.sonNot ? a.t.sonNot(a.m) : '';
     $('miniSonucNot').hidden = !a.t.sonNot;
     $('miniSonucGec').textContent = MT.tiklaGec;
