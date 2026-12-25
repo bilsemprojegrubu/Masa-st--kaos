@@ -271,6 +271,13 @@
     gurultu({ sure: 0.03, atak: 0.001, ses: 0.09 * g, filtre: { tip: 'bandpass', frek: 2300, frek2: 1200, Q: 0.8 }, pan, oncelik: true });
   };
 
+  /* Masaüstü taşmaktan döndü: derin bir nefes gibi inen hava + sıcak akor */
+  S.ferah = function () {
+    gurultu({ sure: 0.7, atak: 0.12, ses: 0.07, filtre: { tip: 'lowpass', frek: 2400, frek2: 380 }, oncelik: true });
+    dolgu([55, 60, 64, 67], { gecikme: 0.12, sure: 1.1, ses: 0.06 });
+    nota(79, { gecikme: 0.2, ses: 0.07, sure: 0.6, oncelik: true });
+  };
+
   /* Kaos'ta bir dalga atlatıldı: kısa, rahatlatan üç nota */
   S.dalgaBitti = function () {
     [67, 72, 76].forEach((m, i) => nota(m, { gecikme: i * 0.09, ses: 0.1, sure: 0.45, oncelik: true }));

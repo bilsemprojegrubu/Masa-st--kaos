@@ -361,9 +361,16 @@
       const alfa = t < 0.75 ? 1 : 1 - (t - 0.75) / 0.25;
       if (alfa <= 0) continue;
       c.globalAlpha = alfa;
-      c.setTransform(dpr * y.ol.d, 0, 0, dpr * y.ol.d, y.x * dpr + E.sxDpr, y.y * dpr + E.syDpr);
-      if (y.egim) c.rotate(y.egim);
       c.font = '900 ' + y.boyut + 'px ' + A.tema.yaziTipi;
+      if (y.gen === undefined) {   // yazının genişliği bir kez ölçülür: ekrandan taşmasın diye kaydırılır, sığmazsa küçülür
+        y.gen = c.measureText(y.metin).width;
+        if (y.alt) { c.font = '800 ' + y.boyut * 0.45 + 'px ' + A.tema.yaziTipi; y.gen = Math.max(y.gen, c.measureText(y.alt).width); c.font = '900 ' + y.boyut + 'px ' + A.tema.yaziTipi; }
+        y.gen += y.boyut * 0.4;
+      }
+      const ekranW = c.canvas.width / dpr, kucult = Math.min(1, (ekranW - 16) / y.gen), yari = y.gen * kucult / 2 + 8;
+      const yx = Y.sinirla(y.x, yari, Math.max(yari, ekranW - yari)), yol = y.ol.d * kucult;
+      c.setTransform(dpr * yol, 0, 0, dpr * yol, yx * dpr + E.sxDpr, y.y * dpr + E.syDpr);
+      if (y.egim) c.rotate(y.egim);
       c.textAlign = 'center'; c.textBaseline = 'middle';
       c.lineJoin = 'round';
       c.lineWidth = Math.max(4, y.boyut * 0.2);

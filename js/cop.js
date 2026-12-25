@@ -289,7 +289,10 @@
           b.olY.h += 3; b.mutlu = 0.8; b.rozet.d = 0;
           const E = O.Efekt;
           E.patlat(ag.x, ag.y - 10, 16, { tip: E.TIP.YILDIZ, hizMin: 40, hizMax: 140, omurMin: 0.5, omurMax: 0.9, boyutMin: 4, boyutMax: 7, renkler: ['#ffffff', '#fff3b0'], yercekim: 30 });
-          E.halka(ag.x, ag.y, { r1: 60 * M.olcek, sure: 0.4, renk: 'rgba(255,255,255,0.8)', kalinlik: 2.5 });
+          E.halka(ag.x, ag.y, { r1: 95 * M.olcek, sure: 0.45, renk: 'rgba(255,255,255,0.85)', kalinlik: 4 });
+          b.zipla.h -= 190 * M.olcek;
+          E.don(22);
+          if (M.ruzgar) M.ruzgar(ag.x, ag.y, 260 * M.olcek, 1.4);
           if (O.Masaustu.modOlay) O.Masaustu.modOlay('copBosaltildi', b);
         }
       }

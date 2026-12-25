@@ -72,6 +72,7 @@ Başlat'taki **Nasıl oynanır** uygulaması kuralları kısaca gösterir.
   Yaklaşık 3 saniye atış yapmazsan ya da önemli dosya atarsan sıfırlanır. Puan vermez, yalnızca ritim hissidir. Çöp Fırtınası'nda
   puan çarpanının süresini izler. Kod `js/seri.js`, sayılar `ayarlar.js` → `seri`.
 - **Dalga tamam / Tertemiz:** dalga bitince kaç çöp attığın yazar; masaüstünde hiç çöp kalmazsa kısa bir "Tertemiz!" anı gelir (puan vermez).
+- **Oh be! / Bölüm sonu:** masaüstü taşmak üzereyken toparlarsan kenarlar yeşile döner; bölüm bitince kalan çöpler sırayla patlar (ikisi de puan vermez).
 - **1. bölüm öğreticidir:** iri simge, ekranda kısa ipuçları; açılış boş durmasın diye 18 simgeyle başlar.
 - Bölüm sonunda puanlar tek tek sayılır ve **gelişim puanı** kazanırsın. Bu puanlar birikir;
   sonraki aşamada Gelişim Mağazası'nda harcanacak.

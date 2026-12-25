@@ -217,6 +217,12 @@
       ses: ['dalgaBitti', 'parilti'],
     },
     {
+      ad: 'Oh be! ve kalanları toplama (Kaos)', aciklama: 'Taşmaktan kurtulunca kenarlar yeşile döner. Bölüm bitince kalan çöpler sırayla patlayıp temizlenir.',
+      tuslar: [['Oh be!', () => KS.demo.ferah()], ['Kalanları topla', () => KS.demo.topla()]],
+      kay: [['Toplama süresi', 'kaos.toplamaSure', 0.4, 4, 0.1], ['Patlama aralığı', 'kaos.toplamaAralik', 0.02, 0.3, 0.01], ['Ferahlama süresi', 'kaos.ferahSure', 0.3, 3, 0.1]],
+      ses: ['ferah'],
+    },
+    {
       ad: 'Zincirleme uçuş', aciklama: 'Çok simge birden atılınca art arda "şırıl şırıl" akarlar.',
       tuslar: [['×1', () => firlat(1)], ['×10', () => firlat(10)], ['×50', () => firlat(50)], ['×200', () => firlat(200)], ['×1000', () => firlat(1000)]],
       kay: [['İki simge arası', 'ucus.zincirAralikMaks', 0.005, 0.12, 0.001], ['Akış en çok', 'ucus.zincirToplamMaks', 0.5, 5, 0.1]],

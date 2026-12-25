@@ -659,9 +659,13 @@
       const s = liste[Math.floor(i * n / Math.min(n, 14))];
       E.patlat(s.x, s.y, 3, { tip: E.TIP.TOZ, hizMin: 25, hizMax: 90, omurMin: 0.2, omurMax: 0.42, boyutMin: 2.5, boyutMax: 5, renkler: ['#ffffff', '#cfe6ff'], yercekim: 0 });
     }
-    // rüzgâr: yakındaki simgeler itilip sallanır, sonra kendi hızına döner
+    M.ruzgar(x, y, (A.secim.ruzgarYaricap + Math.min(120, n * 8)) * M.olcek, 1, liste);
+  };
+
+  /* Rüzgâr: yakındaki simgeler itilip sallanır, sonra kendi hızına döner */
+  M.ruzgar = function (x, y, R, guc, haric) {
     if (M.simgeler.length > 500) return;
-    const giden = new Set(liste), R = (A.secim.ruzgarYaricap + Math.min(120, n * 8)) * M.olcek;
+    const giden = new Set(haric || []);
     for (const s of M.simgeler) {
       if (giden.has(s) || s.yol || s.gelisGecikme > 0) continue;
       const dx = s.x - x, dy = s.y - y, d = Math.hypot(dx, dy);
@@ -669,7 +673,7 @@
       const g = 1 - d / R;
       s.ezX.h += (dx / d) * g * 2.2; s.ezY.h -= g * 1.4;
       if (s.dizili || s.tur === 'onemli') continue;
-      s.vx += dx / d * A.secim.ruzgarGuc * g; s.vy += dy / d * A.secim.ruzgarGuc * g;
+      s.vx += dx / d * A.secim.ruzgarGuc * g * guc; s.vy += dy / d * A.secim.ruzgarGuc * g * guc;
     }
   };
 

@@ -274,6 +274,10 @@ Oyun.AYARLAR = {
 
   kaos: {
     dolulukSiniri: 250,        // masaüstünde bu kadar simge olunca bölüm kaybedilir
+    ferahOran: 0.62,           // tehlikeden sonra doluluk bunun altına inince "Oh be!" anı
+    ferahSure: 1.1,            // ferahlama ışığının süresi (saniye)
+    toplamaSure: 1.5,          // bölüm bitince masaüstünde kalan çöplerin sırayla patlayıp temizlenme süresi
+    toplamaAralik: 0.09,       // patlamalar arası en uzun bekleme (az çöp kaldıysa)
     kritikOran: 0.8,           // doluluk bu orana gelince kenarlarda kırmızı nabız + kalp atışı
     copKapasite: 20,           // çöp kutusu kapasitesi (dolunca simgeler geri seker)
     bosaltmaSuresi: 3.0,       // çöpü boşaltma süresi (bu sırada çöp simge almaz)

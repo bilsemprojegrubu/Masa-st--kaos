@@ -113,10 +113,13 @@ Oyun.METIN = {
   dalgaAltlar: ['Çöpler geliyor!', 'Hazır ol!', 'Masaüstü kabarıyor!', 'İşte geliyorlar!'],
   sonDalgaAlt: 'Son dalga, dayan!',
   dalgaBitti: 'Dalga {dalga} tamam', dalgaBittiAlt: '{sayi} çöp gitti, nefes al.',
+  ferah: 'Oh be!', ferahAlt: 'Tehlike geçti.',
+  gucYazi: { hepsiniSec: 'Hepsi!', yavaslat: 'Yavaaaşla', buyukKutu: 'Dev kutu!' },
   tertemiz: 'Tertemiz!', tertemizAlt: ['Uzun sürmez.', 'Ekranın rengi buymuş.', 'Çabuk, fotoğrafını çek.', 'Çöp kutusu gururlandı.'],
   bolumBaslik: 'Bölüm {bolum}',
   bolumAlt: '{dalga} dalgayı atlat, masaüstü taşmasın!',
   bolumTamam: 'BÖLÜM TAMAM!',
+  bolumTamamAlt: '{sayi} çöp attın, kalanlar da gitsin.',
   yeniTur: {
     kacan: ['Yeni: Kaçan çöp!', 'İmleç yaklaşınca kaçar. Köşeye sıkıştır!'],
     bolunen: ['Yeni: Bölünen çöp!', 'Uzun süre atılmazsa ikiye bölünür. Önce onu at!'],
