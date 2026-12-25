@@ -128,6 +128,9 @@ Oyun.AYARLAR = {
     kopusDonma: [0, 0, 14, 20, 26, 34],  // kutuyu bırakınca vuruş hissi için çok kısa donma (ms): 0, 1, 2, 3, 4, 5+ simge
     ruzgarYaricap: 170,    // atılan simgelerin rüzgârı bu uzaklıktaki simgeleri sallar (piksel)
     ruzgarGuc: 85,         // rüzgârın itme hızı (önemli dosyalar itilmez, yalnızca sallanır)
+    titresimSec: 6,        // telefonda kutuya her yeni simge girdiğinde minik titreşim (ms)
+    titresimAt: [14, 26],  // kutuyu bırakınca titreşim: tek simge, 10 ve üstü simge (ms)
+    titresimAra: 45,       // iki seçim titreşimi arasında en az bekleme (ms)
     iskaSure: 0.3,         // boş kutu bırakılınca kutunun başını sallayıp sönme süresi
   },
 

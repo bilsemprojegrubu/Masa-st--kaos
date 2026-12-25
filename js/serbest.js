@@ -230,6 +230,7 @@
   /* Peggle'daki "son vuruş" gerilimi: masaüstünde tek simge kalınca küçük bir vurgu */
   function sonBirTane() {
     if (SB.bitti || SB.ayar.sayi < 10 || SB.sonBirGosterildi || SB.kalan() !== 1) return;
+    if (O.Masaustu.simgeler.length !== 1) return;   // sonuncu zaten havadaysa söylemenin anlamı yok
     SB.sonBirGosterildi = true;
     const M = O.Masaustu, E = O.Efekt;
     E.yazi(Y.sec(MT.sonBirTane), M.W / 2, M.H * 0.34, { boyut: 30 * Math.min(1.25, M.olcek), renk: '#ffd166', sure: 1.3, vy: -18, egim: 0 });

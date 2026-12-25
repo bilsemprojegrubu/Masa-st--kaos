@@ -270,6 +270,9 @@
       tik0 = { x: p.x, y: p.y };
     });
 
+    // son dokunuş parmakla mı? (seçim sayacı parmağın altında kalmasın, titreşim yalnızca telefonda)
+    window.addEventListener('pointerdown', (e) => { O.Masaustu.dokunma = e.pointerType === 'touch'; }, true);
+
     const hareket = (e) => {
       const p = konum(e);
       M.fare.x = p.x; M.fare.y = p.y;

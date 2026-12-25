@@ -340,6 +340,7 @@
     MG._kilit = true;
     bakiyeYaz(false);
     if (O.Ses) O.Ses.kasa(r.seviye);
+    O.Efekt.titre([12, 40, 20]);
     paraUcur(U.$('magazaBakiye'), k.kok, Math.min(14, 4 + Math.round(Math.sqrt(r.fiyat) / 6)));
     const kb = k.kok.getBoundingClientRect();
     if (O.Efekt && O.Efekt.konfeti) O.Efekt.konfeti(kb.left + kb.width / 2, kb.top + 30, 40);

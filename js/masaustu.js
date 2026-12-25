@@ -633,7 +633,7 @@
         if (O.Ses) O.Ses.secimBirak(O.Efekt.pan(s.x));
       }
     }
-    if (sayi > k.sayi && k.sayi >= 0) k.sayiPop = 1;
+    if (sayi > k.sayi && k.sayi >= 0) { k.sayiPop = 1; if (M.dokunma) O.Efekt.tikTitre(); }
     k.sayi = sayi;
     k.onemliIcinde = onemliVar;
   };
@@ -655,6 +655,7 @@
     if (O.Ses) O.Ses.kopus(n, E.pan(x));
     const D = A.secim.kopusDonma, ms = D[Math.min(n, D.length - 1)];
     if (ms) E.don(ms);
+    if (M.dokunma) E.titre(Math.round(Y.lerp(A.secim.titresimAt[0], A.secim.titresimAt[1], Math.min(1, (n - 1) / 9))));
     for (let i = 0; i < Math.min(n, 14); i++) {
       const s = liste[Math.floor(i * n / Math.min(n, 14))];
       E.patlat(s.x, s.y, 3, { tip: E.TIP.TOZ, hizMin: 25, hizMax: 90, omurMin: 0.2, omurMax: 0.42, boyutMin: 2.5, boyutMax: 5, renkler: ['#ffffff', '#cfe6ff'], yercekim: 0 });
@@ -1099,12 +1100,19 @@
     if (k.aktif && k.sayi > 0) {
       k.sayiPop = Math.max(0, (k.sayiPop || 0) - gercekDt * 6);
       const metin = Y.sayi(k.sayi);
-      const fs = 13 * Math.min(1.3, M.olcek) * (1 + (k.sayiPop || 0) * 0.25);
+      const fs = (M.dokunma ? 20 : 13 * Math.min(1.3, M.olcek)) * (1 + (k.sayiPop || 0) * 0.25);
       c.font = '800 ' + fs + 'px ' + T.yaziTipi;
       const tw = c.measureText(metin).width + 14;
       let bx = k.x1 + 14, by = k.y1 + 16;
       if (bx + tw > M.W - 4) bx = k.x1 - tw - 10;
       if (by + 22 > M.H - 4) by = k.y1 - 30;
+      if (M.dokunma) {
+        // parmak rozeti kapatmasın: kutunun üstünde ortada, yer yoksa parmağın karşı kenarında durur
+        const bh = fs + 9, yukari = k.y1 < k.y0;
+        bx = Y.sinirla((k.x0 + k.x1) / 2 - tw / 2, 4, M.W - tw - 4);
+        by = Math.min(k.y0, k.y1) - bh - (yukari ? 44 : 10);
+        if (by < 4) by = yukari ? k.y0 + 10 : 4;
+      }
       Y.yuvarlakDik(c, bx, by, tw, fs + 9, (fs + 9) / 2);
       c.fillStyle = 'rgba(20, 40, 90, 0.85)';
       c.fill();

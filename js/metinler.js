@@ -742,7 +742,7 @@ Oyun.METIN.mini = {
   bonus: '+{puan} puan',
   ceza: '−{puan} puan',
   teselli: 'Olsun! Bir sonraki dosyayı kurtarırsın.',
-  tiklaGec: 'Devam etmek için tıkla',
+  tiklaGec: 'Devam etmek için dokun',
   kurtarYazi: 'Kurtar!',
   dolulukKaybi: 'Masaüstü taştı! Mini oyun kapandı.',
 
@@ -824,7 +824,7 @@ Oyun.METIN.mini = {
     },
     sifre: {
       baslik: 'Şifreyi Hatırla',
-      ipucu: 'Şifreye iyi bak, kaybolunca yaz ve Enter’a bas.',
+      ipucu: 'Şifreye iyi bak, kaybolunca aynısını yaz.',
       tehdit: 'Kilit kapanıyor',
       bak: 'Şifreye iyi bak!',
       yaz: 'Şimdi yaz:',
