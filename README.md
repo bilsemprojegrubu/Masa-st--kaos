@@ -68,7 +68,7 @@ Başlat'taki **Nasıl oynanır** uygulaması kuralları kısaca gösterir.
   - **Boşluk**: zamanı 5 saniye yavaşlatır.
   - **B**: kutuyu 15 saniye bir kademe büyütür.
   - Yuvadaki güce fareyle tıklayarak da kullanabilirsin.
-- **1. bölüm öğreticidir:** az ve iri simge, ekranda kısa ipuçları.
+- **1. bölüm öğreticidir:** iri simge, ekranda kısa ipuçları; açılış boş durmasın diye 18 simgeyle başlar.
 - Bölüm sonunda puanlar tek tek sayılır ve **gelişim puanı** kazanırsın. Bu puanlar birikir;
   sonraki aşamada Gelişim Mağazası'nda harcanacak.
 

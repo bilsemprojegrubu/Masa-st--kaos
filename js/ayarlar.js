@@ -290,6 +290,8 @@ Oyun.AYARLAR = {
     dalgaArasi: 4,             // dalgalar arasındaki nefes molası (yeni simge gelmez)
     baslangicSimge: [10, 7, 110],     // bölüm başında masaüstündeki simge sayısı
     gelisHizi: [0.3, 0.09, 2.6],      // dalgada saniyede gelen yeni simge (ilk dalga)
+    ilkBolumSimge: [18, 21],          // 1. ve 2. bölüm en az bu kadar simgeyle başlar (açılış boş durmasın)
+    ilkBolumHiz: [0.45, 0.47],        // ... ve ilk dalgada saniyede en az bu kadar yeni simge gelir
     bosEkranEsik: 2,                  // masaüstünde bu kadar ya da daha az simge kalırsa ekran "boş" sayılır
     bosEkranHiz: 4,                   // ... ve yeni simgeler bu kat hızlı gelir (boş ekranda bekleme olmasın)
     dalgaHizArtis: 0.08,              // sonraki her dalgada gelişHizi'na eklenen

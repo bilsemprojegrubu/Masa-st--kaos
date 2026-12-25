@@ -216,7 +216,7 @@
     test('Kaos: 1. bölüm öğretici, kolay ve özel simgesiz', () => {
       const p = KS.parametre(1);
       esit(p.ogretici, true); esit(p.kacan, 0); esit(p.bolunen, 0); esit(p.virus, 0);
-      if (p.baslangic > 15) return 'başlangıç simgesi çok fazla: ' + p.baslangic;
+      if (p.baslangic > 20) return 'başlangıç simgesi çok fazla: ' + p.baslangic;
     });
     test('Kaos: bölüm ilerledikçe zorluk artıyor ama sınırı aşmıyor', () => {
       let once = KS.parametre(1);
