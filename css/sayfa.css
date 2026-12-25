@@ -1,0 +1,17 @@
+/* Oyun dışındaki yazı sayfaları (gizlilik, nasıl oynanır) */
+@font-face { font-family: "Selawik"; font-weight: 400; src: url("../yazi-tipi/selawik-400.woff2") format("woff2"); }
+@font-face { font-family: "Selawik"; font-weight: 600; src: url("../yazi-tipi/selawik-600.woff2") format("woff2"); }
+body { margin: 0; padding: 24px 14px; box-sizing: border-box; background: #1c62a8; color: #1b1b1b; font: 16px/1.6 "Segoe UI", "Selawik", system-ui, Arial, sans-serif; }
+main { max-width: 760px; margin: 0 auto; background: #fff; border: 1px solid #7a8a9a; border-radius: 8px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32); overflow: hidden; }
+nav { display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 6px 24px; background: #f3f3f3; border-bottom: 1px solid #e2e2e2; font-size: 14px; }
+nav a { padding: 10px 0; }
+article { padding: 20px 24px 28px; overflow-wrap: break-word; }
+h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.25; font-weight: 600; }
+h2 { margin: 28px 0 6px; font-size: 19px; font-weight: 600; }
+h3 { margin: 18px 0 2px; font-size: 16px; font-weight: 600; }
+p, ul, ol { margin: 0 0 10px; } ul, ol { padding-left: 22px; } li { margin-bottom: 4px; }
+a { color: #0b5cad; } a:focus-visible { outline: 2px solid #1b1b1b; outline-offset: 2px; }
+.oyna { display: inline-block; margin-top: 14px; padding: 11px 24px; background: #0b5cad; color: #fff; text-decoration: none; border-radius: 4px; }
+.oyna:hover { background: #1a68b6; }
+.kucuk { color: #5a5a5a; font-size: 14px; }
+img { display: block; width: 100%; height: auto; margin: 14px 0; border-radius: 6px; }
