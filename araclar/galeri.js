@@ -203,6 +203,20 @@
       ses: ['kutuBasla', 'secim', 'secimBirak', 'firlat', 'bosKutu'],
     },
     {
+      ad: 'Bırakma vuruşu', aciklama: 'Kutu bırakılınca tok bir ses, çok kısa donma, toz ve çevredeki simgeleri sallayan rüzgâr. Boş kutu ise başını sallayıp söner.',
+      tuslar: [2, 5, 15].map((n) => [n + ' simge', () => { const l = M.simgeler.filter((s) => !s.yol).slice(0, n); M.kopus(l); M.firlat(l); }]).concat([['Iska', () => {
+        const m = merkez(), eski = M.simgeler; M.simgeler = [];
+        M.kutuBaslat(m.x - 70, m.y - 50); M.kutu.sx0 = m.x - 70; M.kutu.sy0 = m.y - 50; M.kutu.sx1 = m.x + 70; M.kutu.sy1 = m.y + 50; M.surukle(m.x + 70, m.y + 50); M.birak(); M.simgeler = eski;
+      }]]),
+      kay: [['Rüzgâr yarıçapı', 'secim.ruzgarYaricap', 0, 400, 5], ['Rüzgâr gücü', 'secim.ruzgarGuc', 0, 300, 5], ['Iska süresi', 'secim.iskaSure', 0.1, 0.8, 0.02]],
+      ses: ['kopus', 'bosKutu'],
+    },
+    {
+      ad: 'Dalga tamam ve Tertemiz (Kaos)', aciklama: 'Dalga atlatılınca yazı, üç nota ve konfeti. Masaüstünde çöp kalmayınca ekranı geçen ışık ve "Tertemiz!".',
+      tuslar: [['Dalga tamam', () => KS.demo.dalgaBitti()], ['Tertemiz', () => KS.demo.tertemiz()]],
+      ses: ['dalgaBitti', 'parilti'],
+    },
+    {
       ad: 'Zincirleme uçuş', aciklama: 'Çok simge birden atılınca art arda "şırıl şırıl" akarlar.',
       tuslar: [['×1', () => firlat(1)], ['×10', () => firlat(10)], ['×50', () => firlat(50)], ['×200', () => firlat(200)], ['×1000', () => firlat(1000)]],
       kay: [['İki simge arası', 'ucus.zincirAralikMaks', 0.005, 0.12, 0.001], ['Akış en çok', 'ucus.zincirToplamMaks', 0.5, 5, 0.1]],

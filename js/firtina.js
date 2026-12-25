@@ -162,7 +162,7 @@
     E.temizle(); M.temizle();
     M.girisKilit = false; M.komboCarpan = 1; M.zamanOlcek = 1;
     M.komboKademeleri = FA.komboKademeler;
-    M.carpismaIzinli = true; M.ucusCarpani = 0.72;
+    M.carpismaIzinli = true; M.ucusCarpani = 0.84;
     M.bombaBekler = true; M.tekTikHemen = true; M.kacisAcik = false; M.kutuSinirRenk = null;
     O.Cekirdek.yavasT = 0;
     const kutu = O.Cop.olustur({ kose: 'sagAlt', kapasite: Infinity, bosaltirkenKabul: true });

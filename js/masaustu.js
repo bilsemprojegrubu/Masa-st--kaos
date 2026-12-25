@@ -299,7 +299,16 @@
 
   /* ---------- Güncelleme (sabit adım) ---------- */
   M.guncelle = function (dtGercek) {
-    if (M.bekleyen) { M.bekleyen.kalan -= dtGercek; if (M.bekleyen.kalan <= 0) M.bekleyenAt(); }
+    if (M.bekleyen) {
+      const b = M.bekleyen, s = b.s, cop = O.Cop.kutular[0];
+      // beklerken ölü durmasın: simge çöpün ters yönüne çekilip sapan gibi gerilir
+      if (cop && !s.dizili && !s.yol) {
+        const a = O.Cop.agiz(cop), m = Math.hypot(a.x - s.x, a.y - s.y) || 1, g = A.ucus.hazirlikMesafe * M.olcek * dtGercek / A.dosya.tekTikBekle;
+        s.x -= (a.x - s.x) / m * g; s.y -= (a.y - s.y) / m * g;
+      }
+      b.kalan -= dtGercek;
+      if (b.kalan <= 0) M.bekleyenAt();
+    }
     const dt = dtGercek * M.zamanOlcek; // simgeler (Yavaşlat gücünde ağır çekim); uçuşlar normal hızda
     M.zaman += dt;
     const sn = sinirlar();
@@ -455,13 +464,14 @@
   M.bekleyenAt = function () {
     const b = M.bekleyen;
     M.bekleyen = null;
-    if (b && M.simgeler.indexOf(b.s) >= 0) { b.s.secili = true; M.firlat([b.s]); }
+    if (b && M.simgeler.indexOf(b.s) >= 0) { b.s.secili = true; M.kopus([b.s]); M.firlat([b.s]); }
   };
 
   M.basla = function (x, y) {
     if (M.girisKilit) return;
     const s = M.uzerindeBul(x, y);
     if (M.bekleyen && (!s || s !== M.bekleyen.s)) M.bekleyenAt();
+    else if (M.bekleyen) M.bekleyen.kalan = Math.max(M.bekleyen.kalan, A.dosya.ikinciTikEk);   // ikinci tık başladı: bırakmasını bekle
     if (s) {
       M.basili = { s, x, y };
       s.secili = true; s.ol.h += 5;
@@ -553,19 +563,27 @@
         M.bekleyenAt();            // başka simge bekliyorsa onu hemen gönder
         s.secili = true;
         M.bekleyen = { s, t: simdi, kalan: D.tekTikBekle };
+        s.ol.h += 4;
+        O.Efekt.halka(s.x, s.y, { r0: 14 * M.olcek, r1: 44 * M.olcek, sure: 0.24, renk: 'rgba(255,255,255,0.8)', kalinlik: 2.5 });
         return;
       }
-      s.secili = true; M.firlat([s]);
+      s.secili = true; M.kopus([s]); M.firlat([s]);
       return;
     }
     if (!M.kutu.aktif) return;
     const k = M.kutu;
     k.aktif = false;
-    k.solma = 0.18;
+    k.solma = k.solmaSure = 0.18; k.vurus = 0; k.iska = false;
     const secili = [];
     for (const s of M.simgeler) if (s.secili) secili.push(s);
-    if (secili.length) M.firlat(secili);
-    else { if (O.Ses) O.Ses.bosKutu(); if (M.modOlay) M.modOlay('bosKutu'); }
+    if (secili.length) { k.vurus = Math.min(1, 0.35 + secili.length * 0.09); M.kopus(secili); M.firlat(secili); }
+    else {
+      // ıska: kutu "yok" der gibi başını sallar, içinden biraz toz çıkar
+      if (Math.abs(k.x1 - k.x0) + Math.abs(k.y1 - k.y0) > 24) {
+        k.iska = true; k.solma = k.solmaSure = A.secim.iskaSure;
+        O.Efekt.patlat((k.x0 + k.x1) / 2, (k.y0 + k.y1) / 2, 6, { tip: O.Efekt.TIP.TOZ, hizMin: 15, hizMax: 55, omurMin: 0.25, omurMax: 0.5, boyutMin: 3, boyutMax: 6, renkler: ['#dfe9f5', '#b9cadd'], yercekim: -20 });
+      }
+      if (O.Ses) O.Ses.bosKutu(); if (M.modOlay) M.modOlay('bosKutu'); }
   };
 
   /* Seçimi her karede güncelle (simgeler kutunun içine süzülebilir) */
@@ -625,6 +643,35 @@
     const f = M._ucanHavuz.pop() || { iz: new Float32Array(A.ucus.izUzunluk * 2) };
     return f;
   }
+
+  /* Bırakma anının vuruşu: tok ses, çok kısa donma, simgelerin yerinde toz, çevredekileri sallayan rüzgâr.
+     Yalnızca oyuncunun kendi atışında çağrılır (robot, patlama ve güçler kendi efektini yapar). */
+  M.kopus = function (liste) {
+    const n = liste.length, E = O.Efekt;
+    if (!n) return;
+    let x = 0, y = 0;
+    for (const s of liste) { x += s.x; y += s.y; }
+    x /= n; y /= n;
+    if (O.Ses) O.Ses.kopus(n, E.pan(x));
+    const D = A.secim.kopusDonma, ms = D[Math.min(n, D.length - 1)];
+    if (ms) E.don(ms);
+    for (let i = 0; i < Math.min(n, 14); i++) {
+      const s = liste[Math.floor(i * n / Math.min(n, 14))];
+      E.patlat(s.x, s.y, 3, { tip: E.TIP.TOZ, hizMin: 25, hizMax: 90, omurMin: 0.2, omurMax: 0.42, boyutMin: 2.5, boyutMax: 5, renkler: ['#ffffff', '#cfe6ff'], yercekim: 0 });
+    }
+    // rüzgâr: yakındaki simgeler itilip sallanır, sonra kendi hızına döner
+    if (M.simgeler.length > 500) return;
+    const giden = new Set(liste), R = (A.secim.ruzgarYaricap + Math.min(120, n * 8)) * M.olcek;
+    for (const s of M.simgeler) {
+      if (giden.has(s) || s.yol || s.gelisGecikme > 0) continue;
+      const dx = s.x - x, dy = s.y - y, d = Math.hypot(dx, dy);
+      if (d >= R || d < 0.01) continue;
+      const g = 1 - d / R;
+      s.ezX.h += (dx / d) * g * 2.2; s.ezY.h -= g * 1.4;
+      if (s.dizili || s.tur === 'onemli') continue;
+      s.vx += dx / d * A.secim.ruzgarGuc * g; s.vy += dy / d * A.secim.ruzgarGuc * g;
+    }
+  };
 
   M.firlat = function (liste) {
     if (!liste.length) return;
@@ -968,10 +1015,11 @@
       k.sx0 = x0; k.sy0 = y0; k.sx1 = x1; k.sy1 = y1;
     } else {
       k.solma -= gercekDt;
-      const t = 1 - Math.max(0, k.solma) / 0.18;
-      const cx = (k.sx0 + k.sx1) / 2, cy = (k.sy0 + k.sy1) / 2;
-      const s = 1 - Y.e.icKare(t) * 0.12;
-      x0 = cx + (k.sx0 - cx) * s; x1 = cx + (k.sx1 - cx) * s;
+      const t = 1 - Math.max(0, k.solma) / (k.solmaSure || 0.18);
+      const salla = k.iska && !O.Efekt.azaltilmis() ? Math.sin(t * Math.PI * 5) * 7 * (1 - t) : 0;
+      const cx = (k.sx0 + k.sx1) / 2 + salla, cy = (k.sy0 + k.sy1) / 2;
+      const s = 1 - Y.e.icKare(t) * (k.vurus > 0 ? 0.45 : 0.12);   // dolu kutu içine doğru çöker
+      x0 = cx + (k.sx0 - cx + salla) * s; x1 = cx + (k.sx1 - cx + salla) * s;
       y0 = cy + (k.sy0 - cy) * s; y1 = cy + (k.sy1 - cy) * s;
       alfa = 1 - t;
     }
@@ -985,6 +1033,7 @@
     c.globalAlpha = alfa;
     c.fillStyle = T.secimDolgu;
     c.fillRect(rx, ry, rw, rh);
+    if (!k.aktif && k.vurus > 0) { c.fillStyle = 'rgba(255,255,255,' + (0.42 * k.vurus).toFixed(2) + ')'; c.fillRect(rx, ry, rw, rh); }   // bırakma parlaması
     // kutudaki simge sayısı kombo kademesine ulaştıkça kutu renklenir ve parlar:
     // oyuncu bırakmadan "bu büyük kombo olacak" diye hisseder
     const kk = k.aktif ? komboKademe(k.sayi) : -1;

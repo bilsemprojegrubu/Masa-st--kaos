@@ -159,6 +159,7 @@
       gelisBirikim: 0, sonrakiGrup: 1, onemliZamanlari: [],
       puan: 0, atilan: 0, enBuyukKombo: 0, kaybedilen: 0, patlatilan: 0, kurtarilan: 0, miniKuyruk: [],
       guclar: [], geriYuklenen: 0, geriBekliyor: 0, supurge: null, supurgeT: 0, yavasT: 0, buyukT: 0, nabiz: 0, kalpT: 0, zamanlayicilar: [],
+      dalgaBas: 0, kirli: false, tertemizT: 0,
       ipucuAktif: null, ipucuKuyruk: [], ipucuGorulen: {}, tanitim: null, sonUyari: {}, gp: null,
       ogretici: !sinav && p.ogretici && !kayit.ogreticiBitti,
     });
@@ -235,7 +236,7 @@
   /* ---------- Dalgalar ---------- */
   function dalgaBaslat(n) {
     const p = KS.p, U = O.Arayuz;
-    KS.dalga = n; KS.dalgaT = 0; KS.durum = 'dalga';
+    KS.dalga = n; KS.dalgaT = 0; KS.durum = 'dalga'; KS.dalgaBas = KS.atilan;
     KS.gelisBirikim = 0; KS.sonrakiGrup = grupBoyu();
     // önemli dosyaların bu dalgada geleceği anlar
     let adet = p.onemli;
@@ -346,6 +347,7 @@
     gucZamanlari(dt);
     ozelSimgeler(dt);
     // seri süresi, oyuncunun elinde olmayan beklemelerde akmaz: mola, havadaki çöp, boşalan kutu, boş ekran, mini oyun
+    tertemizBak(dt);
     O.Seri.guncelle(dt * M.zamanOlcek, KS.durum !== 'dalga' || M.ucanlar.length > 0 || M.zincirler.length > 0 || M.simgeler.length <= KA.bosEkranEsik ||
       O.Cop.kutular.some((b) => b.bosaltiliyor) || !!(O.MiniOyun && O.MiniOyun.aktif));
     kaliciGuncelle(dt);
@@ -410,11 +412,40 @@
     if (KS.dalga >= p.dalgaSayisi) { bolumTamam(); return; }
     KS.durum = 'mola';
     KS.molaT = KA.dalgaArasi;
+    dalgaKutla(KS.dalga, KS.atilan - (KS.dalgaBas || 0));
     // dalga sonu ödülü
     if (Math.random() < KA.gucDalgaSans || (KS.ogretici && KS.dalga === 1)) {
       const zorla = KS.ogretici && KS.dalga === 1 ? 'buyukKutu' : null;
-      zamanla(0.6, () => KS.gucVer(zorla, null));
+      zamanla(1.9, () => KS.gucVer(zorla, null));   // önce "Dalga tamam" yazısı okunsun
     }
+  }
+
+  /* Dalga atlatıldı: oyuncu bir şey başardığını o an görsün */
+  function dalgaKutla(dalga, sayi) {
+    const M = O.Masaustu, E = O.Efekt, cop = O.Cop.kutular[0];
+    E.yazi(Y.doldur(MT.dalgaBitti, { dalga }), M.W / 2, M.H * 0.42, { boyut: 34 * Math.min(1.2, M.olcek), renk: '#8ff0c9', sure: 1.9, vy: -14, egim: 0, alt: sayi > 0 ? Y.doldur(MT.dalgaBittiAlt, { sayi: Y.sayi(sayi) }) : null });
+    if (cop) { const a = O.Cop.agiz(cop); cop.mutlu = Math.max(cop.mutlu, 1.4); cop.zipla.h -= 130 * M.olcek; E.konfeti(a.x, a.y, 36, { yayilma: 1.2 }); }
+    if (O.Ses) O.Ses.dalgaBitti();
+  }
+
+  /* Masaüstünde çöp kalmadı: kısa bir "oh be" anı. Hemen ardından yeniler yağar */
+  function tertemizBak(dt) {
+    const M = O.Masaustu;
+    KS.tertemizT = Math.max(0, (KS.tertemizT || 0) - dt);
+    if (KS.durum !== 'dalga') return;
+    const cop = M.ucanlar.length > 0 || M.zincirler.length > 0 || M.simgeler.some((s) => s.tur !== 'onemli');
+    if (cop) { KS.kirli = true; return; }
+    if (!KS.kirli || KS.tertemizT > 0 || (O.MiniOyun && O.MiniOyun.aktif)) return;
+    KS.kirli = false; KS.tertemizT = KA.tertemizAra;
+    tertemizKutla();
+  }
+  function tertemizKutla() {
+    const M = O.Masaustu, E = O.Efekt, kutu = O.Cop.kutular[0];
+    E.parilt(0.9);
+    E.yazi(MT.tertemiz, M.W / 2, M.H * 0.4, { boyut: 40 * Math.min(1.2, M.olcek), renk: '#ffffff', sure: 1.3, vy: -18, egim: 0, alt: Y.sec(MT.tertemizAlt) });
+    if (!E.azaltilmis()) for (let i = 0; i < 18; i++) E.ekle(E.TIP.YILDIZ, Y.rast(0, M.W), Y.rast(0, M.H), Y.rast(-10, 10), Y.rast(-30, -5), Y.rast(0.5, 1.1), Y.rast(4, 8), '#ffffff', 0, 0.5);
+    if (kutu) { kutu.mutlu = Math.max(kutu.mutlu, 1.4); kutu.zipla.h -= 130 * M.olcek; }
+    if (O.Ses) O.Ses.parilti();
   }
 
   /* Kaçan / bölünen / virüs / önemli: zamana bağlı davranışlar */
@@ -1298,6 +1329,8 @@
   };
 
   KS.demo = {
+    dalgaBitti: () => dalgaKutla(1, 34),
+    tertemiz: tertemizKutla,
     supurge: () => {
       KS.durum = 'dalga'; KS.supurge = null; KS.supurgeT = 999; let t = 0;
       const id = setInterval(() => { t += 0.016; supurgeGuncelle(0.016, { aralik: 0, adet: 3 }); if (t > 9) { clearInterval(id); KS.supurge = null; } }, 16);

@@ -125,15 +125,19 @@ Oyun.AYARLAR = {
     tiklamaEsigi: 6,       // fare bu kadar pikselden az kayarsa "tek tık" sayılır
     minKutu: 3,            // bundan küçük kutu seçim yapmaz
     acilisSure: 0.11,      // kutunun yumuşakça açılma süresi
+    kopusDonma: [0, 0, 14, 20, 26, 34],  // kutuyu bırakınca vuruş hissi için çok kısa donma (ms): 0, 1, 2, 3, 4, 5+ simge
+    ruzgarYaricap: 170,    // atılan simgelerin rüzgârı bu uzaklıktaki simgeleri sallar (piksel)
+    ruzgarGuc: 85,         // rüzgârın itme hızı (önemli dosyalar itilmez, yalnızca sallanır)
+    iskaSure: 0.3,         // boş kutu bırakılınca kutunun başını sallayıp sönme süresi
   },
 
   /* ---------------- ÇÖPE UÇUŞ ---------------- */
   ucus: {
     hazirlikSure: 0.075,       // uçmadan önce geri çekilme süresi (60–80 ms)
     hazirlikMesafe: 13,        // geri çekilme mesafesi (piksel)
-    sureMin: 0.38,             // en kısa uçuş süresi
-    sureMaks: 0.78,            // en uzun uçuş süresi
-    sureMesafe: 0.00042,       // her piksel mesafe için eklenen süre
+    sureMin: 0.32,             // en kısa uçuş süresi
+    sureMaks: 0.66,            // en uzun uçuş süresi
+    sureMesafe: 0.00038,       // her piksel mesafe için eklenen süre
     zincirAralikMaks: 0.034,   // art arda uçan simgeler arasındaki en uzun bekleme
     zincirToplamMaks: 2.3,     // 1000 simge atılsa bile akış en fazla bu kadar sürer
     yayYukseklik: 0.34,        // uçuş yayının yüksekliği (mesafeye oranı)
@@ -251,7 +255,8 @@ Oyun.AYARLAR = {
   /* ---- Dosya açma (simgeye çift tıkla) ---- */
   dosya: {
     cifTikSure: 0.34,          // iki tık arası en fazla süre (saniye)
-    tekTikBekle: 0.28,         // tek tık: çöpe gitmeden önce ikinci tıkı bu kadar bekle (saniye)
+    tekTikBekle: 0.2,          // tek tık: ikinci tıkı bu kadar bekle; simge bu sırada geri çekilip gerilir (saniye)
+    ikinciTikEk: 0.3,          // ikinci kez basıldıysa bırakması için tanınan ek süre (saniye)
   },
 
   /* ---------------- SERİ (üç modda ortak) ----------------
@@ -305,6 +310,7 @@ Oyun.AYARLAR = {
     gelisHizi: [0.3, 0.09, 2.6],      // dalgada saniyede gelen yeni simge (ilk dalga)
     ilkBolumSimge: [18, 21],          // 1. ve 2. bölüm en az bu kadar simgeyle başlar (açılış boş durmasın)
     ilkBolumHiz: [0.45, 0.47],        // ... ve ilk dalgada saniyede en az bu kadar yeni simge gelir
+    tertemizAra: 9,                   // "Tertemiz!" kutlaması en sık bu kadar saniyede bir
     bosEkranEsik: 2,                  // masaüstünde bu kadar ya da daha az simge kalırsa ekran "boş" sayılır
     bosEkranHiz: 4,                   // ... ve yeni simgeler bu kat hızlı gelir (boş ekranda bekleme olmasın)
     dalgaHizArtis: 0.08,              // sonraki her dalgada gelişHizi'na eklenen

@@ -112,6 +112,8 @@ Oyun.METIN = {
   dalgaBaslik: 'Dalga {dalga}!',
   dalgaAltlar: ['Çöpler geliyor!', 'Hazır ol!', 'Masaüstü kabarıyor!', 'İşte geliyorlar!'],
   sonDalgaAlt: 'Son dalga, dayan!',
+  dalgaBitti: 'Dalga {dalga} tamam', dalgaBittiAlt: '{sayi} çöp gitti, nefes al.',
+  tertemiz: 'Tertemiz!', tertemizAlt: ['Uzun sürmez.', 'Ekranın rengi buymuş.', 'Çabuk, fotoğrafını çek.', 'Çöp kutusu gururlandı.'],
   bolumBaslik: 'Bölüm {bolum}',
   bolumAlt: '{dalga} dalgayı atlat, masaüstü taşmasın!',
   bolumTamam: 'BÖLÜM TAMAM!',

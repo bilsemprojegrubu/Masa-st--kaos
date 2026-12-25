@@ -264,6 +264,19 @@
     }
   };
 
+  /* Kutu bırakıldığı an: elde hissedilen kısa "tak" (simge çoğaldıkça toklaşır) */
+  S.kopus = function (adet, pan) {
+    const g = Math.min(1, 0.35 + adet * 0.09);
+    ton({ frek: 190 - Math.min(70, adet * 7), frek2: 62, kayma: 0.06, sure: 0.09, atak: 0.001, ses: 0.16 * g, pan, oncelik: true });
+    gurultu({ sure: 0.03, atak: 0.001, ses: 0.09 * g, filtre: { tip: 'bandpass', frek: 2300, frek2: 1200, Q: 0.8 }, pan, oncelik: true });
+  };
+
+  /* Kaos'ta bir dalga atlatıldı: kısa, rahatlatan üç nota */
+  S.dalgaBitti = function () {
+    [67, 72, 76].forEach((m, i) => nota(m, { gecikme: i * 0.09, ses: 0.1, sure: 0.45, oncelik: true }));
+    dolgu([48, 55, 60], { gecikme: 0.18, sure: 0.9, ses: 0.05 });
+  };
+
   /* Boş kutu bırakıldı: yumuşak, sönük "pof" */
   S.bosKutu = function () {
     gurultu({ sure: 0.09, atak: 0.01, ses: 0.05, filtre: { tip: 'lowpass', frek: 900, frek2: 300 } });
