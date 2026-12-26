@@ -58,7 +58,7 @@ Oyun.METIN = {
     ],
     takim: ['TAKIM!', 'AYNI TÜR!', 'UYUM!'], bombaDogdu: 'BOMBA!', simsekDogdu: 'ŞİMŞEK!',
     zincir: 'ZİNCİR x{n}!', kilPayi: 'KIL PAYI! +{puan}', onemli: 'Eyvah, önemli dosya!', kalkan: 'Kalkan korudu!',
-    sonAnda: 'SON ANDA!', cilginBasla: ['ÇILGINLIK!', 'Kutu sınırsız! Hepsini süpür!'],
+    sonAnda: 'SON ANDA!', cilginBasla: ['ÇILGINLIK!', 'Kutu sınırsız! Hepsini süpür!'], cilginBitti: 'Çılgınlıkta {n} çöp!',
     seviyeAtla: 'SEVİYE {n}!', kartSec: 'Bir yükseltme seç', kartTus: 'Klavyeden 1, 2, 3 ile de seçebilirsin',
     kartKademe: '{a} / {b}', yeniRekor: 'YENİ REKOR!', ilkYardim: 'Yedek pil devrede!',
     bitti: 'Pil bitti!',

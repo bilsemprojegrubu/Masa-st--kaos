@@ -268,7 +268,8 @@
   S.kopus = function (adet, pan) {
     const g = Math.min(1, 0.35 + adet * 0.09);
     ton({ frek: 190 - Math.min(70, adet * 7), frek2: 62, kayma: 0.06, sure: 0.09, atak: 0.001, ses: 0.16 * g, pan, oncelik: true });
-    gurultu({ sure: 0.03, atak: 0.001, ses: 0.09 * g, filtre: { tip: 'bandpass', frek: 2300, frek2: 1200, Q: 0.8 }, pan, oncelik: true });
+    ton({ frek: 620 - Math.min(160, adet * 16), frek2: 330, kayma: 0.05, sure: 0.07, atak: 0.001, ses: 0.1 * g, tip: 'triangle', pan, oncelik: true }); // telefon hoparlöründen de duyulan gövde
+    gurultu({ sure: 0.03, atak: 0.001, ses: 0.13 * g, filtre: { tip: 'bandpass', frek: 2300, frek2: 1200, Q: 0.8 }, pan, oncelik: true });
   };
 
   /* Masaüstü taşmaktan döndü: derin bir nefes gibi inen hava + sıcak akor */
@@ -573,7 +574,7 @@
 
   /* Dalga başlangıcı: kısa davul */
   S.dalgaBasla = function (son) {
-    const vur = (t, f, ses) => { ton({ frek: f, frek2: f * 0.45, kayma: 0.12, sure: 0.16, atak: 0.002, ses, gecikme: t, oncelik: true }); gurultu({ sure: 0.05, atak: 0.001, ses: ses * 0.35, gecikme: t, filtre: { tip: 'lowpass', frek: 2200 }, oncelik: true }); };
+    const vur = (t, f, ses) => { ton({ frek: f * 3, frek2: f * 1.8, kayma: 0.09, sure: 0.11, atak: 0.002, ses: ses * 0.5, tip: 'triangle', gecikme: t, oncelik: true }); ton({ frek: f, frek2: f * 0.45, kayma: 0.12, sure: 0.16, atak: 0.002, ses, gecikme: t, oncelik: true }); gurultu({ sure: 0.05, atak: 0.001, ses: ses * 0.35, gecikme: t, filtre: { tip: 'lowpass', frek: 2200 }, oncelik: true }); };
     vur(0, 170, 0.22); vur(0.11, 150, 0.18); vur(0.22, 130, 0.2);
     // trampet
     gurultu({ sure: 0.14, atak: 0.002, ses: 0.16, gecikme: 0.36, filtre: { tip: 'bandpass', frek: 2600, Q: 0.8 }, yanki: 0.3, oncelik: true });
@@ -584,6 +585,9 @@
   /* Doluluk kritik: kalp atışı (dolu-dolu), doluluk arttıkça biraz güçlenir */
   S.kalpAtisi = function (siddet) {
     const g = 0.12 + Y.sinirla(siddet, 0, 1) * 0.14;
+    // telefon hoparlörü 62 Hz çalamaz: aynı vuruşun boğuk üst sesi
+    const ust = (t, k) => ton({ frek: 210, frek2: 150, kayma: 0.1, sure: 0.12, atak: 0.004, ses: g * k, tip: 'square', filtre: { tip: 'lowpass', frek: 750, Q: 0.6 }, gecikme: t, oncelik: true });
+    ust(0, 0.36); ust(0.2, 0.28);
     ton({ frek: 62, frek2: 42, kayma: 0.12, sure: 0.16, atak: 0.006, ses: g, oncelik: true });
     ton({ frek: 58, frek2: 40, kayma: 0.12, sure: 0.18, atak: 0.006, ses: g * 0.8, gecikme: 0.2, oncelik: true });
   };

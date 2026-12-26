@@ -263,6 +263,7 @@
       kay: [['Yarıçap', 'firtina.bombaYaricap', 60, 260, 1], ['Patlama arası (sn)', 'firtina.patlamaAra', 0.05, 0.5, 0.01]],
       ses: ['bombaPatla'],
     },
+    { ad: 'Çılgınlık ganimeti', aciklama: 'Çılgınlık bitince toplanan çöp ve puan tek büyük yazıda çıkar.', tuslar: [['Oynat', () => { O.Firtina.cilginOzet(5305, 64); S().puanAkor(); }]], ses: ['puanAkor'] },
     { ad: 'Şimşek', aciklama: 'Ekranda aynı türden bütün simgelere ışık çakar, hepsi çöpe uçar.', tuslar: [['Oynat', () => firtinaPatlat('simsek', 1)]], ses: ['simsek'] },
     { ad: 'Özel simge doğuşu', aciklama: 'Aynı türden 4 simge: bomba. 6 simge: şimşek.', tuslar: [['Bomba', () => { const m = merkez(); O.Firtina.ozelDogur('bomba', m.x, m.y); }], ['Şimşek', () => { const m = merkez(); O.Firtina.ozelDogur('simsek', m.x, m.y); }]], ses: ['ozelDogdu'] },
     { ad: 'Fırtına sesleri', aciklama: 'Takım bonusu, Çılgınlık anı, seviye atlama, kart seçme, pil uyarısı, pil bitti.', tuslar: [['Takım', () => S().takim(5, 0)], ['Çılgınlık', () => S().cilginlik()], ['Seviye', () => S().seviyeAtla()], ['Kart', () => S().kartSec()], ['Pil az', () => S().pilAz()], ['Pil bitti', () => S().pilBitti()]], ses: ['takim', 'cilginlik', 'seviyeAtla', 'kartSec', 'pilAz', 'pilBitti'] },

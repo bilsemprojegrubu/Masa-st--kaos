@@ -87,10 +87,31 @@
     }, o));
   };
 
+  /* Yeni yazı, ekrandaki yazıların üstüne binmesin: en yakın boş yüksekliği bulur.
+     Yer yoksa yerinde kalır, altındaki eski yazılar hemen solar. */
+  function bosYer(metin, x, y, boyut, alt) {
+    const W = window.innerWidth, H = window.innerHeight;
+    const kutu = (m, bx, by, b, a) => {
+      const yari = Math.min(W / 2, Math.max(m.length * b, a ? a.length * b * 0.45 : 0) * 0.31 + 8), ox = Y.sinirla(bx, yari, W - yari);
+      return { x0: ox - yari, x1: ox + yari, y0: by - b * 0.6, y1: by + b * (a ? 1.08 : 0.6) };
+    };
+    const ben = kutu(metin, x, y, boyut, alt);
+    const komsu = E.yazilar.filter((o) => o.t < o.sure * 0.7).map((o) => ({ o, k: kutu(o.metin, o.x, o.y, o.boyut, o.alt) })).filter((q) => q.k.x0 < ben.x1 && q.k.x1 > ben.x0);
+    const carpan = (k) => komsu.filter((q) => q.k.y0 < ben.y1 + k && q.k.y1 > ben.y0 + k);
+    if (!carpan(0).length) return y;
+    const aday = [];
+    komsu.forEach((q) => { aday.push(q.k.y0 - ben.y1 - 3, q.k.y1 - ben.y0 + 3); });
+    const uygun = aday.filter((k) => Math.abs(k) < 150 && y + k > 100 && y + k < H - 90 && !carpan(k).length).sort((a, b) => Math.abs(a) - Math.abs(b));
+    if (uygun.length) return y + uygun[0];
+    carpan(0).forEach((q) => { q.o.t = Math.max(q.o.t, q.o.sure * 0.8); });
+    return y;
+  }
+
   /* Uçan yazı */
   E.yazi = function (metin, x, y, o) {
     o = o || {};
     if (E.yazilar.length >= A.efekt.yaziMaks) E.yazilar.shift();
+    y = bosYer(String(metin), x, y, o.boyut || 26, o.alt);
     E.yazilar.push({
       metin, x, y, t: 0, sure: o.sure || 1.1, boyut: o.boyut || 26, renk: o.renk || '#fff',
       kenar: o.kenar || 'rgba(20,10,50,0.85)', vy: o.vy !== undefined ? o.vy : -40,

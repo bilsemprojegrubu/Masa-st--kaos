@@ -66,6 +66,7 @@
   <script src="../js/minioyunlar/sifre.js"></script>
   <script src="../js/minioyunlar/sunum.js"></script>
   <script src="../js/minioyunlar/sistem.js"></script>
+  <script src="../js/efektler.js"></script>
   <script>
   (function () {
     'use strict';
@@ -1229,6 +1230,14 @@
       a = v(); a.firtina.oyun = 1; esit(G(a), false);
       a = v(); a.serbest.tumZamanToplam = 5; esit(G(a), false);
       esit(G(null), false);
+    });
+    ekle('Uçan yazılar üst üste binmez: aynı noktaya üç yazı farklı yüksekliğe yerleşir', () => {
+      const E = O.Efekt, eski = E.yazilar.slice(); E.yazilar.length = 0;
+      const x = innerWidth / 2, y = innerHeight / 2;
+      E.yazi('+192', x, y, { boyut: 24, alt: 'UYUM! x2' }); E.yazi('ŞİMŞEK!', x, y, { boyut: 21 }); E.yazi('x7 KOMBO', x, y, { boyut: 24, alt: 'Güzel!' });
+      const ys = E.yazilar.map((q) => q.y).sort((a, b) => a - b);
+      E.yazilar.length = 0; eski.forEach((q) => E.yazilar.push(q));
+      if (ys[1] - ys[0] < 18 || ys[2] - ys[1] < 18) throw new Error('çakışıyor: ' + ys.join(', '));
     });
     ekle('Eğitim: her turun yazısı var ve 2. turda çöp mutlaka taşar', () => {
       const E = O.AYARLAR.egitim, T = O.METIN.egitim;

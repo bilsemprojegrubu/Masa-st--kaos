@@ -437,6 +437,7 @@
   function cilginBasla() {
     const M = O.Masaustu, E = O.Efekt;
     FR.cilginSayi++; FR.cilginBar = 0;
+    FR.cilginOnce = { puan: FR.puan, atilan: FR.atilan };   // bitince toplananı göstermek için
     FR.cilginSure = FR.cilginT = FA.cilginSure + 1.5 * kart('cilgin');
     gorev('cilgin', 1);
     document.body.classList.add('firtina-cilgin');
@@ -452,7 +453,17 @@
     document.body.classList.remove('firtina-cilgin');
     kurallariUygula();
     if (O.Ses) O.Ses.puanAkor();
+    const o = FR.cilginOnce, n = o ? FR.atilan - o.atilan : 0;
+    if (n > 0) { FR.cilginOzet(FR.puan - o.puan, n); FR.kartGecikme = -1.1; }   // seviye kartı ganimet yazısını örtmesin, biraz beklesin
   }
+  /* Çılgınlıkta toplananlar tek büyük yazıda: fırtına bitti, işte ganimet (ek puan vermez) */
+  FR.cilginOzet = function (puan, n) {
+    const M = O.Masaustu, E = O.Efekt, x = M.W / 2, y = M.H * 0.36, k = Math.min(1, M.W / 700);
+    E.yazi('+' + Y.sayi(puan), x, y, { boyut: 38 + 20 * k, renk: '#ffd166', sure: 1.7, vy: -14, alt: Y.doldur(MT.cilginBitti, { n: Y.sayi(n) }), altRenk: '#ffffff' });
+    E.halka(x, y, { r1: 170 + 120 * k, sure: 0.6, renk: '#ffd166', kalinlik: 7 });
+    E.patlat(x, y, 30, { tip: E.TIP.YILDIZ, hizMin: 120, hizMax: 380, omurMin: 0.5, omurMax: 1, boyutMin: 5, boyutMax: 10, renkler: ['#ffd166', '#ffffff'], yercekim: 120 });
+    E.sars(0.25);
+  };
 
   /* ---------- Seviye ve kartlar ---------- */
   function seviyeAtla() {
