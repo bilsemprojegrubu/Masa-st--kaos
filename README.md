@@ -55,7 +55,13 @@ Başlat'taki **Nasıl oynanır** uygulaması kuralları kısaca gösterir.
 - Alttaki **Doluluk** çubuğu masaüstündeki simge sayısını gösterir. **250**'ye ulaşırsa masaüstü taşar
   ve bölüm kaybedilir (dert değil, "Tekrar dene"!). %80'i geçince kalp atışı duyulur, ekran kenarları kırmızı atar.
 - Kutunun bir **sınırı** var: başta 2×2 cm. Sınıra gelince kenar kırmızı yanar.
-  (Kutuyu büyütmek için Gelişim Mağazası sonraki aşamada gelecek.)
+  Kutu, Gelişim Mağazası'ndan büyütülür.
+- **Bölüm dertleri:** 5. bölümden itibaren her bölümün ortasında ayrı bir dert gelir: 5 Kardeşin bilgisayarda, 6 Kopyala-yapıştır,
+  7 Elektrik kesintisi, 8 Ekran paylaşımı, 9 Açılır pencereler, 10 Dev Virüs. Sonra karışık gelir, aynısı üst üste çıkmaz,
+  her 5. bölüm Dev Virüs'tür. Yetişemeyen bölümü kaybetmez, yalnızca ödülü kaçırır. Kod `js/dertler.js` + `js/dertler/`,
+  sayılar `ayarlar.js` → `kaos.dert`, yazılar `metinler.js` → `dert`.
+- **Yedek disk:** 3. bölümden itibaren dalga arasında bazen bir mini oyun önerilir. Kazanan güç ve puan alır,
+  kaybeden puan kaybeder ve masaüstüne çöp dökülür (Rahat modda yarısı).
 - Çöp kutusu **20** simge alır. Dolunca simgeler geri seker: boşalt!
 - **Simge çeşitleri:**
   - ⭐ **Önemli dosya** (altın çerçeveli): atma! Masaüstünde koruyarak bitirirsen ek puan.

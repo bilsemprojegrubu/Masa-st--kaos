@@ -376,9 +376,9 @@ Oyun.AYARLAR = {
       an: 5,                   // dalga başladıktan kaç saniye sonra
       puan: 150,               // derdi atlatınca verilen puan (dertte ayrıca yazmıyorsa)
       kardes: {
-        sure: 24,              // kardeş en çok kaç saniye kalır (Rahat mod: sureRahat)
+        sure: 27,              // kardeş en çok kaç saniye kalır (Rahat mod: sureRahat)
         sureRahat: 28,
-        hedef: 5,              // kaç kez kovalanınca pes eder (Rahat mod: hedefRahat)
+        hedef: 6,              // kaç kez kovalanınca pes eder (Rahat mod: hedefRahat)
         hedefRahat: 3,
         enCokKayip: 2,         // en çok kaç dosyayı çöpe atar, sonra dosyayla yalnızca oynar
         enCokKayipRahat: 1,
@@ -386,7 +386,7 @@ Oyun.AYARLAR = {
         ilkBekleme: 0.7,       // uyarıdan kaç saniye sonra ilk kez görünür
         gelSure: 1.9,          // kenardan dosyaya varması (saniye)
         gelSureRahat: 2.4,
-        tasiSure: 6,           // dosyayı çöpe taşıması (saniye)
+        tasiSure: 3,           // dosyayı çöpe taşıması (saniye)
         tasiSureRahat: 9,
         hizlanma: 0.82,        // her kovalayışta gelme ve taşıma süresi bununla çarpılır
         kacSure: 0.9,          // kaçıp ekrandan çıkması (saniye)
@@ -404,7 +404,7 @@ Oyun.AYARLAR = {
       },
       kopyala: {
         sure: 20,              // yağmur + toparlama süresi
-        hedef: 30,             // bu kadar kopya atılırsa dert atlatılır (Rahat mod: hedefRahat)
+        hedef: 36,             // bu kadar kopya atılırsa dert atlatılır (Rahat mod: hedefRahat)
         hedefRahat: 20,
         toplam: 48,            // en çok kaç kopya yağar
         yigin: 8,              // bir seferde üst üste konan kopya sayısı
@@ -414,7 +414,7 @@ Oyun.AYARLAR = {
       },
       elektrik: {
         sure: 22,              // elektrik kaç saniye kesik kalır
-        hedef: 11,             // karanlıkta bu kadar çöp atılırsa elektrikler gelir (Rahat mod: hedefRahat)
+        hedef: 14,             // karanlıkta bu kadar çöp atılırsa elektrikler gelir (Rahat mod: hedefRahat)
         hedefRahat: 7,
         bolluk: 2.2,           // masaüstünde en az hedefin bu kadar katı çöp olsun (eksiği kenardan gelir)
         karanlik: 0.94,        // karanlığın koyuluğu (0–1)
@@ -432,7 +432,7 @@ Oyun.AYARLAR = {
         katman: 0.4,           // karanlık katmanın çözünürlük oranı (küçük = telefonda daha hızlı)
       },
       paylasim: {
-        sure: 26,              // ekran paylaşımı kaç saniye sürer (Rahat mod: sureRahat)
+        sure: 30,              // ekran paylaşımı kaç saniye sürer (Rahat mod: sureRahat)
         sureRahat: 34,
         turlar: ['video', 'muzik', 'resim'],   // öğretmenin sırayla bakacağı dosya türleri
         hedef: 4,              // her turda o türden kaç dosya atılmalı (Rahat mod: hedefRahat)
@@ -453,13 +453,13 @@ Oyun.AYARLAR = {
         darGenislik: 268,      // küçük pencerenin en büyük genişliği
       },
       pencereler: {
-        sure: 21,              // pencereler kaç saniye boyunca açılmaya devam eder
+        sure: 24,              // pencereler kaç saniye boyunca açılmaya devam eder
         sureRahat: 26,         // Rahat modda
         veda: 1.5,             // süre dolunca el sallayıp gitmeleri (saniye, sürenin üstüne eklenir)
         hedef: 10,             // bu kadar pencere kapatılırsa dert atlatılır
         hedefRahat: 7,
         enCok: 6,              // aynı anda en çok açık pencere
-        enCokTelefon: 4,       // dar ekranda (genişlik < 700 px)
+        enCokTelefon: 4,       // küçük ekranda (genişlik < 700 px ya da yatay tutulan telefon)
         enCokRahat: 3,
         ilkDalga: 3,           // baştaki fışkırma: bu kadar pencere hızlı hızlı gelir
         ilkAralik: 0.22,
@@ -483,18 +483,18 @@ Oyun.AYARLAR = {
         galeriSol: 400,        // efekt galerisinin sol paneli (piksel)
       },
       patron: {
-        sure: 28,              // dev virüs kaç saniye kalır (başı dönükken süre akmaz sayılır, yarıda kesilmez)
+        sure: 30,              // dev virüs kaç saniye kalır (başı dönükken süre akmaz sayılır, yarıda kesilmez)
         sureRahat: 36,         // Rahat modda
         puan: 400,
-        can: 20,               // kaç vuruşta patlar (ilk gelişinde)
-        canArtis: 3,           // her yeni gelişinde + bu kadar
+        can: 14,               // kaç vuruşta patlar (ilk gelişinde)
+        canArtis: 2,           // her yeni gelişinde + bu kadar
         canEnCok: 34,          // ... ama en çok bu
         canRahat: 0.6,         // Rahat modda canın bu kadarı
         turPay: 0.65,          // bir baş dönmesinde canının en çok bu kadarı gider, sonra toparlanır (Rahat modda sınır yok)
         cember: [14, 10, 8],   // çevresine topladığı çöp sayısı (1., 2., 3. ve sonraki toparlanışında)
         cemberRahat: [10, 7, 6],
         sersemEsik: 3,         // çevresinde bu kadar çöp kalınca başı döner
-        sersem: 4.2,           // başı kaç saniye döner (vurma zamanı)
+        sersem: 5,             // başı kaç saniye döner (vurma zamanı)
         sersemRahat: 6,
         kucukKutu: 2.4,        // seçim kutusu en çok bu kadar simge boyuysa ...
         kucukKutuPay: 0.55,    // ... çemberdeki çöp sayısı bu katsayıyla azalır,

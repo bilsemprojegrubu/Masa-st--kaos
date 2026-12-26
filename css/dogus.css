@@ -64,3 +64,6 @@ body.dogus-titre #sahne { animation: dogusTitre 0.09s linear infinite; }
 .m-kaosplus { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 13px; cursor: pointer; }
 .m-kaosplus small { color: var(--yazi-soluk); font-weight: 600; }
 
+/* Duraklatınca soru gizlenir ve süresi durur (duraklatma ekranının üstünde kalmasın) */
+body.duraklatildi .geri-soru { visibility: hidden; }
+body.duraklatildi .geri-bar { animation-play-state: paused; }

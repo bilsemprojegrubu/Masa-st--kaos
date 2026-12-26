@@ -269,7 +269,7 @@
       }
 
       // yeni pencere
-      const dar = O.Masaustu.W < 700, enCok = r ? K.enCokRahat : dar ? K.enCokTelefon : K.enCok;
+      const dar = O.Masaustu.W < 700 || O.Masaustu.H < 520, enCok = r ? K.enCokRahat : dar ? K.enCokTelefon : K.enCok;
       if (!v.acik.length) v.bekle = Math.min(v.bekle, 0.15);   // ekran boş kalmasın
       if (v.bekle <= 0 && v.acik.length < enCok) {
         ac(d, sonraki(d));

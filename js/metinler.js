@@ -343,6 +343,8 @@ Oyun.METIN = {
     ['Kaçan ve bölünen çöp', 'Kaçan çöp imleçten kaçar, köşeye sıkıştır. Bölünen çöp uzun süre atılmazsa ikiye bölünür.'],
     ['Güçler', 'Ctrl+A: bütün çöpleri seç. Boşluk: zamanı yavaşlat. B: kutuyu büyüt. Dalga sonlarında ve büyük kombolarda kazanılır.'],
     ['Doluluk', 'Masaüstünde {sinir} simge olursa bölüm kaybedilir. Son dalgayı atlatırsan bölüm biter.'],
+    ['Bölüm dertleri', '5. bölümden sonra her bölümün ayrı bir derdi olur: kardeşin, kopya yağmuru, elektrik kesintisi, ekran paylaşımı, açılır pencereler ve Dev Virüs. Yetişemezsen bölüm bitmez, yalnızca ödül kaçar.'],
+    ['Yedek disk', 'Dalga arasında bazen eski bir dosya bulunur. Mini oyunu kazanırsan güç ve puan alırsın, kaybedersen puan gider ve masaüstüne çöp dökülür.'],
     ['Çöp Fırtınası', 'Pil bitmeden çöpleri topla! Aynı türden 4 simge bomba, 6 simge şimşek doğurur. Seviye atlayınca bir kart seç.'],
   ],
 

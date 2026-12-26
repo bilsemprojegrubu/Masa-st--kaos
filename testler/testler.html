@@ -1226,7 +1226,7 @@
     // Aynı adlı iki @keyframes olunca kart görünmez kalıyordu: bütün stiller yüklüyken kartlar görünür bitmeli
     ekle('Görünüm: Serbest Mod sonu ve Fırtına kartı görünür kalır', () => new Promise((tamam, hata) => {
       const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-2000px;width:900px;height:600px';
-      const css = ['stil', 'magaza', 'dogus', 'kullanici', 'basarim', 'paylas', 'dosya', 'firtina', 'mobil', 'tema', 'masaustu'];
+      const css = ['stil', 'magaza', 'dogus', 'kullanici', 'basarim', 'paylas', 'dosya', 'firtina', 'mobil', 'tema', 'masaustu', 'karanlik', 'dertler'];
       f.srcdoc = css.map((c) => '<link rel="stylesheet" href="../css/' + c + '.css">').join('') +
         '<div class="ekran bitis-ekran acik"><div class="bitis-kart">a</div></div><div class="ekran acik"><button class="f-kart">b</button></div>';
       f.onload = () => {
@@ -1320,6 +1320,15 @@
         ['baslik', 'alt', 'gorev', 'basari', 'kacti', 'kactiAlt'].forEach((k) => { if (!T[k]) throw new Error(ad + '.' + k); });
         if (!(O.AYARLAR.kaos.dert[ad].sure >= 10)) throw new Error(ad + ' süresi');
       });
+    });
+    ekle('Dertler: soru açıkken dert bekler, süre akmaz', () => {
+      const D = O.Dertler, eski = D.aktif;
+      const d = { t: 3, sure: 99, tanim: { guncelle() { throw new Error('dert ilerledi'); } }, veri: {}, ayar: {}, metin: {} };
+      try { D.aktif = d; D.guncelle(1, 'dalga', 1, 5, true); esit(d.t, 3); } finally { D.aktif = eski; document.body.classList.remove('dert-dursun'); }
+    });
+    ekle('Dertler: Dev Virüs her gelişinde güçlenir ama vurulabilir kalır', () => {
+      const P = O.AYARLAR.kaos.dert.patron;
+      if (!(P.can < P.can + P.canArtis && P.canEnCok >= P.can && P.sersemRahat >= P.sersem)) throw new Error('patron sayıları');
     });
     (window.DERT_TESTLERI || []).forEach((f) => f({ ekle, esit, O }));
 

@@ -114,14 +114,14 @@
   /* KS.guncelle çağırır. dalga/dalgaT ile sıradaki derdin zamanı gelmiş mi diye bakar. */
   DR.guncelle = function (sd, durum, dalga, dalgaT, mesgul) {
     const mini = miniAcik();
-    document.body.classList.toggle('dert-dursun', mini);
+    document.body.classList.toggle('dert-dursun', mini && !!DR.aktif);
     const d = DR.aktif;
     if (!d) {
       const b = DR.bekleyen;
       if (b && durum === 'dalga' && dalga === b.dalga && dalgaT >= b.an && !mini && !mesgul) DR.basla(b.ad, { kacinci: DR.kacinci(O.Kaos.bolum) });
       return;
     }
-    if (mini) return;   // mini oyun oynanırken dert bekler
+    if (mini || mesgul) return;   // mini oyun oynanırken ya da "Geri yükle?" sorusu açıkken dert bekler
     d.t += sd;
     if (d.tanim.guncelle) d.tanim.guncelle(d, sd);
     if (DR.aktif !== d) return;                 // dert kendini bitirdi

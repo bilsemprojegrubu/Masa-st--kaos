@@ -385,8 +385,12 @@
     c.globalAlpha = 1;
   }
 
-  /* Beyaz ok imleci (örnek hareketler için) */
+  /* Beyaz ok imleci; dokunmatikte parmak dairesi (örnek hareketler için) */
   function imlec(c, x, y, b) {
+    if (O.Masaustu.dokunma || (window.matchMedia && matchMedia('(pointer: coarse)').matches)) {   // telefonda ok yok: parmak izi gibi bir daire
+      c.beginPath(); c.arc(x, y, b * 0.42, 0, TAM); c.fillStyle = 'rgba(255, 255, 255, 0.55)'; c.fill();
+      c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.stroke(); return;
+    }
     c.save(); c.translate(x, y); c.scale(b / 18, b / 18);
     c.beginPath(); [[0, 0], [0, 15], [3.6, 11.8], [6.2, 17.4], [8.7, 16.3], [6.2, 10.9], [11, 10.6]].forEach(([a, e]) => c.lineTo(a, e)); c.closePath();
     c.fillStyle = '#ffffff'; c.strokeStyle = '#16181d'; c.lineWidth = 1.5; c.lineJoin = 'round'; c.fill(); c.stroke(); c.restore();

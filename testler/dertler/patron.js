@@ -23,8 +23,8 @@
     while (D.aktif && v.can > 0 && tur++ < 6) {
       const atilan = h.at(v.halka.length - d.ayar.sersemEsik); h.adim(1);
       esit(v.durum, 'sersem'); esit(atilan.every((s) => !s.sabit), true); esit(M.simgeler.some((s) => s.sabit), false);
-      for (let i = 0; i < 13 && v.can > 0; i++) { esit(d.tanim.dokun(d, v.x, v.y), true); h.adim(12); }
-      if (v.can > 0) h.adim(200);
+      for (let i = 0; i < 40 && v.durum === 'sersem'; i++) { esit(d.tanim.dokun(d, v.x, v.y), true); h.adim(12); }
+      if (v.can > 0) h.adim(250);   // başı dönmesi bitsin, çöpleri yeniden toplasın
     }
     esit(tur, 2);   // ortalama oyuncu iki baş dönmesinde bitirir
     h.adim(300);

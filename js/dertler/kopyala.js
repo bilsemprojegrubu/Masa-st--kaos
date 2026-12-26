@@ -44,6 +44,9 @@
       const v = d.veri, K = d.ayar, M = O.Masaustu;
       if (v.atilan >= v.hedef) { DR.bitir('basari'); return; }
       v.bekle -= sd;
+      // ekran dönünce ya da küçülünce yığınlar dışarıda kalmasın
+      const b = M.sinirlar();
+      for (const s of M.simgeler) if (s.kopya && s.sabit && !s.yol) { s.x = Y.sinirla(s.x, b.minX, b.maxX); s.y = Y.sinirla(s.y, b.minY, b.maxY); }
       if (v.bekle <= 0 && v.gelen < K.toplam) {
         v.bekle = K.aralik;
         if (M.simgeler.length < O.AYARLAR.kaos.dolulukSiniri * K.dolulukTavani) yigin(d);

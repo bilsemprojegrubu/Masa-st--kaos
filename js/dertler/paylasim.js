@@ -143,6 +143,9 @@
     const sol = v.kose.indexOf('sol') === 0, alt = v.kose.indexOf('Alt') > 0, itme = d.ayar.itme * M.olcek;
     ucanlariBirak();
     if (v.enM !== M.W || v.boyM !== M.H) { if (v.enM) M.simgeler.forEach(birak); v.enM = M.W; v.boyM = M.H; }   // ekran değişti: duranlar motorun sınırlarına uysun
+    // üstteki görev şeridinin altında kalan dosya görünmüyor: aşağı süzülsün
+    v.seritT = (v.seritT || 0) - sd;
+    if (v.seritT <= 0) { const el = document.getElementById('dertSerit'), gorunur = el && !el.hidden; v.seritT = 0.5; v.seritEn = gorunur ? el.offsetWidth / 2 : 0; v.seritAlt = gorunur ? el.offsetTop + el.offsetHeight : -Infinity; }
     for (const s of M.simgeler) {
       if (s.yol || (s.sabit && !s.payDemet) || s.secili || s.gelisGecikme > 0) continue;
       if (s.x > a.x0 - pay && s.x < a.x1 + pay && s.y > a.y0 - pay && s.y < a.y1 + pay) {
@@ -150,6 +153,8 @@
         if (s.dizili) M.kopar(s);
         const yan = sol ? a.x1 + pay - s.x : s.x - a.x0 + pay, dik = alt ? s.y - a.y0 + pay : a.y1 + pay - s.y;
         if (yan < dik) s.vx = sol ? itme : -itme; else s.vy = alt ? -itme : itme;
+      } else if (!s.dizili && s.y < v.seritAlt + pay && Math.abs(s.x - M.W / 2) < v.seritEn + pay) {
+        birak(s); s.vy = Math.max(s.vy, itme);
       } else if (!s.dizili && kolay(d, s)) {
         const h = Math.hypot(s.vx, s.vy);
         if (h > enCok) { const k = Math.max(enCok / h, 1 - sd * 6); s.vx *= k; s.vy *= k; }
@@ -281,8 +286,8 @@
         v.denetle -= sd;
         if (v.denetle <= 0) {
           v.denetle = 0.5;
-          const var_ = O.Masaustu.simgeler.filter((s) => kolay(d, s)).length, gerek = v.hedef - v.atilan + K.yedek;
-          if (var_ < gerek) demet(d, Math.min(K.demet, gerek - var_));
+          const gorunur = O.Masaustu.simgeler.filter((s) => kolay(d, s)).length, gerek = v.hedef - v.atilan + K.yedek;
+          if (gorunur < gerek) demet(d, Math.min(K.demet, gerek - gorunur));
         }
       }
       // süre azaldıkça baş yavaş yavaş kalkar; son anda ekrana döner

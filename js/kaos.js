@@ -175,7 +175,7 @@
     U.ekranGizle('bolumkaybi', { sessiz: true });
 
     if (O.MiniOyun) O.MiniOyun.kapat(true);
-    KS.yedekVar = false;
+    KS.yedekVar = false; yedekKapat = null;
     const dert = O.Dertler.hazirla(bolum, sinav, p.dalgaSayisi);   // 5. bölümden itibaren her bölümün ayrı bir derdi var
     O.Seri.basla('kaos');
     E.temizle();
@@ -654,7 +654,7 @@
   /* Kalıcı avantaj: Geri Yükle. Birkaç saniye içinde karar verilir; yoksa her zamanki mini oyun açılır. */
   /* odulsuz: bu dosya daha önce kurtarılmıştı. Aynı dosyayı atıp kurtararak puan kasılmasın diye ödül bir kez verilir */
   function normalAkis(ad, odulsuz) {
-    if (O.MiniOyun && O.MiniOyun.dosyadan(ad)) { KS.miniKuyruk.push({ ad, odulsuz: !!odulsuz }); zamanla(O.AYARLAR.mini.acilisGecikme, miniSiradaki); }
+    if (O.MiniOyun && O.MiniOyun.dosyadan(ad)) { KS.miniKuyruk.push({ ad, odulsuz: !!odulsuz }); yedekErtele(); zamanla(O.AYARLAR.mini.acilisGecikme, miniSiradaki); }
     else miniBitti(false, ad); // mini oyunu olmayan bir dosya: doğrudan ceza
   }
   function geriSor(ad, odulsuz) {
@@ -663,6 +663,7 @@
     kap.className = 'geri-soru';
     const kalan = O.Dogus.geriYukleHak() - KS.geriYuklenen;
     KS.geriBekliyor++;
+    yedekErtele();
     kap.innerHTML = '<b></b><p></p><div class="geri-tuslar"><button class="tus tus-birincil" data-odak></button><button class="tus tus-kucuk"></button></div><i class="geri-bar"></i>';
     kap.querySelector('b').textContent = T.geriYukleBaslik;
     kap.querySelector('p').textContent = Y.doldur(T.geriYukleSoru, { hak: kalan });
@@ -692,9 +693,14 @@
     KS.yedekVar = true;
     zamanla(T.gecikme, () => { if (KS.yedekVar) yedekSor(); });
   }
+  /* Önemli dosya çöpe gidince yedek disk sorusu kapanır, o iş bitince yeniden sorulur (iki soru üst üste binmesin) */
+  let yedekKapat = null;
+  function yedekErtele() { if (yedekKapat) yedekKapat(); }
+  function yedekSonra() { zamanla(1, () => { if (KS.yedekVar && !yedekKapat) yedekSor(); }); }
   function yedekSor() {
     const T = O.METIN.yedek, MO = O.MiniOyun;
-    if (!MO || MO.aktif || KS.miniKuyruk.length || KS.geriBekliyor > 0) { KS.yedekVar = false; return; }
+    if (!MO || KS.durum === 'bitti' || KS.durum === 'kaybedildi') { KS.yedekVar = false; return; }
+    if (MO.aktif || KS.miniKuyruk.length || KS.geriBekliyor > 0) { if (KS.yedekVar) yedekSonra(); return; }
     const ad = Y.sec(Object.keys(MO.dosyalar));
     const kap = document.createElement('div');
     kap.className = 'geri-soru yedek-soru';
@@ -707,8 +713,9 @@
     document.body.appendChild(kap);
     if (O.Ses) O.Ses.yedekBulundu();
     let bitti = false;
+    yedekKapat = () => { if (bitti) return; bitti = true; yedekKapat = null; kap.remove(); yedekSonra(); };
     const karar = (oyna) => {
-      if (bitti) return; bitti = true; kap.remove();
+      if (bitti) return; bitti = true; yedekKapat = null; kap.remove();
       if ((!KS.aktif && !KS.galeri) || KS.durum === 'bitti' || KS.durum === 'kaybedildi' || !oyna || MO.aktif || KS.miniKuyruk.length) { KS.yedekVar = false; return; }
       const M = O.Masaustu;
       M.girisKilit = true; M.kutu.aktif = false; M.basili = null;
