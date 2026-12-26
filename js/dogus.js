@@ -1,5 +1,5 @@
 /* =====================================================================
-   Masaüstü Kaosu – YENİDEN DOĞUŞ ("Yeniden Başlat") – mantık kısmı
+   Masaüstü Kaosu – YENİDEN DOĞUŞ – mantık kısmı
    Doğuş Yıldızı, Kalıcı Mağaza, unvanlar, görünüş ödülleri, onay zinciri mesajları.
    Ekranlar js/dogusekrani.js'te. Bütün sayılar ayarlar.js → dogus bölümünde.
    Bu dosya araclar/denge.html tarafından da kullanılır (oyun açık olmadan).

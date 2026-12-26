@@ -621,6 +621,8 @@
     };
   }
   S.URETECLER = URETECLER;
+  /* js/sorular-ek.js aynı araçlarla yeni kalıplar ekler */
+  S.yardim = { r, sec, uzak2, ust, eksi, ebob, kesir, kok, katsayi, nokta, arti, siklar };
 
   function karistir(l) {
     for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }

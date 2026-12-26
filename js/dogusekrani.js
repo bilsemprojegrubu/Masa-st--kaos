@@ -1,6 +1,6 @@
 /* =====================================================================
    Masaüstü Kaosu – YENİDEN DOĞUŞ ekranları
-   Mağazadaki "Yeniden Başlat" kartı, Kalıcı Mağaza, onay zinciri, doğuş animasyonu.
+   Mağazadaki "Yeniden Doğuş" kartı, Kalıcı Mağaza, onay zinciri, doğuş animasyonu.
    Mantık js/dogus.js'te; sayılar ayarlar.js → dogus; metinler metinler.js → dogusUI.
    ===================================================================== */
 (function () {

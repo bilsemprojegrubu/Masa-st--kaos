@@ -390,7 +390,7 @@ Oyun.AYARLAR = {
     //    iyi oyuncu ≈ 30 saat, uzman ≈ 16 saat. Son Sınav 20×20 kutu alınınca açılır (ortalama oyuncuda ≈ 5. saat).
   },
 
-  /* ---------------- YENİDEN DOĞUŞ ("Yeniden Başlat", Aşama 7) ---------------- */
+  /* ---------------- YENİDEN DOĞUŞ (Aşama 7) ---------------- */
   kullanici: {
     enFazla: 16,                // kullanıcı adı en çok bu kadar karakter (emoji tek karakter sayılır)
     adlaHitapOlasilik: 0.4,     // özel anlarda ad kullanma olasılığı (her cümlede değil)
@@ -567,7 +567,7 @@ Oyun.AYARLAR = {
     ressamSure: 20,            // "Usta Ressam": fotoğraf mini oyununu en fazla bu kadar saniyede bitir
     odevCanavariSure: 20,      // "Ödev Canavarı": 3 soruyu en fazla bu kadar saniyede çöz
     zincir10Sayisi: 10,        // "Bıktım Ama Yaptım": zincir tamamlama sayısı
-    seriDogusSayisi: 10,       // "Seri Yeniden Başlatıcı": doğuş sayısı
+    seriDogusSayisi: 10,       // "On Canlı": doğuş sayısı
   },
 
   /* ---------------- SES ---------------- */

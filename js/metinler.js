@@ -145,7 +145,7 @@ Oyun.METIN = {
   ipucu: {
     kutuCiz: 'Boş bir yere bas ve sürükle: kutu çiz! Kutudaki çöpler çöp kutusuna uçar.',
     aferin: 'Harika! Kutun şimdilik küçük; Gelişim Mağazası’ndan büyütebilirsin. Ne kadar çok çöp yakalarsan o kadar çok puan!',
-    doluluk: 'Alttaki DOLULUK çubuğuna göz kulak ol. 250’ye ulaşırsa masaüstü taşar!',
+    doluluk: 'Alttaki DOLULUK çubuğuna göz kulak ol. Sonuna kadar dolarsa masaüstü taşar!',
     copDoluyor: 'Çöp doluyor! Boşaltmak için: çöpün üstüne gel → "Boşalt", ya da sağ tık, ya da E tuşu.',
     onemli: 'Dikkat! Altın çerçeveli dosyalar ÖNEMLİ. Onları kutunun içine alma!',
     guc: 'Bir güç kazandın! Alttaki yuvada duruyor. Tuşuna basınca kullanılır.',
@@ -461,12 +461,12 @@ Oyun.METIN = {
   },
   /* ---- Yeniden Doğuş ---- */
   dogusUI: {
-    kartAd: 'Yeniden Başlat',
+    kartAd: 'Yeniden Doğuş',
     kartAcik: 'Her şeyi sıfırla, Doğuş Yıldızı kazan.',
     kartKazan: 'Kazanacağın yıldız: {yildiz} ★',
     kartYildiz: 'Yıldızın: {yildiz} ★',
     kartKalici: 'Kalıcı Mağaza',
-    kartBaslat: 'Yeniden Başlat',
+    kartBaslat: 'Yeniden doğ',
     kilitliNot: 'Sınırsız Kutu’nun ötesinde bir şey seni bekliyor.',
     kaliciBaslik: 'Kalıcı Mağaza',
     kaliciBakiye: 'Doğuş Yıldızın',
@@ -479,7 +479,7 @@ Oyun.METIN = {
     kaliciSeviye: 'Seviye {s}/{n}',
     kaliciNot: 'Doğuşta sıfırlanmaz. Avantajların bir tavanı var, görünüm ödüllerinin yok.',
     unvanSatiri: '{unvan} · ⟳ {sayi}',
-    ciddiBaslik: 'Yeniden Başlat?',
+    ciddiBaslik: 'Yeniden Doğuş?',
     ciddiMetin: 'Şunları kaybedeceksin: gelişim puanın ({gp}), bütün yükseltmelerin ve ilerlediğin {bolum}. bölüm. Sınırsız Kutu’yu yeniden kazanman gerekecek.\n\nŞunları kazanacaksın: {yildiz} Doğuş Yıldızı. Yıldızlar ve Kalıcı Mağaza’daki her şey sende kalır.',
     evet: 'Evet',
     hayir: 'Hayır',

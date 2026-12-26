@@ -39,8 +39,8 @@ Oyun.BASARIMLAR = [
   { id: 'odevCanavari', ad: 'Ödev Canavarı', aciklama: 'Ödev mini oyunundaki 3 soruyu da 20 saniyede doğru çöz.', nadirlik: 'destansi', ikon: '3/3' },
   { id: 'sonSinav', ad: 'Son Sınav', aciklama: 'Son Sınav’ı geç.', nadirlik: 'efsanevi', ikon: 'A+' },
   { id: 'sinirsiz', ad: 'SINIRSIZ', aciklama: 'Sınırsız Kutu’yu satın al.', nadirlik: 'efsanevi', ikon: '∞' },
-  { id: 'ilkYenidenBaslat', ad: 'Yeniden Doğuş', aciklama: 'İlk kez Yeniden Başlat’ı tamamla.', nadirlik: 'efsanevi', ikon: 'R' },
-  { id: 'seriYenidenBaslatici', ad: 'Seri Yeniden Başlatıcı', aciklama: '10 kez Yeniden Doğ.', nadirlik: 'efsanevi', ikon: '10R', hedef: 10 },
+  { id: 'ilkYenidenBaslat', ad: 'Yeniden Doğuş', aciklama: 'İlk kez yeniden doğ.', nadirlik: 'efsanevi', ikon: 'R' },
+  { id: 'seriYenidenBaslatici', ad: 'On Canlı', aciklama: '10 kez yeniden doğ.', nadirlik: 'efsanevi', ikon: '10R', hedef: 10 },
 
   /* ---- Gizli ve komik ---- */
   { id: 'anneGeliyor', ad: 'Anne Geliyor!', aciklama: 'Fotoğraf mini oyununda 5 kez annene yakalan.', nadirlik: 'siradan', gizli: true, ikon: '5', hedef: 5 },
@@ -48,7 +48,7 @@ Oyun.BASARIMLAR = [
   { id: 'virusSeven', ad: 'Virüs Sever', aciklama: 'Virüsleri patlatmak yerine 10 kez çöpe düşür.', nadirlik: 'siradan', gizli: true, ikon: 'V', hedef: 10 },
   { id: 'virusAvcisi', ad: 'Virüs Avcısı', aciklama: 'Toplam 100 virüsü patlat.', nadirlik: 'nadir', ikon: '100', hedef: 100 },
   { id: 'bosKutu', ad: 'Boş Kutu', aciklama: 'İçinde hiçbir şey yokken çöpü boşalt.', nadirlik: 'siradan', gizli: true, ikon: '0' },
-  { id: 'kararli', ad: 'Kararlı', aciklama: 'Yeniden Başlat onay zincirini sonuna kadar tamamla.', nadirlik: 'nadir', ikon: 'E' },
+  { id: 'kararli', ad: 'Kararlı', aciklama: 'Yeniden Doğuş’un bütün “emin misin?” sorularını geç.', nadirlik: 'nadir', ikon: 'E' },
   { id: 'sonAndaVazgectim', ad: 'Son Anda Vazgeçtim', aciklama: 'Onay zincirinin son adımında "Hayır" de.', nadirlik: 'nadir', gizli: true, ikon: 'H' },
   { id: 'biktimAmaYaptim', ad: 'Bıktım Ama Yaptım', aciklama: 'Onay zincirini 10 kez tamamla.', nadirlik: 'nadir', gizli: true, ikon: '10E', hedef: 10 },
 ];

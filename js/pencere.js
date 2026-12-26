@@ -101,4 +101,31 @@
     PN.kucuk[ad] = true;
     if (O.Baslat) O.Baslat.guncelle();
   };
+
+  /* ---------- Tab tuşu açık pencerenin içinde döner, arkadaki düğmelere kaçmaz ---------- */
+  const ODAKLANAN = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])';
+  const gorunur = (el) => { const q = el.getBoundingClientRect(); return q.width > 0 && q.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
+  /* En öndeki pencere: ortasındaki noktada gerçekten kendisi görünen */
+  PN.ondeki = function () {
+    const l = [...document.querySelectorAll('.ekran.acik:not(#ekran-menu) .pencere, [aria-modal="true"]')].filter(gorunur);
+    const onde = l.filter((el) => {
+      const q = el.getBoundingClientRect();
+      const e = document.elementFromPoint((Math.max(0, q.left) + Math.min(innerWidth, q.right)) / 2, (Math.max(0, q.top) + Math.min(innerHeight, q.bottom)) / 2);
+      return e && el.contains(e);
+    });
+    return onde[onde.length - 1] || l[l.length - 1] || null;
+  };
+  PN.sekme = function (e) {
+    if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
+    if (O.Firtina && O.Firtina.durum === 'kart') return;   // kart seçiminin kendi düzeni var
+    const pen = PN.ondeki();
+    if (!pen) return;
+    // radyo grubunda Tab yalnızca seçili olana uğrar; listenin ucunu bulurken bunu hesaba kat
+    const l = [...pen.querySelectorAll(ODAKLANAN)].filter((el) => !el.disabled && el.tabIndex >= 0 && gorunur(el) && !(el.type === 'radio' && !el.checked && pen.querySelector('input[type="radio"][name="' + el.name + '"]:checked')));
+    const an = document.activeElement;
+    if (!l.length) { e.preventDefault(); return; }
+    const ilk = l[0], son = l[l.length - 1];
+    if (!pen.contains(an) || (e.shiftKey ? an === ilk || an === pen : an === son)) { e.preventDefault(); (e.shiftKey ? son : ilk).focus(); }
+  };
+  window.addEventListener('keydown', PN.sekme, true);
 })();

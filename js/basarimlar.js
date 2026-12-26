@@ -131,7 +131,7 @@
       case 'zincirTamam':
         B.ver('kararli');
         sayacYaz('zincirTamam', sayac('zincirTamam') + 1);
-        // zincir sayısı doğuş sayısıyla aynı olduğundan, "Seri Yeniden Başlatıcı" ile aynı anda çıkmasın: o kazanıldıktan sonraki tamamlamada verilir
+        // zincir sayısı doğuş sayısıyla aynı olduğundan, "On Canlı" ile aynı anda çıkmasın: o kazanıldıktan sonraki tamamlamada verilir
         if (sayac('zincirTamam') >= A.zincir10Sayisi && B.kazanildi('seriYenidenBaslatici')) B.ver('biktimAmaYaptim');
         break;
       case 'zincirSonHayir': B.ver('sonAndaVazgectim'); break;
