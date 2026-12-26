@@ -3,7 +3,7 @@
    Rahatlatıcı, baskısız mod. Kaos Modu'ndan tamamen bağımsız:
    kutu sınırsız, çöp sınırsız, kaybetmek yok.
    - 1–1000 klasör
-   - Sonsuz mod: atılan her klasörün yerine yenisi süzülerek gelir,
+   - Sonsuz mod: masaüstü tamamen temizlenince yeni klasörler süzülerek gelir,
      dönüm noktalarında (100, 500, 1.000…) kutlama
    - Sonsuz kapalıyken: "Kalan" sayacı, sonda BİTİŞ ŞOVU
    ===================================================================== */
@@ -123,6 +123,7 @@
     if (O.MiniOyun) O.MiniOyun.kapat(true);   // 'Baştan başla' mini pencereyi kapatır
     SB.toplam = 0; SB.kutuSayisi = 0; SB.enBuyukKombo = 0; SB.sure = 0;
     SB.basladi = false; SB.bitti = false; SB.sonBirGosterildi = false;
+    SB.bekleyen = 0; SB.molaSure = 0;
     SB.gelisKuyrugu = 0; SB.gelisBirikim = 0; SB.gelisHizi = 0;
     SB.donumNo = 0;
     SB.sov = null;
@@ -168,7 +169,17 @@
   SB.guncelle = function (dt) {
     if (!SB.aktif) return;
     if (SB.basladi && !SB.bitti) SB.sure += dt;
-    // sonsuz mod: atılanların yerine yenileri birkaç saniyeye yayılarak gelir
+    // sonsuz mod: önce masaüstü tamamen temizlenir, kısa bir nefesten sonra yeni parti gelir
+    if (SB.ayar.sonsuz && SB.bekleyen > 0 && SB.gelisKuyrugu === 0 && SB.kalan() === 0) {
+      if (SB.molaSure === 0) tertemiz();
+      SB.molaSure += dt;
+      if (SB.molaSure >= A.serbest.temizMola) {
+        SB.gelisKuyrugu = SB.bekleyen; SB.bekleyen = 0; SB.molaSure = 0;
+        // gelişler bazen kenarlardan, bazen yukarıdan yağarak
+        SB.gelisStil = Math.random() < 0.6 ? 'kenar' : 'yagmur';
+      }
+    }
+    // yeni parti birkaç saniyeye yayılarak gelir
     if (SB.ayar.sonsuz && SB.gelisKuyrugu > 0) {
       // hız tüm parti için sabit tutulur (kalan sayıya bağlı olsaydı kuyruğun kuyruğu uzayıp masaüstü uzun süre boş kalırdı)
       SB.gelisHizi = Math.max(SB.gelisHizi || 0, A.serbest.gelisHiziMin, SB.gelisKuyrugu / A.serbest.gelisSuresi);
@@ -198,9 +209,7 @@
       O.Seri.titre();
       if (O.Basarim) O.Basarim.olay('kutu', { yakalanan: a });
       if (SB.ayar.sonsuz) {
-        SB.gelisKuyrugu += a;
-        // gelişler bazen kenarlardan, bazen yukarıdan yağarak
-        SB.gelisStil = Math.random() < 0.6 ? 'kenar' : 'yagmur';
+        SB.bekleyen += a;   // hemen gelmez: masaüstü boşalınca gelir
       }
     } else if (ad === 'simgeIndi') {
       SB.toplam++;
@@ -235,6 +244,14 @@
     const M = O.Masaustu, E = O.Efekt;
     E.yazi(Y.sec(MT.sonBirTane), M.W / 2, M.H * 0.34, { boyut: 30 * Math.min(1.25, M.olcek), renk: '#ffd166', sure: 1.3, vy: -18, egim: 0 });
     E.halka(M.W / 2, M.H * 0.34, { r1: 120, sure: 0.5, renk: '#ffd166', kalinlik: 3 });
+    if (O.Ses && O.Ses.kademeAtla) O.Ses.kademeAtla(1, 0);
+  }
+
+  /* Sonsuz modda masaüstü boşalınca, yeni parti gelmeden önceki kısa kutlama */
+  function tertemiz() {
+    if (SB.ayar.sayi < 10) return;
+    const M = O.Masaustu, E = O.Efekt;
+    E.yazi(MT.sonsuzTemiz, M.W / 2, M.H * 0.4, { boyut: 34 * Math.min(1.25, M.olcek), renk: '#ffd166', sure: 1.4, vy: -18, egim: 0 });
     if (O.Ses && O.Ses.kademeAtla) O.Ses.kademeAtla(1, 0);
   }
 

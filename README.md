@@ -170,7 +170,7 @@ Süre ya da kaybetme yok. Klasörleri istediğin kadar at.
 - **Klasör sayısı:** 1 ile 1000 arası.
 - **Yüzme hızı:** Durgun / Sakin / Hareketli.
 - **Simgeler birbirine çarpsın:** açıkken simgeler birbirinden seker.
-- **Sonsuz mod:** Attığın her klasörün yerine yenisi gelir; oyun hiç bitmez.
+- **Sonsuz mod:** Masaüstünü tamamen temizleyince yeni klasörler gelir; oyun hiç bitmez.
   100, 500, 1.000, 5.000… klasörde kutlama olur. Çıkmak için **Esc**.
 - Sonsuz mod kapalıyken bütün klasörleri atınca **bitiş şovu** başlar ve süren kaydedilir.
 
