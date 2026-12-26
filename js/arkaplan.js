@@ -58,7 +58,11 @@
     c.fillStyle = g;
     c.fillRect(0, 0, W, H);
 
-    if (R.gunduz) { kagitlar(c, W, H, R); return t; }
+    if (R.gunduz) {
+      kagitlar(c, W, H, R);
+      if (O.Gorunum && O.Gorunum.karanlik) { c.fillStyle = R.karanlikPerde; c.fillRect(0, 0, W, H); }   // karanlık mod: aynı kâğıtlar, gece ışığında
+      return t;
+    }
     {
     // Yıldızlar (üst kısımda)
     c.fillStyle = R.yildiz;

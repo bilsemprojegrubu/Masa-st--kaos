@@ -327,6 +327,7 @@ Oyun.METIN = {
   ayarMuzik: 'Müzik',
   ayarMuzikSes: 'Müzik düzeyi',
   ayarGorselBolum: 'Görüntü',
+  gorunum: { baslik: 'Renk modu', acik: 'Açık', karanlik: 'Karanlık', sistem: 'Sistem', not: '“Sistem” seçiliyken cihazın hangi moddaysa oyun da ona uyar.' },
   ayarSarsinti: 'Ekran sarsıntısı',
   ayarSarsintiAciklama: 'Büyük kombolarda ekran hafifçe sallanır.',
   ayarAzHareket: 'Azaltılmış hareket ve parlama',

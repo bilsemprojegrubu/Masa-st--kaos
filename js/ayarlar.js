@@ -23,6 +23,7 @@ Oyun.AYARLAR = {
       isik: 'rgba(170, 215, 248, 0.62)', isikSon: 'rgba(170, 215, 248, 0)',   // ortadaki aydınlık
       // kâğıtlar arkadan öne: [ışık alan üst renk, gölgede kalan alt renk]
       yaprak: [['#d9edfb', '#79b5e5'], ['#b4d9f6', '#5b9fd9'], ['#8fc4ef', '#458dcc'], ['#6baee6', '#337cbd'], ['#4b98da', '#256bad'], ['#3382c8', '#195b9b'], ['#216db3', '#104b86'], ['#15599a', '#0b3c70'], ['#0c457f', '#072d57']],
+      karanlikPerde: 'rgba(3, 12, 30, 0.62)',   // karanlık modda kâğıtların üstüne serilen koyuluk
       gunduz: true,          // kâğıt yaprakları çizilir (false: yıldızlı tepeler, mağaza temaları)
     },
     // Seçim kutusu

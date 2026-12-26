@@ -38,6 +38,7 @@
           azaltilmisHareket: azaltilmis,
           tamEkran: true,        // ilk tıklamada tam ekrana geç
           molaHatirlat: true,    // uzun aralıksız oynamada nazik mola hatırlatması
+          gorunum: 'sistem',     // 'acik' | 'karanlik' | 'sistem' (cihazın ayarına uyar)
           buyukYazi: false,     // erişilebilirlik: yazılar daha büyük
           rahatMod: false,      // erişilebilirlik: mini oyunlarda süre uzun, tehdit sesleri (ayak, kapı, saat tiki) kapalı
           ciftTikAc: true,      // simgeye çift tıklayınca dosya açılsın (açıkken tek tık çok kısa bekler)
@@ -160,6 +161,7 @@
         for (const id of Object.keys(fr.kademe)) fr.kademe[id] = Math.max(0, Math.min(500, Math.floor(Number(fr.kademe[id]) || 0)));
       }
       const ay = b.ayarlar;
+      if (ay && ['acik', 'karanlik', 'sistem'].indexOf(ay.gorunum) < 0) ay.gorunum = 'sistem';
       if (ay) for (const id of Object.keys(ay)) { if (/ses$|müzik|muzik/i.test(id) && typeof ay[id] === 'number') ay[id] = Math.max(0, Math.min(1, ay[id])); }
     },
 

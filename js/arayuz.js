@@ -169,6 +169,7 @@
   /* Büyük yazı: menü yazıları CSS ile, simge etiketleri çizimle büyür */
   U.buyukYaziUygula = function () {
     const ac = O.Kayit.veri.ayarlar.buyukYazi === true;
+    if (O.Gorunum) O.Gorunum.uygula(O.Kayit.veri.ayarlar.gorunum);   // açık / karanlık / sistem
     document.body.classList.toggle('buyuk-yazi', ac);
     // Sarsıntı kapalıysa ya da hareket azaltıldıysa pencere/ekran sallanmaları da durur (CSS tarafı)
     const ay = O.Kayit.veri.ayarlar;
@@ -198,6 +199,7 @@
       sars.checked = !!v.sarsinti;
       az.checked = !!v.azaltilmisHareket;
       tam.checked = v.tamEkran !== false;
+      document.querySelectorAll('input[name="gorunum"]').forEach((r) => { r.checked = r.value === (v.gorunum || 'sistem'); });
       mola.checked = v.molaHatirlat !== false;
       bUyuk.checked = v.buyukYazi === true;
       rahat.checked = v.rahatMod === true;
@@ -227,6 +229,7 @@
       if (sars.checked) { O.Efekt.sars(0.45); }
     });
     az.addEventListener('change', () => { a().azaltilmisHareket = az.checked; uygula(); });
+    document.querySelectorAll('input[name="gorunum"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) { a().gorunum = r.value; uygula(); } }));
     bUyuk.addEventListener('change', () => { a().buyukYazi = bUyuk.checked; uygula(); });
     rahat.addEventListener('change', () => { a().rahatMod = rahat.checked; if (rahat.checked) O.Cekirdek.rahatKullanildi = true; uygula(); });
     tt.addEventListener('change', () => { a().tiklaTikla = tt.checked; uygula(); if (!tt.checked && O.Cekirdek.tiklaTiklaIptal) O.Cekirdek.tiklaTiklaIptal(); });
@@ -270,7 +273,7 @@
     document.querySelectorAll('#ekran-ayarlar .ayar-kap, #ekran-ayarlar .ayar-sayfalar').forEach((e) => { e.scrollTop = 0; });
     // Odak en alttaki "Geri"ye değil ilk denetime (Tüm sesler) gitsin; yazı kutusuna değil, ki telefonda klavye açılmasın
     setTimeout(() => {
-      const ilk = [...document.querySelectorAll('#ekran-ayarlar input:not([type="text"]):not([type="hidden"]), #ekran-ayarlar .ayar-sayfa button')].find((e) => e.offsetParent !== null);
+      const ilk = [...document.querySelectorAll('#ekran-ayarlar input:not([type="text"]):not([type="hidden"]), #ekran-ayarlar .ayar-sayfa button')].find((e) => e.offsetParent !== null && (e.type !== 'radio' || e.checked));
       try { if (ilk) ilk.focus({ preventScroll: true }); } catch (e) { /* */ }
     }, 60);
   };

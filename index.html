@@ -30,6 +30,7 @@
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": "Masaüstü Kaosu", "alternateName": "Masaustu Kaosu", "url": "https://bilsemprojegrubu.github.io/Masa-st--kaos/", "description": "Dağınık masaüstünü topla: dosyaları seçim kutusuyla yakala, çöpe fırlat! Bilgisayarda ve telefonda, indirmeden oynanan ücretsiz Türkçe tarayıcı oyunu.", "image": "https://bilsemprojegrubu.github.io/Masa-st--kaos/gorseller/onizleme.png", "inLanguage": "tr", "applicationCategory": "GameApplication", "operatingSystem": "Web tarayıcısı", "gamePlatform": "Web tarayıcısı", "playMode": "SinglePlayer", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "author": {"@type": "Organization", "name": "Bilsem Proje Grubu"}}</script>
   <meta name="color-scheme" content="dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M3 10q0-3 3-3h10.5q1.5 0 2.7 1.2L22 11h20q3 0 3 3v22H3z' fill='%23e3a01c'/%3E%3Crect x='3' y='15' width='42' height='27' rx='3' fill='%23ffcf4d'/%3E%3Crect x='4.6' y='15.7' width='38.8' height='1.3' rx='.6' fill='rgba(255,255,255,.6)'/%3E%3Crect x='3' y='39.6' width='42' height='2.4' rx='1.2' fill='%23eaa61a'/%3E%3C/svg%3E">
+  <script src="js/gorunum.js"></script>
   <link rel="stylesheet" href="css/stil.css">
   <link rel="stylesheet" href="css/magaza.css">
   <link rel="stylesheet" href="css/dogus.css">
@@ -41,6 +42,7 @@
   <link rel="stylesheet" href="css/mobil.css">
   <link rel="stylesheet" href="css/tema.css">
   <link rel="stylesheet" href="css/masaustu.css">
+  <link rel="stylesheet" href="css/karanlik.css">
 </head>
 <body>
   <noscript>
@@ -210,6 +212,15 @@
         </section>
         <section class="ayar-sayfa" data-sayfa="goruntu">
         <h2 class="alan-baslik" data-metin="ayarGorselBolum"></h2>
+        <fieldset class="gorunum-kutu">
+          <legend data-metin="gorunum.baslik"></legend>
+          <div class="gorunum-sira">
+            <label class="gorunum-sec"><input type="radio" name="gorunum" value="acik"><span class="gorunum-resim g-acik" aria-hidden="true"><i></i></span><span data-metin="gorunum.acik"></span></label>
+            <label class="gorunum-sec"><input type="radio" name="gorunum" value="karanlik"><span class="gorunum-resim g-karanlik" aria-hidden="true"><i></i></span><span data-metin="gorunum.karanlik"></span></label>
+            <label class="gorunum-sec"><input type="radio" name="gorunum" value="sistem"><span class="gorunum-resim g-sistem" aria-hidden="true"><i></i></span><span data-metin="gorunum.sistem"></span></label>
+          </div>
+          <small data-metin="gorunum.not"></small>
+        </fieldset>
         <label class="anahtar-satir">
           <input type="checkbox" id="ayarSarsinti">
           <span class="anahtar" aria-hidden="true"></span>

@@ -1,0 +1,87 @@
+/* =====================================================================
+   AÇIK / KARANLIK GÖRÜNÜM – renk karşılıkları (js/gorunum.js <html> etiketine "karanlik" takar)
+   Değişkenin adı AÇIK moddaki rengidir: --z-… zemin, --y-… yazı, --c-… çizgi.
+   Örnek: --z-fff açıkta beyaz zemin, karanlıkta koyu gri.
+   Yeni açık renkli bir zemin/yazı eklerken rengi düz yazma: buradaki değişkeni kullan,
+   yoksa iki bloğa birden yenisini ekle. (Başka tema yok, yalnız bu ikisi.)
+   ===================================================================== */
+:root {
+  --c-0-0-0-12: rgba(0, 0, 0, 0.12); --c-0-0-0-16: rgba(0, 0, 0, 0.16); --c-0-0-0-2: rgba(0, 0, 0, 0.2);
+  --c-0-0-0-24: rgba(0, 0, 0, 0.24); --c-0-0-0-26: rgba(0, 0, 0, 0.26); --c-0-0-0-3: rgba(0, 0, 0, 0.3); --c-000: #000;
+  --c-1b1b1b: #1b1b1b; --c-b8b8b8: #b8b8b8; --c-c3c8ce: #c3c8ce; --c-c8d2de: #c8d2de; --c-cbd5e0: #cbd5e0;
+  --c-cfcfcf: #cfcfcf; --c-d2d2d2: #d2d2d2; --c-d3d7dc: #d3d7dc; --c-d5d8dc: #d5d8dc; --c-d8dce1: #d8dce1;
+  --c-d8dde3: #d8dde3; --c-dadee3: #dadee3; --c-dcdcdc: #dcdcdc; --c-dedede: #dedede; --c-dfdfdf: #dfdfdf;
+  --c-dfe3e8: #dfe3e8; --c-e0e0e0: #e0e0e0; --c-e2e2e2: #e2e2e2; --c-e3e3e3: #e3e3e3; --c-e6d9a6: #e6d9a6;
+  --c-e6e6e6: #e6e6e6; --c-ebebeb: #ebebeb; --y-000: #000; --y-0a4b8d: #0a4b8d; --y-17643d: #17643d; --y-1b1b1b: #1b1b1b;
+  --y-1f4fa3: #1f4fa3; --y-2a1d00: #2a1d00; --y-3f4449: #3f4449; --y-404040: #404040; --y-454545: #454545;
+  --y-45505c: #45505c; --y-50565d: #50565d; --y-5a5a5a: #5a5a5a; --y-646a71: #646a71; --y-6a7078: #6a7078;
+  --y-6b6b6b: #6b6b6b; --y-6b737c: #6b737c; --y-77736a: #77736a; --y-8a4700: #8a4700; --y-a01717: #a01717;
+  --z-0-0-0-03: rgba(0, 0, 0, 0.03); --z-0-0-0-04: rgba(0, 0, 0, 0.04); --z-0-0-0-045: rgba(0, 0, 0, 0.045);
+  --z-0-0-0-055: rgba(0, 0, 0, 0.055); --z-0-0-0-06: rgba(0, 0, 0, 0.06); --z-0-0-0-065: rgba(0, 0, 0, 0.065);
+  --z-0-0-0-07: rgba(0, 0, 0, 0.07); --z-243-243-243-9: rgba(243, 243, 243, 0.9);
+  --z-255-255-255-5: rgba(255, 255, 255, 0.5); --z-255-255-255-72: rgba(255, 255, 255, 0.72);
+  --z-255-255-255-8: rgba(255, 255, 255, 0.8); --z-c6ced8: #c6ced8; --z-cfe0f2: #cfe0f2; --z-d6d6d6: #d6d6d6;
+  --z-dcdcdc: #dcdcdc; --z-dcefdf: #dcefdf; --z-dddddd: #dddddd; --z-e2eefa: #e2eefa; --z-e3e3e3: #e3e3e3;
+  --z-e3e5e8: #e3e5e8; --z-e3eef8: #e3eef8; --z-e4e4e4: #e4e4e4; --z-e7ebf0: #e7ebf0; --z-e8eef6: #e8eef6;
+  --z-ebebeb: #ebebeb; --z-ededed: #ededed; --z-f0f0f0: #f0f0f0; --z-f1f1f1: #f1f1f1; --z-f2b8b0: #f2b8b0;
+  --z-f2f4f7: #f2f4f7; --z-f3f3f3: #f3f3f3; --z-f3f7fb: #f3f7fb; --z-f4f6f8: #f4f6f8; --z-f5f5f5: #f5f5f5;
+  --z-f5f6f8: #f5f6f8; --z-f6f6f6: #f6f6f6; --z-f7f7f7: #f7f7f7; --z-f7f9fc: #f7f9fc; --z-f8f8f8: #f8f8f8;
+  --z-f8fafc: #f8fafc; --z-f9f9f9: #f9f9f9; --z-f9fbfd: #f9fbfd; --z-fbfbfb: #fbfbfb; --z-fdfdfe: #fdfdfe; --z-fff: #fff;
+  --z-fff4ce: #fff4ce; --z-fff7dc: #fff7dc;
+  --z-fdfdfd: #fdfdfd; --z-fff6d9: #fff6d9; --c-b4b4b4: #b4b4b4; --y-0b5cad: #0b5cad;
+}
+html.karanlik {
+  color-scheme: dark;
+  --yuz: #202020; --kagit: #2b2b2b; --isik: #2d2d2d; --kenar: #454545; --golge-ac: #3a3a3a; --golge-koyu: #6f6f6f;
+  --not: #2b2b2b; --murekkep: #f3f3f3; --kabarik: 0 1px 0 rgba(0, 0, 0, 0.4);
+  --c-0-0-0-12: rgba(255, 255, 255, 0.084); --c-0-0-0-16: rgba(255, 255, 255, 0.112);
+  --c-0-0-0-2: rgba(255, 255, 255, 0.14); --c-0-0-0-24: rgba(255, 255, 255, 0.168);
+  --c-0-0-0-26: rgba(255, 255, 255, 0.182); --c-0-0-0-3: rgba(255, 255, 255, 0.21); --c-000: #f0f0f0;
+  --c-1b1b1b: #f0f0f0; --c-b8b8b8: #454545; --c-c3c8ce: #404449; --c-c8d2de: #3c444e; --c-cbd5e0: #3c444d;
+  --c-cfcfcf: #454545; --c-d2d2d2: #454545; --c-d3d7dc: #414448; --c-d5d8dc: #424448; --c-d8dce1: #414448;
+  --c-d8dde3: #404449; --c-dadee3: #414448; --c-dcdcdc: #454545; --c-dedede: #454545; --c-dfdfdf: #454545;
+  --c-dfe3e8: #414448; --c-e0e0e0: #454545; --c-e2e2e2: #454545; --c-e3e3e3: #454545; --c-e6d9a6: #5d532d;
+  --c-e6e6e6: #454545; --c-ebebeb: #454545; --y-000: #ffffff; --y-0a4b8d: #97c1ed; --y-17643d: #97edc1;
+  --y-1b1b1b: #ebebeb; --y-1f4fa3: #97b6ed; --y-2a1d00: #edd297; --y-3f4449: #caccce; --y-404040: #cfcfcf;
+  --y-454545: #cbcbcb; --y-45505c: #bdc2c8; --y-50565d: #bbbec1; --y-5a5a5a: #bcbcbc; --y-646a71: #abafb3;
+  --y-6a7078: #a6aaaf; --y-6b6b6b: #afafaf; --y-6b737c: #a3a8ae; --y-77736a: #afaca6; --y-8a4700: #edc397;
+  --y-a01717: #ed9797; --z-0-0-0-03: rgba(255, 255, 255, 0.06); --z-0-0-0-04: rgba(255, 255, 255, 0.07);
+  --z-0-0-0-045: rgba(255, 255, 255, 0.075); --z-0-0-0-055: rgba(255, 255, 255, 0.085);
+  --z-0-0-0-06: rgba(255, 255, 255, 0.09); --z-0-0-0-065: rgba(255, 255, 255, 0.095);
+  --z-0-0-0-07: rgba(255, 255, 255, 0.1); --z-243-243-243-9: rgba(255, 255, 255, 0.108);
+  --z-255-255-255-5: rgba(255, 255, 255, 0.06); --z-255-255-255-72: rgba(255, 255, 255, 0.086);
+  --z-255-255-255-8: rgba(255, 255, 255, 0.096); --z-c6ced8: #343e4b; --z-cfe0f2: #111b24; --z-d6d6d6: #404040;
+  --z-dcdcdc: #404040; --z-dcefdf: #162017; --z-dddddd: #404040; --z-e2eefa: #151c22; --z-e3e3e3: #1b1b1b;
+  --z-e3e5e8: #191b1c; --z-e3eef8: #151b21; --z-e4e4e4: #1b1b1b; --z-e7ebf0: #181b1d; --z-e8eef6: #191c21;
+  --z-ebebeb: #1b1b1b; --z-ededed: #1b1b1b; --z-f0f0f0: #1e1e1e; --z-f1f1f1: #1f1f1f; --z-f2b8b0: #602820;
+  --z-f2f4f7: #202224; --z-f3f3f3: #212121; --z-f3f7fb: #222528; --z-f4f6f8: #222425; --z-f5f5f5: #232323;
+  --z-f5f6f8: #232425; --z-f6f6f6: #242424; --z-f7f7f7: #252525; --z-f7f9fc: #252729; --z-f8f8f8: #262626;
+  --z-f8fafc: #262829; --z-f9f9f9: #272727; --z-f9fbfd: #27292a; --z-fbfbfb: #292929; --z-fdfdfe: #2b2b2c;
+  --z-fff: #2d2d2d; --z-fff4ce: #28220d; --z-fff7dc: #252011;
+  --z-fdfdfd: #333333; --z-fff6d9: #2e2712; --c-b4b4b4: #565656; --y-0b5cad: #7db8f0;
+}
+html.karanlik :is(.pencere, .bitis-kart, .basarim-kart, .geri-soru, .f-hud, .f-kart) {
+  --yazi-soluk: #bdbdbd; --vurgu: #f0b878; --vurgu-koyu: #f5cfa2; --mavi: #7db8f0; --yesil: #7fd6a6; --pembe: #f29bb8;
+}
+
+/* ---------- Kendi rengini koruyan ya da ayrıca koyulaşan yerler ---------- */
+html.karanlik .dosya-notdefteri { background: #272727; color: #ededed; }
+html.karanlik body.firtina-cilgin .f-orta { color: #1b1b1b; }
+html.karanlik .kayip-yuz { color: #7db8f0; }
+html.karanlik .bas-kaos .bas-oyna { background: #fff; color: #0b5cad; }
+
+/* ---------- Ayarlar: renk modu seçimi ---------- */
+.gorunum-kutu { margin: 0 0 4px; padding: 13px 16px; border: 1px solid var(--c-e3e3e3); border-radius: 5px; background: var(--z-fbfbfb); }
+.gorunum-kutu legend { float: left; width: 100%; padding: 0; margin: 0 0 10px; font-size: 14.5px; }
+.gorunum-sira { clear: both; display: flex; gap: 10px; }
+.gorunum-sec { position: relative; flex: 1 1 0; max-width: 150px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 6px; border-radius: 5px; border: 1px solid var(--c-e3e3e3); font-size: 14px; cursor: pointer; touch-action: manipulation; }
+.gorunum-sec:hover { background: var(--z-0-0-0-04); }
+.gorunum-sec input { position: absolute; opacity: 0; pointer-events: none; }
+.gorunum-sec:has(input:checked) { border-color: var(--mavi); box-shadow: inset 0 0 0 1px var(--mavi); }
+.gorunum-sec:has(input:focus-visible) { outline: 2px solid var(--c-1b1b1b); outline-offset: 2px; }
+.gorunum-resim { position: relative; width: 100%; height: 52px; border-radius: 4px; overflow: hidden; background: #3f8fd4; }
+.gorunum-resim i { position: absolute; left: 18%; top: 12px; width: 64%; height: 60px; border-radius: 4px 4px 0 0; background: linear-gradient(#e3e3e3 0 9px, #fff 9px); }
+.g-karanlik { background: #12385f; } .g-karanlik i { background: linear-gradient(#3a3a3a 0 9px, #202020 9px); }
+.g-sistem { background: linear-gradient(90deg, #3f8fd4 50%, #12385f 50%); }
+.g-sistem i { background: linear-gradient(90deg, transparent 50%, #202020 50%), linear-gradient(#e3e3e3 0 9px, #fff 9px); }
+.gorunum-kutu small { display: block; margin-top: 9px; font-size: 12.5px; line-height: 1.4; color: var(--y-5a5a5a); }

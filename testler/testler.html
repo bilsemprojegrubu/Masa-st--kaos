@@ -23,6 +23,7 @@
   <div id="ozet">Çalışıyor…</div>
   <div id="sonuclar"></div>
 
+  <script src="../js/gorunum.js"></script>
   <script src="../js/ayarlar.js"></script>
   <script src="../js/metinler.js"></script>
   <script src="../js/yardimci.js"></script>
@@ -873,6 +874,20 @@
     test('Yeni ayarlar varsayılan olarak kapalı (büyük yazı, tıkla-tıkla)', () => {
       const v = O.Kayit.varsayilan().ayarlar;
       if (v.buyukYazi !== false || v.tiklaTikla !== false) return 'varsayılan yanlış';
+    });
+    test('Renk modu: yeni ve eski kayıtta "sistem" ile başlar', () => {
+      esit(O.Kayit.varsayilan().ayarlar.gorunum, 'sistem');
+      esit(O.Kayit.birlestir(O.Kayit.varsayilan(), { ayarlar: { sesKapali: true } }).ayarlar.gorunum, 'sistem');
+    });
+    test('Renk modu: açık, karanlık ve sistem doğru sınıfı takar, bozuk değer sisteme döner', () => {
+      const G = O.Gorunum, once = G.tercih, kok = document.documentElement;
+      const cihaz = matchMedia('(prefers-color-scheme: dark)').matches;
+      try {
+        G.uygula('karanlik'); esit(kok.classList.contains('karanlik'), true);
+        G.uygula('acik'); esit(kok.classList.contains('karanlik'), false);
+        G.uygula('sistem'); esit(kok.classList.contains('karanlik'), cihaz);
+        G.uygula('pembe'); esit(G.tercih, 'sistem'); esit(G.karanlik, cihaz);
+      } finally { G.uygula(once); }
     });
     test('Eski kayıtta ayar alanı yoksa varsayılanla doldurulur', () => {
       const b = O.Kayit.birlestir(O.Kayit.varsayilan(), { ayarlar: { sesKapali: true } });

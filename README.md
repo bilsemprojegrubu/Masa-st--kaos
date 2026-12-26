@@ -246,7 +246,9 @@ hepsi yeşilse her şey yolunda.
 | `js/paneller.js` | Hızlı ayarlar, takvim ve bildirimler |
 | `js/pencere.js` | Pencereleri taşıma, küçültme, büyütme, kapatma |
 | `css/tema.css` | Oyunun renkleri ve ortak parçaları |
-| `css/masaustu.css` | Başlat, görev çubuğu, pencere çerçevesi, Ayarlar, dosya gezgini (en son yüklenir) |
+| `css/masaustu.css` | Başlat, görev çubuğu, pencere çerçevesi, Ayarlar, dosya gezgini |
+| `css/karanlik.css` | Açık ve karanlık modun renk değerleri (en son yüklenir) |
+| `js/gorunum.js` | Renk modu: açık, karanlık ya da cihazın ayarı (sistem) |
 | `yazi-tipi/` | Selawik yazı tipi. Açık lisanslıdır (SIL OFL 1.1), lisansı klasörün içinde |
 | `js/ses.js` | Bütün sesler (kodla üretilir, hazır ses dosyası yok) |
 | `js/efektler.js` | Parçacıklar, sarsıntı, havai fişek |

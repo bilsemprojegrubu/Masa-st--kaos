@@ -38,6 +38,7 @@
     setInterval(K.saatGuncelle, 5000);
     document.body.classList.toggle('az-hareket', !!O.Kayit.veri.ayarlar.azaltilmisHareket);
     O.Arayuz.buyukYaziUygula();
+    if (O.Gorunum) O.Gorunum.degisince = () => { if (K.tuval) K.boyutla(); };   // duvar kâğıdı görünüme göre çizilir
     K.boyutla();
     window.addEventListener('resize', K.boyutla);
     // yazı tipi dosyası sonradan yüklenirse simge adları yeni yazıyla yeniden çizilsin
