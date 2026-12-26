@@ -292,7 +292,7 @@
           bakisiGoster(hedef);
           goz.classList.remove('ani'); void goz.offsetWidth; goz.classList.add('ani');
           yaziYaz(Y.doldur(MT.son, { yer: MT.yerler[hedef].yon }), 'uyari');
-          if (O.Ses && O.Ses.hataBip) O.Ses.hataBip();
+          O.MiniOyun.titre('kotu'); if (O.Ses && O.Ses.hataBip) O.Ses.hataBip();
         } else if (!degisti) {
           bakisiGoster(ilkYer);
         }
@@ -315,12 +315,12 @@
           else yaziYaz(Y.doldur(MT.yakalandi, { yer: MT.icinde[hedef] }), 'kotu');
           yerEl[hedef].classList.add('yakalandi');
           defter.classList.add('sars');
-          if (O.Ses && O.Ses.yanlis) O.Ses.yanlis();
+          O.MiniOyun.titre('kotu'); if (O.Ses && O.Ses.yanlis) O.Ses.yanlis();
           api.sallan();
         } else {
           yaziYaz(Y.doldur(MT.guvende, { yer: MT.yerler[hedef].yon }), 'iyi');
           yerEl[gercek].classList.add('guvende');
-          if (O.Ses && O.Ses.dogru) O.Ses.dogru(tur + 1);
+          O.MiniOyun.titre('iyi'); if (O.Ses && O.Ses.dogru) O.Ses.dogru(tur + 1);
           const r = yerEl[gercek].getBoundingClientRect(), kr = api.kap.getBoundingClientRect();
           api.parilti(r.left - kr.left + r.width / 2, r.top - kr.top + r.height / 2, '#1f7a4d');
         }
@@ -342,7 +342,7 @@
             yaziYaz(MT.tehlike, 'uyari');
             yerEl[id].classList.remove('sars'); void yerEl[id].offsetWidth; yerEl[id].classList.add('sars');
             defter.classList.add('sars');
-            if (O.Ses && O.Ses.hataBip) O.Ses.hataBip();
+            O.MiniOyun.titre('kotu'); if (O.Ses && O.Ses.hataBip) O.Ses.hataBip();
           }
         } else {
           koy(konum);
@@ -429,7 +429,7 @@
               if (tasimaKalan <= 0) {
                 tasimaKalan = 0;
                 defter.classList.remove('tasiniyor');
-                if (O.Ses && O.Ses.parcaOturdu) O.Ses.parcaOturdu(tur);
+                O.MiniOyun.titre('iyi'); if (O.Ses && O.Ses.parcaOturdu) O.Ses.parcaOturdu(tur);
               }
             }
             if (faz === 'gel' && t >= AY.gelSure) {
@@ -448,7 +448,7 @@
               if (yakalandi) { bitti = true; api.bitir(false); }
               else if (tur >= TUR - 1) {
                 bitti = true;
-                if (O.Ses && O.Ses.onarildi) O.Ses.onarildi();
+                O.MiniOyun.titre('iyi'); if (O.Ses && O.Ses.onarildi) O.Ses.onarildi();
                 api.bitir(true);
               } else { faz = 'ara'; sonT = 0; kap.classList.remove('gelen'); yaziYaz(MT.ara); noktaYaz(); }
             }

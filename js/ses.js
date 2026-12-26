@@ -711,6 +711,7 @@
     const g = 0.04 + Y.sinirla(yakinlik, 0, 1) * 0.16;
     const pan = sol ? -0.3 : 0.3;
     ton({ frek: 110 + sapma(8), frek2: 60, kayma: 0.07, sure: 0.09, atak: 0.003, ses: g, pan, oncelik: true });
+    ton({ frek: 430 + sapma(25), frek2: 240, kayma: 0.05, sure: 0.06, atak: 0.002, ses: g * 0.5, tip: 'triangle', pan, oncelik: true }); // telefonda duyulan topuk
     gurultu({ sure: 0.05, atak: 0.002, ses: g * 0.45, filtre: { tip: 'lowpass', frek: 700 }, pan, oncelik: true });
   };
   /* Kapı vurma (kardeş): tok-tok-tok, sabırsızlık arttıkça hızlı */
@@ -795,6 +796,12 @@
     nota(88, { gecikme: 0.5, ses: 0.1, sure: 0.9, oncelik: true });
     dolgu([60, 64, 67, 72], { gecikme: 0.45, sure: 1.2, ses: 0.08, parlaklik: 2400 });
     for (let i = 0; i < 8; i++) ton({ frek: Y.notaFrek(Y.sec([96, 100, 103, 108])), sure: 0.08, atak: 0.002, ses: 0.025, gecikme: 0.55 + i * 0.06, pan: Y.rast(-0.7, 0.7), yanki: 0.6, oncelik: true });
+  };
+  /* KURTARILDI damgası: masaya vurulan lastik mühür */
+  S.damga = function () {
+    ton({ frek: 210, frek2: 70, kayma: 0.07, sure: 0.12, atak: 0.001, ses: 0.24, oncelik: true });
+    ton({ frek: 520, frek2: 260, kayma: 0.05, sure: 0.07, atak: 0.001, ses: 0.12, tip: 'triangle', oncelik: true });
+    gurultu({ sure: 0.05, atak: 0.001, ses: 0.14, filtre: { tip: 'bandpass', frek: 1500, Q: 0.7 }, yanki: 0.2, oncelik: true });
   };
   /* Mini oyun başarısız: komik "ah-ah" (iki inen, sallanan nota) */
   S.miniBasarisiz = function () {

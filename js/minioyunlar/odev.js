@@ -92,7 +92,7 @@
           b.classList.add('dogru');
           kap.classList.add('tik');
           nokta.classList.add('d');
-          if (O.Ses) O.Ses.dogru(seri);
+          O.MiniOyun.titre('iyi'); if (O.Ses) O.Ses.dogru(seri);
           api.parilti(br.left - kr.left + 24, br.top - kr.top + br.height / 2, '#06d6a0');
           api.parilti(br.right - kr.left - 30, br.top - kr.top + br.height / 2, '#ffd166');
           api.altYazi(MT.dogru);
@@ -103,7 +103,7 @@
           siklar[q.dogru].classList.add('dogru', 'goster');
           kap.classList.add('carpi');
           nokta.classList.add('y');
-          if (O.Ses) O.Ses.yanlis();
+          O.MiniOyun.titre('kotu'); if (O.Ses) O.Ses.yanlis();
           api.sallan();
           // kısa öğretici açıklama (okunurken süre durur)
           $('.odev-aciklama-baslik').textContent = Y.doldur(MT.yanlis, { cevap: q.cevap });

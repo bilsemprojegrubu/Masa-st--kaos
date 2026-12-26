@@ -243,7 +243,7 @@
         p.c.classList.add('yerinde');
         p.c.style.zIndex = 1;
         yerlesen++;
-        if (O.Ses) O.Ses.parcaOturdu(yerlesen);
+        O.MiniOyun.titre('iyi'); if (O.Ses) O.Ses.parcaOturdu(yerlesen);
         const kr = api.kap.getBoundingClientRect(), r = kap.getBoundingClientRect();
         const z = (kr.width / (api.kap.offsetWidth || 1)) || 1;   // büyük yazı büyütmesi
         api.parilti((r.left - kr.left) / z + (hx + P / 2) * olcek, (r.top - kr.top) / z + (hy + P / 2) * olcek, '#ffd166');

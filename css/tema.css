@@ -137,7 +137,38 @@ kbd, #fsTekrar kbd, .f-kart kbd { border-radius: var(--r); background: var(--kag
 .mini-tehdit-yol i { background: #b5381f; } .mini-sure.az .mini-cubuk i { background: #b5381f; }
 .mini-sonuc-not { background: var(--not); color: #000; border: 1px solid var(--kenar); border-radius: var(--r); font-weight: 400; }
 .mini-balon { border-radius: var(--r); border: 1px solid var(--kenar); box-shadow: none; }
-.mini-damga { color: #17643d; border-color: #17643d; border-radius: var(--r); text-shadow: none; box-shadow: none; }
+.mini-damga { color: #17643d; border-color: #17643d; border-radius: var(--r); text-shadow: none; box-shadow: none; background: rgba(243, 243, 243, 0.9); }
+/* Kurtulan dosya: zıplayıp gelir, damga üstüne iner */
+.mini-kurtulan { display: none; }
+.mini-sonuc.basari .mini-kurtulan { display: block; width: 112px; height: 112px; flex: none; margin-bottom: -26px; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.25)); animation: kurtulanGel 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.25) both, kurtulanEzil 0.32s ease-out 0.44s; transform-origin: 50% 100%; }
+.mini-kurtulan canvas { width: 100%; height: 100%; }
+@keyframes kurtulanGel { from { transform: translateY(170px) scale(0.35) rotate(-14deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes kurtulanEzil { 0% { transform: scale(1.16, 0.8); } 50% { transform: scale(0.95, 1.07); } 100% { transform: none; } }
+.mini-sonuc.basari .mini-damga { position: relative; font-size: clamp(27px, 9vw, 46px); max-width: calc(100% - 40px); white-space: nowrap; padding: 4px clamp(10px, 4vw, 24px); border-width: clamp(4px, 1.2vw, 6px); animation: damga 0.26s cubic-bezier(0.5, 0, 0.9, 0.6) 0.18s both; }
+.mini-sonuc.basari .mini-sahne { margin-top: 8px; }
+.mini-sahne { max-width: 100%; padding: 0 14px; box-sizing: border-box; }
+.mini-sonuc.basarisiz .mini-karakter { flex: none; } .mini-balon { min-width: 0; }
+.mini-sonuc-alt.kil-payi { padding: 3px 12px; background: #17643d; color: #fff; border-radius: var(--r); }
+/* sonuç sahnesi sığsın diye kısa pencereler biraz uzar */
+.mini-pencere:has(.mini-sonuc.acik) { min-height: min(418px, calc(100dvh - var(--gc-yuk) - 16px)); }
+.mini-sonuc-not { margin: 0 14px; }
+.mini-pencere:has(.mini-sonuc.acik) .mini-ust { visibility: hidden; }
+@media (max-height: 340px) { .mini-sonuc.basari .mini-kurtulan { top: 14px !important; width: 74px !important; height: 74px !important; margin: 0 !important; left: 60px !important; } .mini-sonuc .mini-balon, .mini-sonuc-not { max-width: 480px !important; } .mini-sonuc.basari .mini-damga { font-size: 23px !important; } .mini-sonuc-not { font-size: 12px !important; } .mini-sonuc.basarisiz .mini-balon { margin-bottom: 30px !important; } }
+@media (max-width: 340px) { .mini-sonuc.basari .mini-kurtulan { width: 90px; height: 90px; } .mini-sonuc { gap: 4px; } }
+@media (max-height: 520px) {
+  .mini-sonuc { gap: 3px; }
+  .mini-sonuc.basari .mini-kurtulan { position: absolute; left: 22px; top: 50%; width: 84px; height: 84px; margin: -42px 0 0; }   /* yatay telefon: dosya solda durur */
+  .mini-sonuc.basari .mini-damga { font-size: 28px; border-width: 4px; }
+  .mini-sonuc.basari .mini-balon { font-size: 15px; padding: 6px 12px; margin-top: 2px; }
+  .mini-sonuc.basarisiz .mini-karakter { width: 84px; height: 104px; } .mini-sonuc.basarisiz .mini-balon { margin-bottom: 40px; padding: 8px 12px; font-size: 16px; }
+  .mini-sonuc-puan { font-size: 20px; } .mini-sonuc-not { font-size: 13px; padding: 2px 10px; }
+  .mini-sonuc-alt { font-size: 14px; } .mini-sonuc-gec { font-size: 11px; }
+}
+/* Son saniyeler: kenar kızarır (saniyede bir nabız) */
+.mini-pencere::after { content: ''; position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: inset 0 0 0 3px #b5381f, inset 0 0 34px rgba(200, 50, 25, 0.55); transition: opacity 0.2s; }
+.mini-pencere.son-saniye::after { opacity: 1; animation: sonSaniyeNabiz 1s ease-in-out infinite; }
+@keyframes sonSaniyeNabiz { 0%, 100% { opacity: 1; } 55% { opacity: 0.35; } }
+body.az-hareket .mini-pencere.son-saniye::after, body.az-hareket .mini-sonuc.basari .mini-kurtulan { animation: none; }
 .mini-tuval, .kayit-tahta, .kayit-golge, .odev-sayfa, .sunum-kart, .sistem-ekran, .dosya-sayfa, .dosya-notdefteri, .dosya-slayt, .dosya-tuval, .dosya-tablo-sar { border-radius: var(--r); }
 .dosya-sayfa, .dosya-notdefteri, .dosya-slayt, .dosya-tuval, .dosya-tablo-sar { box-shadow: var(--cukur); } .dosya-slayt { background: #fff; }
 .odev-ders { border-radius: var(--r); box-shadow: none; } .odev-puanlar i { border-radius: var(--r); background: #fff; border-color: #9a9a9a; }

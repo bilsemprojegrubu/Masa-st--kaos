@@ -496,7 +496,10 @@ Oyun.AYARLAR = {
     gpBasari: 15,              // kurtarılan her dosya için bölüm sonunda ek gelişim puanı
     rahatSureCarpan: 2,        // Rahat mod açıkken her mini oyunun süresi bu kat uzar (ayak/kapı/saat sesleri de kapanır)
     sonSaniyeler: 5,           // son kaç saniyede saat tıklasın
-    sonucSure: 2.8,            // başarı / yakalandın sahnesi kaç saniye kalsın (tıklayınca geçer)
+    kilPayi: 4,                // bu kadar saniye ya da daha az kala kurtarınca "son anda" yazar
+    damgaAni: 0.42,            // KURTARILDI damgası kaç saniye sonra dosyanın üstüne insin
+    titresim: { iyi: 14, kotu: [25, 40, 25], tak: 35, tik: 8 },   // dokunarak oynarken titreşim (milisaniye)
+    sonucSure: 3.1,            // başarı / yakalandın sahnesi kaç saniye kalsın (tıklayınca geçer)
     otomatikBasla: 1.8,        // ilk kez değilse giriş ekranı kaç saniye sonra kendiliğinden başlasın
     sureler: {                 // her mini oyunun süresi (saniye, 30–45 arası)
       foto: 35, odev: 45, ritim: 32, kayit: 40, sifre: 40, sunum: 40, sistem: 30,

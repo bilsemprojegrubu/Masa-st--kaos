@@ -66,7 +66,7 @@
         if (btn) { btn.classList.remove('basildi'); void btn.offsetWidth; btn.classList.add('basildi'); }
         if (t === hedefTus) {
           onarim++;
-          if (O.Ses) O.Ses.dogru(Math.min(8, onarim));
+          O.MiniOyun.titre('iyi'); if (O.Ses) O.Ses.dogru(Math.min(8, onarim));
           const r = $('.sistem-tus').getBoundingClientRect(), kr = api.kap.getBoundingClientRect();
           api.parilti(r.left - kr.left + r.width / 2, r.top - kr.top + r.height / 2, '#ffd166');
           onarimYaz();
@@ -77,7 +77,7 @@
             $('.sistem-alt').textContent = MT.onarildi;
             $('.sistem-tus span').textContent = '✓';
             kap.querySelectorAll('.sistem-tuslar button').forEach((b) => b.classList.remove('hedef'));
-            if (O.Ses) O.Ses.onarildi();
+            O.MiniOyun.titre('iyi'); if (O.Ses) O.Ses.onarildi();
             setTimeout(() => api.bitir(true), 800);
             return;
           }
@@ -90,7 +90,7 @@
       function hata() {
         onarim = Math.max(0, onarim - AY.yanlisGeri);
         onarimYaz();
-        if (O.Ses) O.Ses.hataBip();
+        O.MiniOyun.titre('kotu'); if (O.Ses) O.Ses.hataBip();
         kap.classList.remove('sars'); void kap.offsetWidth; kap.classList.add('sars');
         yeniTus();
       }

@@ -93,7 +93,7 @@
           const muk = fark <= AY.mukemmel;
           en.durum = 1;
           vurulan++; seri++; enIyiSeri = Math.max(enIyiSeri, seri);
-          if (O.Ses) O.Ses.ritimNota(k, muk);
+          O.MiniOyun.titre('iyi'); if (O.Ses) O.Ses.ritimNota(k, muk);
           boz(-AY.vurusOnarma * (muk ? 1.6 : 1));
           yazi(k, muk ? MT.mukemmel : MT.iyi, muk ? '#fff3b0' : '#c9f6ff');
           halkalar.push({ x: k * KW + KW / 2, y: CIZGI, t: 0, renk: RENK[k], buyuk: muk });
@@ -103,7 +103,7 @@
           }
         } else {
           // boşa basış: çok hafif bozulma, ceza yok sayılır kadar küçük
-          if (O.Ses) O.Ses.ritimKacir(k);
+          O.MiniOyun.titre('kotu'); if (O.Ses) O.Ses.ritimKacir(k);
           boz(AY.kacirmaBozulma * 0.25);
           seri = 0;
         }
@@ -131,7 +131,7 @@
           if (!n.durum && zaman - n.t > AY.iyi) {
             n.durum = 2;
             kacan++; seri = 0;
-            if (O.Ses) O.Ses.ritimKacir(n.k);
+            O.MiniOyun.titre('kotu'); if (O.Ses) O.Ses.ritimKacir(n.k);
             yazi(n.k, MT.kacti, '#d0ccc0');
             boz(AY.kacirmaBozulma);
             if (bozulma > 0.5) api.sallan();

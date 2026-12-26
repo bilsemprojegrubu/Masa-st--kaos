@@ -737,7 +737,7 @@ Oyun.METIN.mini = {
   hazirOl: 'Hazır ol…',
   sure: 'Süre',
   kurtarildi: 'KURTARILDI!',
-  kurtarildiAlt: 'Dosya masaüstüne geri döndü.',
+  kurtarildiAlt: 'Dosya masaüstüne geri döndü.', kilPayi: 'Son {n} saniyede yetiştin!',
   bonusYok: 'Bu dosyayı zaten kurtarmıştın, bonus yok.',
   bonus: '+{puan} puan',
   ceza: '−{puan} puan',
@@ -772,6 +772,7 @@ Oyun.METIN.mini = {
     ritim: {
       baslik: 'Ritmi Tut',
       ipucu: 'Notalar çizgiye gelince D F J K tuşlarına bas (ya da kulvara tıkla).',
+      ipucuDokun: 'Nota alttaki çizgiye gelince o şeride dokun.',
       tehdit: 'Şarkı bozuluyor',
       mukemmel: 'Harika!',
       iyi: 'İyi',
@@ -791,6 +792,7 @@ Oyun.METIN.mini = {
     gunluk: {
       baslik: 'Günlüğü Sakla',
       ipucu: 'Günlüğü sürükle, kardeşin baktığı yerden UZAĞA bırak. Son turda bakışını aniden değiştirebilir, gözünü ayırma! (Klavye: ok tuşları + Enter)',
+      ipucuDokun: 'Günlüğü sürükle, kardeşin baktığı yerden UZAĞA bırak. Son turda bakışını aniden değiştirebilir!',
       tehdit: 'Kardeşin geliyor',
       giris: '{ad}kardeşin günlüğünü okumaya geliyor! Günlüğü, baktığı yerden uzağa sakla. Ama dikkat: bazen son anda başka yere döner!',
       gel: 'Kardeş kapıdan giriyor…',
@@ -852,6 +854,7 @@ Oyun.METIN.mini = {
     sistem: {
       baslik: 'Bilgisayarı Kurtar',
       ipucu: 'Ekranda çıkan tuşa hemen bas! (Tuşa tıklayabilirsin de.)',
+      ipucuDokun: 'Yanan tuşa hemen dokun!',
       tehdit: 'Sistem sendeliyor',
       ekranBaslik: 'Hay aksi! Bilgisayar sendeledi.',
       ekranAlt: 'Çıkan tuşlara basarak onar.',

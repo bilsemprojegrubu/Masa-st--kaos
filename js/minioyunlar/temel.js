@@ -132,6 +132,13 @@
     }
   }
 
+  /* Titreşim: 'iyi' doğru hamle, 'kotu' yanlış, 'tak' damga. Yalnızca dokunarak oynarken; ayarı E.titre denetler */
+  MO.titre = function (tur) {
+    if (O.Masaustu && O.Masaustu.dokunma && O.Efekt) O.Efekt.titre(A.mini.titresim[tur]);
+  };
+  /* Dokunmatikte klavyeden söz etmeyen ipucu */
+  const ipucuSec = (m) => (m.ipucuDokun && window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? m.ipucuDokun : m.ipucu);
+
   /* ---------- Başlat ---------- */
   MO.baslat = function (id, o) {
     o = o || {};
@@ -158,12 +165,12 @@
     $('miniTehditEtiket').textContent = m.tehdit;
     $('miniTehditKafa').innerHTML = KARAKTER[t.karakter] || '';
     $('miniIcerik').textContent = '';
-    $('miniAlt').textContent = m.ipucu;
+    $('miniAlt').textContent = ipucuSec(m);
     sonucGizle();
     cubuklariYaz();
     // giriş ekranı: ilk kez ise "Başla" tuşu beklenir, sonra kendiliğinden başlar
     $('miniGirisBaslik').textContent = m.baslik;
-    $('miniGirisIpucu').textContent = t.giris ? MO.hitap(t.giris(m)) : m.ipucu;
+    $('miniGirisIpucu').textContent = t.giris ? MO.hitap(t.giris(m)) : ipucuSec(m);
     $('miniGirisTus').textContent = MT.basla;
     $('miniHazir').textContent = MT.hazirOl;
     $('miniGiris').classList.add('acik');
@@ -182,14 +189,14 @@
     return true;
   };
 
-  function ikonKoy(ad) {
-    const kap = $('miniIkon');
+  function ikonKoy(ad, kapId) {
+    const kap = $(kapId || 'miniIkon'), k = kapId ? 3 : 1;   // kurtulan dosya büyük çizilir
     kap.textContent = '';
     const SG = O.Simgeler;
     const c = document.createElement('canvas');
-    c.width = 80; c.height = 80;
+    c.width = 80 * k; c.height = 80 * k;
     const x = c.getContext('2d');
-    x.scale(2, 2);
+    x.scale(2 * k, 2 * k);
     x.translate(3, 3);
     try { SG.ikonCiz(x, SG.tipBul(ad), 34); if (SG.isaretCiz) SG.isaretCiz(x, 'onemli', 34); } catch (e) { /* */ }
     kap.appendChild(c);
@@ -269,7 +276,7 @@
       const sn = Math.ceil(a.kalan);
       if (sn !== a.sonSaniye) {
         a.sonSaniye = sn;
-        if (sn <= A.mini.sonSaniyeler && sn > 0 && O.Ses && !a.rahat) O.Ses.saatTik(sn <= 2);
+        if (sn <= A.mini.sonSaniyeler && sn > 0 && !a.rahat) { if (O.Ses) O.Ses.saatTik(sn <= 2); MO.titre('tik'); }
       }
     }
     if (a.oyun.guncelle) a.oyun.guncelle(dt);
@@ -300,6 +307,8 @@
     const sn = Math.max(0, Math.ceil(a.kalan));
     if (a._sn !== sn) { $('miniSureYazi').textContent = sn; a._sn = sn; }
     $('miniSure').classList.toggle('az', a.durum === 'oyun' && a.kalan <= A.mini.sonSaniyeler);
+    // son saniyeler: pencerenin kenarı kızarır (Rahat modda yok)
+    $('miniPencere').classList.toggle('son-saniye', a.durum === 'oyun' && !a.rahat && a.kalan <= A.mini.sonSaniyeler);
     $('miniTehditCubuk').style.transform = 'scaleX(' + a.tehdit.toFixed(4) + ')';
     $('miniTehditKafa').style.left = (a.tehdit * 100).toFixed(2) + '%';
     $('miniTehdit').classList.toggle('yakin', a.tehdit > 0.75);
@@ -345,21 +354,32 @@
       try { r = (a.oyun.rapor && a.oyun.rapor()) || {}; } catch (e) { /* */ }
       O.Basarim.olay('miniBitti', Object.assign({ id: a.id, basarili: !!basarili }, r));
     }
+    $('miniPencere').classList.remove('son-saniye');
+    // süre bitmeden, son birkaç saniyede kurtardıysa bunu söyle (ritim ve günlük zaten hep sonda biter)
+    const kilPayi = basarili && a.kalan > 0 && a.kalan <= A.mini.kilPayi && a.id !== 'ritim' && a.id !== 'gunluk';
     const s = $('miniSonuc');
     s.className = 'mini-sonuc acik ' + (basarili ? 'basari' : 'basarisiz');
     $('miniSonucKarakter').innerHTML = basarili ? '' : (KARAKTER[a.t.karakter] || '');
     $('miniSonucBalon').textContent = basarili ? a.m.basariSoz : MO.soz(a.m);
+    if (basarili) ikonKoy(a.dosyaAdi, 'miniSonucDosya'); else $('miniSonucDosya').textContent = '';
     $('miniDamga').textContent = MT.kurtarildi;
-    $('miniSonucAlt').textContent = basarili ? MT.kurtarildiAlt : MT.teselli;
+    $('miniSonucAlt').textContent = !basarili ? MT.teselli : kilPayi ? Y.doldur(MT.kilPayi, { n: Math.ceil(a.kalan) }) : MT.kurtarildiAlt;
+    $('miniSonucAlt').classList.toggle('kil-payi', !!kilPayi);
     $('miniSonucPuan').textContent = basarili ? a.odulsuz ? MT.bonusYok : Y.doldur(MT.bonus, { puan: A.mini.puanBasari }) : Y.doldur(MT.ceza, { puan: A.mini.puanCeza });
     $('miniSonucNot').textContent = a.t.sonNot ? a.t.sonNot(a.m) : '';
     $('miniSonucNot').hidden = !a.t.sonNot;
     $('miniSonucGec').textContent = MT.tiklaGec;
     if (basarili) {
-      konfeti();
       if (O.Ses) O.Ses.miniBasari();
+      // dosya zıplayıp gelir, damga üstüne "tak" diye iner: konfeti ve titreşim tam o anda
+      setTimeout(() => {
+        if (MO.aktif !== a) return;
+        konfeti(); MO.titre('tak');
+        if (O.Ses) O.Ses.damga();
+        const p = $('miniPencere'); p.classList.remove('titre'); void p.offsetWidth; p.classList.add('titre');
+      }, A.mini.damgaAni * 1000);
     } else {
-      $('miniPencere').classList.add('sallan');
+      $('miniPencere').classList.add('sallan'); MO.titre('kotu');
       if (O.Ses) { O.Ses.miniBasarisiz(); setTimeout(() => { if (MO.aktif === a) O.Ses.bagir(a.t.karakter); }, 380); }
     }
   }
@@ -369,7 +389,7 @@
     const s = $('miniSonuc');
     s.className = 'mini-sonuc';
     s.querySelectorAll('.mini-konfeti').forEach((k) => k.remove());
-    $('miniPencere').classList.remove('sallan', 'titre');
+    $('miniPencere').classList.remove('sallan', 'titre', 'son-saniye');
   }
 
   function konfeti() {

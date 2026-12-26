@@ -92,7 +92,7 @@
           bitti = true;
           kap.classList.add('tamam');
           kartlar.forEach((k) => k.el.classList.add('yerinde'));
-          if (O.Ses) O.Ses.onarildi();
+          O.MiniOyun.titre('iyi'); if (O.Ses) O.Ses.onarildi();
           const r = siraEl.getBoundingClientRect(), kr = api.kap.getBoundingClientRect();
           for (let i = 0; i < N; i++) setTimeout(() => api.parilti(r.left - kr.left + r.width * (i + 0.5) / N, r.top - kr.top + r.height / 2, '#ffd166'), i * 90);
           setTimeout(() => api.bitir(true), 900);

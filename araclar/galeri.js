@@ -540,6 +540,7 @@
     },
 
     { bolum: 'Mini oyunlar (önemli dosyayı kurtar)' },
+    { ad: 'Kurtarma damgası', aciklama: 'Kurtulan dosya zıplayıp gelir, KURTARILDI damgası üstüne iner. Son saniyelerde pencerenin kenarı kızarır.', tuslar: [['Oynat', () => miniSonuc('sistem', true)], ['Son saniye', () => miniBaslamis('sistem', () => { MO.aktif.kalan = 4.9; })]], ses: ['damga'] },
     {
       ad: 'Mini oyun penceresi', aciklama: 'Önemli dosya çöpe gidince ortada açılan pencere: süre çubuğu, yaklaşan karakter, giriş kartı, "KURTARILDI!" damgası ya da komik "yakalandın" sahnesi.',
       tuslar: [['Açılış', () => S().miniAc()], ['Başla', () => S().miniBasla()], ['Saat tik', () => S().saatTik(false)], ['Son saniye', () => S().saatTik(true)], ['Başarı', () => S().miniBasari()], ['Başarısız', () => S().miniBasarisiz()]],

@@ -145,20 +145,20 @@
           kap.classList.add('dogru');
           $('.sifre-durum').textContent = MT.dogru;
           $$('.sifre-isiklar i')[tur].classList.add('yandi');
-          if (O.Ses) O.Ses.dogru(tur + 1);
+          O.MiniOyun.titre('iyi'); if (O.Ses) O.Ses.dogru(tur + 1);
           const r = kutular.getBoundingClientRect(), kr = api.kap.getBoundingClientRect();
           api.parilti(r.left - kr.left + r.width / 2, r.top - kr.top + r.height / 2, '#06d6a0');
           tur++;
           if (tur >= turSay) {
             bitti = true;
             kap.classList.add('acildi');
-            if (O.Ses) O.Ses.onarildi();
+            O.MiniOyun.titre('iyi'); if (O.Ses) O.Ses.onarildi();
             setTimeout(() => api.bitir(true), 750);
           }
         } else {
           kap.classList.add('yanlis');
           geriYaz(Y.doldur(MT.yanlis, { sifre }));
-          if (O.Ses) O.Ses.yanlis();
+          O.MiniOyun.titre('kotu'); if (O.Ses) O.Ses.yanlis();
           api.sallan();
         }
       }
