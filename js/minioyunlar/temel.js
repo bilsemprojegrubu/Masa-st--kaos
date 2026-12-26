@@ -153,7 +153,7 @@
     const a = MO.aktif = {
       id, t, m, sure, rahat, kalan: sure, durum: 'giris', girisT: 0, ilk,
       tehdit: 0, tehditElle: false, sesT: 0.8, sonSaniye: Math.ceil(sure),
-      sonuc: null, sonucT: 0, bitince: o.bitince, odulsuz: !!o.odulsuz, odul: !!o.odul, dosyaAdi: o.dosyaAdi || t.dosya, oyun: null,
+      sonuc: null, sonucT: 0, bitince: o.bitince, odulsuz: !!o.odulsuz, odul: !!o.odul, deneme: !!o.deneme, dosyaAdi: o.dosyaAdi || t.dosya, oyun: null,
       acan: acanOge(), bitinceYapildi: false,
     };
     // pencereyi hazırla
@@ -184,8 +184,7 @@
       if (MO.aktif === a) { try { $('miniGirisTus').focus({ preventScroll: true }); } catch (e) { /* */ } }
     });
     if (O.Ses) O.Ses.miniAc();
-    km.oynanan[id] = (km.oynanan[id] || 0) + 1;
-    O.Kayit.kaydet();
+    if (!a.deneme) { km.oynanan[id] = (km.oynanan[id] || 0) + 1; O.Kayit.kaydet(); }   // eğitimdeki deneme sayılmaz
     return true;
   };
 
@@ -246,7 +245,7 @@
     // giriş tuşu gizleniyor: odak pencerenin kendisine geçsin (klavye pencerenin içinde kalsın)
     const pn = $('miniPencere'), an = document.activeElement;
     if (pn && (an === $('miniGirisTus') || an === document.body)) { try { pn.focus({ preventScroll: true }); } catch (e) { /* */ } }
-    kayitMini().gorulen[a.id] = true;
+    if (!a.deneme) kayitMini().gorulen[a.id] = true;
     O.Kayit.kaydet();
     if (a.oyun.basla) a.oyun.basla();
     if (O.Ses) O.Ses.miniBasla();
@@ -347,9 +346,9 @@
     a.sonucT = 0;
     if (a.oyun.bitti) a.oyun.bitti(basarili);
     const km = kayitMini();
-    if (basarili) km.kazanilan[a.id] = (km.kazanilan[a.id] || 0) + 1;
+    if (basarili && !a.deneme) km.kazanilan[a.id] = (km.kazanilan[a.id] || 0) + 1;
     O.Kayit.kaydet();
-    if (O.Basarim) {
+    if (O.Basarim && !a.deneme) {
       let r = {};
       try { r = (a.oyun.rapor && a.oyun.rapor()) || {}; } catch (e) { /* */ }
       O.Basarim.olay('miniBitti', Object.assign({ id: a.id, basarili: !!basarili }, r));
@@ -365,7 +364,7 @@
     $('miniDamga').textContent = MT.kurtarildi;
     $('miniSonucAlt').textContent = !basarili ? MT.teselli : kilPayi ? Y.doldur(MT.kilPayi, { n: Math.ceil(a.kalan) }) : MT.kurtarildiAlt;
     $('miniSonucAlt').classList.toggle('kil-payi', !!kilPayi);
-    $('miniSonucPuan').textContent = a.odul ? (basarili ? Y.doldur(O.METIN.yedek.kazandi, { puan: A.kaos.yedek.puan }) : O.METIN.yedek.kaybetti) : basarili ? a.odulsuz ? MT.bonusYok : Y.doldur(MT.bonus, { puan: A.mini.puanBasari }) : Y.doldur(MT.ceza, { puan: A.mini.puanCeza });
+    $('miniSonucPuan').textContent = a.deneme ? O.METIN.egitim.denemeSonuc : a.odul ? (basarili ? Y.doldur(O.METIN.yedek.kazandi, { puan: A.kaos.yedek.puan }) : Y.doldur(O.METIN.yedek.kaybetti, { puan: O.Kaos.yedekCeza().puan })) : basarili ? a.odulsuz ? MT.bonusYok : Y.doldur(MT.bonus, { puan: A.mini.puanBasari }) : Y.doldur(MT.ceza, { puan: A.mini.puanCeza });
     $('miniSonucNot').textContent = a.t.sonNot ? a.t.sonNot(a.m) : '';
     $('miniSonucNot').hidden = !a.t.sonNot;
     $('miniSonucGec').textContent = MT.tiklaGec;

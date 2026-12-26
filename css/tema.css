@@ -287,6 +287,11 @@ body.mod-egitim .egitim-panel { display: block; }
 .egitim-metin.yeni { animation: egitimYazi 0.25s ease-out; }
 @keyframes egitimYazi { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (hover: none) { .egitim-bas .tus { min-height: 44px; } }
+.egitim-bas .tus { white-space: nowrap; } .egitim-adim { white-space: nowrap; }
+.egitim-dertler { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 13px; } .egitim-dertler[hidden] { display: none; } .egitim-dertler .tus { pointer-events: auto; min-height: 40px; }
+.egitim-panel.deneme .egitim-metin, .egitim-panel.deneme .egitim-dertler { display: none; }   /* dert denenirken yazı yolu kapatmasın */
+.egitim-vurgu { position: relative; z-index: 2; border-radius: 6px; animation: vurguHalka 1.1s ease-in-out infinite; }
+@media (max-width: 480px) { .egitim-bas { gap: 6px; font-size: 14px; } .egitim-bas > b { display: none; } .egitim-bas .tus { padding: 6px 11px; } .egitim-adim { margin: 0 auto 0 0; } }
 @media (max-width: 600px), (max-height: 480px) { .egitim-panel { top: 6px; } .egitim-metin { font-size: 16px; padding: 8px 12px 9px; } }
 body.buyuk-yazi .egitim-metin { font-size: 21px; } body.buyuk-yazi .egitim-bas { font-size: 17px; }
 #nasilEgitim { margin-bottom: 8px; }

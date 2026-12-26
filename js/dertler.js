@@ -143,16 +143,17 @@
     if (sonuc === 'iptal') return;
     const M = O.Masaustu, E = O.Efekt, KS = O.Kaos, iyi = sonuc === 'basari';
     DR.ozet = { ad: d.ad, basari: iyi };
-    const puan = iyi ? (d.ayar.puan || A.puan) : 0;
+    const deneme = KS.durum === 'egitim';   // eğitimde yalnızca gösterilir, puan ve güç yok
+    const puan = iyi && !deneme ? (d.ayar.puan || A.puan) : 0;
     if (iyi) {
-      KS.puanEkle(puan);
+      if (!deneme) KS.puanEkle(puan);
       E.konfeti(M.W / 2, M.H * 0.5, 60);
       E.titre([20, 30, 60]);
-      KS.gucVer(null, { x: M.W / 2, y: M.H * 0.5 });
+      if (!deneme) KS.gucVer(null, { x: M.W / 2, y: M.H * 0.5 });
     }
     E.yazi(iyi ? d.metin.basari : d.metin.kacti, M.W / 2, M.H * 0.36, {
       boyut: 30 * Math.min(1.15, M.olcek), renk: iyi ? '#8ff0c9' : '#ffd9a0', sure: 2.2, vy: -12, egim: 0,
-      alt: iyi ? '+' + puan : d.metin.kactiAlt || '', altRenk: '#ffffff',
+      alt: iyi ? (deneme ? O.METIN.egitim.denemeSonuc : '+' + puan) : d.metin.kactiAlt || '', altRenk: '#ffffff',
     });
     if (O.Ses) { if (iyi) O.Ses.dertBitti(); else O.Ses.dertKacti(); }
   };

@@ -1287,6 +1287,10 @@
     ekle('Eğitim: her turun yazısı var ve 2. turda çöp mutlaka taşar', () => {
       const E = O.AYARLAR.egitim, T = O.METIN.egitim;
       O.Egitim.TURLAR.forEach((t) => { if (!T.tur[t] || !T.tamam[t]) throw new Error(t); });
+      O.Egitim.KARTLAR.forEach((t) => { if (!T.tur[t]) throw new Error(t); });
+      O.Egitim.GUCLER.forEach((t) => { if (!T.tur[t + 'Oldu']) throw new Error(t + 'Oldu'); });
+      O.AYARLAR.kaos.dert.sira.forEach((t) => { if (!T.dertAd[t]) throw new Error(t); });
+      esit(E.ara + E.harfSure * 10 > 0, true);   // sayı eksikse tur hiç ilerlemez
       esit(E.doluBaslangic + E.bosaltSimge > E.doluKapasite && E.bosaltSimge <= E.doluKapasite, true);
     });
 
@@ -1299,6 +1303,14 @@
       for (let b = 6; b <= 200; b++) { gorulen[D.plan(b)] = 1; if (D.plan(b) === D.plan(b - 1)) throw new Error('üst üste: ' + b); esit(D.plan(b), D.plan(b)); }
       esit(Object.keys(gorulen).length, S.length);
       esit(D.plan(15), 'patron'); esit(D.plan(20), 'patron'); esit(D.kacinci(20), 3);
+    });
+    ekle('Yedek disk: kaybedince ceza var, Rahat modda yarısı', () => {
+      const K = O.Kayit, eski = K.veri, Y1 = O.AYARLAR.kaos.yedek, T = O.METIN.yedek;
+      try {
+        K.veri = K.varsayilan(); let c = O.Kaos.yedekCeza(); esit(c.puan, Y1.ceza); esit(c.cop, Y1.cezaCop);
+        K.veri.ayarlar.rahatMod = true; c = O.Kaos.yedekCeza(); esit(c.puan, Y1.ceza / 2); esit(c.cop, Y1.cezaCop / 2);
+      } finally { K.veri = eski; }
+      if (!T.soru.includes('{') || !T.kaybetti.includes('{puan}')) throw new Error('yazıda ceza yok');
     });
     ekle('Dertler: her birinin kodu, yazısı ve süresi var; başlayıp iptal edilince iz kalmıyor', () => {
       const D = O.Dertler;

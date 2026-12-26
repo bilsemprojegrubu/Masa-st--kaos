@@ -51,7 +51,8 @@ body.oyunda [data-saka] { pointer-events: none; }
 /* Oyun göstergeleri: hava durumunun yerinde durur. Fırtına ve eğitimin göstergesi ekranın üstündedir. */
 .gc-orta { display: none; align-items: center; gap: 4px; min-width: 0; }
 body.oyunda .gc-hava { display: none; } body.mod-firtina .gc-hava, body.mod-egitim .gc-hava { display: flex; }
-body.oyunda:not(.mod-kaos):not(.mod-firtina):not(.mod-egitim) .gc-serbest, body.oyunda.mod-kaos .gc-kaos { display: flex; }
+body.oyunda:not(.mod-kaos):not(.mod-firtina):not(.mod-egitim) .gc-serbest, body.oyunda.mod-kaos .gc-kaos, body.egitim-hud .gc-kaos { display: flex; }
+body.mod-egitim.egitim-hud .gc-hava { display: none; }
 .gc-sayac, .gck-blok { display: flex; min-width: 0; height: 40px; padding: 4px 11px; border-radius: 5px; background: var(--z-255-255-255-72); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06); }
 .gc-sayac { align-items: center; gap: 9px; }
 .gc-etiket { font-size: 13px; color: var(--y-50565d); }

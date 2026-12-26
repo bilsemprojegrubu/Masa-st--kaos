@@ -441,7 +441,7 @@
           O.Cop.bosalt(O.Cop.tusKutuSec());
         }
         // Kaos Modu güçleri
-        if (!K.duraklatildi && K.mod === O.Kaos && !e.repeat) {
+        if (!K.duraklatildi && (K.mod === O.Kaos || K.mod === O.Egitim) && !e.repeat) {
           if ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) O.Kaos.gucKullan('hepsiniSec');
           else if (e.key === ' ' && !e.ctrlKey) O.Kaos.gucKullan('yavaslat');
           else if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey) O.Kaos.gucKullan('buyukKutu');

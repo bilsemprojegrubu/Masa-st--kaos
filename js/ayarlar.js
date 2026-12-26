@@ -190,12 +190,21 @@ Oyun.AYARLAR = {
     simgeBoyut: 1.24,      // simge büyüklüğü (Kaos 1. bölümle aynı)
     hiz: 4,                // simgelerin yüzme hızı: neredeyse durur
     kutuBoy: 380,          // kutunun en büyük kenarı (piksel, ekran ölçeğiyle çarpılır)
-    kutuSimge: 12,         // 1. tur: çöp sayısı
-    bosaltSimge: 6,        // 2. tur: çöp sayısı
-    doluKapasite: 7, doluBaslangic: 4,   // 2. tur: çöp kutusu 7'lik ve içinde 4 çöp var, taşması kesin
+    kutuSimge: 12,         // kutu turu: çöp sayısı
+    bosaltSimge: 6,        // boşaltma turu: çöp sayısı
+    doluKapasite: 7, doluBaslangic: 4,   // boşaltma turu: çöp kutusu 7'lik ve içinde 4 çöp var, taşması kesin
     bosaltmaSure: 0.9,     // çöpün boşalma süresi (sn)
-    virus: 3,              // 4. tur: patlatılacak virüs
+    virus: 3,              // virüs turu: patlatılacak virüs
+    komboSimge: 16,        // kombo turu: tek kutuya sığacak çöp
+    bolunSure: [3.5, 6],   // bölünen çöp turu: iki dosyanın bölünmesine kalan süre (sn)
+    gucSimge: 16,          // güç turlarındaki çöp sayısı
+    kucukKutu: 150,        // "Büyük kutu" ve "Hepsini seç" turlarında kutu önce bu kadar küçüktür
+    hizliHiz: 95,          // "Yavaşlat" turunda dosyalar hızlı yüzer
+    mini: 'sistem',        // kurtarma turunda açılan mini oyun (en kısası)
+    dolulukSinir: 30, dolulukBas: 12, dolulukYagan: 14, dolulukAra: 0.45,   // doluluk turu: çubuk 30'luk, 12 dosyayla başlar, 14 tane daha yağar
+    dertSimge: 24,         // dert denemesinde masaüstündeki dosya
     ara: 1.2,              // iki tur arası (sn)
+    harfSure: 0.02,        // tur sonu yazısının her harfi için eklenen süre (sn): uzun cümle okunabilsin
     sonSure: 2.2,          // son yazının ekranda kalma süresi (sn)
     elGecikme: 3.5,        // oyuncu bu kadar sn bir şey yapmazsa hayalet imleç gösterir
     elSure: 2.2,           // hayalet imlecin bir turu (sn)
@@ -367,7 +376,31 @@ Oyun.AYARLAR = {
       an: 5,                   // dalga başladıktan kaç saniye sonra
       puan: 150,               // derdi atlatınca verilen puan (dertte ayrıca yazmıyorsa)
       kardes: {
-        sure: 20,              // kardeş en çok kaç saniye kalır
+        sure: 24,              // kardeş en çok kaç saniye kalır (Rahat mod: sureRahat)
+        sureRahat: 28,
+        hedef: 5,              // kaç kez kovalanınca pes eder (Rahat mod: hedefRahat)
+        hedefRahat: 3,
+        enCokKayip: 2,         // en çok kaç dosyayı çöpe atar, sonra dosyayla yalnızca oynar
+        enCokKayipRahat: 1,
+        enCokGetir: 5,         // masaüstünde önemli dosya yoksa en çok kaç tane gelir
+        ilkBekleme: 0.7,       // uyarıdan kaç saniye sonra ilk kez görünür
+        gelSure: 1.9,          // kenardan dosyaya varması (saniye)
+        gelSureRahat: 2.4,
+        tasiSure: 6,           // dosyayı çöpe taşıması (saniye)
+        tasiSureRahat: 9,
+        hizlanma: 0.82,        // her kovalayışta gelme ve taşıma süresi bununla çarpılır
+        kacSure: 0.9,          // kaçıp ekrandan çıkması (saniye)
+        nefes: 0.8,            // ekran dışında kaç saniye bekler
+        nefesRahat: 1.3,
+        sevinme: 1.1,          // dosyayı atınca kaç saniye zıplar
+        pesDurma: 1.1,         // pes edince önce kaç saniye bayrak sallar
+        pesYurume: 0.9,        // sonra kaç saniyede çıkar
+        anneOnce: 1.7,         // süre bitmeden kaç saniye önce annesi çağırır
+        yaricap: 52,           // imlece ne kadar yakın tık sayılır (fare, piksel)
+        yaricapDokunma: 66,    // aynısı parmak için
+        sallanma: 26,          // giderken ne kadar yalpalar (piksel)
+        birakmaHizi: 260,      // bırakılan dosya çöpten uzağa bu hızla seker
+        sozSure: 1.7,          // konuşma balonu kaç saniye durur
       },
       kopyala: {
         sure: 20,              // yağmur + toparlama süresi
@@ -380,17 +413,109 @@ Oyun.AYARLAR = {
         dolulukTavani: 0.6,    // masaüstü bu kadar doluysa yeni kopya yağmaz
       },
       elektrik: {
-        sure: 18,              // elektrik kaç saniye kesik kalır
+        sure: 22,              // elektrik kaç saniye kesik kalır
+        hedef: 11,             // karanlıkta bu kadar çöp atılırsa elektrikler gelir (Rahat mod: hedefRahat)
+        hedefRahat: 7,
+        bolluk: 2.2,           // masaüstünde en az hedefin bu kadar katı çöp olsun (eksiği kenardan gelir)
+        karanlik: 0.94,        // karanlığın koyuluğu (0–1)
+        karanlikRahat: 0.84,
+        isik: 165,             // fener yarıçapı (ekran ölçeğiyle, piksel)
+        isikEnAz: 92,          // küçük ekranda en az bu kadar piksel (parmak ışığı kapatmasın)
+        rahatIsik: 1.3,        // Rahat modda fener bu kadar kat geniş
+        kutuBuyume: 0.3,       // kutu çizerken ışık en çok bu oranda büyür
+        takip: 13,             // fenerin imleci izleme hızı (küçük = daha gecikmeli)
+        fenerAn: 1.35,         // fener kesintiden kaç saniye sonra yanar
+        acilma: 0.45,          // elektrik gelince aydınlanma süresi (saniye)
+        goz: 6,                // karanlıkta aynı anda en çok kaç çöpün gözü parlar
+        isikAcik: 0.1,         // fenerin sarı tonu: açık görünüm
+        isikKoyu: 0.2,         // karanlık görünüm (koyu duvar kâğıdında fark belli olsun)
+        katman: 0.4,           // karanlık katmanın çözünürlük oranı (küçük = telefonda daha hızlı)
       },
       paylasim: {
-        sure: 20,              // ekran paylaşımı kaç saniye sürer
+        sure: 26,              // ekran paylaşımı kaç saniye sürer (Rahat mod: sureRahat)
+        sureRahat: 34,
+        turlar: ['video', 'muzik', 'resim'],   // öğretmenin sırayla bakacağı dosya türleri
+        hedef: 4,              // her turda o türden kaç dosya atılmalı (Rahat mod: hedefRahat)
+        hedefRahat: 3,
+        yedek: 3,              // ekranda hep gerekenden bu kadar fazla işaretli dosya bulunur
+        demet: 3,              // yeni dosyalar kaçarlı gruplar halinde gelir
+        demetAra: 50,          // gruptaki dosyaların arası (piksel, ekran ölçeğiyle)
+        yavas: 0.4,            // işaretli dosyalar normal hızın bu kadarıyla yüzer
+        ilkAra: 0.7,           // ilk istekten önceki bekleme (saniye)
+        ara: 1,                // iki tur arası: öğretmenin başparmağı
+        sonAra: 0.9,           // son turdan sonra derdin bitişine kadar
+        sonBakis: 1.6,         // süre bitmeden bu kadar önce öğretmen ekrana döner
+        degilAra: 6,           // "Bu değil!" en sık kaç saniyede bir yazar
+        itme: 130,             // pencerenin arkasında kalan simge bu hızla dışarı süzülür
+        dolulukTavani: 0.7,    // masaüstü bu kadar doluysa yeni dosya gelmez, duranlar o türe döner
+        kenar: 12,             // pencerenin ekran kenarına uzaklığı
+        darEn: 760, darBoy: 520,   // ekran bundan küçükse pencere kısa ve yatay olur
+        darGenislik: 268,      // küçük pencerenin en büyük genişliği
       },
       pencereler: {
-        sure: 20,              // pencereler kaç saniye boyunca açılmaya devam eder
+        sure: 21,              // pencereler kaç saniye boyunca açılmaya devam eder
+        sureRahat: 26,         // Rahat modda
+        veda: 1.5,             // süre dolunca el sallayıp gitmeleri (saniye, sürenin üstüne eklenir)
+        hedef: 10,             // bu kadar pencere kapatılırsa dert atlatılır
+        hedefRahat: 7,
+        enCok: 6,              // aynı anda en çok açık pencere
+        enCokTelefon: 4,       // dar ekranda (genişlik < 700 px)
+        enCokRahat: 3,
+        ilkDalga: 3,           // baştaki fışkırma: bu kadar pencere hızlı hızlı gelir
+        ilkAralik: 0.22,
+        aralik: 0.85,          // sonraki pencereler kaç saniyede bir açılır
+        aralikRahat: 1.3,
+        sira: ['duz', 'duz', 'kacak', 'duz', 'bolunen', 'duz', 'yukleniyor', 'duz', 'soran'], // türler bu sırayla döner
+        siraRahat: ['duz', 'duz', 'duz', 'bolunen'],
+        kacakBekle: 0.35,      // kaçak pencere açılır açılmaz zıplamasın (saniye)
+        kacakSoluk: 0.45,      // zıpladıktan bu kadar sonra "yoruldum" der
+        kacakAz: 110, kacakCok: 230, // zıplama uzaklığı (piksel)
+        yuklemeBekle: 6,       // %99'daki pencere bu kadar bekletilirse vazgeçip kendi kapanır (sayılmaz)
+        puanKapat: 5,          // her kapatılan pencere; art arda kapatınca katlanır
+        seriSure: 1.3,         // iki kapatma arası bundan kısaysa seri sürer
+        seriTavan: 3,          // puan en çok bu kadar katlanır
+        zincirAra: 0.11,       // başarıda kalan pencereler bu arayla patlar
+        kenar: 8,              // pencerelerin ekran kenarına uzaklığı (piksel)
+        ust: 80,               // üstteki görev şeridinin altı (piksel)
+        copPayi: 14,           // çöp kutusunun çevresinde boş bırakılan pay (piksel)
+        haberSure: 3.6,        // baştaki haber dururken onun altına pencere açılmaz
+        aday: 40,              // yer ararken denenen nokta sayısı
+        galeriSol: 400,        // efekt galerisinin sol paneli (piksel)
       },
       patron: {
-        sure: 24,              // dev virüs kaç saniye kalır
+        sure: 28,              // dev virüs kaç saniye kalır (başı dönükken süre akmaz sayılır, yarıda kesilmez)
+        sureRahat: 36,         // Rahat modda
         puan: 400,
+        can: 20,               // kaç vuruşta patlar (ilk gelişinde)
+        canArtis: 3,           // her yeni gelişinde + bu kadar
+        canEnCok: 34,          // ... ama en çok bu
+        canRahat: 0.6,         // Rahat modda canın bu kadarı
+        turPay: 0.65,          // bir baş dönmesinde canının en çok bu kadarı gider, sonra toparlanır (Rahat modda sınır yok)
+        cember: [14, 10, 8],   // çevresine topladığı çöp sayısı (1., 2., 3. ve sonraki toparlanışında)
+        cemberRahat: [10, 7, 6],
+        sersemEsik: 3,         // çevresinde bu kadar çöp kalınca başı döner
+        sersem: 4.2,           // başı kaç saniye döner (vurma zamanı)
+        sersemRahat: 6,
+        kucukKutu: 2.4,        // seçim kutusu en çok bu kadar simge boyuysa ...
+        kucukKutuPay: 0.55,    // ... çemberdeki çöp sayısı bu katsayıyla azalır,
+        buyukKutu: 6,          // ... kutu bu boya gelince azalma biter
+        yaricap: 1.75,         // gövde yarıçapı (simge boyunun katı)
+        enDar: 0.17,           // ... ve en çok ekran eninin bu oranı (telefon)
+        icHalka: 1.15,         // iç halkanın gövdeden uzaklığı (simge boyu)
+        disHalka: 2.45,        // dış halkanın gövdeden uzaklığı
+        donus: 0.3,            // halkaların dönüş hızı (radyan/saniye)
+        kutuYavas: 0.45,       // kutu çizilirken dönüş bu kata iner
+        ustBosluk: 74,         // üst şerit için ayrılan yer (piksel)
+        gelisSure: 0.8,        // yukarıdan inişi
+        toplaSure: 0.8,        // çöplerin halkaya yerleşmesi
+        ornekSure: 4.8,        // ilk atışa kadar gösterilen örnek kutu en çok bu kadar sürer
+        dokunPay: 1.5,         // vuruş alanı (gövde yarıçapının katı)
+        dokunEnAz: 64,         // ... en az bu kadar piksel (parmak)
+        sisme: 0.9,            // patlamadan önceki şişme
+        zafer: 1.1,            // patlamadan sonra dert bitene kadar
+        zincir: 20,            // patlayınca çöpe giden en çok simge
+        kacis: 1.7,            // süre bitmeden bu kadar önce kaçmaya başlar
+        korkma: 0.5,           // ... önce bu kadar korkup durur
       },
     },
 
@@ -400,8 +525,10 @@ Oyun.AYARLAR = {
       sans: 0.5,               // sonraki bölümlerde çıkma şansı
       dalga: 1,                // bu dalga bitince sorulur (dert 2. dalgada olduğu için çakışmaz)
       gecikme: 2.4,            // "Dalga tamam" yazısından kaç saniye sonra
-      soruSure: 8,             // cevap verilmezse kendiliğinden geçer (saniye)
-      puan: 150,
+      soruSure: 8,             // cevap verilmezse kendiliğinden geçer (saniye); cevap vermemenin cezası yok
+      puan: 150,               // kurtarınca kazanılan puan (yanında bir de güç gelir)
+      ceza: 100,               // kurtaramayınca giden puan (puan 0'ın altına düşmez)
+      cezaCop: 12,             // kurtaramayınca masaüstüne yağan çöp (Rahat modda ceza ve çöp yarıya iner)
     },
   },
 

@@ -683,7 +683,7 @@
   }
   KS.geriSor = geriSor;
 
-  /* ---------- Yedek disk: hata yapmadan da mini oyun (ödüllü, cezasız) ----------
+  /* ---------- Yedek disk: hata yapmadan da mini oyun (kazanınca ödül, kaybedince ceza) ----------
      Dalga arasında "yedek diskte eski bir dosya bulundu" sorusu çıkar. Soru ve oyun sürerken mola bekler. */
   function yedekBak() {
     const T = KA.yedek;
@@ -730,10 +730,24 @@
       E.konfeti(M.W / 2, M.H * 0.6, 60);
       E.yazi('+' + KA.yedek.puan, M.W / 2, M.H * 0.42, { boyut: 30, renk: '#8ff0c9', sure: 1.4, vy: -40 });
       KS.gucVer(null, { x: M.W / 2, y: M.H * 0.55 });
+    } else {
+      const c = KS.yedekCeza();
+      puanEkle(-c.puan);
+      E.yazi('−' + c.puan, M.W / 2, M.H * 0.42, { boyut: 30, renk: '#ff8fa3', sure: 1.4, vy: -40 });
+      O.Arayuz.pop(O.Arayuz.$('gckPuan'), 'pop-buyuk');
+      // Ceza tek başına oyunu bitirmesin: masaüstü en fazla kritik sınırın hemen altına kadar dolar
+      const yer = Math.floor(KA.kritikOran * KA.dolulukSiniri) - 1 - M.simgeler.length;
+      for (let i = 0; i < Math.min(c.cop, yer); i++) zamanla(0.25 + i * 0.09, () => { if (KS.durum !== 'bitti' && KS.durum !== 'kaybedildi') M.kenardanEkle('yagmur', { tur: 'cop' }); });
     }
     if (KS.miniKuyruk.length) zamanla(0.7, miniSiradaki);
   }
+  /* Kaybedince ne gider? Rahat modda yarısı. */
+  KS.yedekCeza = function () {
+    const b = O.Kayit.veri.ayarlar.rahatMod ? 0.5 : 1;
+    return { puan: Math.round(KA.yedek.ceza * b), cop: Math.round(KA.yedek.cezaCop * b) };
+  };
   KS.yedekSor = yedekSor;
+  KS.yedekBitti = yedekBitti;
 
   /* Sıradaki mini oyunu aç */
   function miniSiradaki() {
@@ -822,7 +836,8 @@
     tur = tur || gucSec();
     KS.guclar.push(tur);
     const bilgi = MT.guc[tur];
-    O.Arayuz.afis(Y.doldur(MT.gucKazandin, { ad: bilgi.ad }), Y.doldur(MT.gucKazandinAlt, { tus: bilgi.tus }), { sinif: 'afis-guc', sure: 2000 });
+    /* Eğitimde bildirim yok: anlatım yazısının üstünü kapatıyor */
+    if (KS.durum !== 'egitim') O.Arayuz.afis(Y.doldur(MT.gucKazandin, { ad: bilgi.ad }), Y.doldur(MT.gucKazandinAlt, { tus: bilgi.tus }), { sinif: 'afis-guc', sure: 2000 });
     if (O.Ses) O.Ses.gucKazan();
     const yuvaNo = KS.guclar.length - 1;
     gucYuvalariCiz(yuvaNo);
@@ -891,6 +906,7 @@
     KS.guclar.splice(i, 1);
     gucYuvalariCiz();
     if (O.Ses) O.Ses.gucKullan(tur);
+    if (KS.durum === 'egitim') O.Egitim.gucKullanildi(tur);
     return true;
   };
 
@@ -1263,8 +1279,11 @@
       if (n > KS._sonDoluluk && KS._sonDoluluk >= 0 && oran >= 0.5) U.pop(U.$('gckDolulukSayi'));
       KS._sonDoluluk = n;
     }
-    // etkin güç süreleri
-    const aktif = U.$('gckAktif');
+    aktifGucYaz(zorla);
+  }
+  /* Etkin güçlerin kalan süresi (görev çubuğundaki renkli şerit) */
+  function aktifGucYaz(zorla) {
+    const aktif = O.Arayuz.$('gckAktif');
     const durum = (KS.yavasT > 0 ? 'y' : '') + (KS.buyukT > 0 ? 'b' : '');
     if (zorla || KS._aktifDurum !== durum) {
       aktif.textContent = '';
@@ -1426,6 +1445,34 @@
     U.$('bsMenu').addEventListener('click', () => O.Cekirdek.menuyeDon());
     U.$('bkTekrar').addEventListener('click', () => { U.ekranGizle('bolumkaybi', { sessiz: true }); if (KS.sinavmi) KS.sinavBaslat(); else KS.baslat(KS.bolum); });
     U.$('bkMenu').addEventListener('click', () => O.Cekirdek.menuyeDon());
+  };
+
+  /* ---------- Eğitim turları için ----------
+     Güçler ve bölünen çöp eğitimde de gerçek kodla çalışır; bölüm, puan ve istatistik çalışmaz.
+     Eğitim bitince her şey eski hâline döner. */
+  let egitimOnce = null;
+  function gucTemizle() {
+    KS.guclar = []; KS.yavasT = KS.buyukT = 0; KS.gucT = 0; KS.zamanlayicilar = []; KS._aktifDurum = null;
+    O.Masaustu.zamanOlcek = 1; O.Masaustu.kutuSinirRenk = null;
+  }
+  KS.egitimAc = function () {
+    if (!egitimOnce) egitimOnce = { galeri: KS.galeri };
+    KS.galeri = true; KS.ogretici = false; KS.durum = 'egitim'; KS.demoKritik = 0;
+    KS.egitimTemizle();
+  };
+  KS.egitimTemizle = function () { gucTemizle(); O.Arayuz.$('gckGuclar').textContent = ''; aktifGucYaz(true); };
+  KS.egitimKare = function (dt) {
+    for (let i = KS.zamanlayicilar.length - 1; i >= 0; i--) if ((KS.zamanlayicilar[i].t -= dt) <= 0) KS.zamanlayicilar.splice(i, 1)[0].f();
+    if (KS.gucT > 0) KS.gucT -= dt;
+    gucZamanlari(dt);
+    ozelSimgeler(dt);
+    aktifGucYaz();
+  };
+  KS.egitimKapat = function () {
+    if (!egitimOnce) return;
+    KS.egitimTemizle();
+    KS.galeri = egitimOnce.galeri; egitimOnce = null;
+    KS.durum = 'yok'; KS._sonDoluluk = -1; KS._dalgaYazi = null;
   };
 
   /* ---------- Efekt galerisi için ---------- */

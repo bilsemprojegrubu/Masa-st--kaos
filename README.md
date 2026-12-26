@@ -34,7 +34,7 @@ Kod `js/baslat.js`, `js/paneller.js`, `js/pencere.js`; görünüş `css/masaustu
 
 ### Eğitim turları (ilk giriş)
 
-Oyuna ilk kez giren oyuncuya 4 kısa tur açılır: kutu çiz, çöpü boşalt, önemli dosyayı koru, virüsü patlat. Yaklaşık yarım dakika sürer, kaybedilmez, **Atla** tuşu hep görünür. Bitince Kaos Modu başlar. Bir daha kendiliğinden açılmaz; tekrar oynamak için **Nasıl oynanır → Eğitimi tekrar oyna**. Kod `js/egitim.js`, sayılar `ayarlar.js` → `egitim`, yazılar `metinler.js` → `egitim`.
+Oyuna ilk kez giren oyuncuya oyunun tamamını gösteren 19 adım açılır. İlk 13'ü oynanır: kutu, tek tık, kombo, çöp boşaltma, önemli dosya, mini oyunla kurtarma, virüs, kaçan ve bölünen çöp, üç güç, doluluk. Son 6'sı kısa anlatım kartıdır: bölüm ve dalga, bölüm dertleri (altısı da oradan denenebilir), yedek disk, mağaza, diğer modlar, görev çubuğu. Kaybedilmez, puan ve başarım vermez. **Bu turu geç** tek adımı, **Hepsini atla** eğitimin tamamını geçer. Bitince Kaos Modu başlar. Bir daha kendiliğinden açılmaz; tekrar oynamak için **Nasıl oynanır → Eğitimi tekrar oyna**. Kod `js/egitim.js`, sayılar `ayarlar.js` → `egitim`, yazılar `metinler.js` → `egitim`.
 
 ### Çöp Fırtınası (hızlı mod)
 

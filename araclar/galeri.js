@@ -27,6 +27,7 @@
       O.Panel.adim(dt);           // kâğıt uçak
     },
     olay(ad, a, b, c) { KS.galeriOlay(ad, a, b, c); }, // galeride sayaç yok; Kaos parçaları çalışsın
+    dokun: (x, y) => !!(O.Dertler && O.Dertler.dokun(x, y)),   // dev virüse vurma, kardeşin imlecini kovma
     cizSimgeUstu: (c, d, x, y) => KS.cizSimgeUstu(c, d, x, y),
     cizEkran: (c, W, H) => KS.cizEkran(c, W, H),
   };
@@ -680,11 +681,11 @@
       ad: 'Bölüm dertleri', aciklama: 'Kaos Modu 5. bölümden itibaren her bölümde ayrı bir dert çıkarır (şerit, uyarı ve derdin kendisi). Yeni dert başlatınca eskisi iptal olur.',
       tuslar: O.AYARLAR.kaos.dert.sira.map((ad) => [O.METIN.dert[ad].baslik, () => O.Dertler.basla(ad, { galeri: true })])
         .concat([['Dert atlatıldı', () => O.Dertler.bitir('basari')], ['Yetişilemedi', () => O.Dertler.bitir('sure')], ['Dert iptal', () => O.Dertler.bitir('iptal')]]),
-      ses: [['Dert geldi', () => S().dertBasla()], ['Dert atlatıldı', () => S().dertBitti()], ['Yetişilemedi', () => S().dertKacti()], ['Kopya yığını', () => S().yapistir(0)]],
+      ses: [['Dert geldi', () => S().dertBasla()], ['Dert atlatıldı', () => S().dertBitti()], ['Yetişilemedi', () => S().dertKacti()], ['Kardeş geldi', () => S().kardesGeldi(0, 0)], ['Kardeş dosya kaptı', () => S().kardesTuttu(0)], ['Kardeş kaçtı', () => S().kardesKacti(0, 1)], ['Kardeşi ıskaladın', () => S().kardesIska(0)], ['Kardeş pes etti', () => S().kardesPes(0)], ['Kopya yığını', () => S().yapistir(0)]],
     },
     {
-      ad: 'Yedek disk sorusu', aciklama: '3. bölümden itibaren dalga arasında çıkan ödüllü, cezasız mini oyun teklifi.',
-      tuslar: [['Sor', () => O.Kaos.yedekSor()]], ses: [['Dosya bulundu', () => S().yedekBulundu()]],
+      ad: 'Yedek disk sorusu', aciklama: '3. bölümden itibaren dalga arasında çıkan mini oyun teklifi. Kurtarınca puan ve güç gelir, kurtaramayınca puan gider ve çöp yağar.',
+      tuslar: [['Sor', () => O.Kaos.yedekSor()], ['Kurtarıldı', () => O.Kaos.yedekBitti(true)], ['Kurtarılamadı', () => O.Kaos.yedekBitti(false)]], ses: [['Dosya bulundu', () => S().yedekBulundu()]],
     },
   ];
 

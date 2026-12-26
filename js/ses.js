@@ -544,12 +544,132 @@
   /* Yedek diskte dosya bulundu: disk tıkırtısı + merak notası */
   S.yedekBulundu = function () { for (let i = 0; i < 3; i++) ton({ frek: 180 + i * 40, sure: 0.05, atak: 0.002, ses: 0.09, tip: 'square', filtre: { tip: 'lowpass', frek: 1400 }, gecikme: i * 0.07 }); nota(72, { gecikme: 0.28, ses: 0.12, sure: 0.18 }); nota(79, { gecikme: 0.4, ses: 0.12, sure: 0.35 }); };
   /* dert sesi: kardes */
+  /* Kardeş geldi: masum ıslık (her dönüşte biraz daha tiz) */
+  S.kardesGeldi = function (pan, n) { [76, 73, 78].forEach((m, i) => { const f = Y.notaFrek(m + (n || 0)); ton({ frek: f * 0.97, frek2: f, kayma: 0.05, sure: 0.12, atak: 0.02, ses: 0.07, pan, gecikme: i * 0.13, oncelik: true }); }); };
+  /* Dosyayı kaptı: "hop" */
+  S.kardesTuttu = function (pan) { ton({ frek: 300, frek2: 640, kayma: 0.08, sure: 0.12, atak: 0.003, ses: 0.12, tip: 'triangle', pan, oncelik: true }); gurultu({ sure: 0.04, atak: 0.001, ses: 0.05, filtre: { tip: 'bandpass', frek: 1600, Q: 1 }, pan }); };
+  /* Yakalandı: ciyaklama, kıkırdama, tıpır tıpır kaçış */
+  S.kardesKacti = function (pan, n) {
+    const k = 1 + (n || 0) * 0.05;
+    ton({ frek: 950 * k, frek2: 1750 * k, kayma: 0.12, sure: 0.2, atak: 0.005, ses: 0.1, tip: 'triangle', pan, oncelik: true });
+    for (let i = 0; i < 4; i++) ton({ frek: (1380 - i * 70) * k, frek2: (1120 - i * 70) * k, kayma: 0.06, sure: 0.075, atak: 0.005, ses: 0.075, tip: 'triangle', pan, gecikme: 0.24 + i * 0.105, oncelik: true });
+    for (let i = 0; i < 6; i++) gurultu({ sure: 0.03, atak: 0.001, ses: 0.05, filtre: { tip: 'bandpass', frek: i % 2 ? 900 : 700, Q: 2 }, pan, gecikme: 0.2 + i * 0.09 });
+  };
+  /* Kıl payı kaçtı: kısa "hi-hi" */
+  S.kardesIska = function (pan) { for (let i = 0; i < 2; i++) ton({ frek: 1300, frek2: 1080, kayma: 0.05, sure: 0.07, atak: 0.004, ses: 0.06, tip: 'triangle', pan, gecikme: i * 0.1 }); };
+  /* Pes etti: ciyaklama ve inen "of of of" */
+  S.kardesPes = function (pan) {
+    ton({ frek: 1100, frek2: 1800, kayma: 0.1, sure: 0.16, atak: 0.005, ses: 0.09, tip: 'triangle', pan, oncelik: true });
+    [520, 440, 330].forEach((f, i) => ton({ frek: f * 1.12, frek2: f, kayma: 0.16, sure: i === 2 ? 0.4 : 0.18, atak: 0.02, ses: 0.1, tip: 'triangle', pan, gecikme: 0.3 + i * 0.22, oncelik: true }));
+  };
   /* dert sesi: kopyala */
   S.yapistir = function (pan) { ton({ frek: 620, frek2: 880, kayma: 0.05, sure: 0.07, atak: 0.002, ses: 0.08, tip: 'triangle', pan }); };
   /* dert sesi: elektrik */
+  /* Kesinti: şalter "tak" + sönen uğultu */
+  S.elektrikKesildi = function () {
+    gurultu({ sure: 0.05, atak: 0.001, ses: 0.2, filtre: { tip: 'bandpass', frek: 1500, Q: 1.5 }, oncelik: true });
+    ton({ frek: 210, frek2: 26, kayma: 1.1, sure: 1.2, atak: 0.01, ses: 0.16, tip: 'sawtooth', filtre: { tip: 'lowpass', frek: 1100, frek2: 90 }, oncelik: true });
+    ton({ frek: 900, frek2: 60, kayma: 0.9, sure: 0.9, atak: 0.01, ses: 0.04, oncelik: true });
+  };
+  /* Fener düğmesi: çift tık */
+  S.fenerAc = function () { [2600, 3400].forEach((frek, i) => gurultu({ sure: 0.025, atak: 0.001, ses: 0.16, filtre: { tip: 'bandpass', frek, Q: 3 }, gecikme: i * 0.07, oncelik: true })); };
+  /* Işığa yakalanan göz: minik şaşkın "hi?" */
+  S.gozYakalandi = function (pan) { if (kisitla('goz', 260)) ton({ frek: 760 + sapma(80), frek2: 1240, kayma: 0.07, sure: 0.08, atak: 0.004, ses: 0.05, tip: 'triangle', pan }); };
+  /* Elektrik geldi: şalter + yükselip oturan şebeke uğultusu */
+  S.elektrikGeldi = function () {
+    gurultu({ sure: 0.06, atak: 0.001, ses: 0.22, filtre: { tip: 'bandpass', frek: 1100, Q: 1.5 }, oncelik: true });
+    ton({ frek: 40, frek2: 200, kayma: 0.5, sure: 0.9, atak: 0.03, ses: 0.15, tip: 'sawtooth', filtre: { tip: 'lowpass', frek: 260, frek2: 1200 }, oncelik: true });
+    ton({ frek: 100, sure: 1.1, atak: 0.25, ses: 0.1, tip: 'triangle', oncelik: true }); ton({ frek: 200, sure: 0.9, atak: 0.3, ses: 0.05, oncelik: true });
+  };
   /* dert sesi: paylasim */
+  /* Öğretmen bir şey isteyince: iki notalık çağrı + anlaşılmayan "vah vah vah" konuşma */
+  S.payIstek = function (pan) {
+    nota(76, { ses: 0.1, sure: 0.18, pan }); nota(72, { gecikme: 0.13, ses: 0.1, sure: 0.28, pan });
+    [250, 300, 235, 285, 220].forEach((f, i) => ton({ frek: f, frek2: f * 1.18, kayma: 0.07, sure: 0.12, atak: 0.02, ses: 0.06, tip: 'sawtooth', filtre: { tip: 'lowpass', frek: 750 }, pan, gecikme: 0.4 + i * 0.14 }));
+  };
+  /* İstenen dosya sayıldı: oran büyüdükçe tizleşen tık */
+  S.paySay = function (oran, pan) { nota(74 + Math.round(oran * 9), { ses: 0.12, sure: 0.16, pan, oncelik: true }); };
+  /* Tur bitti: memnun "hı-hı" + yükselen üçlü */
+  S.payOnay = function (tur) { [67, 71, 74].forEach((m, i) => nota(m + tur * 2, { gecikme: i * 0.08, ses: 0.13, sure: 0.3, oncelik: true })); [230, 290].forEach((f, i) => ton({ frek: f, frek2: f * 1.1, kayma: 0.1, sure: 0.14, atak: 0.02, ses: 0.06, tip: 'sawtooth', filtre: { tip: 'lowpass', frek: 650 }, gecikme: 0.36 + i * 0.17 })); };
+  /* Öğretmen ekrana döndü, kaşı kalktı: soru soran "hımmm?" */
+  S.payKas = function () { ton({ frek: 190, frek2: 330, kayma: 0.5, sure: 0.6, atak: 0.05, ses: 0.1, tip: 'sawtooth', filtre: { tip: 'lowpass', frek: 600 }, oncelik: true }); };
   /* dert sesi: pencereler */
+  /* Pencere açıldı: kısa, tok "dıt"; hep aynı perdede olmasın diye sırayla değişir */
+  S.pencereAcildi = function (sira, pan) {
+    const f = [330, 392, 349, 440][sira % 4];
+    ton({ frek: f, sure: 0.07, atak: 0.002, ses: 0.1, tip: 'triangle', pan });
+    ton({ frek: f * 1.5, sure: 0.1, atak: 0.002, ses: 0.07, tip: 'triangle', gecikme: 0.06, pan });
+  };
+  /* Pencere patladı: "pat" + nota; art arda kapatınca nota yükselir */
+  S.pencereKapandi = function (seri, pan) {
+    const m = 67 + [0, 2, 4, 7, 9, 12, 14, 16, 19][Math.min(8, seri || 0)];
+    gurultu({ sure: 0.07, atak: 0.001, ses: 0.2, filtre: { tip: 'bandpass', frek: 1700, frek2: 500, Q: 0.9 }, pan, oncelik: true });
+    ton({ frek: 300, frek2: 90, kayma: 0.07, sure: 0.09, atak: 0.001, ses: 0.18, pan, oncelik: true });
+    nota(m, { gecikme: 0.02, ses: 0.14, sure: 0.22, pan, oncelik: true });
+  };
+  /* Kaçak pencere zıpladı: yukarı kayan "vıyt" */
+  S.pencereKacti = function (pan) {
+    ton({ frek: 260, frek2: 900, kayma: 0.14, sure: 0.16, atak: 0.004, ses: 0.14, tip: 'triangle', pan, oncelik: true });
+    gurultu({ sure: 0.14, atak: 0.02, ses: 0.07, filtre: { tip: 'bandpass', frek: 900, frek2: 2600, Q: 1 }, pan });
+  };
+  /* İkiye bölündü: iki kısa "plop" */
+  S.pencereBolundu = function (pan) { [0, 1].forEach((i) => ton({ frek: 420 + i * 140, frek2: 760 + i * 200, kayma: 0.05, sure: 0.08, atak: 0.002, ses: 0.13, gecikme: 0.1 + i * 0.08, pan, oncelik: true })); };
+  /* "Emin misin?": soru gibi yükselen iki nota */
+  S.pencereSordu = function (kac, pan) { nota(62 + kac * 2, { ses: 0.1, sure: 0.12, pan }); nota(69 + kac * 2, { gecikme: 0.1, ses: 0.11, sure: 0.2, pan }); };
+  /* El sallayıp küçülen pencere: alçalan yumuşak ses */
+  S.pencereGitti = function (sira, pan) { ton({ frek: 620 - Math.min(6, sira) * 50, frek2: 240, kayma: 0.16, sure: 0.18, atak: 0.004, ses: 0.1, tip: 'triangle', pan }); };
   /* dert sesi: patron */
+  /* Dev virüs indi: kalın "gulop" + yere oturma */
+  S.patronGeldi = function (pan) {
+    ton({ frek: 420, frek2: 90, kayma: 0.6, sure: 0.62, atak: 0.03, ses: 0.16, tip: 'triangle', pan, oncelik: true });
+    ton({ frek: 95, frek2: 48, kayma: 0.22, sure: 0.36, atak: 0.004, ses: 0.3, gecikme: 0.62, pan, oncelik: true });
+    gurultu({ sure: 0.16, atak: 0.003, ses: 0.12, gecikme: 0.62, filtre: { tip: 'lowpass', frek: 900, frek2: 200 }, pan, oncelik: true });
+  };
+  /* Çöpleri çevresine çekiyor: yükselen emme sesi + küçük tıklar */
+  S.patronTopla = function (pan) {
+    gurultu({ sure: 0.6, atak: 0.2, ses: 0.08, filtre: { tip: 'bandpass', frek: 400, frek2: 1900, Q: 1.6 }, pan, oncelik: true });
+    for (let i = 0; i < 5; i++) ton({ frek: 300 + i * 70, frek2: 420 + i * 90, kayma: 0.05, sure: 0.07, atak: 0.002, ses: 0.07, gecikme: 0.25 + i * 0.12, pan, oncelik: true });
+  };
+  /* Kalkana vuruldu: tencere kapağı gibi "tınn" */
+  S.patronKalkan = function (pan) {
+    [1, 2.4, 3.9].forEach((k, i) => ton({ frek: 640 * k + sapma(8), tip: i ? 'sine' : 'triangle', sure: 0.5 - i * 0.12, atak: 0.001, ses: 0.1 / (i + 1), pan, oncelik: true }));
+  };
+  /* Kalkanı besleyen çöp gitti: cam çıtlaması, kalkan inceldikçe tizleşir */
+  S.patronKopar = function (pan, oran) {
+    const f = 700 + oran * 900;
+    ton({ frek: f, frek2: f * 1.5, kayma: 0.05, sure: 0.12, atak: 0.002, ses: 0.1, tip: 'triangle', pan, oncelik: true });
+    gurultu({ sure: 0.07, atak: 0.001, ses: 0.09, filtre: { tip: 'highpass', frek: 3000 }, pan, oncelik: true });
+  };
+  /* Kalkan düştü, başı döndü: cam şangırtısı + inen, titrek ıslık */
+  S.patronSersem = function (pan) {
+    gurultu({ sure: 0.3, atak: 0.001, ses: 0.14, filtre: { tip: 'highpass', frek: 2600 }, pan, oncelik: true });
+    for (let i = 0; i < 4; i++) nota(88 - i * 3, { gecikme: 0.03 + i * 0.05, ses: 0.06, sure: 0.18, pan, oncelik: true });
+    for (let i = 0; i < 6; i++) { const f = 900 - i * 95; ton({ frek: f, frek2: f * (i % 2 ? 1.18 : 0.8), kayma: 0.1, sure: 0.11, atak: 0.01, ses: 0.07, gecikme: 0.28 + i * 0.1, pan, oncelik: true }); }
+  };
+  /* Vuruş: tok lastik "pat"; canı azaldıkça tizleşir */
+  S.patronVur = function (pan, oran) {
+    const f = 170 + oran * 190 + sapma(10);
+    ton({ frek: f * 1.7, frek2: f * 0.7, kayma: 0.08, sure: 0.11, atak: 0.001, ses: 0.26, tip: 'triangle', pan, oncelik: true });
+    gurultu({ sure: 0.05, atak: 0.001, ses: 0.16, filtre: { tip: 'lowpass', frek: 1700, frek2: 500 }, pan, oncelik: true });
+    ton({ frek: 620 + oran * 700, frek2: 900 + oran * 900, kayma: 0.06, sure: 0.07, atak: 0.002, ses: 0.05, gecikme: 0.03, pan, oncelik: true });
+  };
+  /* Şişme: balon gıcırtısı, yükselir */
+  S.patronSis = function (pan, sure) {
+    ton({ frek: 130, frek2: 620, kayma: sure, sure, atak: 0.05, ses: 0.13, tip: 'sawtooth', filtre: { tip: 'lowpass', frek: 700, frek2: 2200 }, pan, oncelik: true });
+    for (let i = 0; i < 6; i++) ton({ frek: 500 + i * 130, frek2: 640 + i * 150, kayma: 0.05, sure: 0.06, atak: 0.004, ses: 0.05, gecikme: i * sure / 6.5, pan, oncelik: true });
+  };
+  /* Büyük patlama: "GÜM" + ıslak saçılma + damlalar */
+  S.patronPatla = function (pan) {
+    ton({ frek: 190, frek2: 32, kayma: 0.4, sure: 0.6, atak: 0.002, ses: 0.4, pan, oncelik: true });
+    gurultu({ sure: 0.5, atak: 0.002, ses: 0.32, filtre: { tip: 'lowpass', frek: 3600, frek2: 200 }, yanki: 0.35, pan, oncelik: true });
+    for (let i = 0; i < 9; i++) { const f = Y.rast(500, 1500); ton({ frek: f, frek2: f * 1.8, kayma: 0.04, sure: 0.06, atak: 0.002, ses: 0.05, gecikme: 0.16 + i * 0.055, pan: Y.rast(-0.6, 0.6), oncelik: true }); }
+  };
+  /* Kaçış: "hıı!" + hızlanan ayak sesleri + uzaklaşan ıslık */
+  S.patronKac = function (pan) {
+    ton({ frek: 420, frek2: 880, kayma: 0.14, sure: 0.18, atak: 0.01, ses: 0.12, tip: 'triangle', pan, oncelik: true });
+    for (let i = 0; i < 9; i++) ton({ frek: i % 2 ? 240 : 190, frek2: 110, kayma: 0.04, sure: 0.05, atak: 0.002, ses: 0.13 - i * 0.01, gecikme: 0.5 + i * 0.09, pan, oncelik: true });
+    ton({ frek: 1200, frek2: 380, kayma: 0.7, sure: 0.75, atak: 0.05, ses: 0.05, gecikme: 0.6, pan, oncelik: true });
+  };
 
   /* Virüs patladı: ıslak "pat" + vızıltının sönmesi + minik parıltı */
   S.virusPatla = function (pan) {
