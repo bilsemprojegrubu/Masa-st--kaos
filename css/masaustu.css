@@ -403,3 +403,30 @@ body.buyuk-yazi .afis { max-width: min(520px, calc((100vw - 20px) / 1.2)); } bod
 
 /* Hareket azaltılmışsa pencereler ve menü kaymadan açılır */
 body.az-hareket .bas-panel, body.az-hareket .pencere, body.az-hareket .afis, body.az-hareket .sag-menu { transition: opacity 0.1s !important; transform: none !important; } body.az-hareket .ayar-sayfa { animation: none; }
+
+/* Telefonda başarım kartı: tek satırlık küçük bildirim. Pencere açıkken görev çubuğunun üstünde durur, başlığı ve puanı örtmez */
+@media (max-width: 600px) {
+  #basarimKutlama { top: 8px; width: calc(100vw - 16px); }
+  .basarim-kart, .basarim-kart.nad-siradan { padding: 5px 6px 5px 10px; gap: 10px; }
+  .basarim-kart .rozet-svg, .basarim-kart.nad-siradan .rozet-svg { width: 34px; height: 34px; }
+  .bk-govde { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; }
+  .bk-ust, .bk-ad, .bk-sira { grid-column: 1; }
+  .bk-ust { font-size: 11px; } .bk-ad { font-size: 16px; line-height: 1.2; } .bk-ac { display: none; }
+  .basarim-kart .paylas-tus { grid-column: 2; grid-row: 1 / span 3; margin: 0; min-height: 44px; padding: 0 12px; font-size: 13px; }
+  body.pencerede #basarimKutlama { top: auto; bottom: 0; }
+  .bolumsonu-ekran .bs-not { display: none; }   /* yer dar: rekor ve birikim satırı kesilmesin */
+}
+@media (max-width: 600px) and (min-height: 521px) {
+  /* yalnızca dik telefon: son iki düğme yan yana */
+  .ekran.pencereli.bolumsonu-ekran .pencere .bitis-tuslar { display: grid; grid-template-columns: 1fr 1fr; }
+  .ekran.pencereli.bolumsonu-ekran .pencere .bitis-tuslar .tus { width: 100%; min-width: 0; margin: 0; }
+  #bsMagaza, #bsSonraki { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) and (min-height: 521px) and (max-height: 740px) {
+  /* kısa telefon: satırlar sıkışır, toplam ve birikim düğmelerin altında kalmaz */
+  .bolumsonu-ekran .alan-baslik { display: none; }
+  .bolumsonu-ekran .bs-kalem { min-height: 0; padding-top: 4px; padding-bottom: 4px; font-size: 13.5px; }
+  .bolumsonu-ekran .bs-toplam-satir { padding-top: 4px; padding-bottom: 4px; margin: 0; }
+  .bolumsonu-ekran .bs-birikim { font-size: 13.5px; }
+  .ekran.pencereli.bolumsonu-ekran .pencere > .pencere-icerik { gap: 8px; padding-top: 10px; }
+}

@@ -203,7 +203,7 @@
       ses: ['kutuBasla', 'secim', 'secimBirak', 'firlat', 'bosKutu'],
     },
     {
-      ad: 'Bırakma vuruşu', aciklama: 'Kutu bırakılınca tok bir ses, çok kısa donma, toz ve çevredeki simgeleri sallayan rüzgâr. Boş kutu ise başını sallayıp söner.',
+      ad: 'Bırakma vuruşu', aciklama: 'Kutu bırakılınca tok bir ses, çok kısa donma, toz ve çevredeki simgeleri sallayan rüzgâr. Boş kutu ise başını sallayıp söner. Telefonda seçerken ve bırakırken kısa titreşim de var.',
       tuslar: [2, 5, 15].map((n) => [n + ' simge', () => { const l = M.simgeler.filter((s) => !s.yol).slice(0, n); M.kopus(l); M.firlat(l); }]).concat([['Iska', () => {
         const m = merkez(), eski = M.simgeler; M.simgeler = [];
         M.kutuBaslat(m.x - 70, m.y - 50); M.kutu.sx0 = m.x - 70; M.kutu.sy0 = m.y - 50; M.kutu.sx1 = m.x + 70; M.kutu.sy1 = m.y + 50; M.surukle(m.x + 70, m.y + 50); M.birak(); M.simgeler = eski;

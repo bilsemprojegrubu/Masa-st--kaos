@@ -159,6 +159,13 @@
     try { navigator.vibrate(ms); } catch (e) { /* desteklenmiyor */ }
   };
 
+  /* Seçim sırasındaki minik titreşim: çok simge birden seçilirse motor uğuldamasın diye seyreltilir */
+  E.tikTitre = function () {
+    const t = performance.now();
+    if (t - (E._tikT || 0) < A.secim.titresimAra) return;
+    E._tikT = t; E.titre(A.secim.titresimSec);
+  };
+
   /* Kısa donma (hit-stop) */
   E.don = function (ms) {
     if (E.azaltilmis()) ms *= 0.5;

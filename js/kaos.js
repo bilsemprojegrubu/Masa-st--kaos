@@ -631,6 +631,7 @@
     });
     E.patlat(ag.x, ag.y, 30, { tip: E.TIP.KIVILCIM, hizMin: 100, hizMax: 320, renkler: ['#ff6b6b', '#ffd166', '#ffffff'] });
     E.halka(ag.x, ag.y, { r1: 110 * M.olcek, sure: 0.55, renk: '#ff5a5a', kalinlik: 5 });
+    E.titre([50, 40, 80]);
     E.sars(0.6);   // kayıp anı hissedilsin (hareketi azaltma açıksa E.sars zaten kısılır)
     cop.egim.h += 5; cop.zipla.h -= 160 * M.olcek; cop.mutlu = 0;
     if (O.Ses) O.Ses.onemliAtildi(E.pan(ag.x));
@@ -733,6 +734,7 @@
     E.patlat(s.x, s.y, 10, { tip: E.TIP.YILDIZ, hizMin: 40, hizMax: 160, omurMin: 0.5, omurMax: 0.9, boyutMin: 4, boyutMax: 7, renkler: ['#ffffff', '#d8ff9c'], yercekim: 40 });
     E.halka(s.x, s.y, { r1: 70 * M.olcek, sure: 0.35, renk: A.tema.virus, kalinlik: 4 });
     E.sars(0.12);
+    E.titre(22);
     E.don(26);
     M.ruzgar(s.x, s.y, 200 * M.olcek, 1.3);
     puanEkle(KA.puanVirusPatlat);
@@ -971,6 +973,7 @@
     const kutlaAlt = (O.Kullanici && O.Kullanici.bazen(0.3) ? O.Kullanici.hitap(Y.sec(MT.kullanici.bolumSozleri)) : KS.atilan > 0 ? Y.doldur(MT.bolumTamamAlt, { sayi: Y.sayi(KS.atilan) }) : Y.doldur(MT.bsBaslik, { bolum: KS.bolum }));
     E.yazi(MT.bolumTamam, M.W / 2, M.H * 0.38, { boyut: 60 * Math.min(1.2, M.olcek), renk: '#ffe08a', sure: 2.3, vy: -6, alt: kutlaAlt });
     E.don(60);
+    E.titre([30, 60, 30, 60, 60]);
     kalanlariTopla();
     E.parilt(1.3);
     for (let i = 0; i < 5; i++) E.fisek(Y.rast(M.W * 0.15, M.W * 0.85), Y.rast(M.H * 0.12, M.H * 0.4), { gecikme: 0.2 + i * 0.2 });
@@ -1030,20 +1033,24 @@
     // (Paylaş paneli üstte açılsa da özet bozulmasın: ekrana değil, bu özetin hâlâ geçerli olmasına bakılır)
     const ozetNo = KS.ozetNo = (KS.ozetNo || 0) + 1;
     const gecerli = () => KS.ozetNo === ozetNo && KS.bitti;
-    let toplam = 0;
+    let toplam = 0, tamam = false;
     satirlar.forEach((x, i) => {
       setTimeout(() => {
-        if (!gecerli()) return;
+        if (!gecerli() || tamam) return;
         x.sat.classList.add('gel');
         if (O.Ses) O.Ses.puanKalem(i);
         sayiSay(x.dg, x.deger, 0.45, (v) => (v < 0 ? '−' + Y.sayi(-v) : '+' + Y.sayi(v)));
         toplam += x.deger;
         const t = Math.max(0, toplam);
-        setTimeout(() => sayiSay(top, t, 0.35, Y.sayi, parseInt(top.dataset.v || '0', 10)), 250);
+        setTimeout(() => { if (gecerli() && !tamam) sayiSay(top, t, 0.35, Y.sayi, parseInt(top.dataset.v || '0', 10)); }, 250);
       }, 450 + i * 520);
     });
-    setTimeout(() => {
-      if (!gecerli()) return;
+    // beklemek istemeyen karta dokunur: kalan sayılar bir anda dolar
+    const ozetiBitir = KS.ozetiBitir = () => {
+      if (!gecerli() || tamam) return;
+      tamam = true;
+      satirlar.forEach((x) => { if (!x.sat.classList.contains('gel')) { x.sat.classList.add('gel'); x.dg.textContent = x.deger < 0 ? '−' + Y.sayi(-x.deger) : '+' + Y.sayi(x.deger); } });
+      sayiSay(top, Math.max(0, satirlar.reduce((a, x) => a + x.deger, 0)), 0.25, Y.sayi, parseInt(top.dataset.v || '0', 10));
       U.$('ekran-bolumsonu').classList.add('toplam-gel');
       U.pop(top, 'pop-buyuk');
       U.$('bsBirikim').textContent = Y.doldur(MT.bsBirikim, { puan: Y.sayi(O.Kayit.veri.kaos.gelisimPuani) });
@@ -1053,15 +1060,18 @@
       const E = O.Efekt, M = O.Masaustu;
       E.konfeti(M.W / 2, M.H * 0.85, 90);
       setTimeout(() => { const t = U.$('bsSonraki'); if (t && U.acikEkran === 'bolumsonu') try { t.focus({ preventScroll: true }); } catch (e) { /* */ } }, 300);
-    }, 450 + satirlar.length * 520 + 350);
+    };
+    setTimeout(ozetiBitir, 450 + satirlar.length * 520 + 350);
   }
 
   /* Bir öğedeki sayıyı dönerek say (her değişimde minik tık) */
   function sayiSay(el, hedef, sure, bicim, bas) {
     bas = bas || 0;
     const t0 = performance.now();
+    const no = el._sayNo = (el._sayNo || 0) + 1;   // aynı öğede yeni sayım başlarsa eskisi susar
     let son = null;
     const adim = () => {
+      if (el._sayNo !== no) return;
       const k = Math.min(1, (performance.now() - t0) / (sure * 1000));
       const v = Math.round(bas + (hedef - bas) * Y.e.disKub(k));
       if (v !== son) { el.textContent = bicim(v); son = v; if (O.Ses && k < 1) O.Ses.sayacTik(); }
@@ -1347,6 +1357,7 @@
       const p = document.createElement('p'); p.textContent = metin;
       li.appendChild(b); li.appendChild(p); gl.appendChild(li);
     });
+    U.$('ekran-bolumsonu').addEventListener('pointerdown', (e) => { if (KS.ozetiBitir && !(e.target.closest && e.target.closest('button'))) KS.ozetiBitir(); });
     U.$('bsSonraki').addEventListener('click', () => { U.ekranGizle('bolumsonu', { sessiz: true }); KS.baslat(O.Kayit.veri.kaos.bolum); });
     U.$('bsMenu').addEventListener('click', () => O.Cekirdek.menuyeDon());
     U.$('bkTekrar').addEventListener('click', () => { U.ekranGizle('bolumkaybi', { sessiz: true }); if (KS.sinavmi) KS.sinavBaslat(); else KS.baslat(KS.bolum); });
