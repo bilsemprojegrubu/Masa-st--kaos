@@ -94,7 +94,7 @@ ve **+100 puan** alırsın; kaybedersen biri seni "yakalar" (komik bir sahne) ve
 | günlük.txt (3. doğuştan sonra gelir) | Günlüğü Sakla | Günlüğü sürükle, kardeşin baktığı yerden uzağa bırak; son turda bakışını aniden değiştirebilir (ok tuşları + Enter de olur) |
 
 ### Ödev soruları (soru havuzu)
-- **Matematik:** 47 şablondan her seferinde yeni sayılarla **üretilir** (üslü ve kareköklü ifadeler,
+- **Matematik:** 93 şablondan her seferinde yeni sayılarla **üretilir** (üslü ve kareköklü ifadeler,
   çarpanlar ve katlar, olasılık, cebirsel ifadeler ve özdeşlikler, doğrusal denklemler, eşitsizlikler,
   üçgenler, dönüşüm geometrisi, benzerlik, geometrik cisimler). Yanlış şıklar öğrencilerin sık yaptığı
   hatalardan gelir (ör. (−2)⁴ ile −2⁴'ü karıştırmak, √a + √b'yi √(a+b) sanmak).
@@ -237,6 +237,7 @@ hepsi yeşilse her şey yolunda.
 | `js/minioyunlar/temel.js` | Mini oyun penceresi, süre, karakterler, sonuç sahnesi |
 | `js/minioyunlar/*.js` | Sekiz mini oyun (foto, odev, ritim, kayit, sifre, sunum, sistem, gunluk) |
 | `js/sorular.js` | Soru motoru: 47 matematik şablonu, zorluk, tekrar etmeme, soru seçimi |
+| `js/sorular-ek.js` | 46 ek matematik şablonu: hata bulma, günlük hayat, tersten sorular |
 | `data/sorular.js` | 466 elle yazılmış soru (Fen, Türkçe, İnkılap, İngilizce) |
 | `js/simgeler.js` | Simgelerin kodla çizilmesi |
 | `js/arkaplan.js` | Masaüstü duvar kâğıdı: üst üste duran mavi kâğıtlar (kendi çizimimiz) |

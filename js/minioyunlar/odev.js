@@ -61,6 +61,7 @@
         d.style.setProperty('--r', ders.renk);
         $('.odev-konu').textContent = q.konu || '';
         $('.odev-soru').textContent = q.soru;
+        $('.odev-sayfa').classList.toggle('uzun', q.soru.length > 125);   // uzun soruda dördüncü şık da ekranda kalsın
         siklar.forEach((b, i) => {
           b.className = 'odev-sik';
           b.disabled = false;

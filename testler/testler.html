@@ -59,6 +59,8 @@
   <script src="../js/minioyunlar/temel.js"></script>
   <script src="../data/sorular.js"></script>
   <script src="../js/sorular.js"></script>
+  <script src="../js/sorular-ek.js"></script>
+  <script src="../js/pencere.js"></script>
   <script src="../js/minioyunlar/foto.js"></script>
   <script src="../js/minioyunlar/odev.js"></script>
   <script src="../js/minioyunlar/ritim.js"></script>
@@ -1131,6 +1133,21 @@
         const q = O.Sorular.matematikUret(i);
         if (/[A-Za-zçğıöşüÇĞİÖŞÜ0-9²³]'[a-zçğıöşü]/.test(q.soru)) throw new Error('düz kesme: ' + q.soru);
       }
+    });
+    ekle('Soru: ek matematik kalıpları yüklü ve her biri çeşitli', () => {
+      if (O.Sorular.URETECLER.length < 93) throw new Error('ek kalıplar yok: ' + O.Sorular.URETECLER.length);
+      for (let i = 47; i < O.Sorular.URETECLER.length; i++) {
+        const farkli = new Set();
+        for (let k = 0; k < 200; k++) { const q = O.Sorular.matematikUret(i), s = O.Sorular.sorun(q); if (s) throw new Error((i - 46) + ': ' + s + ' → ' + q.soru); farkli.add(q.soru); }
+        if (farkli.size < 25) throw new Error((i - 46) + '. ek kalıpta yalnız ' + farkli.size + ' farklı soru');
+      }
+    });
+    ekle('Pencere: Tab açık pencerenin içinde döner', () => {
+      if (typeof O.Pencere === 'undefined') return;
+      const p = document.createElement('div'); p.setAttribute('aria-modal', 'true'); p.style.cssText = 'position:fixed;left:0;top:0;width:200px;height:80px;z-index:99999;background:#fff';
+      p.innerHTML = '<button>a</button><button>b</button>'; document.body.appendChild(p);
+      const [a, b] = p.querySelectorAll('button'), bas = (g) => { const e = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: g, cancelable: true }); O.Pencere.sekme(e); };
+      try { b.focus(); bas(false); esit(document.activeElement, a); bas(true); esit(document.activeElement, b); } finally { p.remove(); }
     });
     ekle('Fırtına: puan, şarj ve pil tüketimi doğru yönde büyür', () => {
       const F = O.Firtina;
