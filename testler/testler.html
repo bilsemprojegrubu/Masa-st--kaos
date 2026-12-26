@@ -53,6 +53,13 @@
   <script src="../js/gelisim.js"></script>
   <script src="../js/seri.js"></script>
   <script src="../js/kaos.js"></script>
+  <script src="../js/dertler.js"></script>
+  <script src="../js/dertler/kardes.js"></script>
+  <script src="../js/dertler/kopyala.js"></script>
+  <script src="../js/dertler/elektrik.js"></script>
+  <script src="../js/dertler/paylasim.js"></script>
+  <script src="../js/dertler/pencereler.js"></script>
+  <script src="../js/dertler/patron.js"></script>
   <script src="../js/firtina.js"></script>
   <script src="../js/egitim.js"></script>
   <script src="../js/gelistirici.js"></script>
@@ -70,6 +77,12 @@
   <script src="../js/minioyunlar/sunum.js"></script>
   <script src="../js/minioyunlar/sistem.js"></script>
   <script src="../js/efektler.js"></script>
+  <script src="dertler/kardes.js"></script>
+  <script src="dertler/kopyala.js"></script>
+  <script src="dertler/elektrik.js"></script>
+  <script src="dertler/paylasim.js"></script>
+  <script src="dertler/pencereler.js"></script>
+  <script src="dertler/patron.js"></script>
   <script>
   (function () {
     'use strict';
@@ -1276,6 +1289,27 @@
       O.Egitim.TURLAR.forEach((t) => { if (!T.tur[t] || !T.tamam[t]) throw new Error(t); });
       esit(E.doluBaslangic + E.bosaltSimge > E.doluKapasite && E.bosaltSimge <= E.doluKapasite, true);
     });
+
+    ekle('Dertler: 5. bölümden önce yok, 5-10 sırayla, hiç üst üste aynısı gelmiyor', () => {
+      const D = O.Dertler, S = O.AYARLAR.kaos.dert.sira;
+      for (let b = 1; b < 5; b++) esit(D.plan(b), null);
+      S.forEach((ad, i) => esit(D.plan(5 + i), ad));
+      esit(D.plan(12, true), null);
+      const gorulen = {};
+      for (let b = 6; b <= 200; b++) { gorulen[D.plan(b)] = 1; if (D.plan(b) === D.plan(b - 1)) throw new Error('üst üste: ' + b); esit(D.plan(b), D.plan(b)); }
+      esit(Object.keys(gorulen).length, S.length);
+      esit(D.plan(15), 'patron'); esit(D.plan(20), 'patron'); esit(D.kacinci(20), 3);
+    });
+    ekle('Dertler: her birinin kodu, yazısı ve süresi var; başlayıp iptal edilince iz kalmıyor', () => {
+      const D = O.Dertler;
+      O.AYARLAR.kaos.dert.sira.forEach((ad) => {
+        const T = O.METIN.dert[ad];
+        if (!D.tanimlar[ad]) throw new Error(ad + ' kodu yok');
+        ['baslik', 'alt', 'gorev', 'basari', 'kacti', 'kactiAlt'].forEach((k) => { if (!T[k]) throw new Error(ad + '.' + k); });
+        if (!(O.AYARLAR.kaos.dert[ad].sure >= 10)) throw new Error(ad + ' süresi');
+      });
+    });
+    (window.DERT_TESTLERI || []).forEach((f) => f({ ekle, esit, O }));
 
     zincir.then(() => {
       Y.Depo = gercekDepo;

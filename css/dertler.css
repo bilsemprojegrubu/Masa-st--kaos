@@ -1,0 +1,29 @@
+/* Masaüstü Kaosu – Bölüm dertleri (js/dertler.js). Renkler karanlik.css'teki değişkenlerle karanlık moda da uyar. */
+
+/* ---- Ortak: üstteki görev şeridi ve dertlerin pencere katmanı ---- */
+#dertKatman { position: fixed; inset: 0 0 var(--gc-yuk, 48px) 0; z-index: 8; pointer-events: none; overflow: hidden; }
+#dertKatman > * { pointer-events: auto; }
+body.dert-dursun #dertKatman, body.dert-dursun #dertSerit { visibility: hidden; }
+#dertSerit { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 24; width: max-content; max-width: calc(100vw - 20px); min-width: 230px; padding: 8px 16px 12px; border-radius: 8px; background: var(--z-f8f8f8, #f8f8f8); color: var(--y-1b1b1b, #1b1b1b); border: 1px solid var(--c-0-0-0-26, rgba(0, 0, 0, 0.15)); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28); text-align: center; overflow: hidden; pointer-events: none; animation: dertSeritGel 0.35s cubic-bezier(0.2, 0.9, 0.3, 1); }
+#dertSerit[hidden] { display: none; }
+#dertAd { display: block; font-size: 13px; font-weight: 600; opacity: 0.8; }
+#dertGorev { display: block; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#dertBar { position: absolute; left: 0; bottom: 0; width: 100%; height: 4px; background: #0067c0; transform-origin: left; }
+#dertSerit.az-kaldi #dertBar { background: #c42b1c; }
+@keyframes dertSeritGel { from { transform: translate(-50%, -120%); } }
+body.dert-var #afisler { top: 78px; }
+body.az-hareket #dertSerit { animation: none; }
+body.buyuk-yazi #dertGorev { font-size: 20px; }
+body.buyuk-yazi #dertAd { font-size: 16px; }
+
+/* ---- kardes ---- */
+
+/* ---- kopyala ---- */
+
+/* ---- elektrik ---- */
+
+/* ---- paylasim ---- */
+
+/* ---- pencereler ---- */
+
+/* ---- patron ---- */

@@ -358,6 +358,51 @@ Oyun.AYARLAR = {
 
     // ---- Bölüm kaybı ----
     tasmaSimge: 70,            // kaybedince ekrana "taşan" simge sayısı (gösteri için)
+
+    // ---- Bölüm dertleri (js/dertler.js) ----
+    dert: {
+      baslar: 5,               // ilk dert bu bölümde
+      sira: ['kardes', 'kopyala', 'elektrik', 'paylasim', 'pencereler', 'patron'], // 5, 6, 7, 8, 9, 10. bölüm; sonrası karışık, her 5 bölümde bir patron
+      dalga: 2,                // dert kaçıncı dalgada gelir (patron hep son dalgada)
+      an: 5,                   // dalga başladıktan kaç saniye sonra
+      puan: 150,               // derdi atlatınca verilen puan (dertte ayrıca yazmıyorsa)
+      kardes: {
+        sure: 20,              // kardeş en çok kaç saniye kalır
+      },
+      kopyala: {
+        sure: 20,              // yağmur + toparlama süresi
+        hedef: 30,             // bu kadar kopya atılırsa dert atlatılır (Rahat mod: hedefRahat)
+        hedefRahat: 20,
+        toplam: 48,            // en çok kaç kopya yağar
+        yigin: 8,              // bir seferde üst üste konan kopya sayısı
+        aralik: 1.5,           // iki yığın arası (saniye)
+        kayma: 13,             // yığında her kopya bu kadar piksel sağa ve aşağı kayar (ekran ölçeğiyle)
+        dolulukTavani: 0.6,    // masaüstü bu kadar doluysa yeni kopya yağmaz
+      },
+      elektrik: {
+        sure: 18,              // elektrik kaç saniye kesik kalır
+      },
+      paylasim: {
+        sure: 20,              // ekran paylaşımı kaç saniye sürer
+      },
+      pencereler: {
+        sure: 20,              // pencereler kaç saniye boyunca açılmaya devam eder
+      },
+      patron: {
+        sure: 24,              // dev virüs kaç saniye kalır
+        puan: 400,
+      },
+    },
+
+    // ---- Yedek disk: hata yapmadan açılan ödüllü mini oyun ----
+    yedek: {
+      ilkBolum: 3,             // ilk kez bu bölümde (kesin), sonraki bölümlerde şansa bağlı
+      sans: 0.5,               // sonraki bölümlerde çıkma şansı
+      dalga: 1,                // bu dalga bitince sorulur (dert 2. dalgada olduğu için çakışmaz)
+      gecikme: 2.4,            // "Dalga tamam" yazısından kaç saniye sonra
+      soruSure: 8,             // cevap verilmezse kendiliğinden geçer (saniye)
+      puan: 150,
+    },
   },
 
   /* ---------------- GELİŞİM MAĞAZASI (Aşama 6) ---------------- */

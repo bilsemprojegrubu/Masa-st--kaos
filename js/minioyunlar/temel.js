@@ -153,7 +153,7 @@
     const a = MO.aktif = {
       id, t, m, sure, rahat, kalan: sure, durum: 'giris', girisT: 0, ilk,
       tehdit: 0, tehditElle: false, sesT: 0.8, sonSaniye: Math.ceil(sure),
-      sonuc: null, sonucT: 0, bitince: o.bitince, odulsuz: !!o.odulsuz, dosyaAdi: o.dosyaAdi || t.dosya, oyun: null,
+      sonuc: null, sonucT: 0, bitince: o.bitince, odulsuz: !!o.odulsuz, odul: !!o.odul, dosyaAdi: o.dosyaAdi || t.dosya, oyun: null,
       acan: acanOge(), bitinceYapildi: false,
     };
     // pencereyi hazırla
@@ -365,7 +365,7 @@
     $('miniDamga').textContent = MT.kurtarildi;
     $('miniSonucAlt').textContent = !basarili ? MT.teselli : kilPayi ? Y.doldur(MT.kilPayi, { n: Math.ceil(a.kalan) }) : MT.kurtarildiAlt;
     $('miniSonucAlt').classList.toggle('kil-payi', !!kilPayi);
-    $('miniSonucPuan').textContent = basarili ? a.odulsuz ? MT.bonusYok : Y.doldur(MT.bonus, { puan: A.mini.puanBasari }) : Y.doldur(MT.ceza, { puan: A.mini.puanCeza });
+    $('miniSonucPuan').textContent = a.odul ? (basarili ? Y.doldur(O.METIN.yedek.kazandi, { puan: A.kaos.yedek.puan }) : O.METIN.yedek.kaybetti) : basarili ? a.odulsuz ? MT.bonusYok : Y.doldur(MT.bonus, { puan: A.mini.puanBasari }) : Y.doldur(MT.ceza, { puan: A.mini.puanCeza });
     $('miniSonucNot').textContent = a.t.sonNot ? a.t.sonNot(a.m) : '';
     $('miniSonucNot').hidden = !a.t.sonNot;
     $('miniSonucGec').textContent = MT.tiklaGec;

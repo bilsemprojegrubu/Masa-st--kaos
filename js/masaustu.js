@@ -247,7 +247,7 @@
     bas.fill(0, 0, hucre + 1);
     for (let i = 0; i < n; i++) {
       const s = liste[i];
-      if (!s.icerde || s.dizili || s.gelisGecikme > 0) { no[i] = -1; continue; }
+      if (!s.icerde || s.dizili || s.sabit || s.gelisGecikme > 0) { no[i] = -1; continue; }
       const cx = Y.sinirla((s.x / cs) | 0, 0, gx - 1), cy = Y.sinirla((s.y / cs) | 0, 0, gy - 1);
       const c = cy * gx + cx;
       no[i] = c; bas[c + 1]++;
@@ -356,6 +356,13 @@
           s.yol = null; s.icerde = true;
           if (y.stil === 'yagmur') { s.ezY.h += 3; }
         }
+        Y.yay(s.ol, s.secili ? A.simge.secimBuyume : 1, F.yaySertlik, F.yaySonum, dt);
+        if (s.ezY.d !== 0 || s.ezY.h !== 0) Y.yay(s.ezY, 0, F.ezilmeSertlik, F.ezilmeSonum, dt);
+        continue;
+      }
+
+      // sabit: olduğu yerde durur, çarpışmaz (kopyala-yapıştır yığını, kardeşin tuttuğu dosya…)
+      if (s.sabit) {
         Y.yay(s.ol, s.secili ? A.simge.secimBuyume : 1, F.yaySertlik, F.yaySonum, dt);
         if (s.ezY.d !== 0 || s.ezY.h !== 0) Y.yay(s.ezY, 0, F.ezilmeSertlik, F.ezilmeSonum, dt);
         continue;

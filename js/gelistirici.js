@@ -215,6 +215,10 @@
     const sec = document.createElement('select');
     Object.keys(O.MiniOyun.oyunlar).forEach((id) => { const o = document.createElement('option'); o.value = id; o.textContent = O.METIN.mini.oyunlar[id] ? O.METIN.mini.oyunlar[id].baslik : id; sec.appendChild(o); });
     satir(kap, tusEkle(kap, MT.miniAc, () => { GEL.panelKapat(); O.MiniOyun.baslat(sec.value, { bitince: () => {} }); }), sec);
+    // bölüm dertleri (yalnızca Kaos Modu oynanırken)
+    const dsec = document.createElement('select');
+    O.AYARLAR.kaos.dert.sira.forEach((ad) => { const o = document.createElement('option'); o.value = ad; o.textContent = O.METIN.dert[ad].baslik; dsec.appendChild(o); });
+    satir(kap, tusEkle(kap, O.METIN.dert.baslat, () => { GEL.panelKapat(); if (O.Kaos.aktif) { O.Cekirdek.devam(); O.Dertler.basla(dsec.value); } }), dsec);
     // kayıt
     satir(kap, tusEkle(kap, MT.kayitTemizle, () => { O.Kayit.sifirla(); bildir(); yenile(); }, 'tus-tehlike'));
   };

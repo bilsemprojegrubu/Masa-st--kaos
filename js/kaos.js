@@ -175,6 +175,8 @@
     U.ekranGizle('bolumkaybi', { sessiz: true });
 
     if (O.MiniOyun) O.MiniOyun.kapat(true);
+    KS.yedekVar = false;
+    const dert = O.Dertler.hazirla(bolum, sinav, p.dalgaSayisi);   // 5. bölümden itibaren her bölümün ayrı bir derdi var
     O.Seri.basla('kaos');
     E.temizle();
     M.temizle();
@@ -200,7 +202,7 @@
       for (let i = 0; i < O.Dogus.gucleBasla(); i++) zamanla(0.8 + i * 0.5, () => KS.gucVer(gucSec(), { x: M.W * 0.5, y: M.H * 0.5 }));
     }
     // bölüm adı afişi
-    U.afis(Y.doldur(MT.bolumBaslik, { bolum }), Y.doldur(MT.bolumAlt, { dalga: p.dalgaSayisi }), { sinif: 'afis-bolum', sure: 2200 });
+    U.afis(Y.doldur(MT.bolumBaslik, { bolum }), dert ? Y.doldur(O.METIN.dert.haber, { dert: O.METIN.dert[dert].baslik }) : Y.doldur(MT.bolumAlt, { dalga: p.dalgaSayisi }), { sinif: 'afis-bolum', sure: 2200 });
     if (sinav) {
       U.afislerTemizle();
       U.afis(MT.sinav.baslik, MT.sinav.alt, { sinif: 'afis-son afis-dalga', sure: 2600 });
@@ -219,6 +221,7 @@
   KS.durdur = function () {
     const M = O.Masaustu;
     if (O.MiniOyun) O.MiniOyun.kapat(true);
+    O.Dertler.bitir('iptal'); O.Dertler.bekleyen = null;
     KS.miniKuyruk = [];
     document.querySelectorAll('.geri-soru').forEach((e) => e.remove());
     O.Masaustu.uyariIsigi = false;
@@ -359,6 +362,7 @@
     // ilk kez açılan mini oyunun tanıtımında ("Başla" beklenirken) masaüstü hiç dolmaz
     const tanitimda = miniVar && O.MiniOyun.aktif.durum === 'giris' && O.MiniOyun.aktif.ilk;
     const sd = dt * M.zamanOlcek * (tanitimda ? 0 : miniVar ? O.AYARLAR.mini.dolulukHizi : 1);
+    O.Dertler.guncelle(sd, KS.durum, KS.dalga, KS.dalgaT, KS.miniKuyruk.length > 0 || KS.geriBekliyor > 0);
     if (KS.durum === 'giris') {
       KS.girisT += dt;
       if (KS.girisT >= 2.3) { yeniTurTanit(); dalgaBaslat(1); }
@@ -367,7 +371,7 @@
       const hiz = p.gelisHizi + KA.dalgaHizArtis * (KS.dalga - 1);
       // ekran neredeyse boşsa yeni simgeler 4 kat hızlı gelir: oyuncu boş ekranda beklemesin (dalga süresi aynı kalır)
       const bosCarpan = (!KS.galeri && M.simgeler.length <= KA.bosEkranEsik) ? KA.bosEkranHiz : 1;
-      KS.gelisBirikim += hiz * sd * bosCarpan;
+      KS.gelisBirikim += hiz * sd * bosCarpan * O.Dertler.gelis();
       while (KS.gelisBirikim >= KS.sonrakiGrup) {
         KS.gelisBirikim -= KS.sonrakiGrup;
         grupEkle(KS.sonrakiGrup);
@@ -379,10 +383,10 @@
         // ayrıca: geri yükle sorusu açıksa, havada önemli dosya varsa, son dalgada havada simge/zincir varsa bölüm bitmez
         const sonDalga = KS.dalga >= p.dalgaSayisi;
         const havada = M.ucanlar.some((f) => f.s && f.s.tur === 'onemli') || (sonDalga && (M.ucanlar.length || M.zincirler.length));
-        if (miniVar || KS.miniKuyruk.length || KS.geriBekliyor > 0 || havada) KS.dalgaT = p.dalgaSure; else dalgaBitti();
+        if (miniVar || KS.miniKuyruk.length || KS.geriBekliyor > 0 || havada || O.Dertler.aktif) KS.dalgaT = p.dalgaSure; else dalgaBitti();
       }
     } else if (KS.durum === 'mola') {
-      KS.molaT -= sd;
+      if (!KS.yedekVar) KS.molaT -= sd;   // yedek disk sorusu ve oyunu sürerken mola bekler
       if (KS.molaT <= 0) dalgaBaslat(KS.dalga + 1);
     }
 
@@ -424,6 +428,7 @@
       const zorla = KS.ogretici && KS.dalga === 1 ? 'buyukKutu' : null;
       zamanla(1.9, () => KS.gucVer(zorla, null));   // önce "Dalga tamam" yazısı okunsun
     }
+    yedekBak();
   }
 
   /* Dalga atlatıldı: oyuncu bir şey başardığını o an görsün */
@@ -550,6 +555,7 @@
   /* ---------- Masaüstünden gelen olaylar ---------- */
   KS.olay = function (ad, a, b, c) {
     if (!KS.aktif) return;
+    O.Dertler.olay(ad, a, b, c);
     const M = O.Masaustu, E = O.Efekt;
     if (ad === 'bosCopBosaltildi' && O.Basarim) O.Basarim.olay('bosKutu');
     if (ad === 'kutuBirakildi') {
@@ -619,7 +625,9 @@
     if (KS.puanSayac) KS.puanSayac.ayarla(KS.puan);
   }
 
-  /* Önemli dosya çöpe gitti (Aşama 4'te burada mini oyun açılacak) */
+  KS.puanEkle = puanEkle;
+  KS.dokun = (x, y) => O.Dertler.dokun(x, y);
+
   /* Önemli dosya çöpe gitti: kısa panik anı, ardından o dosyanın mini oyunu açılır */
   function onemliGitti(s, cop, miniYok) {
     O.Seri.bitir();
@@ -674,6 +682,58 @@
     zamanla(sure, () => karar(false));
   }
   KS.geriSor = geriSor;
+
+  /* ---------- Yedek disk: hata yapmadan da mini oyun (ödüllü, cezasız) ----------
+     Dalga arasında "yedek diskte eski bir dosya bulundu" sorusu çıkar. Soru ve oyun sürerken mola bekler. */
+  function yedekBak() {
+    const T = KA.yedek;
+    if (KS.dalga !== T.dalga || KS.bolum < T.ilkBolum || KS.sinavmi || KS.miniKuyruk.length || KS.geriBekliyor > 0) return;
+    if (KS.bolum !== T.ilkBolum && Math.random() >= T.sans) return;
+    KS.yedekVar = true;
+    zamanla(T.gecikme, () => { if (KS.yedekVar) yedekSor(); });
+  }
+  function yedekSor() {
+    const T = O.METIN.yedek, MO = O.MiniOyun;
+    if (!MO || MO.aktif || KS.miniKuyruk.length || KS.geriBekliyor > 0) { KS.yedekVar = false; return; }
+    const ad = Y.sec(Object.keys(MO.dosyalar));
+    const kap = document.createElement('div');
+    kap.className = 'geri-soru yedek-soru';
+    kap.innerHTML = '<b></b><p></p><div class="geri-tuslar"><button class="tus tus-birincil" data-odak></button><button class="tus tus-kucuk"></button></div><i class="geri-bar"></i>';
+    kap.querySelector('b').textContent = T.baslik;
+    kap.querySelector('p').textContent = Y.doldur(T.soru, { ad });
+    const [evet, hayir] = kap.querySelectorAll('button');
+    evet.textContent = T.evet; hayir.textContent = T.hayir;
+    kap.querySelector('.geri-bar').style.animationDuration = KA.yedek.soruSure + 's';
+    document.body.appendChild(kap);
+    if (O.Ses) O.Ses.yedekBulundu();
+    let bitti = false;
+    const karar = (oyna) => {
+      if (bitti) return; bitti = true; kap.remove();
+      if ((!KS.aktif && !KS.galeri) || KS.durum === 'bitti' || KS.durum === 'kaybedildi' || !oyna || MO.aktif || KS.miniKuyruk.length) { KS.yedekVar = false; return; }
+      const M = O.Masaustu;
+      M.girisKilit = true; M.kutu.aktif = false; M.basili = null;
+      M.simgeler.forEach((x) => { x.secili = false; });
+      O.Cop.tusGizle();
+      if (KS.ipucuAktif) ipucuGizle(false);
+      MO.baslat(MO.dosyadan(ad), { dosyaAdi: ad, odul: true, bitince: yedekBitti });
+    };
+    evet.addEventListener('click', () => karar(true));
+    hayir.addEventListener('click', () => karar(false));
+    zamanla(KA.yedek.soruSure, () => karar(false));
+  }
+  function yedekBitti(basarili) {
+    const M = O.Masaustu, E = O.Efekt;
+    KS.yedekVar = false;
+    if (KS.durum === 'dalga' || KS.durum === 'mola' || KS.galeri) M.girisKilit = false;
+    if (basarili) {
+      puanEkle(KA.yedek.puan);
+      E.konfeti(M.W / 2, M.H * 0.6, 60);
+      E.yazi('+' + KA.yedek.puan, M.W / 2, M.H * 0.42, { boyut: 30, renk: '#8ff0c9', sure: 1.4, vy: -40 });
+      KS.gucVer(null, { x: M.W / 2, y: M.H * 0.55 });
+    }
+    if (KS.miniKuyruk.length) zamanla(0.7, miniSiradaki);
+  }
+  KS.yedekSor = yedekSor;
 
   /* Sıradaki mini oyunu aç */
   function miniSiradaki() {
@@ -941,6 +1001,7 @@
   function bolumTamam() {
     const M = O.Masaustu, E = O.Efekt, U = O.Arayuz;
     KS.durum = 'bitti'; KS.bitti = true;
+    O.Dertler.bitir('iptal');
     document.querySelectorAll('.geri-soru').forEach((el) => el.remove());
     M.girisKilit = true; M.kutu.aktif = false; M.basili = null;
     KS.yavasT = 0; KS.buyukT = 0; M.kutuSinirRenk = null;
@@ -1086,6 +1147,7 @@
     if (KS.durum === 'kaybedildi' || KS.durum === 'bitti') return; // iki önemli dosya aynı anda gitse de bir kez kaybedilir
     const M = O.Masaustu, E = O.Efekt, U = O.Arayuz;
     KS.durum = 'kaybedildi'; KS.bitti = true;
+    O.Dertler.bitir('iptal');
     KS.miniKuyruk = [];
     if (O.Basarim && !KS.sinavmi) O.Basarim.olay('bolumKaybedildi');
     document.querySelectorAll('.geri-soru').forEach((el) => el.remove());   // açık "geri yükle" sorusu kalmasın
@@ -1257,6 +1319,7 @@
     if (!KS.aktif && !KS.galeri) return;
     const M = O.Masaustu;
     supurgeCiz(c);
+    O.Dertler.cizAlt(c);
     O.Seri.ciz(c);
     const { ik } = O.Simgeler.olculer();
     const z = M.zaman;
@@ -1304,6 +1367,7 @@
   KS.cizEkran = function (c, W, H) {
     if (!KS.aktif && !KS.galeri) return;
     const M = O.Masaustu;
+    O.Dertler.cizUst(c, W, M.H);
     const az = O.Efekt.azaltilmis();
     const oran = KS.galeri ? (KS.demoKritik > 0 ? 0.97 : 0) : M.simgeler.length / KA.dolulukSiniri;
     const kritik = KS.durum === 'kaybedildi' ? 1 : oran >= KA.kritikOran ? (oran - KA.kritikOran) / (1 - KA.kritikOran) : 0;
@@ -1374,6 +1438,7 @@
     }
     gucZamanlari(dt);
     ozelSimgeler(dt);
+    O.Dertler.guncelle(dt * O.Masaustu.zamanOlcek, 'galeri');
     if (KS.tanitim) { KS.tanitim.t -= dt; if (KS.tanitim.t <= 0 || O.Masaustu.simgeler.indexOf(KS.tanitim.s) < 0) KS.tanitim = null; }
     if (KS.demoKritik > 0) {
       KS.demoKritik -= dt;
@@ -1384,6 +1449,7 @@
     gorevCubuguGuncelle(false);
   };
   KS.galeriOlay = function (ad, a, b, c) {
+    O.Dertler.olay(ad, a, b, c);
     const E = O.Efekt;
     if (ad === 'simgeIndi' && a.tur === 'onemli') { onemliGitti(a, c); KS.kaybedilen = 0; }
     else if (ad === 'kutuBirakildi' && c && c.some((s) => s.tur === 'onemli')) O.Cekirdek.yavasla(KA.onemliYavasSure, KA.onemliYavasOlcek);

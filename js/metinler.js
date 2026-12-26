@@ -125,6 +125,40 @@ Oyun.METIN = {
     bolunen: ['Yeni: Bölünen çöp!', 'Uzun süre atılmazsa ikiye bölünür. Önce onu at!'],
     virus: ['Yeni: Virüs!', 'Çöpe ATMA, çöp kutusu bozulur. Üstüne çift tıkla, patlasın!'],
   },
+  yedek: {
+    baslik: 'Yedek diskte bir dosya bulundu', soru: '{ad} yıllardır orada bekliyor. Kurtarırsan bir güç kazanırsın, kurtaramazsan ceza yok.',
+    evet: 'Kurtarmayı dene', hayir: 'Boş ver', kazandi: '+{puan} puan ve bir güç', kaybetti: 'Ceza yok, zaten kayıptı.',
+  },
+  /* Bölüm dertleri: baslik/alt = başlayınca çıkan uyarı, gorev = üst şeritteki kısa iş, basari/kacti = sonuç */
+  dert: {
+    haber: 'Bu bölümün derdi: {dert}',
+    baslat: 'Dert başlat',
+    kardes: {
+      baslik: 'Kardeşin bilgisayarda!', alt: 'Önemli dosyaları çöpe taşıyor. İmlecine dokun, kaçsın!',
+      gorev: 'Kardeşinin imlecine dokun', basari: 'Kardeşin pes etti!', kacti: 'Annen kardeşini çağırdı.', kactiAlt: 'Bu seferlik kurtuldun.',
+    },
+    kopyala: {
+      baslik: 'Ctrl+V takıldı!', alt: 'Aynı dosyadan yığınla geliyor. Yığını tek kutuda topla!',
+      gorev: 'Kopyaları at: {n}/{hedef}', basari: 'Kopyalar bitti!', kacti: 'Tuş kendiliğinden düzeldi.', kactiAlt: 'Kopyalar sana hatıra kaldı.',
+      dosyalar: ['ödev son hali.docx', 'tatil fotoğrafı.jpg', 'yeni klasör', 'kopyası lazım.pdf', 'komik kedi.mp4'], ek: ' - Kopya ({n})',
+    },
+    elektrik: {
+      baslik: 'Elektrikler kesildi!', alt: 'Yalnızca fenerinin olduğu yer aydınlık. Arayarak temizle!',
+      gorev: 'Fenerle ara', basari: 'Elektrikler geldi!', kacti: 'Elektrikler geldi.', kactiAlt: 'Karanlıkta pek bir şey atamadın.',
+    },
+    paylasim: {
+      baslik: 'Ekranın paylaşılıyor!', alt: 'Öğretmen bakıyor. Önce söylediği dosyaları at!',
+      gorev: 'Öğretmen görmeden at', basari: 'Öğretmen bir şey görmedi!', kacti: 'Öğretmen hepsini gördü.', kactiAlt: '"Dersten sonra konuşalım."',
+    },
+    pencereler: {
+      baslik: 'Pencereler fışkırıyor!', alt: 'Dosyaların önünü kapatıyorlar. Önce onları kapat!',
+      gorev: 'Pencereleri kapat', basari: 'Hepsi kapandı!', kacti: 'Pencereler sıkılıp gitti.', kactiAlt: 'Birkaçı arkadan el salladı.',
+    },
+    patron: {
+      baslik: 'DEV VİRÜS!', alt: 'Çevresindeki çöpleri at, zayıflasın. Sonra patlat!',
+      gorev: 'Çevresini temizle', basari: 'Dev virüs patladı!', kacti: 'Dev virüs kaçtı.', kactiAlt: 'Biraz da korktu ama belli etmedi.',
+    },
+  },
   onemliGitti: '{ad} çöpe gitti!',
   virusPatladi: 'Virüs yok edildi!',
   virusCopte: 'Çöp kutusu bozuldu!',

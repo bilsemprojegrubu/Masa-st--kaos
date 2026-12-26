@@ -262,6 +262,7 @@
         return;
       }
       if (e.clientY > M.H) return; // görev çubuğu bölgesi
+      if (K.mod && K.mod.dokun && !M.girisKilit && K.mod.dokun(p.x, p.y)) return;   // Kaos'un dertleri (kardeşin imleci, dev virüs…)
       try { t.setPointerCapture(e.pointerId); } catch (er) { /* */ }
       basiliId = e.pointerId;
       O.Cop.tusGizle();

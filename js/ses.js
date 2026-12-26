@@ -530,6 +530,27 @@
     gurultu({ sure: 0.05, atak: 0.002, ses: 0.05, filtre: { tip: 'bandpass', frek: 4200, Q: 3 }, pan });
   };
 
+  /* ---- Bölüm dertleri ---- */
+  /* Dert geldi: iki kısa kalın uyarı + yükselen gerilim */
+  S.dertBasla = function () {
+    nota(50, { ses: 0.16, sure: 0.16, oncelik: true }); nota(50, { gecikme: 0.2, ses: 0.16, sure: 0.16, oncelik: true });
+    nota(56, { gecikme: 0.4, ses: 0.18, sure: 0.4, oncelik: true });
+    ton({ frek: 90, frek2: 260, kayma: 0.7, sure: 0.8, atak: 0.05, ses: 0.08, tip: 'sawtooth', filtre: { tip: 'lowpass', frek: 900 }, oncelik: true });
+  };
+  /* Dert atlatıldı: rahatlatan çıkış */
+  S.dertBitti = function () { [67, 71, 74, 79].forEach((m, i) => nota(m, { gecikme: i * 0.08, ses: 0.15, sure: i === 3 ? 0.6 : 0.2, oncelik: true })); };
+  /* Yetişilemedi: boş ver der gibi iki nota */
+  S.dertKacti = function () { nota(62, { ses: 0.12, sure: 0.2 }); nota(57, { gecikme: 0.18, ses: 0.12, sure: 0.4 }); };
+  /* Yedek diskte dosya bulundu: disk tıkırtısı + merak notası */
+  S.yedekBulundu = function () { for (let i = 0; i < 3; i++) ton({ frek: 180 + i * 40, sure: 0.05, atak: 0.002, ses: 0.09, tip: 'square', filtre: { tip: 'lowpass', frek: 1400 }, gecikme: i * 0.07 }); nota(72, { gecikme: 0.28, ses: 0.12, sure: 0.18 }); nota(79, { gecikme: 0.4, ses: 0.12, sure: 0.35 }); };
+  /* dert sesi: kardes */
+  /* dert sesi: kopyala */
+  S.yapistir = function (pan) { ton({ frek: 620, frek2: 880, kayma: 0.05, sure: 0.07, atak: 0.002, ses: 0.08, tip: 'triangle', pan }); };
+  /* dert sesi: elektrik */
+  /* dert sesi: paylasim */
+  /* dert sesi: pencereler */
+  /* dert sesi: patron */
+
   /* Virüs patladı: ıslak "pat" + vızıltının sönmesi + minik parıltı */
   S.virusPatla = function (pan) {
     gurultu({ sure: 0.18, atak: 0.002, ses: 0.22, filtre: { tip: 'lowpass', frek: 2400, frek2: 300 }, pan, oncelik: true });
