@@ -28,7 +28,7 @@
   const kapi = (v, x, y, w, h, ac, ic) => { v.kutu(x - 8, y - 8, w + 16, h + 8, '#f4efe4', 3); v.kutu(x, y, w, h, ic || '#f0dca8'); const u = x + w * ac * 0.8; v.sekil([u, y + ac * 10, x + w, y, x + w, y + h, u, y + h - ac * 8], '#a9794f'); if (ac < 0.6) v.daire(u + 9, y + h * 0.52, 4, '#e8d9a8'); };
   /* Tabanı (x,y) olan bardak; dol 0..1 */
   const bardak = (v, x, y, b, dol, renk) => { v.sekil([x - 11 * b, y - 34 * b, x + 11 * b, y - 34 * b, x + 9 * b, y, x - 9 * b, y], 'rgba(225,240,248,0.75)'); if (dol > 0.02) v.sekil([x - (9 + dol) * b, y - 31 * dol * b, x + (9 + dol) * b, y - 31 * dol * b, x + 8 * b, y - 2 * b, x - 8 * b, y - 2 * b], renk || '#fffdf8'); v.cizgi([x - 11 * b, y - 34 * b, x - 9 * b, y, x + 9 * b, y, x + 11 * b, y - 34 * b], 'rgba(150,180,195,0.8)', 1.6); };
-  const alkis = (t, i) => { const a = Math.abs(Math.sin(t * 9 + (i || 0))) * 11; return { sag: [-17 + a, 4], sol: [17 - a, 4] }; };
+  const alkis = (t, i) => { const a = Math.abs(Math.sin(t * 9 + (i || 0))) * 11; return { sag: [-17 + a, -15], sol: [17 - a, -15] }; };
   const yunus = (v, x, y, b, aci) => v.grup(x, y, { b: b, aci: aci }, (c) => {
     v.sekil([-48, 2, -70, -12, -64, 2, -72, 15], '#4d6b82'); c.fillStyle = '#5f8098'; c.beginPath(); c.moveTo(56, 3); c.quadraticCurveTo(44, -3, 38, -7); c.quadraticCurveTo(16, -22, -10, -17); c.quadraticCurveTo(-34, -12, -54, 1); c.quadraticCurveTo(-20, 14, 14, 13); c.quadraticCurveTo(36, 11, 40, 6); c.fill();
     c.fillStyle = '#dbe7ee'; c.beginPath(); c.moveTo(42, 6); c.quadraticCurveTo(10, 4, -30, 7); c.quadraticCurveTo(0, 15, 16, 13); c.quadraticCurveTo(34, 11, 42, 6); c.fill();
@@ -261,7 +261,7 @@
         v.kamera(320, v.karis(190, 160, v.ara(11.6, 13)), 1 + v.ara(11.6, 13) * 0.2, () => {
           v.kutu(-60, -60, 760, 480, '#8d7a86'); for (let i = 0; i < 7; i++) v.kutu(-40 + i * 110, -60, 70, 300, '#9a8793', 4); v.kutu(-60, 236, 760, 200, '#5d4a52'); v.isik(320, 40, 330, '255,235,190', 0.35);
           [['dede', 96], ['anne', 206], ['baba', 322], ['abla', 432], ['defne', 536]].forEach((q, i) => { const zp = Math.abs(v.dalga(6, q[0] === 'defne' || q[0] === 'baba' ? 9 : 4, i)); if (q[0] === 'defne') v.kutu(504, 236 , 66, 40, '#a8404c', 6); const kol = q[0] === 'baba' && t > 12 ? { sag: [18, 42 + v.dalga(9, 8)], sol: [-18, 42 + v.dalga(9, 8, 1)] } : alkis(t * 1.1, i); v.kisi(q[0], q[1], (q[0] === 'defne' ? 244 : 286) - zp, Object.assign({ yon: 0, b: q[0] === 'defne' ? 1.15 : 1, yuz: 'kahkaha', konus: q[0] === 'baba' && t > 12.8 && t < 14 }, kol)); });
-          [['hoca', 40, 0], ['kerem', 152, '#7d8a62'], ['komsu', 264, 0], ['berke', 378, 0], ['komsu', 492, '#7a5aa0'], ['anneanne', 604, '#4d7f8c']].forEach((q, i) => { v.kutu(q[1] - 42, 288, 84, 120, '#a8404c', 14); const a = Math.abs(Math.sin(t * 4 + i)) * 8; v.kisi(q[0], q[1], q[0] === 'kerem' || q[0] === 'berke' ? 372 : 398, { yon: 0, otur: 46, yuz: 'gul', kiy: q[2] ? { ust: q[2] } : {}, sag: [-15 + a, 6], sol: [15 - a, 6] }); });
+          [['hoca', 40, 0], ['kerem', 152, '#7d8a62'], ['komsu', 264, 0], ['berke', 378, 0], ['komsu', 492, '#7a5aa0'], ['anneanne', 604, '#4d7f8c']].forEach((q, i) => { v.kutu(q[1] - 42, 288, 84, 120, '#a8404c', 14); const a = Math.abs(Math.sin(t * 4 + i)) * 8; v.kisi(q[0], q[1], q[0] === 'kerem' || q[0] === 'berke' ? 372 : 398, { yon: 0, otur: 46, yuz: 'gul', kiy: q[2] ? { ust: q[2] } : {}, sag: [-15 + a, -13], sol: [15 - a, -13] }); });
         });
       }
       v.soz(13, 14.8, 'Bravo Ela!'); v.karart(Math.max(1 - v.ara(0, 0.5), t < 10.7 ? v.ara(10.55, 10.7) * 0.8 : 0.8 - v.ara(10.7, 10.95) * 0.8));
@@ -325,7 +325,7 @@
         const s = 1.03, fy = eg > 0 ? 0 : kaldir; v.elips(150 + (eg > 0 ? 23 : 19) * s, 304 - (fy + 5) * s, 13, 7.5, '#f1efe6'); v.kutu(150 + (eg > 0 ? 9 : 5) * s, 304 - (fy + 18) * s, 13, 12, '#f1efe6', 3);
         ayakkabi(v, 141, 290 - vur * 0.4, 0.62, -vur * 0.02);
         if (t < 1.4) { v.kedi(452, 306, { hal: 'yuru', b: 1.15, yuru: t < 0.8 ? t * 9 : 0.4, bakX: 1 }); ayakkabi(v, 520, 284, 0.95, 0); }
-        else { const bas = yur ? Math.sin(t * 11) * 3 : (t > 2 && t < 9.4 ? Math.sin(t * 16) * 2 : 0), ax = cx + 34 * 1.15 + 9; v.kedi(cx, 306, { hal: 'yuru', b: 1.15, yuru: yur ? -t * 11 : 0.4 }); ayakkabi(v, v.karis(520, ax + 2, gir), v.karis(284, 262 + bas, gir), 1.02, gir * (0.22 + bas * 0.03)); }
+        else { const bas = yur ? Math.sin(t * 11) * 3 : (t > 2 && t < 9.4 ? Math.sin(t * 16) * 2 : 0), ax = cx + 34 * 1.15 + 9; v.kedi(cx, 306, { hal: 'yuru', b: 1.15, yuru: yur ? -t * 11 : 0.4 }); ayakkabi(v, v.karis(520, ax - 9, gir), v.karis(284, 256 + bas, gir), 0.95 + gir * 0.37, gir * (0.22 + bas * 0.03)); }
         if (t > 9.15 && t < 9.8) for (let i = 0; i < 3; i++) v.cizgi([186 + i * 5, 246 - i * 9, 196 + i * 8, 238 - i * 11], '#f2c14e', 3);
         if (eg > 0.6) j.kolCiz(1);
       });
@@ -356,6 +356,295 @@
       // telefonun ekranı: kayıtta olduğu belli
       const dk = Math.floor(gec / 60), sn = Math.floor(gec % 60); v.kutu(20, 18, 92, 28, 'rgba(0,0,0,0.5)', 14); v.daire(37, 32, 6, t % 1.2 < 0.8 ? '#e8463c' : '#8a3a34'); v.yazi(dk + ':' + (sn < 10 ? '0' : '') + sn, 76, 33, 17, '#fff');
       v.soz(11.3, 12.9, 'Çekti mi?'); v.soz(14.4, 16, 'Video çekiyormuş…');
+    },
+  });
+
+  /* Yakın çekimde kadraj dışından uzanan kol; (x,y) parmak ucu */
+  const yakinKol = (v, kx, ky, x, y, renk, ten, b) => {
+    const u = Math.hypot(x - kx, y - ky) || 1, dx = (x - kx) / u, dy = (y - ky) / u, n = (g) => [x - dx * g * b, y - dy * g * b], m = n(74), e = n(26);
+    v.cizgi([m[0], m[1], e[0], e[1]], ten, 25 * b); v.cizgi([kx, ky, m[0], m[1]], renk, 42 * b); v.daire(e[0], e[1], 17 * b, ten);
+    for (const q of [-9, 0, 9]) v.cizgi([e[0] - dy * q * b, e[1] + dx * q * b, x - dy * q * 0.55 * b, y + dx * q * 0.55 * b], q ? ten : v.koyu('#d9a883', 0), 9.5 * b);
+  };
+
+  /* ---------- çay saati ---------- */
+  const simitYay = (v, x, y, r, kal, a1, a2, by) => v.grup(x, y, { bx: 1, by: by || 1 }, (c) => {
+    c.lineCap = 'round'; const p = Math.min(kal / 2 / r, (a2 - a1) / 2.2), tam = a2 - a1 > 6.2, b = a1 + (tam ? 0 : p), s = a2 - (tam ? 0 : p);
+    for (const [q, w] of [['#a8652a', kal], ['#c98a42', kal * 0.66]]) { c.strokeStyle = q; c.lineWidth = w; c.beginPath(); c.arc(0, 0, r, b, s); c.stroke(); }
+    const n = Math.round((a2 - a1) * r * kal / 60); for (let i = 0; i < n; i++) { const a = b + (s - b) * v.rs(i + a1 * 7), g = r + (v.rs(i + 40) - 0.5) * kal * 0.72; v.elips(Math.cos(a) * g, Math.sin(a) * g, kal * 0.075, kal * 0.045, '#f6e6bd', a * 3); }
+  });
+  const inceBelli = (v, x, y, b, dol) => v.grup(x, y, { b: b }, (c) => {
+    v.elips(0, 0, 17, 4.5, '#f7f5f0'); v.elips(0, -1, 11, 2.6, '#d9d5cc');
+    const yol = () => { c.beginPath(); c.moveTo(-9, -31); c.quadraticCurveTo(-4, -20, -8, -11); c.quadraticCurveTo(-9, -4, -5, -2); c.lineTo(5, -2); c.quadraticCurveTo(9, -4, 8, -11); c.quadraticCurveTo(4, -20, 9, -31); c.closePath(); };
+    yol(); c.fillStyle = 'rgba(235,245,248,0.7)'; c.fill(); if (dol > 0) { c.save(); yol(); c.clip(); v.kutu(-12, -2 - 25 * dol, 24, 40, '#b5421f'); c.restore(); } yol(); c.strokeStyle = 'rgba(150,170,180,0.9)'; c.lineWidth = 1.2; c.stroke();
+  });
+  const caydanlik = (v, x, y, aci) => v.grup(x, y, { aci: aci }, () => {           // (0,0) kulpun tutulan yeri, ağız solda
+    v.cizgi([-16, -10, 2, -10, 4, 12, -14, 14], '#3a3238', 6); v.sekil([-52, 2, -74, -12, -70, -16, -48, -10], '#c9ced3'); v.elips(-34, 4, 23, 19, '#dfe3e6'); v.elips(-40, -2, 8, 9, 'rgba(255,255,255,0.6)'); v.elips(-34, -13, 14, 4, '#b9bfc4'); v.daire(-34, -19, 4, '#3a3238');
+  });
+  const PARCA = [[-1.2, 0.95], [0.95, 1.98], [1.98, 3.01], [3.01, 4.04], [4.04, 5.083]];      // ilki büyük parça
+  V.film('çay saati', {
+    sn: 15, kapak: 7.4, salla: 0.7, ortam: 'bahce',
+    ses: [[2.1, 'pop'], [2.6, 'pop'], [3.1, 'pop'], [3.6, 'pop'], [6.2, 'hisirti'], [8.6, 'su'], [9.7, 'bagir', 'komsu'], [10.4, 'su'], [12.7, 'konus', 'defne', 1.1]],
+    ciz(v, t) {
+      if (t >= 1.7 && t < 4.7) {                                          // masaya bakan yakın çekim: simit beşe bölünür
+        v.kutu(-60, -60, 760, 480, '#e9e2d2'); for (let i = 0; i < 13; i++) v.kutu(-60 + i * 62, -60, 26, 480, 'rgba(190,80,70,0.2)'); for (let i = 0; i < 9; i++) v.kutu(-60, -50 + i * 62, 760, 26, 'rgba(190,80,70,0.2)');
+        v.elips(324, 200, 176, 140, 'rgba(60,40,30,0.16)'); v.elips(320, 190, 172, 138, '#fbfaf6'); v.elips(320, 190, 138, 108, '#eef0ee'); inceBelli(v, 566, 150, 2.6, 0); inceBelli(v, 76, 300, 2.6, 0);
+        const kes = [[2.1, 0.95], [2.6, 1.98], [3.1, 3.01], [3.6, 4.04], [3.6, 5.083]], ac = (i) => v.ara(kes[i][0], kes[i][0] + 0.22);
+        PARCA.forEach((q, i) => { const e = (ac((i + 4) % 5) + ac(i)) * 7, o = (q[0] + q[1]) / 2; simitYay(v, 320 + Math.cos(o) * e, 190 + Math.sin(o) * e * 0.8, 82, 34, t < 2.1 ? q[0] - 0.16 : q[0], t < 2.1 ? q[1] + 0.16 : q[1], 0.82); });
+        for (let i = 0; i < 26; i++) if (t > 2.1 + v.rs(i) * 1.6) v.daire(320 + (v.rs(i + 9) - 0.5) * 240, 196 + (v.rs(i + 30) - 0.5) * 150, 1.8, '#d9b66a');
+        const a = v.kare([[1.9, 0.95], [2.3, 0.95], [2.55, 1.98], [2.75, 1.98], [3, 3.01], [3.25, 3.01], [3.5, 4.04], [4, 4.04]]), ac2 = 0.42 + 0.14 * Math.max(0, ...kes.map((k) => 1 - Math.abs(t - k[0] - 0.12) / 0.14)), cik = v.ara(3.95, 4.5) * 190, g = (q) => [320 + Math.cos(q) * 86, 190 + Math.sin(q) * 70 - cik];
+        const e1 = g(a - ac2), e2 = g(a + ac2), sag = e1[0] > e2[0]; yakinKol(v, 120, -90 - cik, sag ? e2[0] : e1[0], sag ? e2[1] : e1[1], '#7d8a62', '#e8bd9a', 1.15); yakinKol(v, 520, -90 - cik, sag ? e1[0] : e2[0], sag ? e1[1] : e2[1], '#7d8a62', '#e8bd9a', 1.15);
+        return;
+      }
+      const yk = t < 1.7 ? 0 : 1 - v.ara(7.9, 8.8), bol = t > 4;
+      v.kamera(v.karis(320, 246, yk), v.karis(180, 206, yk), 1.04 + yk * 0.46, () => {
+        v.gok('#8cc4ea', '#f3ead6', 210); v.bulut(210 + t * 2, 40, 0.8);
+        [[-40, 60, 120, '#e8c9a4'], [84, 34, 130, '#d9a58c'], [220, 74, 110, '#ece0c8'], [336, 26, 120, '#b9c9b4'], [462, 62, 126, '#e6b98e'], [594, 40, 120, '#d7cfe0']].forEach((q, k) => { v.kutu(q[0], q[1], q[2], 150, q[3]); v.kutu(q[0] - 4, q[1] - 6, q[2] + 8, 8, v.koyu(q[3], 0.2)); for (let i = 0; i < 6; i++) { v.kutu(q[0] + 14 + (i % 3) * 34, q[1] + 16 + (i >> 1 > 0 && i > 2 ? 46 : 0), 20, 28, '#7f9fb4', 2); if ((i + k) % 4 === 0) v.kutu(q[0] + 12 + (i % 3) * 34, q[1] + 38 + (i > 2 ? 46 : 0), 24, 7, '#6b9a5a', 2); } });
+        v.kutu(-60, 196, 760, 20, '#cfc8bc'); v.kutu(-60, 214, 760, 120, '#8f9096');
+        if (t > 8.6) { const x = 700 - (t - 8.6) * 118; v.kisi('komsu', x, 210, { yon: -1, b: 0.62, yuru: t * 7, konus: t > 9.6 && t < 11.4, sag: [6, 52], sol: [22, 34], kiy: { onluk: '#f4f1ea', ust: '#5b86b0' }, kafaUstu: () => { v.elips(0, -27, 46, 8, '#8a5f3c'); for (let i = 0; i < 9; i++) simitYay(v, -30 + (i % 5) * 15 + (i > 4 ? 7 : 0), -36 - (i > 4 ? 10 : 0), 8, 6, 0, 6.28, 0.7); } }); }
+        v.kutu(-60, 184, 760, 8, '#4b5560', 3); for (let i = 0; i < 27; i++) v.kutu(-50 + i * 27, 190, 3.5, 110, '#4b5560'); for (const x of [40, 604]) { v.kutu(x - 30, 176, 60, 24, '#b5653a', 4); for (let i = 0; i < 5; i++) v.cicek(x - 22 + i * 11, 178, 0.75, i % 2 ? '#e0506e' : '#f08a9e'); }
+        v.kutu(-60, 292, 760, 130, '#c2ad92');
+        // sırayla: dede, Defne, anne; anneanne ayakta çay koyuyor
+        const bak = t > 9.6 ? v.sinir((700 - (t - 8.6) * 118 - 320) / 90, -3, 3) : 0, ver = v.ara(5.7, 6.5), al = v.ara(6.5, 6.9), sus = v.ara(7, 7.3) * (1 - v.ara(8, 8.5)), don = v.kare([[4.9, 0], [5.2, 3], [5.5, 3], [5.8, -2.4], [6.1, 0]]);
+        v.sandalye(180, 338, 1, '#7a5a3c');
+        const kx = v.karis(228, 262, ver), ky = v.karis(262, 262, ver);
+        const dd = tut(v, 'dede', 176, 338, { yon: 0, b: 1.3, otur: 46, yuz: t > 9.7 ? 'normal' : 'gul', bakX: bol ? don + bak : 0.8, bas: v.dalga(1.3, 0.03) + (sus > 0 ? 0.08 : 0), solD: [150, 262], sagD: sus > 0 ? [v.karis(228, 190, sus), v.karis(260, 198, sus)] : !bol ? [v.karis(206, 220, v.ara(0.9, 1.4)), 262] : t < 6.9 ? [kx, ky] : [214, 262] });
+        const yer = v.ara(8.5, 12.4), px = v.karis(kx, 308, al), py = v.karis(ky + 2, 232, al) - (t > 8.4 && t < 12.4 ? Math.max(0, v.dalga(3, 9)) : 0), tutar = t > 6.4;
+        const df = tut(v, 'defne', 308, 338, { yon: 0, b: 1.36, otur: 92, yuz: !bol ? 'gul' : t < 6.2 ? 'normal' : t < 7 ? 'sas' : t < 8.6 ? 'kahkaha' : 'gul', konus: t > 12.6 && t < 13.9, bakX: t > 5.6 && t < 7.4 ? -2 : bak, bakY: !bol ? 1.5 : 0, bas: t > 7 && t < 8.6 ? v.dalga(8, 0.05) : 0, solD: tutar ? [px - 13, py + 3] : [282, 258], sagD: al > 0.2 ? [px + 15, py + 3] : [334, 258] });
+        tut(v, 'anne', 410, 338, { yon: !bol || t > 8.8 ? 0 : 1, b: 1.2, otur: 46, yuz: 'gul', bakX: bol ? bak || 1.5 : -1, bakY: bol ? 0 : 1, sagD: [434, 262], solD: [388, 262] });
+        const dk = v.kare([[8.2, 0], [8.6, 1], [9.6, 1], [9.9, 0], [10.3, 0], [10.5, 1], [11.6, 1], [11.9, 0]]), cx = v.kare([[7.9, 556], [8.5, 510], [9.7, 510], [10.3, 548], [11.7, 548], [12.3, 560]]), cy = v.kare([[7.9, 252], [8.5, 216], [11.7, 216], [12.3, 252]]);
+        tut(v, 'anneanne', 572, 342, { yon: 0, b: 1.2, yuz: 'gul', bakX: bak || -2, bakY: dk > 0.5 ? 2 : 0, bas: -0.06, solD: [cx, cy] });
+        // masa
+        v.kutu(104, 290, 470, 120, '#d98f6b'); for (let i = 0; i < 12; i++) v.kutu(116 + i * 40, 290, 16, 120, 'rgba(255,245,230,0.35)'); v.sekil([124, 254, 554, 254, 578, 294, 100, 294], '#f3e6cf'); v.kutu(100, 291, 478, 7, '#e2cfae', 2);
+        v.elips(224, 276, 42, 11, '#fbfaf6'); v.elips(224, 275, 32, 7.5, '#e4e6e4');
+        if (!bol) simitYay(v, 224, 270 - v.ara(1.3, 1.7) * 14, 24, 11, 0, 6.28, 0.45); else for (let i = 1; i < (t > 8.8 ? 3 : 5); i++) simitYay(v, 224 + Math.cos(i * 1.6) * 5, 273 + Math.sin(i * 1.6) * 2, 20, 9, PARCA[i][0], PARCA[i][1], 0.4);
+        if (t > 8.8) { simitYay(v, 360, 279, 18, 9, 4, 5.03, 0.5); simitYay(v, 158, 281, 18, 9, 4, 5.03, 0.5); }
+        inceBelli(v, 134, 284, 1.05, bol ? 0.8 : 0); inceBelli(v, 330, 286, 1.05, bol ? 0.8 : 0); inceBelli(v, 388, 284, 1.05, bol ? 0.8 : 0); inceBelli(v, 440, 286, 1.05, v.ara(8.6, 9.6) * 0.8); inceBelli(v, 478, 286, 1.05, v.ara(10.5, 11.6) * 0.8);
+        if (bol) { dd.kolCiz(1); simitYay(v, px, py + 14, 19, 11, -PI / 2 - 1.08 + yer * 0.3, -PI / 2 + 1.08 - yer * 0.7, 0.9); if (t < 6.9) dd.kolCiz(1); if (tutar) { df.kolCiz(-1); if (al > 0.2) df.kolCiz(1); } }
+        if (dk > 0.6) v.cizgi([cx - 70, cy + 14, cx - 69, 262], '#b5421f', 2.6); caydanlik(v, cx, cy, -dk * 0.54); v.daire(cx, cy, 8, '#efc7a6');
+        if (t > 8.8) for (let i = 0; i < 4; i++) { const x = [134, 330, 440, 478][i], p = (t * 0.5 + i * 0.3) % 1; if (i < 2 || t > [0, 0, 9.6, 11.6][i]) v.egri([x, 250 - p * 20, x + 4, 243 - p * 20, x - 3, 236 - p * 22, x + 2, 229 - p * 22], 'rgba(255,255,255,' + 0.55 * (1 - p) + ')', 2.4); }
+      });
+      v.soz(7, 8, 'Şşt…'); v.soz(9.6, 11.6, 'Simiiitçi! Taze simit!'); v.soz(12.5, 14.6, 'Dede, bir tane daha alalım mı?'); v.karart(1 - v.ara(0, 0.4));
+    },
+  });
+
+  /* ---------- kumbara ---------- */
+  const kumbara = (v, x, y, b, aci) => v.grup(x, y, { b: b, aci: aci || 0 }, () => {
+    const r = '#ea8ca4', k = '#cf6f88'; for (const q of [-15, 13]) v.kutu(q - 4, 14, 10, 13, k, 3); v.egri([-28, -2, -38, -8, -35, 2, -41, 0], k, 3); v.elips(0, 0, 31, 22, r); v.elips(-4, -9, 17, 7, 'rgba(255,255,255,0.25)', -0.1);
+    v.sekil([10, -17, 15, -31, 23, -14], k); v.elips(31, 1, 6, 8, '#f3aebf'); v.daire(31, -2, 1.5, '#8a4258'); v.daire(31, 4, 1.5, '#8a4258'); v.daire(19, -5, 2.4, '#33222a'); v.kutu(-9, -22, 14, 3.4, '#7a3a4e', 1.5);
+  });
+  const para = (v, x, y, r, i, bas) => { const g = ['#d9b45a', '#c9ced3', '#d08d55'][i % 3]; v.elips(x, y + r * 0.13, r, r * bas, v.koyu(g, 0.35)); v.elips(x, y, r, r * bas, g); v.elips(x, y, r * 0.74, r * 0.74 * bas, v.koyu(g, 0.12)); v.elips(x, y, r * 0.66, r * 0.66 * bas, v.koyu(g, -0.18)); };
+  const dugme = (v, x, y, r, renk, bas) => { const h = bas || 1; v.elips(x, y + r * 0.14, r, r * h, v.koyu(renk, 0.35)); v.elips(x, y, r, r * h, renk); v.elips(x, y, r * 0.68, r * 0.68 * h, v.koyu(renk, 0.14)); for (const q of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) v.elips(x + q[0] * r * 0.24, y + q[1] * r * 0.24 * h, r * 0.12, r * 0.12 * h, '#3a2a30'); };
+  V.film('yeni video 6', {
+    sn: 15, kapak: 7.6, salla: 0.6, ortam: 'oda',
+    ses: [[0.6, 'cik'], [1.1, 'cik'], [1.6, 'cik'], [2.9, 'can'], [3.4, 'hisirti'], [3.9, 'can'], [4.5, 'hisirti'], [6.6, 'hisirti'], [9.9, 'konus', 'defne', 1.2], [13.4, 'pop']],
+    ciz(v, t) {
+      const HALI = () => { v.elips(320, 316, 236, 40, '#a8443f'); v.elips(320, 316, 220, 34, '#c9675a'); v.elips(320, 316, 176, 25, '#e0b27a'); v.elips(320, 316, 164, 22, '#b9544c'); };
+      if (t >= 5.7 && t < 9) {                                            // halıya yukarıdan bakış: paraları eşeliyoruz
+        v.kamera(320, 180, 1 + v.ara(5.7, 9) * 0.1, () => {
+          v.kutu(-60, -60, 760, 480, '#b9544c'); for (let i = 0; i < 12; i++) for (let k = 0; k < 7; k++) v.grup(-20 + i * 62 + (k % 2) * 31, 10 + k * 58, { aci: PI / 4 }, () => { v.kutu(-13, -13, 26, 26, '#cf7a5e', 2); v.kutu(-6, -6, 12, 12, '#e0b27a', 1); });
+          const ac = v.ara(6.3, 7.5);
+          v.grup(322, 196, { aci: -0.24 }, () => { v.kutu(-33, -45, 70, 98, 'rgba(60,20,20,0.3)', 7); v.kutu(-36, -49, 70, 98, '#fbf8ef', 7); for (const q of [[0, 0, 1], [-25, -36, 0.36], [24, 36, 0.36]]) v.grup(q[0] - 1, q[1], { b: q[2] }, () => { v.daire(-9, -5, 11, '#d0423c'); v.daire(9, -5, 11, '#d0423c'); v.sekil([-19, 0, 19, 0, 0, 24], '#d0423c'); }); });
+          dugme(v, 232, 150, 21, '#3f86c4'); dugme(v, 418, 214, 21, '#3f86c4');
+          for (let i = 0; i < 74; i++) { const a = v.rs(i) * 6.28, m = 20 + Math.sqrt(v.rs(i + 80)) * 150, it = ac * (0.4 + 0.6 * v.rs(i + 160)) * Math.max(0, 215 - m) * 1.05; para(v, 320 + Math.cos(a) * (m + it) * 1.25, 186 + Math.sin(a) * (m + it) * 0.8, 17 + v.rs(i + 240) * 7, i, 0.96); }
+          const s = v.dalga(9, 9) * (t > 6.2 && t < 7.6 ? 1 : 0), git = v.ara(7.9, 8.6);
+          yakinKol(v, -60, 420, v.karis(v.karis(290, 170, ac), 214, git) + s, v.karis(v.karis(214, 236, ac), 164, git) + s * 0.6, '#3f8f6b', '#ecbd98', 1.25);
+          yakinKol(v, 700, 420, v.karis(v.karis(360, 480, ac), 434, git) - s, v.karis(v.karis(200, 220, ac), 226, git) + s * 0.6, '#f2b632', '#f0c3a0', 1);
+        });
+        v.karart(0); return;
+      }
+      const ilk = t < 5.7, sal = ilk ? v.ara(0.3, 0.6) * (1 - v.ara(1.9, 2.2)) : 0, dev = ilk ? v.ara(2.1, 2.8) : 0, dok = t > 2.8 && t < 5 ? 1 : 0, yk = v.ara(9.1, 10.4) * (1 - v.ara(12, 12.9));
+      v.kamera(v.karis(320, 392, yk), v.karis(246, 246, yk), 1.36 + yk * 0.5, () => {
+        v.oda({ duvar: '#d7dfe8', zemin: '#b08a60', pencere: 430, perde: '#c98a5a' }); v.kutu(96, 150, 120, 118, '#9a7350', 4); for (let i = 0; i < 3; i++) v.kutu(102, 158 + i * 36, 108, 30, '#b58a62', 3); for (let i = 0; i < 6; i++) v.kutu(108 + i * 13, 118 + (i % 2) * 5, 11, 32 - (i % 2) * 5, ['#b8483f', '#3f7fae', '#e0a52e', '#5b9a62', '#8a5aa8', '#d98a5a'][i], 1);
+        HALI();
+        const kx = v.karis(252, 292, dev) + sal * v.dalga(17, 7) + dok * v.dalga(15, 3), ky = v.karis(258, 236, dev) + sal * v.dalga(17, 5, 1) + dok * v.dalga(19, 3), ka = dev * PI + sal * v.dalga(17, 0.12), koy = ilk ? 0 : 1;
+        const ver = v.ara(11.9, 12.6), at = v.ara(12.7, 13.3), son = t > 13.4;
+        const ben = tut(v, 'ben', 214, 322, { yon: 0, b: 1.25, yerde: 1, yuz: ilk ? (t < 2.8 ? 'gul' : 'kahkaha') : t < 11 ? 'sas' : 'kahkaha', bakX: ilk ? 1.5 : 2.4, bakY: ilk ? 1 : 0, bas: ilk ? sal * v.dalga(17, 0.03) : 0.05, solD: ilk ? [kx - 26, ky + 6] : [196, 304], sagD: ilk ? [kx + (dev < 0.5 ? 24 : 6), ky + (dev < 0.5 ? 8 : -20 + 38 * (1 - dev))] : [v.karis(272, 268, ver), 268] });
+        // paralar: kumbaranın yarığından düşer, yığılır
+        const P = []; for (let i = 0; i < 46; i++) { const d = v.rs(i) + v.rs(i + 50) - 1, y0 = 314 + (v.rs(i + 100) - 0.5) * 20, yuk = Math.max(0, 1 - Math.abs(d) * 1.3) * v.rs(i + 150) * 20; P.push([2.9 + i / 46 * 2, 300 + d * 74, y0 - yuk, i, y0]); }
+        P.sort((a, b) => a[4] - b[4]); for (const q of P) { const p = ilk ? (t - q[0]) / 0.32 : 1; if (p < 0) continue; const m = Math.min(1, p); para(v, v.karis(292, q[1], m), v.karis(258, q[2], m * m), 7.5, q[3], m < 1 ? 0.8 : 0.42); }
+        if (!ilk || t > 5.2) { v.grup(338, 316, { aci: -0.3 }, () => v.kutu(-9, -6, 19, 11, '#fbf8ef', 2)); v.daire(338, 316, 2.6, '#d0423c'); }
+        const yuvar = ilk ? v.ara(3.6, 4.8) : 0; if (yuvar > 0) v.elips(v.karis(330, 384, yuvar), 322, yuvar < 1 ? 3 + Math.abs(v.dalga(9, 5)) : 8, 8, '#d9b45a');
+        const gx = 372, gy = 296; if (!ilk) kumbara(v, 348 - 6, 288, 1, 0);
+        const ag = [342, 268], el = at > 0 ? [v.karis(284, ag[0], at), v.karis(266, 256, at)] : [v.karis(396, 284, ver), v.karis(278, 266, ver)];
+        const df = tut(v, 'defne', 420, 322, { yon: 0, b: 1.4, yerde: 1, yuz: ilk ? (t < 2.9 ? 'gul' : t < 3.6 ? 'sas' : 'kahkaha') : t < 9.8 ? 'normal' : t < 12 ? 'kahkaha' : 'gul', bakX: ilk || t > 12 ? -2 : t < 9.8 ? -2.4 : 0, konus: t > 9.9 && t < 11.5, bas: t > 9.8 && t < 12 ? v.dalga(5, 0.06) : 0, solD: ilk ? (t > 4.3 ? [388, 312] : t > 2.9 ? [386, 246 - Math.abs(v.dalga(8, 10))] : [394, 306]) : t < 11.8 ? [408, 282] : [Math.max(366, el[0]), el[1]], sagD: ilk ? (t > 2.9 && t < 4.3 ? [454, 246 - Math.abs(v.dalga(8, 10))] : [446, 306]) : t < 12 ? [444, 280] : [446, 306],
+          on: () => { v.cizgi([0, -72, 0, -10], '#d1951c', 2); for (let i = 0; i < 4; i++) { const y = -64 + i * 15; if (i < 2) v.daire(5, y, 4, '#3f86c4'); else { v.cizgi([5, y, 8, y + 5, 6, y + 9], '#fbf3dc', 1.6); v.daire(5, y, 1.6, '#fbf3dc'); } } } });
+        if (ilk) { kumbara(v, kx, ky, 1, ka); ben.kolCiz(1); ben.kolCiz(-1); }
+        else {
+          const e = ben.sagEl, d = df.solEl; v.elips(e[0] + 4, e[1] - 1, 12, 5, '#ecbd98'); dugme(v, e[0] - 1, e[1] - 6, 6, '#3f86c4', 0.7); if (t < 11.9) dugme(v, e[0] + 10, e[1] - 6, 6, '#3f86c4', 0.7);
+          else if (at < 1) { const q = v.ara(12, 12.6); dugme(v, v.karis(e[0], d[0] - 7, q), v.karis(e[1] - 6, d[1] - 4, q) - Math.sin(q * PI) * 34, 6, '#3f86c4', 0.8); } else if (!son) { const p = v.sinir((t - 13.3) / 0.1, 0, 1); dugme(v, v.karis(d[0] - 7, 340, p), v.karis(d[1] - 4, 264, p), 6 - p * 3, '#3f86c4', 0.8); }
+          if (son && t < 14.1) for (let i = 0; i < 3; i++) v.cizgi([332 + i * 9, 256, 329 + i * 12, 247], '#f2c14e', 2);
+        }
+      });
+      v.soz(9.8, 11.8, 'Düğmeleri ben attım, birikiyordu!'); v.karart(1 - v.ara(0, 0.4));
+    },
+  });
+
+  /* ---------- satranç ---------- */
+  const tas = (v, tur, x, y, b, koyuMu) => v.grup(x, y, { b: b }, (c) => {        // (0,0) tabanın ortası; vezir 58 birim boyunda
+    const r = koyuMu ? '#5a3a2a' : '#f3e4c4', k = koyuMu ? '#3b251b' : '#c2a878', p = koyuMu ? '#7d5742' : '#fffaf0';
+    v.elips(2, 1, 17, 6, 'rgba(30,20,10,0.25)'); v.elips(0, -2, 14, 5.5, k); v.elips(0, -5, 13, 4.6, r);
+    const gov = (h, u) => { v.sekil([-9, -6, -u, -h, u, -h, 9, -6], r); v.sekil([-6, -7, -u * 0.6, -h, -u * 0.1, -h, -2, -7], p); v.elips(0, -h, u + 3, 2.8, k); };
+    if (tur === 'p') { gov(20, 4); v.daire(0, -27, 7.5, r); v.daire(-2.5, -29, 2.4, p); }
+    else if (tur === 'k') { gov(28, 7.5); v.kutu(-10.5, -41, 21, 13, r, 1); for (const q of [-10.5, -3, 4.5]) v.kutu(q, -46, 6, 7, r); v.kutu(-10.5, -32, 21, 3, k); }
+    else if (tur === 'f') { gov(30, 5); v.elips(0, -40, 7.5, 11, r); v.daire(0, -52, 2.8, r); v.cizgi([2, -46, 5, -39], k, 2); }
+    else if (tur === 'a') { v.sekil([-10, -7, -7, -26, -9, -42, -2, -47, 1, -52, 5, -46, 15, -35, 13, -28, 4, -30, 10, -7], r); v.cizgi([-8, -40, -6, -26, -8, -12], k, 2.4); v.daire(4, -40, 1.8, k); }
+    else { gov(40, 6); v.sekil([-8, -41, -13, -56, -6, -49, 0, -59, 6, -49, 13, -56, 8, -41], r); v.kutu(-8, -44, 16, 3.4, tur === 'v' ? '#c9483c' : k); if (tur === 'v') for (const q of [[-13, -57], [0, -60], [13, -57]]) v.daire(q[0], q[1], 2.6, '#e0b13c'); else v.cizgi([0, -60, 0, -70, -4, -66, 4, -66], k, 2.6); }
+  });
+  /* Dizilim: [tür, sütun, sıra, koyu mu]; oynayan taşlar filmde ayrıca verilir */
+  const DIZI = [['k', 0, 0, 1], ['s', 0, 3, 1], ['v', 0, 5, 1], ['p', 1, 3, 1], ['p', 1, 5, 1], ['s', 7, 3, 0], ['k', 7, 0, 0], ['f', 6, 3, 0], ['p', 6, 1, 0], ['p', 6, 5, 0], ['p', 6, 7, 0], ['k', 7, 6, 0]];
+  V.film('dede ile satranç', {
+    sn: 15.5, kapak: 6.1, salla: 0.6, ortam: 'oda',
+    ses: [[1.3, 'pop'], [3.9, 'pop'], [5.6, 'konus', 'dede', 0.9], [7.9, 'pop'], [8.6, 'pop'], [9.1, 'pop'], [9.7, 'pop'], [10.5, 'carp'], [12.4, 'konus', 'ben', 0.8], [13.8, 'gul', 'dede']],
+    ciz(v, t) {
+      if ((t >= 2.6 && t < 5) || (t >= 7.2 && t < 11.4)) {                // tahta yakından; dede soldan, ben sağdan
+        const bir = t < 5, hx = (i) => 88 + 58 * (i + 0.5), hy = (j) => 26 + 41 * (j + 0.5) + 9;
+        v.kamera(v.karis(330, 312, bir ? v.ara(2.6, 5) : v.ara(9.4, 11)), v.karis(190, 200, bir ? v.ara(2.6, 5) : v.ara(9.4, 11)), 1.06 + (bir ? v.ara(2.6, 4.2) : v.ara(9.4, 11)) * 0.16, () => {
+          v.kutu(-80, -80, 800, 520, '#9c6b44'); for (let i = 0; i < 9; i++) v.egri([-80, i * 48 - 20, 200, i * 48 - 8, 460, i * 48 - 24, 720, i * 48 - 12], 'rgba(80,45,20,0.16)', 3);
+          v.kutu(74, 18, 500, 360, 'rgba(40,20,10,0.25)', 6); v.kutu(70, 10, 500, 358, '#6b432b', 6); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) v.kutu(88 + i * 58, 26 + j * 41, 58, 41, (i + j) % 2 ? '#a9754c' : '#efd9b0');
+          // oynayan taşlar
+          const T1 = [], ko = (d) => [v.kare(d.map((q) => [q[0], hx(q[1])])), v.kare(d.map((q) => [q[0], hy(q[2])]))], kalk = (a, b) => Math.sin(v.ara(a, b) * PI) * 26;
+          let D = [-90, 150], B = [730, 210]; const el = (d) => [v.kare(d.map((q) => [q[0], q[1]])), v.kare(d.map((q) => [q[0], q[2]]))];
+          if (bir) {
+            const at = ko([[3.3, 3, 3], [3.95, 5, 4]]), h = kalk(3.3, 3.95), gt = v.ara(4.3, 5), vz = [hx(5) + v.ara(3.8, 4) * 34, hy(4) + v.ara(3.8, 4) * 14];
+            T1.push(['a', at[0], at[1], 1, h]); T1.push(['v', vz[0] - gt * 420, vz[1] - gt * 60, 0, Math.min(1, gt * 4) * 26]); T1.push(['p', hx(5), hy(2), 0, 0], ['p', hx(1), hy(1), 1, 0], ['f', hx(1), hy(7), 1, 0]);
+            D = t < 3.3 ? el([[2.7, -90, 150], [3.25, hx(3), hy(3) - 46]]) : t < 4 ? [at[0], at[1] - 46 - h] : el([[4, hx(5), hy(4) - 46], [4.25, vz[0], vz[1] - 52], [4.3, vz[0], vz[1] - 52]]); if (t > 4.3) D = [vz[0] - gt * 420, vz[1] - gt * 60 - 52 - Math.min(1, gt * 4) * 26];
+          } else {
+            const koy = v.ara(7.3, 7.9), g2 = v.ara(10.75, 11.35), vz = ko([[9.3, 5, 5], [9.7, 3, 5]]), it = v.ara(10.4, 10.55), pb = ko([[8.3, 5, 2], [8.6, 4, 2]]), pd = ko([[8.85, 1, 1], [9.1, 2, 1]]), fl = ko([[10.1, 1, 7], [10.5, 3, 5]]), h3 = kalk(9.3, 9.7), h4 = kalk(10.1, 10.5);
+            const X = vz[0] + (1 - koy) * 330 + it * 36 - g2 * 420, Y = vz[1] - (1 - koy) * 50 + it * 14 - g2 * 50, hv = (1 - koy) * 20 + h3 + Math.min(1, g2 * 4) * 24;
+            T1.push(['a', hx(3), hy(3), 1, 0], ['p', pb[0], pb[1], 0, kalk(8.3, 8.6) * 0.5], ['p', pd[0], pd[1], 1, kalk(8.85, 9.1) * 0.5], ['f', fl[0], fl[1], 1, h4], ['v', X, Y, 0, hv]);
+            B = t < 7.95 ? [X, Y - hv - 52] : el([[7.95, hx(5), hy(5) - 52], [8.25, hx(5), hy(2) - 28], [8.6, hx(4), hy(2) - 34], [8.85, 560, 190], [9.25, hx(5), hy(5) - 52]]); if (t > 9.3) B = t < 9.72 ? [vz[0], vz[1] - h3 - 52] : el([[9.72, hx(3), hy(5) - 52], [10.2, 640, 260], [10.6, 560, 250], [11, 760, 260]]);
+            D = t < 10.1 ? el([[8.3, -90, 80], [8.82, hx(1), hy(1) - 30], [9.1, hx(2), hy(1) - 30], [9.5, -30, 200], [10.05, hx(1), hy(7) - 46]]) : t < 10.52 ? [fl[0], fl[1] - h4 - 46] : g2 > 0 ? [X, Y - hv - 52] : el([[10.52, hx(3), hy(5) - 46], [10.75, hx(3) + 36, hy(5) + 14 - 52]]);
+          }
+          for (const q of DIZI) T1.push([q[0], hx(q[1]), hy(q[2]), q[3], 0]);
+          T1.sort((a, b) => a[2] - b[2]); for (const q of T1) tas(v, q[0], q[1], q[2] - q[4], 1.06, q[3]);
+          yakinKol(v, D[0] - 520, D[1] + 80, D[0], D[1], '#7d8a62', '#e8bd9a', 1.05); if (!bir) yakinKol(v, B[0] + 500, B[1] + 140, B[0], B[1], '#3f8f6b', '#ecbd98', 0.95);
+        });
+        return;
+      }
+      const s1 = t < 2.6, s2 = t >= 5 && t < 7.2, s3 = t >= 11.4;
+      v.kamera(320, 214, 1.22 + (s3 ? v.ara(11.4, 15) * 0.1 : 0), () => {
+        v.oda({ duvar: '#d9cfb8', zemin: '#a87f59', pencere: 262, perde: '#8a9a6a' }); v.kutu(446, 90, 74, 92, '#8a6a4a', 3); v.kutu(452, 96, 62, 80, '#e9dfc8'); v.sekil([452, 160, 476, 128, 492, 146, 514, 124, 514, 176, 452, 176], '#7a9a72'); v.daire(498, 112, 7, '#e0a03c');
+        v.elips(320, 326, 230, 22, '#8a5a4a'); v.elips(320, 326, 212, 17, '#a87462');
+        v.sandalye(178, 330, 1, '#7a5338'); v.sandalye(464, 330, -1, '#7a5338');
+        const koy = v.ara(0.4, 1.3), ver = v.ara(5.4, 6.2), yerine = v.ara(12, 12.8), tut2 = s1 && t < 1.35;
+        const ben = tut(v, 'ben', 458, 330, { yon: -1, b: 1.35, otur: 50, egil: s1 ? 0.5 * Math.sin(v.ara(0.2, 2.3) * PI) + 0.08 : s2 ? 0.06 + ver * 0.22 : 0.1, bas: s3 ? 0.16 : 0, yuz: s1 ? (t < 1.4 ? 'ciddi' : 'gul') : s2 ? (t < 5.9 ? 'sas' : 'gul') : t < 12.2 ? 'sas' : 'uzgun', konus: t > 12.3 && t < 13.2, bakY: 1, sagD: s1 ? [v.kare([[0.3, 412], [1.3, 342], [1.5, 342], [2.2, 424]]), v.kare([[0.3, 226], [0.8, 206], [1.3, 214], [1.5, 214], [2.2, 238]])] : s2 ? [v.karis(424, 372, v.ara(6, 6.7)), v.karis(238, 196, v.ara(6, 6.7))] : [v.karis(424, 424, v.ara(11.6, 12)), v.karis(238, 176, v.ara(11.6, 12))], solD: s3 ? [v.karis(426, 420, v.ara(11.6, 12)), v.karis(240, 190, v.ara(11.6, 12))] : [420, 240] });
+        const dd = tut(v, 'dede', 186, 330, { yon: 1, b: 1.24, otur: 46, egil: s1 ? 0.1 : s2 ? 0.08 + ver * 0.24 : 0.08, bas: s3 && t > 13.6 ? v.dalga(9, 0.06) : 0, yuz: s1 ? 'ciddi' : s3 && t > 13.4 ? 'kahkaha' : 'gul', konus: t > 5.6 && t < 6.6, bakY: s1 ? 1.5 : 0, sagD: s1 ? [218, 196 + v.dalga(2.4, 2)] : s2 ? [v.karis(236, 296, ver), v.karis(186, 186, ver)] : [v.kare([[11.4, 262], [12, 262], [12.8, 238]]), v.kare([[11.4, 176], [12, 178], [12.8, 205]])], solD: [222, 238] });
+        v.kutu(236, 250, 9, 80, '#5f3d28'); v.kutu(396, 250, 9, 80, '#5f3d28'); v.sekil([228, 212, 412, 212, 426, 246, 214, 246], '#8f5f3e'); v.kutu(214, 245, 212, 9, '#6f452b', 2);
+        const kx = (i, j) => 324 + (i - 3.5) * (15.6 + j * 0.45), ky = (j) => 216.5 + (j + 0.5) * 3.3; v.sekil([260, 214, 388, 214, 402, 244, 246, 244], '#4f3220');
+        for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const w = 7.8, a = 215.8 + j * 3.3; v.sekil([kx(i, j - 0.5) - w, a, kx(i, j - 0.5) + w, a, kx(i, j + 0.5) + w, a + 3.4, kx(i, j + 0.5) - w, a + 3.4], (i + j) % 2 ? '#a9754c' : '#efd9b0'); }
+        inceBelli(v, 232, 232, 0.8, 0.7);
+        const L = DIZI.concat(s1 || s2 ? [['a', s2 ? 5 : 3, s2 ? 4 : 3, 1], ['p', 5, 2, 0], ['p', 1, 1, 1], ['f', 1, 7, 1]] : [['a', 3, 3, 1], ['p', 4, 2, 0], ['p', 2, 1, 1], ['f', 3, 5, 1]]); if (s1 && !tut2) L.push(['v', 5, 4, 0]);
+        L.sort((a, b) => a[2] - b[2]); for (const q of L) tas(v, q[0], kx(q[1], q[2]), ky(q[2]), 0.42, q[3]);
+        if (tut2) tas(v, 'v', ben.sagEl[0] - 9, ben.sagEl[1] + 15, 0.42, 0);
+        if (s2) tas(v, 'v', dd.sagEl[0] + 6, dd.sagEl[1] + 8, 0.5, 0); if (s3) tas(v, 'v', dd.sagEl[0] + (yerine < 1 ? 6 : 4), yerine < 1 ? dd.sagEl[1] + 8 : 229, 0.5, 0);
+        dd.kolCiz(1); if (!s3) ben.kolCiz(1);
+      });
+      v.soz(5.5, 7.1, 'İstersen geri al.'); v.soz(12.2, 13.8, 'Bir daha geri alsam?'); v.karart(1 - v.ara(0, 0.4));
+    },
+  });
+
+  /* ---------- akvaryum ---------- */
+  const yosun = (v, x, y, h, renk, f) => { const n = []; for (let i = 0; i <= 6; i++) n.push(x + Math.sin(v.t * 1.3 + i * 0.7 + f) * i * 1.7, y - h * i / 6); v.egri(n, renk, 7); for (let i = 1; i < 6; i++) v.elips(n[i * 2] + (i % 2 ? 8 : -8), n[i * 2 + 1], 9, 3.4, renk, i % 2 ? -0.5 : 0.5); };
+  V.film('akvaryum', {
+    sn: 15, kapak: 3.9, salla: 0.5, ortam: 'su',
+    ses: [[1.7, 'hisirti'], [2.2, 'hisirti'], [3.1, 'su'], [3.8, 'pop'], [4.3, 'pop'], [7, 'su'], [10.6, 'pop'], [12.6, 'konus', 'defne', 0.8]],
+    ciz(v, t) {
+      const kir = [v.kare([[4.9, 352], [6, 372], [7.1, 346], [8.2, 378], [9.3, 398], [10.5, 407]]), v.kare([[4.9, 92], [10.5, 246]].concat([]))].map((q, i) => i ? 92 + 154 * v.sinir((t - 4.9) / 5.6, 0, 1) : q);
+      const yk = v.ara(4.9, 6) * (1 - v.ara(11.2, 12.2)), ye = t > 10.55;
+      v.kamera(v.karis(320, v.karis(kir[0], 420, v.ara(9.4, 10.6)), yk), v.karis(180, v.sinir(kir[1] + 14, 128, 226), yk), 1 + yk * 1.15, () => {
+        v.oda({ duvar: '#c9b8a4', zemin: '#94704f', pencere: false, y: 330 }); v.kutu(20, 26, 66, 50, '#8a6a4a', 3); v.kutu(26, 32, 54, 38, '#e6dcc4'); v.daire(53, 51, 11, '#c9675a');
+        v.kutu(120, 306, 500, 90, '#6b4a34', 4); for (const x of [136, 300, 464]) v.kutu(x, 318, 140, 70, '#7d5a40', 3);
+        // suyun içi
+        v.c.fillStyle = v.gecis(56, 306, '#8fd4e4', '#2b7f9f'); v.c.fillRect(132, 62, 476, 246); for (let i = 0; i < 4; i++) v.sekil([190 + i * 110 + v.dalga(0.5, 10, i), 74, 220 + i * 110 + v.dalga(0.5, 10, i), 74, 180 + i * 110, 296, 120 + i * 110, 296], 'rgba(255,255,255,0.07)');
+        kirp(v, 132, 40, 476, 268, () => {
+          for (const [x, h, r, f] of [[160, 130, '#3f8f5b', 0], [184, 92, '#57a86a', 1], [560, 150, '#3f8f5b', 2], [584, 104, '#57a86a', 3], [300, 60, '#4a9a8a', 4]]) yosun(v, x, 292, h, r, f);
+          v.egri([120, 300, 190, 278, 300, 288, 420, 280, 520, 290, 620, 276, 620, 320, 120, 320], '#e6cf9c', 0, true); for (let i = 0; i < 70; i++) v.elips(134 + v.rs(i) * 472, 292 + v.rs(i + 90) * 14, 3.6, 2.4, ['#c9ab74', '#f3e4bd', '#b58f66', '#8fa8b0'][i % 4]);
+          v.kutu(222, 238, 44, 52, '#a89a8c', 2); v.kutu(212, 226, 18, 64, '#8f8276', 2); v.kutu(258, 226, 18, 64, '#8f8276', 2); for (const x of [212, 258]) for (let i = 0; i < 3; i++) v.kutu(x + i * 6.6, 219, 4.6, 8, '#8f8276'); v.kutu(236, 262, 16, 28, '#4b4540', 8);
+          for (let i = 0; i < 9; i++) { const p = (t * 0.32 + i / 9) % 1; v.c.strokeStyle = 'rgba(255,255,255,0.7)'; v.c.lineWidth = 1.3; v.c.beginPath(); v.c.arc(500 + v.dalga(3, 4, i), 290 - p * 216, 2 + p * 3, 0, 7); v.c.stroke(); }
+          // yem: yüzeyde yüzer, balıklar bitirir
+          for (let i = 0; i < 22; i++) { const d = 1.75 + (i / 22) * 0.8, y = v.kare([[d, 46], [d + 0.35, 78]]), ytm = 3.5 + v.rs(i) * 2.2; if (t > d && t < ytm) v.elips(200 + v.rs(i + 5) * 330 * v.ara(d, d + 1.2) + (1 - v.ara(d, d + 1.2)) * 130, y + v.dalga(3, 1, i), 4, 2.6, i % 2 ? '#c9583c' : '#e0a03c', i); }
+          // beş balık: önce gezer, yem düşünce yüzeye çıkar
+          [['#4a7fd0', 1.05, 210, 0], ['#f3cf3c', 0.9, 285, 1.7], ['#9a6ac8', 1, 360, 3.1], ['#59b47a', 0.86, 440, 4.4], ['#e8708a', 0.95, 520, 5.5]].forEach((q, i) => {
+            const p = v.ara(2.1 + i * 0.13, 3.2 + i * 0.12), ge = v.ara(11 + i * 0.2, 13.5), u = p * (1 - ge), hz = 0.55 + i * 0.07, a = t * hz + q[3], gx = 370 + Math.sin(a) * (120 + i * 18), gy = 140 + i * 24 + v.dalga(0.9, 8, i), g0 = v.sinir(Math.cos(a) * 5, -1, 1), yon = i % 2 ? -1 : 1;
+            let x = v.karis(gx, q[2] + v.dalga(2.1, 24, i * 2), u), y = v.karis(gy, 92 + Math.abs(v.dalga(4.5, 9, i)), u), bx = v.karis(g0, yon, u), ac = -0.5 * u * yon + (p > 0 && p < 1 ? -0.4 * yon * Math.sin(p * PI) : 0);
+            if (i === 2) { const d = v.kare([[6.3, 0], [7.1, 1], [7.4, 1], [8.3, 0]]); x = v.karis(x, kir[0] - 30, d); y = v.karis(y, 134, d); ac = v.karis(ac, 0.12, d); }   // biri kırıntıya dalar, kaçırır
+            if (Math.abs(bx) < 0.18) bx = bx < 0 ? -0.18 : 0.18; v.grup(x, y, { bx: bx, by: 1 }, () => v.balik(0, 0, { b: q[1] * 1.25, renk: q[0], aci: ac * Math.sign(yon) }));
+          });
+          // turuncu olan dipte bekler
+          const at = v.ara(10.1, 10.55), ox = 446 + v.dalga(1.1, 4) - at * 13, oy = 254 + v.dalga(1.7, 3) - at * 2, ag = v.kare([[9.9, 0], [10.35, 1], [10.6, 0]]) + (ye && t < 12 ? Math.abs(v.dalga(9, 0.35)) : 0);
+          v.grup(ox, oy, { bx: -1.5, by: 1.5, aci: 0.12 * v.ara(6, 8) * (1 - v.ara(10.6, 11.2)) }, () => { v.balik(0, 0, { renk: '#f0802c' }); v.elips(-3, 0, 3, 9.4, 'rgba(255,245,230,0.85)'); v.elips(-1, 4, 7, 3.4, '#c9601c', 0.5 + v.dalga(4, 0.3)); v.daire(9, -2, 4, '#fff'); v.daire(10 + v.ara(4.8, 5.4) * 0.6 * (1 - at), -2 - v.ara(2.4, 3) * 1.4 * (1 - v.ara(9, 10)), 2.1, '#1a1a1a'); if (ag > 0.08) v.elips(16, 2, 2 + ag, 0.8 + ag * 3.6, '#8a3414'); else if (ye) v.egri([10, 4, 13, 6.5, 16, 3], '#8a3414', 1.4); else v.cizgi([13, 3.5, 16, 3], '#8a3414', 1.4); });
+          if (t > 4.7 && !ye) { v.isik(kir[0], kir[1], 13, '255,250,220', 0.5); v.elips(kir[0], kir[1], 2.6, 1.8, '#c9482c', t * 2.2); }
+          if (ye) for (let i = 0; i < 3; i++) { const p = (t - 10.8 - i * 0.35) / 2.6; if (p > 0 && p < 1) { v.c.strokeStyle = 'rgba(255,255,255,' + (1 - p) + ')'; v.c.lineWidth = 1.6; v.c.beginPath(); v.c.arc(410 + v.dalga(4, 3, i), 246 - p * 120, 3 + i, 0, 7); v.c.stroke(); } }
+          v.egri([120, 75, 200, 73 + v.dalga(2, 2), 300, 76, 400, 73 - v.dalga(2, 2), 500, 76, 620, 74], 'rgba(255,255,255,0.75)', 3);
+        });
+        v.sekil([150, 66, 196, 66, 150, 210], 'rgba(255,255,255,0.13)'); v.c.strokeStyle = '#46525a'; v.c.lineWidth = 7; v.c.strokeRect(130, 58, 480, 250); v.kutu(122, 300, 496, 12, '#35404a', 3); v.kutu(122, 50, 200, 9, '#35404a', 3); v.kutu(420, 50, 198, 9, '#35404a', 3);
+        // yem atan el
+        const in1 = v.ara(0.7, 1.5) * (1 - v.ara(2.9, 3.6)); if (in1 > 0) { const tx = 356 + (t > 1.6 && t < 2.7 ? v.dalga(16, 5) : 0), ty = 36 - (1 - in1) * 130; yakinKol(v, tx + 120, ty - 150, tx, ty, '#3f8f6b', '#ecbd98', 0.95); }
+        // Defne camın önünde
+        tut(v, 'defne', 70, 396, { yon: 1, b: 1.75, yuz: t < 2 ? 'gul' : t < 4.4 ? 'sas' : t < 12.4 ? 'normal' : 'kahkaha', konus: t > 12.5 && t < 13.6, egil: 0.08, bas: v.kare([[1.8, 0.04], [2.8, -0.16], [4.6, -0.1], [11, 0.1], [13, 0.02]]), bakX: 1, solD: [122, 268], sagD: t > 12.4 ? [130, 232] : [116, 300] });
+      });
+      v.soz(12.5, 14.6, 'Hiç yorulmadan yedi!'); v.karart(1 - v.ara(0, 0.4));
+    },
+  });
+
+  /* ---------- tatil videosu ---------- */
+  const kizarik = (v, p, on) => () => { if (p <= 0) return; const x = on ? 0 : 12; v.isik(x, 5, 14, '225,80,60', 0.38 * p); v.c.save(); v.c.globalAlpha *= p; v.elips(x, 5, 4.9, 4.1, '#d8453a'); v.elips(x - 1.2, 3.8, 1.5, 0.9, '#ec8a7c'); v.c.restore(); };
+  const kulah = (v, e, renk, b, topsuz) => v.grup(e[0], e[1], { b: b || 1 }, () => { v.sekil([-8, -8, 8, -8, 0, 16], '#d9a054'); v.cizgi([-5, -6, 2, 8], '#b57f38', 1.2); v.cizgi([5, -6, -2, 8], '#b57f38', 1.2); if (!topsuz) { v.daire(0, -14, 10, renk); v.daire(-3, -17, 3, v.koyu(renk, -0.5)); } });
+  const bisikletli = (v, kim, x, y, b, kb, renk, faz, o) => {                     // yer çizgisi y; kişi seleye oturur, ayaklar pedalda
+    const s = v.KIM[kim].boy * kb, sx = x - 15 * b, h = 58 * b, ped = (q) => [x - 2 * b + Math.cos(faz + q) * 9 * b, y - 24 * b + Math.sin(faz + q) * 9 * b];
+    for (const q of [-37, 37]) { v.c.strokeStyle = '#2f3338'; v.c.lineWidth = 4.5 * b; v.c.beginPath(); v.c.arc(x + q * b, y - 25 * b, 23 * b, 0, 7); v.c.stroke(); for (let i = 0; i < 4; i++) { const a = faz * 1.4 + i * PI / 4; v.cizgi([x + q * b - Math.cos(a) * 21 * b, y - 25 * b - Math.sin(a) * 21 * b, x + q * b + Math.cos(a) * 21 * b, y - 25 * b + Math.sin(a) * 21 * b], 'rgba(120,125,130,0.7)', 1); } }
+    v.cizgi([x - 37 * b, y - 25 * b, x - 2 * b, y - 24 * b, x + 26 * b, y - 58 * b, x - 13 * b, y - 54 * b, x - 37 * b, y - 25 * b], renk, 4.5 * b); v.cizgi([x - 2 * b, y - 24 * b, x - 15 * b, y - 60 * b], renk, 4.5 * b); v.cizgi([x + 37 * b, y - 25 * b, x + 24 * b, y - 70 * b, x + 32 * b, y - 76 * b], '#8a9097', 4 * b); v.elips(x - 16 * b, y - 60 * b, 12 * b, 4 * b, '#33302e');
+    const a1 = ped(0), a2 = ped(PI), g = [x + 32 * b, y - 77 * b]; for (const q of [a1, a2]) v.cizgi([x - 2 * b, y - 24 * b, q[0], q[1]], '#555b61', 3 * b);
+    return tut(v, kim, sx, y, Object.assign({ yon: 1, b: kb, otur: h / s, egil: 0.3, ayS: [(a1[0] - sx) / s, (y - a1[1]) / s], ayA: [(a2[0] - sx) / s, (y - a2[1]) / s], sagD: g, solD: g }, o));
+  };
+  const GUN = [0, 2, 4.1, 6.1, 8.9, 10.8, 12.6, 15.8];
+  V.film('tatil videosu', {
+    sn: 15.8, kapak: 13.9, ortam: 'deniz',
+    ses: [[0.3, 'su'], [0.9, 'gul', 'defne'], [1.4, 'su'], [3, 'pop'], [4.3, 'zil'], [6.6, 'marti'], [9.6, 'gul', 'defne'], [11, 'zil'], [13.9, 'konus', 'anne', 0.8]],
+    ciz(v, t) {
+      let n = 0; while (n < 6 && t >= GUN[n + 1]) n++; const g = t - GUN[n], C = v.c;
+      const kordon = (aks, kay) => { v.gok(aks ? '#7f8fc8' : '#5fb4ea', aks ? '#f7c9a0' : '#dff3fb', 190); if (aks) v.daire(470, 142, 22, '#fbe3a4'); else v.daire(560, 50, 24, '#fbe08a'); v.bulut(180 - kay * 0.05, 56, 0.9, aks ? 'rgba(255,225,205,0.85)' : undefined); v.tepe(172, 34, aks ? '#7d7fa8' : '#8fbca4', 3); v.deniz(168, aks ? '#6d86b8' : undefined, aks ? '#3f5488' : undefined); v.kutu(-60, 232, 760, 190, aks ? '#cbb0a4' : '#e2d3b8'); v.kutu(-60, 226, 760, 9, aks ? '#b0958c' : '#c9b898'); for (let i = 0; i < 8; i++) v.cizgi([((i * 100 - kay) % 800 + 800) % 800 - 80, 234, ((i * 100 - kay) % 800 + 800) % 800 - 130, 400], 'rgba(120,90,60,0.18)', 2); };
+      if (n === 0) {                                                      // deniz: baba ile Defne su atışıyor
+        v.gok('#58b0ea', '#dff3fb', 190); v.daire(540, 54, 26, '#fbe08a'); v.bulut(150, 60, 1); v.tepe(160, 26, '#8fbca4', 2); v.deniz(152);
+        const sb = Math.max(0, v.dalga(7, 1)), sd = Math.max(0, v.dalga(7, 1, 3));
+        kirp(v, -80, -80, 800, 338, () => { v.kisi('baba', 232, 356 + v.dalga(3, 3), { yon: 1, b: 1.2, yuz: 'kahkaha', kiy: { ust: '#3a8fb0' }, sag: [40 + sb * 14, -20 + sb * 44], sol: [30, -34], egil: 0.1 }); v.kisi('defne', 424, 330 + v.dalga(4, 5), { yon: -1, b: 1.5, yuz: 'kahkaha', kiy: { ust: '#e2574c' }, sag: [40 + sd * 14, -20 + sd * 46], sol: [34, -20], bas: v.dalga(6, 0.06) }); });
+        for (const x of [232, 424]) for (let i = 0; i < 4; i++) v.elips(x - 40 + i * 27, 258 + v.dalga(5, 2, i), 20, 5, 'rgba(255,255,255,0.6)');
+        for (let i = 0; i < 36; i++) { const s = i % 2, p = (t * 1.115 + v.rs(i) * 0.4 + s * 0.48) % 1, x0 = s ? 372 : 296, m = (s ? -1 : 1) * (40 + v.rs(i + 9) * 110); v.daire(x0 + m * p, 246 - (90 + v.rs(i + 20) * 110) * p * (1 - p) * 2.4, 2 + v.rs(i + 40) * 3, 'rgba(235,248,255,' + (1 - p * 0.6) + ')'); }
+      } else if (n === 1) {                                                // dondurma: Defne'ninki düşer
+        kordon(0, 0); v.kutu(470, 130, 130, 150, '#f3f0e6', 5); for (let i = 0; i < 6; i++) v.kutu(462 + i * 25, 112, 25, 26, i % 2 ? '#fbfaf5' : '#e86a7a', 4); v.kutu(484, 160, 102, 50, '#bfe0e8', 3); for (let i = 0; i < 4; i++) v.daire(500 + i * 23, 206, 10, ['#f7b9c4', '#fbf0c8', '#9a6a4a', '#b8dca0'][i]); v.kutu(470, 210, 130, 74, '#f3f0e6');
+        const d = v.sinir((g - 0.75) / 0.35, 0, 1), y = v.ara(4.1 - 0.75, 4.1 - 0.25);
+        const b = v.kisi('baba', 226, 322, { yon: 1, b: 1.12, yuz: g > 1 ? 'sas' : 'gul', kiy: { ust: '#e8a33a' }, sag: [v.karis(26, 46, y), v.karis(-4, -18, y)], bas: v.dalga(5, 0.04), bakY: g > 1 ? 1.5 : 0 }); kulah(v, b.sagEl, '#fbf0c8', 1.1);
+        const f = v.kisi('defne', 344, 328, { yon: -1, b: 1.3, yuz: g < 0.8 ? 'gul' : g < 1.4 ? 'sas' : 'uzgun', kiy: { ust: '#5fae8b' }, sag: [32, -8], egil: 0.05 + d * 0.1, bakY: g > 0.8 ? 2 : 0 }); kulah(v, f.sagEl, '#f7a9ba', 1.05, d > 0);
+        if (d > 0) { const q = f.sagEl; if (d < 1) v.daire(q[0] - d * 8, q[1] - 15 + d * d * (336 - q[1] + 8), 10.5, '#f7a9ba'); else { v.elips(q[0] - 8, 335, 20, 5, '#f7a9ba'); v.elips(q[0] - 9, 330, 10, 7, '#f7a9ba'); } }
+      } else if (n === 2 || n === 5) {                                     // bisiklet: ikinci seferde burun kırmızı
+        const k = g * 150, a = n === 5; kordon(a, k); for (let i = 0; i < 4; i++) { const x = ((i * 230 - k) % 920 + 920) % 920 - 130; v.cizgi([x, 238, x + 6, 180, x + 2, 120], '#8a6a4a', 9); for (let q = 0; q < 6; q++) v.egri([x + 2, 120, x + 2 + Math.cos(q * 1.05) * 30, 106 + Math.sin(q * 1.05) * 12, x + 2 + Math.cos(q * 1.05) * 52, 122 + Math.sin(q * 1.05) * 20], a ? '#44705a' : '#4d9a58', 6); }
+        const yy = v.dalga(11, 1.2); v.golge(250, 330, 80); v.golge(440, 334, 55);
+        bisikletli(v, 'baba', 250, 326 + yy, 1.25, 1.12, a ? '#5b8a5a' : '#c9483c', g * 7, { yuz: a ? 'ciddi' : 'gul', kiy: { ust: a ? '#7a6ab0' : '#4a9fd0' }, bas: -0.12, kafaUstu: () => { if (a) { v.elips(-1, -17, 34, 6, '#e8d6a2'); v.elips(-1, -21, 21, 13, '#e8d6a2'); v.kutu(-21, -21, 41, 5, '#c9675a'); kizarik(v, 1)(); } } });
+        bisikletli(v, 'defne', 440 + v.dalga(1.6, 14), 330 - yy, 0.92, 1.28, '#e8b23a', g * 9, { yuz: 'kahkaha', kiy: { ust: a ? '#f08a9e' : '#f2b632' }, bas: -0.1 });
+      } else if (n === 3) {                                                // yine deniz: baba güneşte uyuyakalır
+        const p = v.ara(6.4, 8.5), gx = 120 + p * 340; v.kamera(v.karis(320, 262, v.ara(6.6, 8)), v.karis(180, 236, v.ara(6.6, 8)), 1 + v.ara(6.6, 8) * 0.8, () => {
+          v.sahil(); v.isik(gx, 60 - Math.sin(p * PI) * 20, 130, '255,240,170', 0.8); v.daire(gx, 60 - Math.sin(p * PI) * 20, 27, '#fbd95a');
+          v.sekil([170, 312, 452, 312, 478, 338, 146, 338], '#3f8fb0'); for (let i = 0; i < 6; i++) v.sekil([190 + i * 48, 312, 206 + i * 48, 312, 206 + i * 53 - 8, 338, 188 + i * 53 - 8, 338], '#f5efe0');
+          v.kisi('baba', 424, 334, { yat: 1, yon: 1, yuz: 'uyu', kiy: { ust: '#f5a05a', alt: '#3a5f8a', ayakkabi: '#e8b790' }, sag: [18, -34], sol: [4, -50], kafaUstu: kizarik(v, p) });
+          for (let i = 0; i < 3; i++) { const q = (t * 0.7 + i / 3) % 1; v.yazi('z', 268 - q * 14, 270 - q * 44, 12 + q * 8, 'rgba(60,70,110,' + (1 - q) + ')'); if (p > 0.5) v.egri([242 + i * 8, 288 - q * 12, 245 + i * 8, 283 - q * 14, 240 + i * 8, 278 - q * 16, 244 + i * 8, 273 - q * 18], 'rgba(224,70,50,' + (1 - q) * (p - 0.5) * 2 + ')', 1.8); }
+          v.kisi('defne', 526, 332, { yon: -1, b: 1.15, comel: 1, egil: 0.4, yuz: 'gul', kiy: { ust: '#e2574c' }, sag: [36, -40 + v.dalga(8, 5)], sol: [34, -34] }); v.sekil([468, 340, 478, 318, 496, 318, 504, 340], '#d9bb7e'); v.cizgi([487, 318, 487, 306], '#8a6a4a', 2); v.sekil([487, 306, 498, 310, 487, 314], '#e2574c');
+        });
+      } else if (n === 4) {                                                // beşinci gün: dondurmayı burnuna tutar
+        kordon(0, 40); v.kamera(300, 200, 1.3, () => { const y = v.ara(9.3, 9.8), tit = g > 0.95 && g < 1.3 ? v.dalga(30, 1) : 0;
+          v.kutu(140, 268, 330, 12, '#9a7350', 3); v.kutu(156, 280, 10, 46, '#5f6a72'); v.kutu(442, 280, 10, 46, '#5f6a72'); v.kutu(140, 214, 330, 14, '#a88058', 3); v.kutu(140, 236, 330, 14, '#a88058', 3);
+          const b = tut(v, 'baba', 246 + tit, 326, { yon: 0, otur: 54, b: 1.1, yuz: g < 1 ? 'normal' : 'gul', kiy: { ust: '#5fa06a' }, bas: 0.04, sagD: [v.karis(290, 252, y), v.karis(246, 190, y)], kafaUstu: kizarik(v, 1, 1) }); b.kolCiz(1); kulah(v, b.sagEl, '#fbf0c8', 1.05); v.daire(b.sagEl[0] + 1, b.sagEl[1] + 2, 7, '#e8b790');
+          const f = tut(v, 'defne', 372, 326, { yon: 0, otur: 78, b: 1.2, yuz: g < 0.7 ? 'normal' : 'kahkaha', kiy: { ust: '#f2b632' }, bakX: -2.4, sagD: [392, 236], solD: [350, 262], bas: g > 0.7 ? v.dalga(9, 0.05) : 0 }); kulah(v, f.sagEl, '#b8dca0', 0.95); });
+      } else {                                                             // son gün: şemsiye altında, burnuna krem
+        const y = v.ara(13.3, 13.9) * (1 - v.ara(14.6, 15.1)); v.kamera(v.karis(320, 286, v.ara(12.9, 14.4)), v.karis(180, 208, v.ara(12.9, 14.4)), 1 + v.ara(12.9, 14.4) * 0.55, () => {
+          v.sahil(); v.daire(440, 46, 24, '#fbd95a'); v.cizgi([224, 334, 236, 60], '#d9d2c2', 6); C.fillStyle = '#e2574c'; C.beginPath(); C.ellipse(238, 124, 168, 78, 0.04, PI, 0); C.fill(); for (const q of [-0.62, 0.62]) { C.fillStyle = '#fbf3e2'; C.beginPath(); C.moveTo(238, 46); C.quadraticCurveTo(238 + q * 150, 64, 238 + q * 168, 124 + q * 6); C.lineTo(238 + q * 60, 124 + q * 3); C.quadraticCurveTo(238 + q * 66, 72, 238, 46); C.fill(); }
+          v.elips(280, 336, 170, 16, 'rgba(90,60,30,0.22)'); v.sekil([190, 318, 350, 318, 366, 344, 174, 344], '#f2c14e');
+          tut(v, 'baba', 272, 336, { yon: 0, b: 1.25, yerde: 1, yuz: t < 13.6 ? 'normal' : t < 14.7 ? 'uyu' : 'gul', kiy: { ust: '#f5efe0' }, bakX: t < 13.6 ? 2 : 0, sagD: [306, 318], solD: [238, 318], kafaUstu: () => { v.elips(0, -15, 38, 7, '#e8d6a2'); v.elips(0, -20, 23, 14, '#e8d6a2'); v.kutu(-23, -20, 46, 5, '#3f8fb0'); kizarik(v, 1, 1)(); if (t > 13.9) { v.elips(1, 2.5, 4.6, 2.4, '#fffdf6', 0.2); v.elips(-3, 6, 2, 1.4, '#fffdf6'); } } });
+          const a = tut(v, 'anne', 372, 338, { yon: -1, b: 1.1, comel: 1, egil: 0.2 + y * 0.25, yuz: 'gul', kiy: { ust: '#3aa0a0' }, konus: t > 13.9 && t < 14.7, sagD: [v.karis(330, 281, y), v.karis(262, 219, y)], solD: [332, 280] }); v.kutu(a.solEl[0] - 7, a.solEl[1] - 26, 13, 26, '#f7f4ea', 3); v.kutu(a.solEl[0] - 5, a.solEl[1] - 31, 9, 6, '#e8a33a', 2); a.kolCiz(-1); a.kolCiz(1);
+          v.kisi('defne', 498, 336, { yon: -1, b: 1.2, yuz: 'kahkaha', kiy: { ust: '#e2574c' }, sag: [14, 14], bas: v.dalga(7, 0.05) });
+        });
+      }
+      v.kutu(18, 16, 82, 28, 'rgba(0,0,0,0.5)', 14); v.yazi((n + 1) + '. gün', 59, 30.5, 16, '#fff');
+      v.soz(9.2, 10.7, 'Baba, burnun yanmış!'); v.soz(13.2, 15.4, 'Kremi üç gün önce sürecektik.'); v.karart(Math.max(1 - v.ara(0, 0.4), v.ara(15.3, 15.8) * 0.8, n > 0 ? 0.55 * (1 - v.sinir(g / 0.18, 0, 1)) : 0));
     },
   });
 }());
