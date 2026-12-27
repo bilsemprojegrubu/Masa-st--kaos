@@ -755,7 +755,6 @@ Oyun.METIN = {
     cal: '▶ Çal', dur: '⏸ Durdur', oge: 'öğe',
     sunumKapak: 'Sunum başlıyor, lütfen telefonlarınızı kapatın.',
     tabloKaydir: 'Tablo geniş: yana kaydır',
-    videoSaka: 'Bu video sadece hayal gücünde oynuyor. Afiyet olsun!',
     acilmadi: 'Bu dosya açılmak istemedi. Belki yarın.',
     notMenu: ['Dosya', 'Düzenle', 'Görüntüle'],
     notDurum: ['St 1, Stn 1', '{n} karakter', '%100', 'UTF-8'],

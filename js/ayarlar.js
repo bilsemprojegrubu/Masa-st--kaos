@@ -315,7 +315,6 @@ Oyun.AYARLAR = {
     denetimSure: 1.8,          // Ayarlar > Güncelleme: denetleme kaç saniye sürer
     depoToplam: 5,             // tarayıcının kayda ayırdığı yer (MB, yaklaşık)
     vurguSure: 1.6,            // aramada bulunan ayar satırı kaç saniye belirgin kalır
-    videoSure: 9,              // videoda çubuk baştan sona kaç saniyede dolar
     boyut: {                   // dosya boyutu aralıkları (KB); adına göre bu arada bir sayı çıkar
       metin: [1, 14], belge: [18, 940], tablo: [12, 620], sunum: [900, 18400], resim: [140, 6800], muzik: [2400, 9600],
       video: [18000, 980000], arsiv: [300, 64000], program: [420, 210000],

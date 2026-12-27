@@ -173,6 +173,20 @@
     if (sekmeCubugu) { sekmeCubugu.remove(); sekmeCubugu = null; }
     if (baslikEl) baslikEl.parentElement.classList.remove('sekmeli');
   }
+  /* Video sahneleri: oyunun açılışını yavaşlatmasın diye ilk video açılınca yüklenir */
+  const VIDEO_SAHNE = 8;
+  let videoSozu = null;
+  function videoYukle() {
+    const betik = (ad) => new Promise((ok) => {
+      const s = document.createElement('script'); s.src = 'js/video/' + ad + '.js';
+      s.onload = () => ok(true); s.onerror = () => { videoSozu = null; ok(false); };   // internet koptuysa sonraki açılışta yeniden dener
+      document.head.appendChild(s);
+    });
+    if (!videoSozu) videoSozu = (O.Video ? Promise.resolve(true) : betik('motor')).then((oldu) => (oldu ? Promise.all(Array.from({ length: VIDEO_SAHNE }, (_, i) => betik('sahne-' + (i + 1)))) : false));
+    return videoSozu;
+  }
+  P.videoYukle = videoYukle;
+
   const yakinAdim = (simdi, yon) => { const l = A().yakin; return yon > 0 ? l.find((x) => x > simdi) || l[l.length - 1] : [...l].reverse().find((x) => x < simdi) || l[0]; };
   function aracCubugu() { const a = el('div', 'dx-arac'); a.setAttribute('role', 'toolbar'); a.setAttribute('aria-label', UY().araclar); return a; }
   const ayrac = () => el('i', 'dx-ayrac');
@@ -448,28 +462,47 @@
       alt.append(satir, tuslar); k.append(ust, alt); g.appendChild(k);
       tusIsle = (e) => { if (e.key !== ' ' || e.target.tagName === 'BUTTON') return false; tus.click(); return true; };
     },
+    /* Video: js/video/ içindeki çizgi filmler. Kareler oynadıkça çizilir; dosyalar ilk video açılınca yüklenir. */
     video(o, g) {
-      const U2 = UY(), kap = el('div', 'dosya-video'), cv = el('canvas', 'dosya-tuval'); cv.width = 640; cv.height = 360;
-      cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', o.baslik);
-      resimCiz(cv, o);   // kapağı olmayan video siyah başlar
-      const oynat = dugme('dosya-oynat', 'g-cal', U2.cal, () => cal()), cer = el('div', 'dx-perde'); cer.appendChild(cv);
-      const cubuk = el('div', 'dx-video-cubuk'), yer = yerCubugu(U2.videoKonum), sure = el('span', 'dosya-sure'), toplam = sureOku(o.sure), SON = A().videoSure;
-      cv.style.animationDuration = SON + 's';
-      let gecen = 0, calan = false;
+      const U2 = UY(), kap = el('div', 'dosya-video'), cv = el('canvas', 'dosya-tuval'), c = cv.getContext('2d');
+      const kat = (window.devicePixelRatio || 1) > 1.4 ? 2 : 1.5; cv.width = 640 * kat; cv.height = 360 * kat;
+      cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', o.baslik + '. ' + o.ozet);
+      const cer = el('div', 'dx-perde'); cer.appendChild(cv);
+      const oynat = dugme('dosya-oynat', 'g-cal', U2.cal, () => cal());
+      const cubuk = el('div', 'dx-video-cubuk'), yer = yerCubugu(U2.videoKonum), sure = el('span', 'dosya-sure');
       const kucukTus = dugme('dx-tus', 'g-cal', U2.cal, () => (calan ? durdur() : cal()));
-      const yazi = el('p', 'dosya-ipucu', ''); yazi.setAttribute('role', 'status');
-      const guncelle = () => { const oran = Math.min(1, gecen / SON); yerYaz(yer, oran); sure.textContent = sureYaz(toplam * oran) + ' / ' + o.sure; };
-      const tusYaz = () => { kucukTus.textContent = ''; ikonKoy(kucukTus, calan ? 'g-dur' : 'g-cal'); kucukTus.title = calan ? U2.dur : U2.cal; kucukTus.setAttribute('aria-label', kucukTus.title); kap.classList.toggle('oynuyor', calan); oynat.hidden = calan; };
-      function durdur() { calan = false; clearInterval(zamanlayici); tusYaz(); }
+      const sade = !!(O.Efekt && O.Efekt.azaltilmis());
+      let film = null, SON = sureOku(o.sure), gecen = 0, calan = false, basladi = false, kare = 0, onceki = 0, bitti = false;
+      const guncelle = () => { yerYaz(yer, Math.min(1, gecen / SON)); sure.textContent = sureYaz(gecen) + ' / ' + sureYaz(SON); };
+      const goster = () => { if (film) O.Video.ciz(o.film, c, basladi ? gecen : film.kapak, sade); guncelle(); };
+      const tusYaz = () => { kucukTus.textContent = ''; ikonKoy(kucukTus, calan ? 'g-dur' : 'g-cal'); kucukTus.title = calan ? U2.dur : U2.cal; kucukTus.setAttribute('aria-label', kucukTus.title); kap.classList.toggle('oynuyor', calan); oynat.hidden = calan || !film; };
+      function durdur() { calan = false; cancelAnimationFrame(kare); tusYaz(); }
       function cal() {
-        if (gecen >= SON) gecen = 0; kap.classList.add('basladi'); calan = true; tusYaz(); yazi.textContent = T().videoSaka; clearInterval(zamanlayici);
-        zamanlayici = setInterval(() => { gecen += 0.25; guncelle(); if (gecen >= SON) durdur(); }, 250);
+        if (!film || calan) return;
+        if (!basladi || gecen >= SON) gecen = 0;
+        basladi = calan = true; onceki = 0; tusYaz(); kare = requestAnimationFrame(adim);
       }
-      yer.addEventListener('input', () => { gecen = yer.value / 1000 * SON; guncelle(); });
+      function adim(an) {
+        if (!calan) return;
+        const dt = onceki ? Math.min(0.1, (an - onceki) / 1000) : 0; onceki = an;
+        const ilk = gecen; gecen = Math.min(SON, gecen + dt);
+        if (dt) O.Video.sesler(o.film, ilk, gecen);
+        goster();
+        if (gecen >= SON) durdur(); else kare = requestAnimationFrame(adim);
+      }
+      yer.addEventListener('input', () => { basladi = true; gecen = yer.value / 1000 * SON; goster(); });
       cv.addEventListener('click', () => (calan ? durdur() : cal()));
-      cubuk.append(kucukTus, yer, sure); kap.append(cer, oynat, cubuk); g.appendChild(kap); guncelle();
-      const bilgi = el('div', 'dosya-video-bilgi'); bilgi.append(el('b', null, o.baslik), el('p', null, o.ozet), yazi); g.appendChild(bilgi);
+      temizlik.push(() => { bitti = true; durdur(); });
+      cubuk.append(kucukTus, yer, sure); kap.append(cer, oynat, cubuk); g.appendChild(kap); tusYaz(); guncelle();
+      const bilgi = el('div', 'dosya-video-bilgi'); bilgi.append(el('b', null, o.baslik), el('p', null, o.ozet)); g.appendChild(bilgi);
       tusIsle = (e) => { if (e.key !== ' ' || e.target.tagName === 'BUTTON') return false; kucukTus.click(); return true; };
+      videoYukle().then(() => {
+        if (bitti) return;
+        film = O.Video && O.Video.al(o.film);
+        if (!film) { const y = el('p', 'dosya-ipucu', T().acilmadi); y.setAttribute('role', 'status'); bilgi.appendChild(y); return; }
+        SON = film.sn; tusYaz(); goster();
+        if (!sade) cal();           // çift tıklayınca kendi başlar; hareket azaltılmışsa oynat tuşunu bekler
+      });
     },
     klasor(o, g) { O.Gezgin.ciz(o, g); },
     arsiv(o, g) { O.Gezgin.ciz(o, g); },

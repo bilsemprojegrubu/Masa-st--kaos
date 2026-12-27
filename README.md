@@ -257,7 +257,6 @@ hepsi yeşilse her şey yolunda.
 | `js/ayarpenceresi.js` | Ayarlar penceresinin sayfaları |
 | `js/cizimler.js` | Resim dosyalarının çizimleri: Paint, defter sayfası, ekran görüntüsü (kodla çizilir) |
 | `gorseller/foto/` | Resim dosyalarının fotoğrafları. Kaynakları ve lisansı `gorseller/KAYNAKLAR.md` içinde |
-| `data/dosyalar/video_kapak.js` | Hangi videonun açılışında hangi fotoğraf duracak |
 | `css/tema.css` | Oyunun renkleri ve ortak parçaları |
 | `css/masaustu.css` | Başlat, görev çubuğu, pencere çerçevesi, Ayarlar, dosya gezgini |
 | `css/karanlik.css` | Açık ve karanlık modun renk değerleri (en son yüklenir) |

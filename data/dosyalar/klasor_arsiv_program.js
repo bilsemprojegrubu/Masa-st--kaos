@@ -308,8 +308,8 @@ window.Oyun.DOSYA_SABLON = {
   ],
   resim: [{ foto: 'manzara' }, { foto: 'bulut-sekilleri' }, { foto: 'kis-sabahi' }, { foto: 'liman' }],
   video: [
-    { baslik: '{ad}', sure: '0:30', ozet: 'İlk 10 saniye yer görünüyor. Telefonu düzeltince asıl kısım başlıyor.' },
-    { baslik: '{ad}', sure: '1:02', ozet: 'Biraz sallanıyor. En sonda biri "çekiyo mu bu" diye soruyor, çekiyormuş.' },
+    { baslik: '{ad}', film: '_yer', sure: '0:30', ozet: 'İlk saniyeler yer görünüyor. Telefonu düzeltince asıl kısım başlıyor.' },
+    { baslik: '{ad}', film: '_sallanti', sure: '1:02', ozet: 'Biraz sallanıyor. En sonda biri "çekiyo mu bu" diye soruyor, çekiyormuş.' },
   ],
   muzik: [
     { sanatci: 'telefon kaydı', album: 'ses kayıtları', sure: '2:30', sozler: ['[{ad}]', '[başta biraz hışırtı]', '[arkada annem yemeğe çağırıyor]'] },

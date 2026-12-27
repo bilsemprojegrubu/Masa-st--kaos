@@ -175,7 +175,7 @@
       case 'sunum': o.baslik = k.baslik; o.slaytlar = k.slaytlar; break;
       case 'tablo': o.baslik = k.baslik; o.kolonlar = k.kolonlar; o.satirlar = k.satirlar; break;
       case 'muzik': o.sarki = k.sarki; o.sanatci = k.sanatci; o.album = k.album; o.sure = k.sure; o.sozler = k.sozler; break;
-      case 'video': o.baslik = k.baslik; o.sure = k.sure; o.ozet = k.ozet; o.foto = (O.VIDEO_KAPAK || {})[k.ad]; break;
+      case 'video': o.baslik = k.baslik; o.sure = k.sure; o.ozet = k.ozet; o.film = k.film || k.ad; break;
       case 'klasor':
         o.icindekiler = k.sabit ? k.icindekiler.filter(gosterilir) : karistir(azalt(k.icindekiler.filter(gosterilir), r, 5, g.ek % 2), r);
         o.suruculer = k.suruculer;
