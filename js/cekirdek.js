@@ -57,6 +57,7 @@
     O.Arayuz.ayarlarHazirla();
     O.Basarim.hazirla();
     if (O.Paylas) O.Paylas.hazirla();
+    if (O.Geri) O.Geri.hazirla();
     if (O.Sayac) O.Sayac.hazirla();
     K.sesTusuGuncelle();
 
@@ -426,7 +427,7 @@
         if (U.acikEkran === 'nasil' || U.acikEkran === 'gizlilik') { U.ekranGoster('menu'); return; }
         if (U.acikEkran === 'basarimlar') { U.ekranGoster('menu'); return; }
         if (U.acikEkran === 'paylas') { O.Paylas.panelKapat(); return; }
-        if (U.acikEkran === 'meydan') { U.$('meydanKabul').click(); return; }
+        if (U.acikEkran === 'meydan') { if (!(O.Egitim && O.Egitim.ilkGiris())) U.ekranGoster('menu'); return; }
         if (U.acikEkran === 'kayit') { O.KayitEkrani.kapat(); return; }
         if (U.acikEkran === 'magaza') { const mt = U.$('magazaIkincil'); if (mt) mt.click(); else { O.Magaza.kapat(); K.menuyeDon(); } return; }
         if (K.durum === 'oyun') { if (K.duraklatildi) K.devam(); else K.duraklat(); }

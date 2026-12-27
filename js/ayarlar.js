@@ -82,6 +82,8 @@ Oyun.AYARLAR = {
     ikon: 46,              // simge resminin boyutu (piksel)
     hucreGen: 88,          // simge + yazısının kapladığı genişlik
     etiketPunto: 12,       // simge yazısının büyüklüğü
+    etiketEnAz: 9.5,       // simge küçülse de yazısı bundan küçük olmaz (telefonda okunsun); sığmayan ad "…" ile kısalır
+    etiketEnAzBuyuk: 12,   // aynı sınır, Büyük yazı ayarı açıkken
     etiketSatirYuk: 14.5,  // yazı satır yüksekliği
     etiketSatir: 2,        // yazı en fazla kaç satır
     secimBuyume: 1.14,     // seçilince simge ne kadar büyür
@@ -806,7 +808,7 @@ Oyun.AYARLAR = {
     tutmaPay: 110,                       // sürüklerken pencerenin en az bu kadarı ekranda kalır (piksel)
     enAzGen: 340, enAzYuk: 240,          // elle boyutlandırmada en küçük boy (piksel)
     tutamak: 8, tutamakIc: 3,            // kenardan tutma payı: pencerenin dışında / içinde (piksel)
-    darGen: 640,                         // pencere bundan darsa içerik tek sütuna iner (piksel)
+    darGen: 720,                         // pencere bundan darsa içerik tek sütuna iner (piksel)
     duzenBekleMs: 450,                   // büyüt düğmesinin üstünde bu kadar bekleyince düzen kutucuğu çıkar
     onizleBekleMs: 400,                  // görev çubuğu düğmesinin üstünde bu kadar bekleyince önizleme çıkar
     kutucukKapanMs: 260,                 // fare ayrılınca kutucuklar bu kadar sonra kapanır

@@ -292,6 +292,8 @@ body:not(.oyunda) .afis-yazi { flex: 1; min-width: 0; } body:not(.oyunda) .afis-
   .gck-puan { min-width: 34px; gap: 4px; } .gck-puan .gc-deger { min-width: 2ch; font-size: 14px; }
   .gck-guclar { gap: 3px; margin-right: 3px; } .gck-yuva { width: 34px; height: 34px; } .gck-yuva svg { width: 20px; height: 20px; }
 }
+@media (max-width: 480px) { #gckBolum[data-kisa] { font-size: 0; } #gckBolum[data-kisa]::before { content: attr(data-kisa); font-size: 13.5px; } .cok-yuva #gcSes { display: none; } }
+@media (pointer: coarse) { .gck-yuva::after { content: ''; position: absolute; inset: -6px -2px; } }   /* parmak için geniş dokunma alanı */
 @media (max-width: 360px) { #gcSes { display: none; } }   /* ses ayarı Ayarlar'da da var; dar ekranda yer açar */
 @media (pointer: coarse) { .bas-hap, #tkTemizle { min-height: 40px; } .afis-kapat { min-width: 40px; min-height: 40px; }
   .gc-tus { width: 40px; height: 44px; } .gck-yuva kbd, .sag-menu kbd { display: none; } .sag-menu button { min-height: 44px; } .tus, .tus-kucuk, .ks-tus { min-height: 44px; } .pencere-baslik { height: 44px; } .pb-tus { display: none; } .pb-kapat { display: grid; width: 48px; } .pb-geri, .dosya-tus, .gz-geri { width: 44px; height: 44px; } .gz-yol { height: 38px; } .ayar-yan button { min-height: 44px; } .bas-guc { width: 44px; height: 44px; } .ad-giris { font-size: 16px; } .bas-ara { height: 44px; border-radius: 22px; } .bas-ara input { font-size: 16px; } }
@@ -309,10 +311,10 @@ body:not(.oyunda) .afis-yazi { flex: 1; min-width: 0; } body:not(.oyunda) .afis-
   body:not(.oyunda) #afisler { top: 8px; right: 6px; left: 6px; bottom: auto; align-items: center; } body:not(.oyunda) .afis, body:not(.oyunda) .afis.git { transform: translateY(-40px); }
   .afis { gap: 11px; padding: 9px 15px 10px 11px; } .afis-ikon { width: 28px; height: 28px; } .afis-baslik { font-size: 17px; } .afis-alt { font-size: 14px; }
 }
-@media (max-width: 700px) and (max-height: 700px) { .bas-ara { display: none; } .bas-bas { padding: 11px 0 9px; } .bas-alt { font-size: 13px; } .bas-kaos { padding: 11px 12px; } .bas-kaos > svg { width: 46px; height: 46px; padding: 6px; } .bas-kaos b { font-size: 21px; } .bas-kaos small { font-size: 13px; } .bas-oyna { padding: 8px; } .bas-baslik { margin: 9px 0 3px; } .bas-uyg { min-height: 66px; padding: 7px 2px 4px; gap: 5px; font-size: 12px; } .bas-uyg svg { width: 26px; height: 26px; } .bas-dip { height: 48px; } }
+@media (max-width: 700px) and (max-height: 700px) { .bas-ara { height: 36px; margin: 9px 12px 0; } .bas-bas { padding: 11px 0 9px; } .bas-alt { font-size: 13px; } .bas-kaos { padding: 11px 12px; } .bas-kaos > svg { width: 46px; height: 46px; padding: 6px; } .bas-kaos b { font-size: 21px; } .bas-kaos small { font-size: 13px; } .bas-oyna { padding: 8px; } .bas-baslik { margin: 9px 0 3px; } .bas-uyg { min-height: 66px; padding: 7px 2px 4px; gap: 5px; font-size: 12px; } .bas-uyg svg { width: 26px; height: 26px; } .bas-dip { height: 48px; } }
 /* Yatay telefon: Başlat iki sütun, her şey kaydırmadan görünür */
-@media (max-height: 520px) {
-  .ekran.menu-ekran { padding: 6px; } .bas-panel { width: min(840px, 100%); height: auto; max-height: 100%; } .bas-ara { display: none; }
+@media (max-height: 520px) and (min-width: 560px) {
+  .ekran.menu-ekran { padding: 6px; } .bas-panel { position: relative; width: min(840px, 100%); height: auto; max-height: 100%; } .bas-ara { position: absolute; right: 58px; bottom: 4px; z-index: 2; width: 250px; height: 32px; margin: 0; font-size: 14px; } .bas-ara input { font-size: 14px; }
   .bas-govde { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto auto; column-gap: 20px; padding: 0 14px 8px; }
   .bas-bas { grid-area: 1 / 1; padding: 10px 0 7px; } .logo { font-size: 23px; } .bas-alt { font-size: 13px; margin: 0; } .sinirsiz-rozet { top: 10px; }
   .bas-kaos { grid-area: 2 / 1 / 6 / 2; flex-wrap: nowrap; align-self: stretch; padding: 10px 14px; gap: 13px; } .bas-kaos > svg { width: 50px; height: 50px; } .bas-kaos b { font-size: 22px; } .bas-kaos small { font-size: 13px; } .bas-oyna { width: auto; margin-left: auto; padding: 9px 18px; }

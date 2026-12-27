@@ -231,7 +231,7 @@
     KS.simgeCarpani = 1; O.Seri.bitir();
     KS.zamanlayicilar.length = 0;
     document.body.classList.remove('mod-kaos');
-    O.Arayuz.$('gckGuclar').textContent = '';   // boş güç yuvası öteki modlarda durmasın
+    O.Arayuz.$('gckGuclar').textContent = ''; document.getElementById('gorevCubugu').classList.remove('cok-yuva');   // boş güç yuvası öteki modlarda durmasın
     ipucuGizle(true);
     document.querySelectorAll('.guc-ucan').forEach((el) => el.remove());
     O.Arayuz.ekranGizle('bolumsonu', { sessiz: true });
@@ -1233,7 +1233,8 @@
   /* ---------- Görev çubuğu ---------- */
   function gorevCubuguKur() {
     const U = O.Arayuz;
-    U.$('gckBolum').textContent = KS.sinavmi ? MT.sinav.ad : Y.doldur(MT.gcBolum, { bolum: KS.bolum });
+    const bn = U.$('gckBolum'); bn.textContent = KS.sinavmi ? MT.sinav.ad : Y.doldur(MT.gcBolum, { bolum: KS.bolum });
+    bn.dataset.kisa = KS.sinavmi ? MT.sinav.kisa : Y.doldur(MT.gcBolumKisa, { bolum: KS.bolum });   // telefonda yer dar: "B12"
     if (!KS.puanSayac) KS.puanSayac = U.yuvarlayici(U.$('gckPuan'), 0);
     KS.puanSayac.ayarla(0, true);
     gucYuvalariCiz();
@@ -1245,7 +1246,8 @@
     const kap = O.Arayuz.$('gckGuclar');
     if (!kap) return;
     const n = KS.yuvaSayisi();
-    kap.textContent = '';
+    kap.textContent = ''; kap.dataset.yuva = n;
+    document.getElementById('gorevCubugu').classList.toggle('cok-yuva', n >= 3);
     for (let i = 0; i < n; i++) {
       const tur = KS.guclar[i];
       const b = document.createElement('button');

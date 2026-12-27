@@ -233,6 +233,7 @@ hepsi yeşilse her şey yolunda.
 | `css/stil.css` | Görünüm (renkler, pencereler, tuşlar) |
 | `js/ayarlar.js` | Bütün sayı ayarları ve tema renkleri |
 | `js/metinler.js` | Bütün yazılar ve dosya isimleri |
+| `js/geri.js` | Telefonun geri tuşu: oyunu duraklatır, pencereyi kapatır |
 | `js/cekirdek.js` | Oyun döngüsü, fare/klavye, ekranlar |
 | `js/masaustu.js` | Yüzen simgeler, seçim kutusu, çöpe uçuş |
 | `js/cop.js` | Çöp kutusu |

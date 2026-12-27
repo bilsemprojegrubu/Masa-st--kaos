@@ -487,16 +487,53 @@
     SG.vurgu = vurguUret();
   };
 
+  /* Yazı büyüklüğü simgeyle küçülür ama okunmayacak kadar değil */
+  function etiketPunto() {
+    const yc = SG.yaziCarpan || 1;
+    return Math.max(A.simge.etiketPunto * SG.olcek * yc, yc > 1 ? A.simge.etiketEnAzBuyuk : A.simge.etiketEnAz);
+  }
   function olculer() {
     const o = SG.olcek;
     const ik = A.simge.ikon * o;
     const cw = A.simge.hucreGen * o;
-    const sy = A.simge.etiketSatirYuk * o * Math.max(1, SG.yaziCarpan || 1);   // büyük yazıda satır aralığı da büyür (alt çıkıntılar kesilmesin)
+    const sy = Math.max(A.simge.etiketSatirYuk * o * Math.max(1, SG.yaziCarpan || 1), etiketPunto() * A.simge.etiketSatirYuk / A.simge.etiketPunto);   // büyük yazıda satır aralığı da büyür (alt çıkıntılar kesilmesin)
     const ust = 3 * o;
     const ch = ust + ik + 3 * o + sy * A.simge.etiketSatir + 3 * o;
     return { ik, cw, ch, sy, ust };
   }
   SG.olculer = olculer;
+
+  /* Bazı tarayıcılarda (Safari) tuvalin süzgeci yok: simge paketinin renklerini nokta nokta biz hesaplarız.
+     Sonuç önbelleğe girdiği için her simge türünde bir kez çalışır. */
+  SG.renkMatris = function (paket) {
+    let m = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];   // 3 satır: kırmızı, yeşil, mavi, eklenen
+    const R = 0.213, Gr = 0.715, B = 0.072;
+    paket.replace(/([a-z-]+)\(([-\d.]+)(?:deg)?\)/g, (_, ad, d) => {
+      const s = +d; let n;
+      if (ad === 'saturate') n = [R + (1 - R) * s, Gr - Gr * s, B - B * s, 0, R - R * s, Gr + (1 - Gr) * s, B - B * s, 0, R - R * s, Gr - Gr * s, B + (1 - B) * s, 0];
+      else if (ad === 'brightness') n = [s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0];
+      else if (ad === 'contrast') { const k = 127.5 * (1 - s); n = [s, 0, 0, k, 0, s, 0, k, 0, 0, s, k]; }
+      else if (ad === 'sepia') { const k = 1 - s; n = [0.393 + 0.607 * k, 0.769 - 0.769 * k, 0.189 - 0.189 * k, 0, 0.349 - 0.349 * k, 0.686 + 0.314 * k, 0.168 - 0.168 * k, 0, 0.272 - 0.272 * k, 0.534 - 0.534 * k, 0.131 + 0.869 * k, 0]; }
+      else if (ad === 'hue-rotate') {
+        const a = s * Math.PI / 180, c = Math.cos(a), i = Math.sin(a);
+        n = [R + c * (1 - R) - i * R, Gr - c * Gr - i * Gr, B - c * B + i * (1 - B), 0, R - c * R + i * 0.143, Gr + c * (1 - Gr) + i * 0.14, B - c * B - i * 0.283, 0, R - c * R - i * (1 - R), Gr - c * Gr + i * Gr, B + c * (1 - B) + i * B, 0];
+      } else return '';
+      const y = [];
+      for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) y.push(n[r * 4] * m[k] + n[r * 4 + 1] * m[4 + k] + n[r * 4 + 2] * m[8 + k] + (k === 3 ? n[r * 4 + 3] : 0));
+      m = y; return '';
+    });
+    return m;
+  };
+  SG.renkDonustur = function (tuval, c, paket) {
+    let v; try { v = c.getImageData(0, 0, tuval.width, tuval.height); } catch (e) { return; }
+    const p = v.data, m = SG.renkMatris(paket);
+    for (let i = 0; i < p.length; i += 4) {
+      if (!p[i + 3]) continue;
+      const r = p[i], g = p[i + 1], b = p[i + 2];
+      p[i] = r * m[0] + g * m[1] + b * m[2] + m[3]; p[i + 1] = r * m[4] + g * m[5] + b * m[6] + m[7]; p[i + 2] = r * m[8] + g * m[9] + b * m[10] + m[11];
+    }
+    c.putImageData(v, 0, 0);
+  };
 
   /* Seçili simgenin arkasındaki vurgu kutusu */
   function vurguUret() {
@@ -551,13 +588,14 @@
     // simge
     c.save();
     c.translate((cw - ik) / 2, ust);
-    if (SG.paket) c.filter = SG.paket;
+    const suzgec = 'filter' in c;
+    if (SG.paket && suzgec) c.filter = SG.paket;
     SG.ikonCiz(c, tip, ik);
-    c.filter = 'none';
+    if (suzgec) c.filter = 'none'; else if (SG.paket) SG.renkDonustur(t, c, SG.paket);
     if (tur) isaretCiz(c, tur, ik);
     c.restore();
     // yazı
-    const punto = A.simge.etiketPunto * SG.olcek * (SG.yaziCarpan || 1);
+    const punto = etiketPunto();
     c.font = '400 ' + punto + 'px ' + A.tema.yaziTipi;
     c.textAlign = 'center';
     c.textBaseline = 'middle';

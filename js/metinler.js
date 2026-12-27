@@ -100,6 +100,7 @@ Oyun.METIN = {
 
   /* ---- Kaos Modu: görev çubuğu ---- */
   gcBolum: 'Bölüm {bolum}',
+  gcBolumKisa: 'B{bolum}',
   gcDalga: 'Dalga {dalga}/{toplam}',
   gcMola: 'Mola',
   seri: 'Seri',
@@ -707,6 +708,7 @@ Oyun.METIN = {
   },
   sinav: {
     ad: 'Son Sınav',
+    kisa: 'Sınav',
     baslik: 'SON SINAV',
     alt: 'Hiçbir önemli dosyayı çöpe atma!',
     gecildiBaslik: 'SON SINAV GEÇİLDİ!',
