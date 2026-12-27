@@ -230,6 +230,9 @@
     }
   }
 
+  /* Video filmleri (js/video/) kendi seslerini bu üreticilerle kurar */
+  S.ham = { ton, gurultu, nota };
+
   const sapma = (c) => Y.rast(-c, c); // küçük perde oynaması (ses yorgunluğuna karşı)
 
   /* ================= OYUN SESLERİ ================= */
