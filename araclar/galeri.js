@@ -457,7 +457,7 @@
     },
     {
       ad: 'Rekor, bölüm, doğuş kartları', aciklama: 'Aynı panel; Serbest Mod rekoru, Kaos bölümü, Yeniden Doğuş ve Sınırsız Kutu için.',
-      tuslar: [['Rekor', () => { basarimHazir(); O.Paylas.panelAc({ tip: 'r', sayi: 20, deger: 12.5 }); }], ['Bölüm', () => { basarimHazir(); O.Paylas.panelAc({ tip: 'k', deger: 7 }); }], ['Doğuş', () => { basarimHazir(); O.Paylas.panelAc({ tip: 'd', deger: 3 }); }], ['Sınırsız', () => { basarimHazir(); O.Paylas.panelAc({ tip: 'n' }); }]],
+      tuslar: [['Rekor', () => { basarimHazir(); O.Paylas.panelAc({ tip: 'r', sayi: 20, deger: 12.5 }); }], ['Fırtına', () => { basarimHazir(); O.Paylas.panelAc({ tip: 'f', deger: 184500 }); }], ['Bölüm', () => { basarimHazir(); O.Paylas.panelAc({ tip: 'k', deger: 7 }); }], ['Doğuş', () => { basarimHazir(); O.Paylas.panelAc({ tip: 'd', deger: 3 }); }], ['Sınırsız', () => { basarimHazir(); O.Paylas.panelAc({ tip: 'n' }); }]],
     },
     {
       ad: 'Paylaşma teklifi', aciklama: 'Sınırsız Kutu ve Yeniden Doğuş anında çıkan küçük "Paylaş" balonu. Kendiliğinden hiçbir şey paylaşılmaz.',

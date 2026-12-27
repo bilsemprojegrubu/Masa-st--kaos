@@ -312,9 +312,10 @@ Reklam, takip ya da gerçek parayla satın alma yoktur.
 - **Testler:** 360+ masum ad geçiyor, 110+ atlatılmış yasaklı söz ve kişisel bilgi engelleniyor (`data/test-isimler.js`).
 
 ## Aşama 9 – Başarımlar
-- **31 başarım, 4 nadirlik:** sıradan (daire), nadir (elmas), destansı (altıgen), efsanevi (yıldız). 7 tanesi gizli: kazanılana kadar "???" görünür. Veriler `data/basarimlar.js`, mantık `js/basarimlar.js`.
+- **36 başarım, 4 nadirlik:** sıradan (daire), nadir (elmas), destansı (altıgen), efsanevi (yıldız). 7 tanesi gizli: kazanılana kadar "???" görünür. Veriler `data/basarimlar.js`, mantık `js/basarimlar.js`.
 - **Kutlama kartı:** üstten kayar, nadirlik arttıkça konfeti ve fanfar büyür. Üst üste kazanılanlar sıraya girer; mini oyun, bölüm sonu ve bitiş şovu açıkken kart bekler.
 - **Başarımlar ekranı:** menüdeki "Başarımlar" tuşu; ilerleme çubuğu, kazanılanlar renkli, kilitliler soluk. Esc ile menüye dönülür.
+- **Çöp Fırtınası başarımları:** ilk bomba, 10. seviye, 6'lı zincir, altın ve elmas madalya. El sürerken kart çıkmaz; adları el sonu ekranında yazar, kart menüde gösterilir.
 - **Yaklaşma ipucu:** hedefe çok yaklaşınca küçük bir ipucu (her başarım için bir kez, gizlilere yok).
 - **YENİ REKOR** afişi, **oturum özeti** (100+ klasör attıysan) ve **mola hatırlatması** (45 dakikada bir, Ayarlar'dan kapatılır). Hepsi nazik; suçlama yok.
 - **Kayıt sürümü 4:** eski kayıtlar otomatik yükseltilir. Geliştirici modunda kazanılan başarımlar `gelistirici` işaretiyle saklanır ve çevrimiçi sayaca gönderilmez (Aşama 11).

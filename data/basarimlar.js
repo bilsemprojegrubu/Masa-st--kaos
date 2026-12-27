@@ -42,6 +42,13 @@ Oyun.BASARIMLAR = [
   { id: 'ilkYenidenBaslat', ad: 'Yeniden Doğuş', aciklama: 'İlk kez yeniden doğ.', nadirlik: 'efsanevi', ikon: 'R' },
   { id: 'seriYenidenBaslatici', ad: 'On Canlı', aciklama: '10 kez yeniden doğ.', nadirlik: 'efsanevi', ikon: '10R', hedef: 10 },
 
+  /* ---- Çöp Fırtınası ---- */
+  { id: 'firtinaBomba', ad: 'Fitili Ateşle', aciklama: 'Çöp Fırtınası’nda ilk bombanı patlat.', nadirlik: 'siradan', ikon: 'BUM' },
+  { id: 'firtinaSeviye', ad: 'Fırtına Şefi', aciklama: 'Çöp Fırtınası’nda tek elde 10. seviyeye çık.', nadirlik: 'nadir', ikon: 'S10', hedef: 10 },
+  { id: 'firtinaZincir', ad: 'Domino', aciklama: 'Çöp Fırtınası’nda tek zincirde 6 patlama yap.', nadirlik: 'nadir', ikon: 'x6' },
+  { id: 'firtinaAltin', ad: 'Altın Madalya', aciklama: 'Çöp Fırtınası’nda bir eli 500.000 puanla bitir.', nadirlik: 'destansi', ikon: '1.' },
+  { id: 'firtinaElmas', ad: 'Elmas Madalya', aciklama: 'Çöp Fırtınası’nda bir eli 1.500.000 puanla bitir.', nadirlik: 'efsanevi', ikon: 'E' },
+
   /* ---- Gizli ve komik ---- */
   { id: 'anneGeliyor', ad: 'Anne Geliyor!', aciklama: 'Fotoğraf mini oyununda 5 kez annene yakalan.', nadirlik: 'siradan', gizli: true, ikon: '5', hedef: 5 },
   { id: 'odevDusmani', ad: 'Ödev Düşmanı', aciklama: 'Aynı bölümde ödev.docx’i 3 kez çöpe at.', nadirlik: 'siradan', gizli: true, ikon: 'F', hedef: 3 },

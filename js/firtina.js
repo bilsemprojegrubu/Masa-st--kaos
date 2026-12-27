@@ -153,7 +153,7 @@
       patlamalar: [], bekleyen: [], gelisB: 0, robotT: 0, yagmurT: 9, uyariT: 0, riskli: false,
       rekorGecildi: false, bitenGorev: [], kurtarmaT: 0,
       zincirNo: 0, zincirT: 0, kartGecikme: 0, kartSecenek: null, _sn: -1,
-      eskiRekor: kk.rekor, kayitRef: kk,      // elin başındaki rekor; kayıt sıfırlanırsa bu el yeni kayda yazılmaz
+      yeniBasarim: [], eskiRekor: kk.rekor, kayitRef: kk,      // elin başındaki rekor; kayıt sıfırlanırsa bu el yeni kayda yazılmaz
       acilanKart: FR.acilanKart || [],         // yarıda bırakılan elde açılan kartlar sonraki el sonunda duyurulsun
       ipucuNo: kayit().oyun < 3 ? 0 : -1, ipucuT: 0,
     });
@@ -400,6 +400,7 @@
     const n = liste.length;
     if (n) puanEkle(FR.puanHesapla(n, 1, z + seriCarpan() - 1, FR.cilginT > 0));
     gorev('patlat', 1);
+    O.Basarim.olay('firtinaPatlama', { zincir: z });
     if (z >= 2) {
       if (z > FR.enZincir) { FR.enZincir = z; }
       gorev('zincir', z);
@@ -470,6 +471,7 @@
     FR.seviye++; FR.kartBekliyor++;
     if (kart('kalkan')) FR.kalkan = kart('kalkan');
     gorev('seviye', FR.seviye);
+    O.Basarim.olay('firtinaSeviye', { seviye: FR.seviye });
     const M = O.Masaustu, E = O.Efekt, b = O.Cop.kutular[0];
     kurallariUygula();
     if (b) {
@@ -675,6 +677,7 @@
     k.gorevler.forEach((g) => { if (!GOREV[g.tip].birikir) g.ilerleme = 0; });
     gorevleriTamamla();
     O.Kayit.kaydet();
+    if (k === FR.kayitRef) O.Basarim.olay('firtinaBitti', { madalya: FR.madalya(FR.puan) });
     return s;
   }
 
@@ -693,6 +696,7 @@
   }
   FR.bitir = bitir;
 
+  const sonTuslar = () => document.querySelector('#ekran-firtinason .bitis-tuslar');
   function sonGoster(s) {
     const U = O.Arayuz, E = O.Efekt, M = O.Masaustu, k = kayit();
     const m = FR.madalya(FR.puan);
@@ -731,6 +735,12 @@
       FR.rutbeAtladi = 0; FR.acilanKart = [];
       if (O.Ses) O.Ses.kilitAcildi();
     }
+    // bu elde kazanılan başarımlar (kutlama kartı menüye dönünce çıkar)
+    const bs = U.$('fsBasarim'), adlar = FR.yeniBasarim.map((id) => O.BASARIMLAR.find((b) => b.id === id).ad);
+    bs.hidden = !adlar.length; bs.textContent = adlar.length ? Y.doldur(MT.basarimYaz, { ad: adlar.join(', ') }) : '';
+    // paylaşma: sıfır puanlık elin övünecek yanı yok
+    const tl = sonTuslar(), ep = tl.querySelector('.paylas-tus'); if (ep) ep.remove();
+    if (O.Paylas && FR.puan > 0) tl.appendChild(O.Paylas.tusYap({ tip: 'f', deger: FR.puan, rekorDegil: !s.yeni }, false));
     FR.sonZaman = performance.now();
     U.ekranGoster('firtinason', { sessiz: true });
     const ic = document.querySelector('.fs-icerik'); if (ic) ic.scrollTop = 0;
@@ -764,7 +774,7 @@
     const sn = el('section', 'ekran pencereli'); sn.id = 'ekran-firtinason'; sn.setAttribute('aria-hidden', 'true');
     sn.innerHTML = '<div class="pencere fs-pencere" role="dialog" aria-modal="true" aria-labelledby="fsBaslik"><div class="pencere-baslik"><svg class="pb-ikon" aria-hidden="true"><use href="#ik-firtina"/></svg><span id="fsBaslik"></span></div>' +
       '<div class="pencere-icerik fs-icerik"><p id="fsSoz" class="pencere-alt"></p><div class="fs-ust"><span id="fsMadalya" role="img"></span><b id="fsPuan" class="fs-puan">0</b></div><p id="fsMesaj" class="fs-mesaj"></p>' +
-      '<div id="fsSatirlar" class="fs-satirlar"></div><div id="fsGorevler" class="fs-gorevler"></div><p id="fsRutbe" class="fs-rutbe"></p><p id="fsAcilan" class="fs-acilan" hidden></p>' +
+      '<div id="fsSatirlar" class="fs-satirlar"></div><div id="fsGorevler" class="fs-gorevler"></div><p id="fsRutbe" class="fs-rutbe"></p><p id="fsAcilan" class="fs-acilan" hidden></p><p id="fsBasarim" class="fs-basarim" hidden></p>' +
       '<div class="bitis-tuslar"><button id="fsTekrar" class="tus tus-firtina" data-odak><span></span> <kbd></kbd></button><button id="fsMenu" class="tus"></button></div></div></div>';
     document.body.appendChild(sn);
     const $ = O.Arayuz.$;
@@ -775,6 +785,8 @@
     const hazir = () => performance.now() - (FR.sonZaman || 0) > 350;   // hızlı tıklarken yanlışlıkla basılmasın
     $('fsTekrar').addEventListener('click', () => { if (hazir()) FR.baslat(); });
     $('fsMenu').addEventListener('click', () => { if (hazir()) O.Cekirdek.menuyeDon(); });
+    FR.yeniBasarim = [];
+    O.Basarim.olaylar.push((id) => { if (FR.aktif) FR.yeniBasarim.push(id); });
     window.addEventListener('pagehide', acilKaydet);
     document.addEventListener('visibilitychange', () => { if (document.hidden) acilKaydet(); });
     const mt = $('menuFirtina'); if (mt) mt.addEventListener('click', () => FR.baslat());

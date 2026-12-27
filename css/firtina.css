@@ -119,7 +119,9 @@ body.buyuk-yazi .fs-gorev, body.buyuk-yazi .fs-mesaj, body.buyuk-yazi .fs-rutbe 
 body.buyuk-yazi .f-kart b { font-size: 22px; } body.buyuk-yazi .f-kart small { font-size: 16px; }
 @media (min-width: 900px) { body.buyuk-yazi .f-hud, body.buyuk-yazi .f-ipucu { zoom: 1.12; } }
 /* El sonu düğmeleri: "Tekrar oyna" her ekranda geniş ve kesilmeden dursun */
+.fs-basarim { margin: 0; text-align: center; font-size: 14px; }
 .fs-icerik .bitis-tuslar { display: flex; flex-wrap: nowrap; gap: 10px; }
+.fs-icerik .bitis-tuslar .paylas-tus { flex: 1; }
 .fs-icerik .bitis-tuslar .tus { min-width: 0; padding-left: 10px; padding-right: 10px; }
 #fsTekrar { flex: 1.7 1 0; white-space: nowrap; } #fsMenu { flex: 1 1 0; }
 @media (max-width: 380px) {

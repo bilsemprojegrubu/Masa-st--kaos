@@ -7,7 +7,7 @@
   const Y = O.Y;
   const P = O.Paylas = {};
   const MT = () => O.METIN.paylas;
-  const TIPLER = ['b', 'r', 'k', 'd', 'n']; // başarım, rekor, kaos bölümü, doğuş, sınırsız
+  const TIPLER = ['b', 'r', 'k', 'd', 'n', 'f']; // başarım, rekor, kaos bölümü, doğuş, sınırsız, fırtına puanı
   const AD_SINIR = 16;
 
   const tam = (v, en, ek) => { const n = Number(v); return Number.isFinite(n) && Math.floor(n) === n && n >= en && n <= ek ? n : null; };
@@ -61,6 +61,10 @@
         const v = tam(q.get('v'), 1, 100000);
         if (!v) return null;
         o.deger = v;
+      } else if (tip === 'f') {
+        const v = tam(q.get('v'), 1, 1e9);
+        if (!v) return null;
+        o.deger = v;
       }
       return o;
     } catch (e) { return null; }
@@ -97,6 +101,10 @@
     } else if (olay.tip === 'd') {
       d.nad = 'destansi'; d.ikon = '⟳'; d.baslik = Y.doldur(M.dogusBaslik, { deger: olay.deger }); d.alt = M.dogusAlt;
       d.mesajSablon = M.mesajDogus; d.v = { deger: olay.deger };
+    } else if (olay.tip === 'f') {
+      const sayi = Y.sayi(olay.deger);
+      d.nad = 'nadir'; d.ikon = 'ÇF'; d.baslik = Y.doldur(M.firtinaBaslik, { deger: sayi }); d.alt = olay.rekorDegil ? M.firtinaAlt : M.firtinaRekorAlt;
+      d.mesajSablon = M.mesajFirtina; d.v = { deger: sayi };
     } else if (olay.tip === 'n') {
       d.nad = 'destansi'; d.ikon = '∞'; d.baslik = M.sinirsizBaslik; d.alt = M.sinirsizAlt;
       d.mesajSablon = M.mesajSinirsiz; d.v = {};
@@ -310,6 +318,7 @@
     if (o.tip === 'r') return Y.doldur(M.meydanRekor, { ad: o.ad, sayi: o.sayi, sure: P.sureMetni(o.deger) });
     if (o.tip === 'k') return Y.doldur(M.meydanBolum, { ad: o.ad, deger: o.deger });
     if (o.tip === 'd') return Y.doldur(M.meydanDogus, { ad: o.ad, deger: o.deger });
+    if (o.tip === 'f') return Y.doldur(M.meydanFirtina, { ad: o.ad, deger: Y.sayi(o.deger) });
     return Y.doldur(M.meydanSinirsiz, { ad: o.ad });
   };
   P.bekleyenGoster = function () {
@@ -326,9 +335,10 @@
       k.addEventListener('click', () => {
         if (O.Egitim && O.Egitim.ilkGiris()) return;
         O.Arayuz.ekranGoster('menu');
-        // meydan okuma neyse o açılır: süre rekoru aynı sayıyla Serbest'i, bölüm ve doğuş Kaos'u
+        // meydan okuma neyse o açılır: süre rekoru aynı sayıyla Serbest'i, puan Fırtına'yı, bölüm ve doğuş Kaos'u
         const t = P.kabulEdilen;
         if (t.tip === 'r') { O.Kayit.veri.serbest.sonAyar.sayi = t.sayi; O.Kayit.veri.serbest.sonAyar.sonsuz = false; O.Serbest.panelAc(); }
+        else if (t.tip === 'f') O.Firtina.baslat();
         else if (t.tip !== 'b') O.Kaos.baslat();
       });
       ic.appendChild(k); pen.appendChild(ic); ek.appendChild(pen); document.body.appendChild(ek);

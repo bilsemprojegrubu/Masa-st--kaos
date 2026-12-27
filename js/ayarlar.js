@@ -792,6 +792,8 @@ Oyun.AYARLAR = {
     ressamSure: 20,            // "Usta Ressam": fotoğraf mini oyununu en fazla bu kadar saniyede bitir
     odevCanavariSure: 20,      // "Ödev Canavarı": 3 soruyu en fazla bu kadar saniyede çöz
     zincir10Sayisi: 10,        // "Bıktım Ama Yaptım": zincir tamamlama sayısı
+    firtinaSeviye: 10,         // "Fırtına Şefi": tek elde ulaşılacak seviye (madalya puanları firtina.madalya'dadır)
+    firtinaZincir: 6,          // "Domino": tek zincirdeki patlama sayısı
     seriDogusSayisi: 10,       // "On Canlı": doğuş sayısı
   },
 

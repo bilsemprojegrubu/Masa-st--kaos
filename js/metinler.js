@@ -64,7 +64,7 @@ Oyun.METIN = {
     bitti: 'Pil bitti!',
     bittiSozler: ['Bilgisayar da bir nefes aldı.', 'Çöp kutusu alkışlıyor.', 'Şarj aleti yine başka odadaymış.', 'Ekran karardı ama karizman yerinde.', 'Priz iki metre ötedeydi.'],
     rekoraKaldi: 'Rekora sadece {sayi} puan kaldı!', rekorBu: 'Yeni rekor! Eskisi {eski} idi.', ilkRekor: 'İlk rekorun hayırlı olsun!',
-    madalyaKaldi: '{ad} madalya için {sayi} puan daha.', madalya: ['Bronz', 'Gümüş', 'Altın', 'Elmas'], madalyaYok: 'Madalya yok',
+    madalyaKaldi: '{ad} madalya için {sayi} puan daha.', madalya: ['Bronz', 'Gümüş', 'Altın', 'Elmas'], madalyaYok: 'Madalya yok', basarimYaz: 'Yeni başarım: {ad}',
     tekrar: 'Tekrar oyna', tekrarTus: 'Boşluk', menu: 'Ana menü',
     satir: { sure: 'Süre', seviye: 'Seviye', cop: 'Atılan çöp', kutu: 'En dolu kutu', zincir: 'En uzun zincir' },
     gorevler: 'Görevler', gorevTamam: 'Görev tamam!', rutbeAtla: 'Yeni rütbe: {ad}', kartAcildi: 'Yeni kart açıldı: {ad}', rutbeYaz: '{ad} · sonraki rütbeye {n} görev',
@@ -518,6 +518,8 @@ Oyun.METIN = {
     dogusAlt: 'Yeniden Doğuş',
     sinirsizBaslik: 'Sınırsız Kutu!',
     sinirsizAlt: 'Çöp kutusu sınırsız oldu',
+    firtinaBaslik: '{deger} puan!',
+    firtinaAlt: 'Çöp Fırtınası', firtinaRekorAlt: 'Çöp Fırtınası, yeni rekorum',
     // WhatsApp mesajları
     mesajBasarim: 'Masaüstü Kaosu’nda \'{ad}\' başarımını aldım! Sen alabilir misin? {link}',
     mesajBasarimSira: 'Masaüstü Kaosu’nda \'{ad}\' başarımını alan {sira}. kişi oldum! Sen kaçıncı olacaksın? {link}',
@@ -525,6 +527,7 @@ Oyun.METIN = {
     mesajBolum: 'Masaüstü Kaosu’nda {deger}. bölümü bitirdim! Sen kaçıncı bölüme gelebilirsin? {link}',
     mesajDogus: 'Masaüstü Kaosu’nda {deger}. kez yeniden doğdum! Sen deneyebilir misin? {link}',
     mesajSinirsiz: 'Masaüstü Kaosu’nda Sınırsız Kutu’ya ulaştım! Sen de dene {link}',
+    mesajFirtina: 'Masaüstü Kaosu’nda, Çöp Fırtınası’nda {deger} puan yaptım! Beni geçebilir misin? {link}',
     // Meydan okuma ekranı
     meydanBaslik: 'Meydan okuma!',
     meydanBasarim: '{ad} seni meydan okumaya çağırdı! \'{basarim}\' başarımını {sira}. sırada aldı. Sen kaçıncı olacaksın?',
@@ -532,6 +535,7 @@ Oyun.METIN = {
     meydanRekor: '{ad} seni meydan okumaya çağırdı! {sayi} simgeyi {sure} içinde temizledi. Sen daha hızlı olabilir misin?',
     meydanBolum: '{ad} seni meydan okumaya çağırdı! Kaos Modu’nda {deger}. bölümü bitirdi. Sen kaçıncıya gelirsin?',
     meydanDogus: '{ad} seni meydan okumaya çağırdı! {deger}. kez yeniden doğdu. Sen de dener misin?',
+    meydanFirtina: '{ad} seni meydan okumaya çağırdı! Çöp Fırtınası’nda {deger} puan yaptı. Geçebilir misin?',
     meydanSinirsiz: '{ad} seni meydan okumaya çağırdı! Sınırsız Kutu’ya ulaştı. Sen de ulaşabilir misin?',
     arkadas: 'Arkadaşın',
     kabul: 'Kabul et',

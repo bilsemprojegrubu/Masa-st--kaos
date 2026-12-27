@@ -846,6 +846,12 @@
       esit(PY.coz(aramaOf({ tip: 'd', deger: 3 })).deger, 3);
       esit(PY.coz(aramaOf({ tip: 'n' })).tip, 'n');
     });
+    test('Paylaşma: fırtına puanı bağlantıdan geri okunuyor, bozuğu kabul edilmiyor', () => {
+      esit(PY.coz(aramaOf({ tip: 'f', deger: 184500 })).deger, 184500);
+      const a = aramaOf({ tip: 'f', deger: 184500 });
+      esit(PY.coz(a.replace('184500', '0')), null); esit(PY.coz(a.replace('184500', '-5')), null);
+      if (PY.icerik({ tip: 'f', deger: 184500 }).baslik.indexOf('184') !== 0) throw new Error('başlıkta puan yok');
+    });
     test('Paylaşma: uygunsuz ad bağlantıdan gelirse "Arkadaşın" yazılır', () => {
       const o = PY.coz('?m=1&t=n&a=' + encodeURIComponent('aptal')); esit(o.ad, O.METIN.paylas.arkadas);
     });
@@ -1103,8 +1109,8 @@
       SY._fetch = (u, a) => /basarim_al/.test(u) ? Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ sira: 'x', toplam: 3 }) }) : asil(u, a);
       return SY.gonder('ilkTemizlik').then((t) => { geri(); clearTimeout(SY.zamanlayici); SY.zamanlayici = null; esit(t, false); esit(O.Kayit.veri.basarim.kazanilan.ilkTemizlik.sira, null); });
     });
-    ekle('Sayaç: SQL dosyasındaki başarım listesi kodla aynı (31 başarım)', () => {
-      esit(LIST.length, 31);
+    ekle('Sayaç: SQL dosyasındaki başarım listesi kodla aynı (36 başarım)', () => {
+      esit(LIST.length, 36);
     });
 
     ekle('Dosya havuzu: en az 3000 benzersiz ad, hepsi 40 karakter ya da kısa', () => {
@@ -1557,6 +1563,24 @@
       Object.keys(s).forEach((a) => { if (typeof oku(O.METIN, a) !== 'string') throw new Error('adres boş: ' + a); });
       O.METIN.parmagaCevir(kopya);
       Object.keys(s).forEach((a) => esit(oku(kopya, a), s[a]));
+    });
+    ekle('Çöp Fırtınası başarımları: bomba, zincir, seviye ve madalya doğru yerde veriliyor', () => {
+      const K = O.Kayit, B = O.Basarim, eski = K.veri, v = (id) => B.kazanildi(id);
+      const kaydet = K.kaydet; K.kaydet = () => {};
+      try {
+        K.veri = K.varsayilan(); K.veri.oyuncu.ad = 'Deniz';
+        const A2 = O.AYARLAR.basarim;
+        B.olay('firtinaPatlama', { zincir: 1 }); esit(v('firtinaBomba'), true); esit(v('firtinaZincir'), false);
+        B.olay('firtinaPatlama', { zincir: A2.firtinaZincir }); esit(v('firtinaZincir'), true);
+        B.olay('firtinaSeviye', { seviye: A2.firtinaSeviye - 1 }); esit(v('firtinaSeviye'), false);
+        B.olay('firtinaSeviye', { seviye: A2.firtinaSeviye }); esit(v('firtinaSeviye'), true);
+        B.olay('firtinaBitti', { madalya: O.Firtina.madalya(499999) }); esit(v('firtinaAltin'), false);
+        B.olay('firtinaBitti', { madalya: O.Firtina.madalya(500000) }); esit(v('firtinaAltin'), true); esit(v('firtinaElmas'), false);
+        B.olay('firtinaBitti', { madalya: O.Firtina.madalya(1500000) }); esit(v('firtinaElmas'), true);
+        // açıklamalardaki sayılar ayarlarla aynı mı
+        const ac = (id) => O.BASARIMLAR.find((b) => b.id === id).aciklama;
+        if (ac('firtinaSeviye').indexOf(A2.firtinaSeviye + '. seviye') < 0 || ac('firtinaZincir').indexOf(A2.firtinaZincir + ' patlama') < 0) throw new Error('açıklama ayardan farklı');
+      } finally { K.veri = eski; K.kaydet = kaydet; B.kuyruk.length = 0; }
     });
     ekle('Başarımlar: ilerleme çubuğu yalnız başlanmış ve bitmemiş hedefte çıkıyor', () => {
       const eski = O.Kayit.veri; O.Kayit.veri = O.Kayit.varsayilan();

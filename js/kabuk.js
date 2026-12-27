@@ -65,7 +65,7 @@ window.Oyun = window.Oyun || {};
     const kaos = v.kaos, i = kaos.istatistik || {}, s = (v.basarim && v.basarim.sayac) || {};
     const kombo = Math.max(v.serbest.enBuyukKombo || 0, i.enBuyukKombo || 0), toplam = O.Kayit.toplamCop(v);
     const tablo = { kombo10: kombo, komboUstasi: kombo, tekVurusBin: kombo, toplam10k: toplam, toplam100k: toplam, toplam1m: toplam,
-      virusAvcisi: i.patlatilanVirus || 0, temizEller: s.temizSeri || 0 };
+      virusAvcisi: i.patlatilanVirus || 0, temizEller: s.temizSeri || 0, firtinaSeviye: (v.firtina || {}).enSeviye || 0 };
     return id in tablo ? tablo[id] : -1;
   }
   /* Sıradaki başarım: hedefine oranla en çok yaklaşılan; hiçbiri başlamadıysa listenin ilki */

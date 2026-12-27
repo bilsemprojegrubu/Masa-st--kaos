@@ -68,7 +68,12 @@ insert into public.basarim_sayaclari (basarim_id) values
   ('bosKutu'),
   ('kararli'),
   ('sonAndaVazgectim'),
-  ('biktimAmaYaptim')
+  ('biktimAmaYaptim'),
+  ('firtinaBomba'),
+  ('firtinaSeviye'),
+  ('firtinaZincir'),
+  ('firtinaAltin'),
+  ('firtinaElmas')
 on conflict (basarim_id) do nothing;
 
 -- 1) Oyuncuyu bir kez say. Dakikada en çok 120 yeni oyuncu kabul edilir (basit hız sınırı).

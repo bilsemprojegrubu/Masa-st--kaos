@@ -121,6 +121,16 @@
         }
         break;
       }
+      case 'firtinaPatlama':
+        B.ver('firtinaBomba');
+        if (v.zincir >= A.firtinaZincir) B.ver('firtinaZincir');
+        break;
+      case 'firtinaSeviye': if (v.seviye >= A.firtinaSeviye) B.ver('firtinaSeviye'); break;
+      case 'firtinaBitti':
+        if (v.madalya >= 2) B.ver('firtinaAltin');
+        if (v.madalya >= 3) B.ver('firtinaElmas');
+        toplamKontrol();
+        break;
       case 'sinavGecildi': B.ver('sonSinav'); break;
       case 'sinirsizAlindi': B.ver('sinirsiz'); break;
       case 'satinAlindi': B.ver('ilkAlisveris'); break;
@@ -155,6 +165,7 @@
   /* ---------- Kutlama kuyruğu ---------- */
   function bekle() {
     if (O.MiniOyun && O.MiniOyun.aktif) return true;
+    if (O.Firtina && O.Firtina.aktif) return true;   // Fırtına'da kart pili örter: adı el sonu ekranında yazar, kart menüde çıkar
     const e = O.Arayuz && O.Arayuz.acikEkran;
     return !!(e && ['bolumsonu', 'bolumkaybi', 'bitis', 'zincir', 'kalici', 'karsilama', 'paylas', 'meydan'].indexOf(e) >= 0);
   }
@@ -367,6 +378,7 @@
     toplam10k: () => O.Kayit.toplamCop(), toplam100k: () => O.Kayit.toplamCop(), toplam1m: () => O.Kayit.toplamCop(),
     kombo10: enKombo, komboUstasi: enKombo, tekVurusBin: enKombo,
     temizEller: () => sayac('temizSeri'), virusAvcisi: () => O.Kayit.veri.kaos.istatistik.patlatilanVirus,
+    firtinaSeviye: () => (O.Kayit.veri.firtina || {}).enSeviye,
     seriYenidenBaslatici: () => (O.Kayit.veri.kaos.dogus || {}).sayi,
   };
   B.ilerleme = function (t) {
