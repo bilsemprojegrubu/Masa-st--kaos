@@ -321,6 +321,16 @@
     if (o.tip === 'f') return Y.doldur(M.meydanFirtina, { ad: o.ad, deger: Y.sayi(o.deger) });
     return Y.doldur(M.meydanSinirsiz, { ad: o.ad });
   };
+  /* Kabul edilen meydan okuma neyse o açılır: süre rekoru aynı sayıyla Serbest'i, puan Fırtına'yı, bölüm ve doğuş Kaos'u.
+     Bir şey açıldıysa true döner; her kabul bir kez kullanılır. */
+  P.kabulBaslat = function () {
+    const t = P.kabul && P.kabulEdilen; P.kabul = false;
+    if (!t || t.tip === 'b') return false;
+    if (t.tip === 'r') { if (O.Cekirdek.durum !== 'menu') O.Cekirdek.menuyeDon(); O.Kayit.veri.serbest.sonAyar.sayi = t.sayi; O.Kayit.veri.serbest.sonAyar.sonsuz = false; O.Serbest.panelAc(); }
+    else if (t.tip === 'f') O.Firtina.baslat();
+    else O.Kaos.baslat();
+    return true;
+  };
   P.bekleyenGoster = function () {
     const o = P.bekleyen; if (!o) return;
     P.bekleyen = null; P.kabulEdilen = o;
@@ -333,13 +343,10 @@
       const m = eleman('p', 'meydan-metin'); m.id = 'meydanMetin'; ic.appendChild(m);
       const k = eleman('button', 'tus tus-birincil', MT().kabul); k.id = 'meydanKabul';
       k.addEventListener('click', () => {
-        if (O.Egitim && O.Egitim.ilkGiris()) return;
+        P.kabul = true;
+        if (O.Egitim && O.Egitim.ilkGiris()) return;        // önce eğitim; bitince ya da atlanınca meydan okuma başlar (egitim.js)
         O.Arayuz.ekranGoster('menu');
-        // meydan okuma neyse o açılır: süre rekoru aynı sayıyla Serbest'i, puan Fırtına'yı, bölüm ve doğuş Kaos'u
-        const t = P.kabulEdilen;
-        if (t.tip === 'r') { O.Kayit.veri.serbest.sonAyar.sayi = t.sayi; O.Kayit.veri.serbest.sonAyar.sonsuz = false; O.Serbest.panelAc(); }
-        else if (t.tip === 'f') O.Firtina.baslat();
-        else if (t.tip !== 'b') O.Kaos.baslat();
+        P.kabulBaslat();
       });
       ic.appendChild(k); pen.appendChild(ic); ek.appendChild(pen); document.body.appendChild(ek);
     }

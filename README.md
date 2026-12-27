@@ -326,7 +326,7 @@ Reklam, takip ya da gerçek parayla satın alma yoktur.
 
 ## Aşama 10 – Paylaşma
 - **Paylaşma kartı:** Rekor, bölüm, Yeniden Doğuş ve başarım anlarında "Paylaş" tuşu çıkar. Tuş 1200×630 bir kart çizer. Oyuncu kartı indirebilir, bağlantıyı kopyalayabilir ya da (telefonda) sistemin paylaşma menüsünü açabilir.
-- **Meydan okuma bağlantısı:** Bağlantıya rekor/sıra bilgisi eklenir. Açan arkadaş "Sen de dene!" ekranını görür. Bağlantıdaki ad da sansürden geçer; geçmezse "Arkadaşın" yazılır.
+- **Meydan okuma bağlantısı:** Bağlantıya rekor/sıra bilgisi eklenir. Açan arkadaş "Sen de dene!" ekranını görür. Oyuna ilk kez giriyorsa önce eğitim gelir; eğitim bitince ya da atlanınca kabul ettiği meydan okuma açılır. Bağlantıdaki ad da sansürden geçer; geçmezse "Arkadaşın" yazılır.
 - **Gizlilik:** Oyun kendiliğinden hiçbir şey paylaşmaz. Her şey oyuncunun tıklamasıyla olur. Ad kartta yalnızca "Adım kartta görünsün" seçeneği açıksa yer alır.
 - **Önizleme görseli (`gorseller/onizleme.png`):** Bağlantı WhatsApp, Discord gibi yerlere yapıştırılınca görünen resimdir. Boyutu **1200×630** olmalıdır. Değiştirmek için aynı adla yeni bir resim koy. Adres, `index.html` içindeki `og:image` satırında yazar; site adresini değiştirirsen o satırı da güncelle (tam adres `https://` ile başlamalı).
 - **Denemek:** `araclar/efekt-galerisi.html` içindeki "Paylaşma" bölümü.

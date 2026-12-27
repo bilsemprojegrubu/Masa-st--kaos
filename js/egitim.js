@@ -119,7 +119,12 @@
   };
   function ilerle() { if (EG.no + 1 < ADIMLAR.length) turKur(EG.no + 1); else son(); }
 
-  EG.atla = function () { if (EG.aktif) O.Cekirdek.menuyeDon(); };
+  EG.atla = function () {
+    if (!EG.aktif) return;
+    const ilk = EG.ilk;
+    O.Cekirdek.menuyeDon();
+    if (ilk && O.Paylas) O.Paylas.kabulBaslat();
+  };
 
   function turKur(no) {
     const M = O.Masaustu;
@@ -278,6 +283,7 @@
     zamanla(EA.sonSure, () => {
       const ilk = EG.ilk;
       EG.durdur();
+      if (ilk && O.Paylas && O.Paylas.kabulBaslat()) return;       // bağlantıyla gelip kabul ettiyse o moda gidilir
       if (ilk) O.Kaos.baslat(); else O.Cekirdek.menuyeDon();
     });
   }
