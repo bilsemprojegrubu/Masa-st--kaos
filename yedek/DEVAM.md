@@ -1,12 +1,5 @@
-# Kaldığımız yer (27 Aralık 2026) - yalnızca yedek dalında durur
-Ana dal (sitedeki sürüm): 4ef18cf. Çalışma dalı: windows-hissi (iskelet 4b1efb4). Bu dal: otomatik anlık kopyalar, yarım olabilir.
-
-1. Windows 11 hissi (wf_af57ecf0-e1b): sağ tık, gezgin, pencere yerleşimi, kabuk; ardından 3 inceleme.
-2. Dosya metinleri (wf_3974dcd0-98e): data/dosyalar/*.js baştan yazılıyor, kılavuz yedek/mizah.md; ardından eleme.
-3. Resimler (wf_0704563f-376): gorseller/foto/*.webp (yalnız CC0), js/cizimler.js, eşleme yedek/esleme*.json; ardından denetim resim.js ve video_kapak.js'i yazar.
-
-Bunlar bitince yapılacaklar:
-- js/dosya.js ve js/dosyapenceresi.js'i foto/cizim alanlarına bağla, emoji sahnesini kaldır, index.html'e cizimler.js ve video_kapak.js ekle.
-- Oyuncunun eklediği klasörler sayfa kapanınca da kalsın, çift tıkla açılsın (O.Kayit; ad textContent ile yazılır).
-- Bütün düğmelere tek tek bas, testler, galeri, telefon görünümü, gerçek boyutta karşılaştırma.
-- README/CLAUDE.md güncelle, main'e birleştir, yayınla, canlıyı kontrol et, ekran görüntüsü ve özet gönder.
+# Kaldığımız yer (27 Aralık 2026, 12.10 UTC) - yalnızca yedek dalında durur
+Ana dal (sitedeki sürüm): 4ef18cf. Çalışma dalı: windows-hissi (iskelet 4b1efb4). Bu dal: otomatik anlık kopyalar.
+BİTTİ: Windows 11 hissi (4 parça, 225 test geçti; bağımsız inceleme yapılmadı), data/dosyalar metinleri (yazım + eleme).
+SÜRÜYOR: resimler (wf resimler-2): gorseller/foto, js/cizimler.js, resim.js'te foto/cizim alanı, data/dosyalar/video_kapak.js. Fotoğraflar Burst (ücretsiz lisans); Burst ve Wikimedia hız sınırı koydu, yeniden istek atma.
+SIRADA: dosya.js + dosyapenceresi.js'i foto/cizim'e bağla; oyuncunun klasörleri kalıcı olsun (O.Kayit); çöp penceresi copKalan önbelleği; bütün düğmeler, telefon, karanlık; galeri/test/README/CLAUDE.md; main'e birleştir, yayınla, canlı kontrol, ekran görüntüsü + özet.
