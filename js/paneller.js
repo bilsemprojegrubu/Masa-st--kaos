@@ -1,6 +1,6 @@
 /* =====================================================================
    Masaüstü Kaosu – GÖREV ÇUBUĞU PANELLERİ
-   Köşedeki simgelere basınca açılan iki küçük pencere:
+   Köşedeki simgelere basınca açılan küçük pencereler (gizli simgeler kutusunun içi kabuk.js'te):
      - Hızlı ayarlar (ağ, ses, pil): Ayarlar'daki gerçek düğmeleri açıp kapatır
      - Takvim ve bildirimler (saat, zil): bu oturumda çıkan bildirimler ve ay takvimi
    Yalnızca menüde açılır. Oyun sırasında ses düğmesi doğrudan sesi kapatır (cekirdek.js).
@@ -17,7 +17,7 @@
   const ENCOK = 4;
 
   // Karo → Ayarlar'daki kutucuk. Aynı kutucuğa basıldığı için kayıt ve ses tek yerden yönetilir.
-  const AYAR = { ses: 'ayarTumSes', muzik: 'ayarMuzik', yazi: 'ayarBuyukYazi', hareket: 'ayarAzHareket' };
+  const AYAR = { ses: 'ayarTumSes', muzik: 'ayarMuzik', yazi: 'ayarBuyukYazi', hareket: 'ayarAzHareket', sarsinti: 'ayarSarsinti' };
 
   /* ---------- Aç / kapat ---------- */
   PL.acik = () => document.querySelector('.uc-panel.acik');
@@ -34,7 +34,7 @@
     PL.kapat();
     if (ayni || !p || O.Cekirdek.durum !== 'menu') return;
     if (O.Baslat) O.Baslat.kapa();
-    if (ad === 'hizli') hizliYaz(); else { ay = null; takvimYaz(); bildirimYaz(); $('gcZil').classList.remove('yeni'); }
+    if (ad === 'hizli') hizliYaz(); else if (ad === 'takvim') { ay = null; takvimYaz(); bildirimYaz(); $('gcZil').classList.remove('yeni'); }
     O.Arayuz.afislerTemizle();
     acan = dugme || null;
     if (acan) acan.setAttribute('aria-expanded', 'true');
@@ -49,10 +49,27 @@
     Object.keys(AYAR).forEach((k) => karo(k, $(AYAR[k]).checked));
     karo('tamekran', !!document.fullscreenElement);
     karo('ucak', !!ucak);
-    [['hizliEfekt', 'ayarEfektSes'], ['hizliMuzik', 'ayarMuzikSes']].forEach(([h, a]) => { $(h).value = $(a).value; $(h).style.setProperty('--oran', $(a).value + '%'); });
-    $('hizliEfekt').disabled = !$('ayarTumSes').checked;
-    $('hizliMuzik').disabled = !$('ayarTumSes').checked || !$('ayarMuzik').checked;
+    karo('karanlik', karanlikMi());
+    // Ses kapalıyken kaydırıcı 0'da durur ama devre dışı olmaz: çekince ses de açılır
+    const acik = $('ayarTumSes').checked, muzik = acik && $('ayarMuzik').checked;
+    kaydirici('hizliEfekt', acik ? $('ayarEfektSes').value : 0); kaydirici('hizliMuzik', muzik ? $('ayarMuzikSes').value : 0);
+    sus('ses', !acik, T.kabuk.hizli.sus); sus('muzik', !muzik, T.kabuk.hizli.susMuzik); sus('parlak', false, T.kabuk.hizli.tamParlak);
+    kaydirici('hizliParlak', O.Kabuk.parlaklik());
   }
+  const karanlikMi = () => document.documentElement.classList.contains('karanlik');
+  function kaydirici(id, deger) { const x = $(id), en = +x.min || 0; x.value = deger; x.style.setProperty('--oran', ((x.value - en) / (x.max - en) * 100).toFixed(1) + '%'); }
+  function sus(ad, kapali, metin) {
+    const b = document.querySelector('#hizliPanel [data-sus="' + ad + '"]');
+    b.classList.toggle('kapali', kapali); b.title = metin; b.setAttribute('aria-label', metin);
+    if (ad !== 'parlak') b.setAttribute('aria-pressed', String(!kapali));
+  }
+  function susBas(ad) {
+    if (ad === 'parlak') { O.Kabuk.parlaklik(100); O.Kayit.kaydet(); hizliYaz(); return; }
+    if (ad === 'muzik' && !$('ayarTumSes').checked) { sesiAc(true); hizliYaz(); return; }
+    karoBas(ad);
+  }
+  /* Kaydırıcı çekilince kapalı olan ses (ve müzik) açılır */
+  function sesiAc(muzik) { ['ayarTumSes'].concat(muzik ? ['ayarMuzik'] : []).forEach((id) => { if (!$(id).checked) $(id).click(); }); }
   function karo(ad, acik) {
     const b = document.querySelector('#hizliPanel [data-hizli="' + ad + '"]');
     b.classList.toggle('acik', acik); b.setAttribute('aria-pressed', String(acik));
@@ -60,9 +77,12 @@
   function karoBas(ad) {
     if (ad === 'ucak') { ucakUcur(); return; }
     if (ad === 'tamekran') { O.Cekirdek.tamEkranDegistir(); setTimeout(hizliYaz, 250); return; }
-    $(AYAR[ad]).click();
+    if (ad === 'kilit') { PL.kapat(); O.Kabuk.kilitle(); return; }
+    if (ad === 'karanlik') gorunumSec(karanlikMi() ? 'acik' : 'karanlik'); else $(AYAR[ad]).click();
     hizliYaz();
   }
+
+  const gorunumSec = (ad) => { const r = document.querySelector('input[name="gorunum"][value="' + ad + '"]'); if (r) r.click(); };
 
   /* Uçak modu: kâğıttan bir uçak masaüstünü baştan başa geçer, yakınındaki simgeleri yerinden koparır */
   let ucak = null;
@@ -135,14 +155,21 @@
   /* ---------- Kurulum (baslat.js açılışta bir kez çağırır) ---------- */
   PL.hazirla = function () {
     if (!$('hizliPanel')) return;
+    if (O.Kabuk) O.Kabuk.hazirla();
     document.querySelectorAll('#gorevCubugu [data-panel]').forEach((b) => {
       b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false');
       b.addEventListener('click', (e) => { if (O.Cekirdek.durum === 'menu') PL.ac(b.dataset.panel, b, e.detail === 0); });
     });
     document.querySelectorAll('#hizliPanel [data-hizli]').forEach((b) => b.addEventListener('click', () => karoBas(b.dataset.hizli)));
     [['hizliEfekt', 'ayarEfektSes'], ['hizliMuzik', 'ayarMuzikSes']].forEach(([h, a]) => $(h).addEventListener('input', () => {
-      const x = $(a); x.value = $(h).value; x.dispatchEvent(new Event('input')); hizliYaz();
+      const x = $(a), d = $(h).value;
+      if (d > 0) sesiAc(h === 'hizliMuzik');
+      x.value = d; x.dispatchEvent(new Event('input')); hizliYaz();
     }));
+    $('hizliParlak').min = O.AYARLAR.kabuk.parlakEnAz;
+    $('hizliParlak').addEventListener('input', () => { O.Kabuk.parlaklik(+$('hizliParlak').value); kaydirici('hizliParlak', $('hizliParlak').value); });
+    $('hizliParlak').addEventListener('change', () => O.Kayit.kaydet());
+    document.querySelectorAll('#hizliPanel [data-sus]').forEach((b) => b.addEventListener('click', () => susBas(b.dataset.sus)));
     $('hizliPil').addEventListener('click', () => { PL.kapat(); O.Arayuz.afis(T.gcNot.pil[0], T.gcNot.pil[1], { sure: 3400, ikon: 'bilgi' }); });
     $('hizliAyar').addEventListener('click', () => { PL.kapat(); $('menuAyarlar').click(); });
     $('tkOnceki').addEventListener('click', () => ayDegistir(-1));

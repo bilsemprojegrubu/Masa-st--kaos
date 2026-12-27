@@ -251,6 +251,13 @@ hepsi yeşilse her şey yolunda.
 | `js/baslat.js` | Başlat menüsü, arama, güç menüsü, görev çubuğu, menüdeki masaüstü |
 | `js/paneller.js` | Hızlı ayarlar, takvim ve bildirimler |
 | `js/pencere.js` | Pencereleri taşıma, küçültme, büyütme, kapatma |
+| `js/sagtik.js` | Sağ tık menüleri: yeni klasör, kopyala, yapıştır, yeniden adlandır, sil, sırala |
+| `js/kalici.js` | Oyuncunun kendi açtığı klasör ve belgeleri tarayıcıda saklar (hiçbir yere gönderilmez) |
+| `js/gezgin.js` | Klasör ve arşiv pencereleri: arama, sıralama, görünüm, geri/ileri |
+| `js/ayarpenceresi.js` | Ayarlar penceresinin sayfaları |
+| `js/cizimler.js` | Resim dosyalarının çizimleri: Paint, defter sayfası, ekran görüntüsü (kodla çizilir) |
+| `gorseller/foto/` | Resim dosyalarının fotoğrafları. Kaynakları ve lisansı `gorseller/KAYNAKLAR.md` içinde |
+| `data/dosyalar/video_kapak.js` | Hangi videonun açılışında hangi fotoğraf duracak |
 | `css/tema.css` | Oyunun renkleri ve ortak parçaları |
 | `css/masaustu.css` | Başlat, görev çubuğu, pencere çerçevesi, Ayarlar, dosya gezgini |
 | `css/karanlik.css` | Açık ve karanlık modun renk değerleri (en son yüklenir) |
@@ -417,5 +424,6 @@ Masaüstündeki bir simgeye **çift tıklayınca** adına uygun içerik açılı
 - Konular `data/dosyalar/*.js` içindedir. Her konu `window.Oyun.DOSYA_KONULARI.push({...})` ile eklenir. Tür başına şema `js/dosya.js` başındaki yorumda ve mevcut dosyalarda görülür.
 - Her konu 5 ada çıkar (`ad`, `ad (2)`, `ad - Kopya`, `ad_son`, `ad_eski`) ve hepsi karışık bir torbadan çekilir; **torba bitmeden aynı ad gelmez**.
 - **Özel adlar:** önemli dosyalar (`aile_fotoğrafları.jpg`, `ödev.docx`…), `günlük.txt` ve virüs adları `window.Oyun.DOSYA_OZEL` içinde (`data/dosyalar/klasor_arsiv_program.js`) kendi içeriğini taşır. Havuzda olmayan başka bir ad (klasör/arşiv içindekiler gibi) açılırsa rastgele konu seçilmez; `DOSYA_SABLON` şablonlarından adına dayanan kısa, kuru bir mini içerik çıkar.
+- Resim konusunda `foto` (`gorseller/foto/` içindeki dosya adı) ya da `cizim` (`js/cizimler.js` içindeki ad) yazar. Resmin altına şaka yazısı konmaz. Yeni fotoğraf eklersen kaynağını ve lisansını `gorseller/KAYNAKLAR.md`'ye yaz; tanınan yüz ve marka kullanma.
 - Tablolarda sayı hücreleri ondalıkta virgülle gösterilir (`82,3`).
 - Yeni konu eklemek için ilgili dosyanın sonuna bir kayıt ekle, `index.html`'i değiştirmen gerekmez. Konular zararsız, kişisel veri / bağlantı / telefon / telifli söz içermeyen metinler olmalı.

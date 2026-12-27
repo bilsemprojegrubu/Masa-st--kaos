@@ -39,6 +39,7 @@
           tamEkran: true,        // ilk tıklamada tam ekrana geç
           molaHatirlat: true,    // uzun aralıksız oynamada nazik mola hatırlatması
           gorunum: 'sistem',     // 'acik' | 'karanlik' | 'sistem' (cihazın ayarına uyar)
+          parlaklik: 100,        // hızlı ayarlardaki ekran parlaklığı (55–100; js/kabuk.js)
           buyukYazi: false,     // erişilebilirlik: yazılar daha büyük
           rahatMod: false,      // erişilebilirlik: mini oyunlarda süre uzun, tehdit sesleri (ayak, kapı, saat tiki) kapalı
           ciftTikAc: true,      // simgeye çift tıklayınca dosya açılsın (açıkken tek tık çok kısa bekler)
@@ -379,6 +380,7 @@
       K.veri = K.varsayilan();
       Y.Depo.sil(K.ONCEKI_ANAHTAR); Y.Depo.sil(K.YEDEK_ANAHTAR); Y.Depo.sil(K.SON_IYI_ANAHTAR);   // "her şey silinecek" sözü: eski kopyalar da gider
       K._sonIyiZaman = 0;
+      if (O.Kalici) O.Kalici.sil();
       K.hemenKaydet(true);
     },
   };

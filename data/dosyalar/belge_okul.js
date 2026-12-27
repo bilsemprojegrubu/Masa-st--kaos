@@ -1,643 +1,904 @@
 window.Oyun = window.Oyun || {};
 (window.Oyun.DOSYA_KONULARI = window.Oyun.DOSYA_KONULARI || []).push(
-  { tur: "belge", ad: "türkçe kompozisyon", baslik: "Unutamadığım Bir Yaz Tatili", cumleler: ["Geçen yaz ailecek deniz kenarındaki küçük bir kasabaya tatile gittik.","Yolculuk 4 saat sürecekti. (Navigasyon öyle dedi. Navigasyon çok şey der.)","7 saat sonra vardık. Babam “aslında trafik yoktu” dedi ve kimse itiraz etmedi.","Otelin broşüründe “denize sıfır” yazıyordu. Deniz sıfır değildi, 800 metreydi.","Annem ilk gün “bu sefer gerçekten dinleneceğim” dedi ve bavulları üç saat yerleştirdi.","Babam her sabah 07.00’de kumsala inip şezlong kaptı. Bunu ondan isteyen olmadı.","Güneş kremini sürdüm. Sadece yüzüme. Sırtım bunu bir hafta boyunca unutmadı.","Akşamları dondurma yedik. Kardeşim her gece aynı tadı seçti, her gece pişman oldu.","Son gün herkes “keşke bir hafta daha kalsak” dedi. Herkes eve dönmeyi de dört gözle bekliyordu.","Eve vardığımızda ilk iş çamaşır makinesi çalıştırıldı. Tatil resmen orada bitti.","Sonuç olarak bu tatili unutamayacağım. Kumun bir kısmı hâlâ ayakkabımda."] },
-  { tur: "belge", ad: "fen deneyi raporu", baslik: "Mayalı Balon Deneyi Raporu", cumleler: ["Deneyin amacı: mayanın şekerle beslenince karbondioksit gazı ürettiğini göstermek.","Malzemeler: bir şişe, ılık su, iki kaşık şeker, bir paket maya, bir balon ve sabır.","Sabır listede en sonda yazıyor ama en pahalı malzeme oydu.","Ilık suyu şişeye koydum. Ilık, yani parmağını sokunca şikâyet etmeyeceğin sıcaklık.","Şekeri ve mayayı ekleyip karıştırdım, balonu şişenin ağzına geçirdim.","Tahmini süre: 20 dakika. (Gerçekte: 20 dakika boyunca bir balona bakmak.)","İlk 10 dakikada hiçbir şey olmadı. Balon da ben de bekledik.","Sonra sıvının üstünde köpükler belirdi ve balon yavaş yavaş doğruldu.","Açıklama: maya şekeri parçalarken karbondioksit çıkarır; gaz kaçamayınca balonu şişirir.","Sonuç: tek hücreli bir mantar, o gün benden daha verimli çalıştı.","Not: şişe deneyden sonra iki gün mutfak tezgâhında kaldı. Kimse sahiplenmedi."] },
-  { tur: "belge", ad: "matematik problemleri çözüm", baslik: "Problem Çözümlerim", cumleler: ["Soru 1: Bir kitap 240 sayfa. Her gün 15 sayfa okunursa 16 günde biter.","(Kitap üç aydır komodinin üstünde. Hesap doğru, uygulama eksik.)","Soru 2: 200 liralık ayakkabıya yüzde 25 indirim yapılırsa yeni fiyat 150 lira olur.","Mağaza bunu “50 lira kazandınız” diye duyurur. Oysa 150 lira harcanmıştır.","Soru 3: Kenarları 6 cm ve 9 cm olan dikdörtgenin alanı 54 santimetrekaredir.","Soru 4: Ardışık üç sayının toplamı 48 ise bu sayılar 15, 16 ve 17’dir.","Soru 5: Saatte 60 km hızla giden bir araç 3 saatte 180 km yol alır.","Bu sürede arka koltuktan ortalama 14 kez “geldik mi?” sorusu gelir. Bu kısım sorulmadı.","Yöntem: verilenler sola, istenenler sağa yazılır. Panik ortaya yazılır.","Kontrol: sonuçları ters işlemle sınadım. Bir yerde 7 yerine 9 yazdığımı böyle fark ettim.","Toplam çalışma süresi: 40 dakika. Bunun 25 dakikası kalem aramakla geçti."] },
-  { tur: "belge", ad: "okuma günlüğü kasım", baslik: "Kasım Ayı Okuma Günlüğüm", cumleler: ["1 Kasım: Kütüphaneden 412 sayfalık bir macera romanı aldım. İade tarihi: 15 Kasım.","2 Kasım: Kitabın kapağını inceledim. Kapakta bir harita var. Bugünlük bu kadar yeter.","5 Kasım: İlk bölümü okudum. Kahraman kasabasından ayrıldı. Ben odamdan ayrılamadım.","8 Kasım: Sayfa 37’deyim. Ayracım sayfa 120’de duruyor. Ayraç iyimser.","10 Kasım: Kahraman ormanda kayboldu. Ben de hangi bölümde olduğumu unuttum.","12 Kasım: Hafta sonu hiç okumadım ama kitabı her yere yanımda taşıdım. Bu da sayılır.","14 Kasım: Bir günde 190 sayfa okudum. Sebep: yarın iade günü.","15 Kasım: Bitti. Hazine bulundu, kötü adam pişman oldu, köpek yaşadı.","Kitabın bana öğrettiği en önemli şey: son tarih, dünyanın en güçlü motivasyon kaynağıdır.","Puanım 10 üzerinden 8. İki puan, ilk 300 sayfanın ağırdan almasından kesildi.","Aralık hedefim: iki kitap. (Gerçekte: bir kitap ve bir süre uzatma talebi.)"] },
-  { tur: "belge", ad: "tarih sunum notları", baslik: "Osmanlı Devleti’nin Kuruluşu", cumleler: ["Sunum süresi: 5 dakika. Hazırlık süresi: 5 dakika, teneffüste.","Osmanlı Devleti 1299 civarında Osman Bey önderliğinde Söğüt ve çevresinde kuruldu.","Tarih kitapta “civarında” diye geçiyor. Tarihçilerin de bazen yaklaşık konuştuğunu görmek beni rahatlattı.","Osmanlılar Oğuzların Kayı boyuna dayanır ve başlangıçta küçük bir uç beyliğiydi.","Uç beyliği, sınırda yer alan beylik demektir. Bu beyliğin sınır komşusu Bizans’tı.","1302’deki Koyunhisar Savaşı, beyliğin Bizans’a karşı kazandığı ilk önemli zafer sayılır.","Osman Bey’den sonra oğlu Orhan Bey başa geçti ve 1326’da Bursa alındı.","Bursa başkent oldu. Taşınma işlerini kimin üstlendiği kaynaklarda yazmıyor.","Hatırlatma: slaytta “1299” kocaman yazılsın. Öğretmen en çok onu soruyor.","Olası soru: “Neden bu kadar hızlı büyüdü?” Cevap: uygun konum, güçlü yönetim, iyi zamanlama.","Yedek plan: soruyu çok güzel bulduğumu söyleyip bir sonraki slayta geçmek."] },
-  { tur: "belge", ad: "coğrafya bölgeler ödevi", baslik: "Türkiye’nin Coğrafi Bölgeleri", cumleler: ["Türkiye yedi coğrafi bölgeye ayrılır. Bu ayrım 1941’de Ankara’daki Birinci Coğrafya Kongresi’nde yapıldı.","Marmara: nüfusu en kalabalık bölge. Trafikte geçen süre ayrı bir ders konusu olabilir.","Ege: kıyıları girintili çıkıntılıdır. Haritada çizmesi en uzun süren bölge budur.","Akdeniz: yazlar sıcak ve kurak, kışlar ılık ve yağışlı. Kışın mont alınır, giyilmez.","Karadeniz: en çok yağış alan bölge. Burada çamaşır kurutmak bir sabır sınavıdır.","İç Anadolu: yağışı az, bozkırı geniş bölge. Gökyüzü burada ekstra büyük görünür.","Doğu Anadolu: yüzölçümü en büyük, kışları en sert bölge. Termometre burada eksi tarafta mesai yapar.","Güneydoğu Anadolu: yüzölçümü en küçük bölge. Yazları çok sıcaktır; gölge en değerli mülktür.","Ödev için yedi bölgeyi yedi renge boyadım. Kahverengi kalem bitti, Doğu Anadolu turuncu oldu.","Öğretmenim haritanın altına “özgün yorum” yazdı. İyi mi kötü mü, hâlâ çözemedim."] },
-  { tur: "belge", ad: "english kelime listesi", baslik: "English Vocabulary: Okulumuz ve Eşyalar", cumleler: ["School: okul. Sabah 08.30’da başlar. Kimseye sormadan.","Classroom: sınıf. Pencere kenarındaki sıra, buradaki en değerli gayrimenkuldür.","Desk: sıra. Altında geçen yıldan kalma bir silgi ve kimsenin sorumluluk almadığı bir sakız yaşar.","Pencil: kurşun kalem. Her teneffüste kaybolur, her pazartesi kalemliğin dibinden çıkar.","Eraser: silgi. Sınıfta en çok ödünç verilen, en az geri gelen eşya.","Notebook: defter. İlk sayfası güzel yazı yarışması, son sayfası alışveriş listesidir.","Bell: zil. Dersin bittiğini haber veren tek güvenilir kaynak.","Homework: ödev. Genellikle pazar akşamı saat 21.00’de hatırlanan şey.","Lunch box: beslenme çantası. İçinde ne olduğu tahmin edilir; tahmin genelde peynirli sandviçtir.","Bonus kelime: “I don’t know.” Her derste en az bir kez, büyük bir dürüstlükle kullanılır."] },
-  { tur: "belge", ad: "renk çemberi resim ödevi", baslik: "Renk Çemberi Çalışması", cumleler: ["Ana renkler: kırmızı, sarı ve mavi. Başka renklerin karışımıyla elde edilemezler.","Ara renkler: turuncu, yeşil ve mor. Her biri iki ana rengin karışımıyla oluşur.","Kırmızı + sarı = turuncu. Sarı + mavi = yeşil. Kırmızı + mavi = mor.","Bütün renkleri birden karıştırırsanız kahverengimsi bir şey olur. Paletimin doğal hâli budur.","Renk çemberinde karşı karşıya duran renklere tamamlayıcı renkler denir; örneğin kırmızı ile yeşil.","Yan yana konulunca birbirlerini daha canlı gösterirler. Nadir görülen bir ekip çalışması örneği.","Kırmızı, turuncu ve sarı sıcak renklerdir. Mavi, yeşil ve mor soğuk renklerdir.","Çemberi çizmek için bir tabağın etrafından geçtim. Pergel çantada kaldı, tabak hâlâ mutfakta aranıyor.","Boyama süresi: 1 saat. Fırçaları yıkama süresi: ayrıca 1 saat.","Sarı tüpünü yanlışlıkla mavinin içine batırdım. Şu an elimde üç tüp yeşil var.","Öğretmenin notu: “Renkler çok canlı.” Masa örtüsü de öyle."] },
-  { tur: "belge", ad: "müzik notaları ve süreleri", baslik: "Nota Değerleri Notlarım", cumleler: ["Müzikte yedi temel nota vardır: Do, Re, Mi, Fa, Sol, La, Si.","Notalar, dizek denen beş çizgi ve dört aralıktan oluşan alana yazılır.","Dizeğin başındaki sol anahtarı, notaların nasıl okunacağını gösterir. Bir tür adres etiketi.","Birlik nota 4 vuruş sürer. Toplantıdaki “kısa bir şey ekleyeceğim” cümlesinin müzikteki karşılığıdır.","İkilik nota 2 vuruş, dörtlük nota 1 vuruş sürer.","Sekizlik nota yarım vuruştur; iki sekizlik bir dörtlüğe eşittir.","Sus işaretleri, o süre boyunca ses çıkarılmayacağını gösterir. Sınıfta en az uygulanan işaret budur.","Ölçü çizgileri müziği eşit parçalara böler. 4/4’lük ölçüde her ölçüye 4 vuruş sığar.","Akşam flütle çalışırken komşu duvara iki kez vurdu. Bunu ikilik nota olarak kaydettim.","Yılsonu hedefim bir parçayı baştan sona çalmak. (Gerçekte: ilk 8 ölçüyü çok iyi çalmak.)"] },
-  { tur: "belge", ad: "ısınma hareketleri raporu", baslik: "Beden Eğitiminde Isınma", cumleler: ["Isınma, spora başlamadan önce vücudu yavaş yavaş çalışmaya hazırlamaktır.","Isınınca kalp atışı hızlanır, kaslara giden kan artar ve sakatlanma riski azalır.","Önerilen süre 5–10 dakikadır. Bizim sınıfta bu süre, öğretmen bakmadığı anda 2 dakikaya iner.","Önce hafif tempolu koşu yapılır: salonun etrafında iki tur. Üçüncü tur gönüllülük esasına dayanır.","Sonra eklemler çevrilir: boyun, omuz, bilek, diz, ayak bileği. Dizimden çıt sesi geldi; öğretmen “normal” dedi.","Kollar öne ve arkaya daireler çizer. Herkes bir kol boyu aralıkla durur; bu kuralı tecrübeyle öğrendik.","Dinamik esneme, kasları hareket hâlindeyken esnetir. Yerinde dizleri yukarı çekerek koşmak bunlardan biridir.","Isınmadan maça giren oyuncu genelde ilk 5 dakikada kenara oturur ve “bir şey olmadı” der.","Ders sonunda soğuma yapılır: yavaş yürüyüş ve hafif esneme. Vücudun “tamam, mesai bitti” deme şekli.","Eskiden benim ısınma tanımım “merdivenleri koşarak çıkmak”tı. Bu raporla tanımı güncelledim.","Sonuç: 10 dakika ısınmak, 1 hafta topallamaktan daha kısa sürüyor. Matematik de bunu doğruluyor."] },
-  { tur: "belge", ad: "ağaç dikme etkinliği", baslik: "Sınıfımızın Ağaç Dikme Etkinliği", cumleler: ["Sınıf olarak okul bahçesine 12 fidan dikmeye karar verdik. Karar 3 dakika, hazırlık 3 hafta sürdü.","Etkinlik sabah 09.00’da başlayacaktı. Kürekler 09.40’ta bulundu.","Her gruba bir fidan, bir kürek ve bir kova düştü. Kürek için tartışma çıktı, kova kimseyi ilgilendirmedi.","Okulun bahçıvanı, çukurun fidanın kök topundan biraz daha geniş ve derin olması gerektiğini anlattı.","Fidanı çukura dik yerleştirdik, toprağı doldurup hafifçe bastırdık, sonra bol su verdik.","Burak fidanı biraz eğik dikti. “Rüzgâr düzeltir” dedi. Rüzgâr konuyla ilgilenmedi.","Her fidanın yanına bir isim etiketi koyduk. Bizimkinin adı oylamayla “Pazartesi” oldu.","Fidanlar ilk yıllarda düzenli sulamaya ihtiyaç duyar. Sulama nöbet çizelgesi panoya asıldı.","Çizelgeye göre ben salı günleri suluyorum. Salı yağmur yağarsa izinli sayılıyorum.","Bir ağacın gölge yapacak kadar büyümesi yıllar sürer. O zamana kadar biz mezun olmuş olacağız.","Yani bu, altında hiç oturamayacağımız bir gölgeye yaptığımız ilk ciddi yatırım."] },
-  { tur: "belge", ad: "kitap özeti ödevi", baslik: "Okuduğum Kitabın Özeti", cumleler: ["Kitap, küçük bir köyde yaşayan Elif’in meydandaki bozuk saat kulesini yeniden çalıştırma çabasını anlatıyor.","Saat 11 yıldır 4’ü 10 geçeyi gösteriyor. Köylüler alışmış; bazıları randevularını hâlâ ona göre veriyor.","Elif durumu muhtara bildiriyor. Muhtar konuyu “gündeme alıyor.” Gündem 11 yıldır aynı.","Bunun üzerine Elif işi kendisi çözmeye karar veriyor ve kuleye çıkmak için bir dilekçe yazıyor.","Dilekçenin cevabı gelene kadar kitabın yarısı bitiyor. Yazar bu bekleyişi tam 4 bölüm boyunca anlatıyor.","Elif, köyün emekli saatçisi Nuri Dede’den yardım istiyor. Nuri Dede az konuşup çok düşünüyor.","Birlikte paslı çarkları temizliyorlar; kayıp yayın yerine eski bir dikiş makinesinin yayını takıyorlar.","Saat sonunda çalışıyor. Köyün yarısı seviniyor, diğer yarısı 11 yıldır geç kaldığını fark ediyor.","Kitabın ana fikri: sabırlı ve kararlı olunca küçük biri de büyük bir sorunu çözebilir.","En sevdiğim karakter Nuri Dede. Kitap boyunca yalnızca bir kez acele ediyor, o da öğle yemeği için.","Puanım 5 üzerinden 4. Dilekçe bölümleri fazla gerçekçiydi, bir puan oradan gitti."] },
-  { tur: "belge", ad: "su tasarrufu projesi", baslik: "Evde Su Tasarrufu Projesi", cumleler: ["Dünyadaki suyun çok küçük bir kısmı kullanılabilir tatlı sudur. Gerisi ya tuzlu ya da buz.","Bu proje için evimizde bir hafta boyunca su kullanımını gözlemledim. Ailem gözlemlenmekten memnun kalmadı.","Gözlem 1: Diş fırçalarken musluk açık kalıyor. Bu, dakikada yaklaşık 6 litre su demek.","Gözlem 2: Banyodaki musluk damlıyor. Babam bunu 4 aydır “hafta sonu bakarım” listesinde tutuyor.","Damlayan bir musluk, bir yılda binlerce litre suyun boşa gitmesine yol açabilir. Babama bu rakamı gösterdim.","Musluk ertesi gün tamir edildi. Bilim kazandı.","Gözlem 3: Duş süreleri. Kardeşimin duşu 22 dakika sürüyor. İçeride ne yaptığı bilinmiyor.","Çözüm olarak banyoya 5 dakikalık bir kum saati koydum. Kardeşim kum saatini sabunluğun arkasına sakladı.","Bulaşık makinesi artık tam dolmadan çalıştırılmıyor. Yarım dolu makine evde bir aile meselesi oldu.","Haftanın sonunda su kullanımımız yaklaşık yüzde 20 azaldı. (Tahminen. Sayacı okumayı tam bilmiyorum.)","Projenin yan etkisi: evde herkes artık musluğu kapatırken bana bakıyor."] },
-  { tur: "belge", ad: "sınıf anketi sonuçları", baslik: "Sınıfın En Sevilen Dersi Anketi", cumleler: ["Anket sorusu: “En sevdiğin ders hangisi?” Katılım zorunlu değildi. 24 kişinin 24’ü katıldı.","1. Beden eğitimi: 9 oy. Gerekçe olarak en çok “sınıfta oturmuyoruz” yazıldı.","2. Resim: 5 oy. Bir kişi gerekçe kısmına sadece “sessiz” yazmış.","3. Matematik: 4 oy. Bu dört kişi anketi doldururken de bir şeyler hesaplıyordu.","4. Fen bilimleri: 3 oy. Anket deney haftasından sonra yapılsaydı bu sayı ikiye katlanırdı.","5. Türkçe: 2 oy. İkisi de anket kâğıdını noktalama işaretleriyle eksiksiz doldurmuş.","6. Teneffüs: 1 oy. Bunun bir ders olmadığı açıklandı. Oy sahibi kararından vazgeçmedi.","Toplam: 24 oy. Kâğıtlardan biri ters katlanmış, biri sakız kâğıdına yazılmıştı; ikisi de geçerli sayıldı.","Sonuçlara göre sınıfın büyük kısmı hareket etmeyi, küçük ama kararlı bir kısmı da sessizliği seviyor.","Öneri: matematik dersleri bahçede yapılabilir. Böylece iki grup aynı anda memnun edilir.","Öneri müdürlüğe iletilecek. Müdürlük öneriyi “değerlendirmeye alacak.”"] },
-  { tur: "belge", ad: "büyükannemle röportaj", baslik: "Büyükannemle Yaptığım Röportaj", cumleler: ["Türkçe ödevi için büyükannemle geçmişe dair bir röportaj yaptım. Ses kaydı 48 dakika sürdü.","Bunun 31 dakikası “yemek yedin mi?” konusundan oluşuyordu. Röportaja dâhil etmedim.","Soru: Çocukken okula nasıl giderdiniz? Cevap: “Yürüyerek. 3 kilometre. Her mevsim.”","Dedem araya girip “3 değil, 2 buçuk” dedi. Bu konudaki tartışma 6 dakika sürdü.","Soru: Evde televizyon var mıydı? Cevap: “Mahallede bir tane vardı. Herkes oraya giderdi.”","Yani bir evin oturma odası haftada bir sinema salonuna dönüşüyormuş. Ev sahibinin fikri kayıtlara geçmemiş.","Soru: Bir mektup kaç günde gelirdi? Cevap: “İki hafta. Bazen üç.” Ben bir mesaja 2 dakika cevap gelmese endişeleniyorum.","Soru: En sevdiğiniz oyun neydi? Cevap: “Seksek, beş taş, saklambaç.” Hiçbiri şarj gerektirmiyormuş.","Soru: Bugünün çocuklarına bir tavsiyeniz var mı? Cevap: “Montunu giy.”","Bu röportajdan öğrendiğim şey: zaman çok değişiyor ama büyükannelerin öncelikleri hiç değişmiyor.","Röportajın sonunda elime bir poşet dolusu yemek verildi. Gazeteciliğin bu kısmını kimse anlatmamıştı."] },
-  { tur: "belge", ad: "okul gezisi günlüğü", baslik: "Müze Gezisi Günlüğüm", cumleler: ["08.00: Okulun önünde toplandık. Otobüs 08.15’te kalkacaktı.","08.52: Otobüs kalktı. Yoklama üç kez alındı, sonuç her seferinde farklı çıktı.","09.30: Müzeye vardık. Görevli ilk kural olarak “hiçbir şeye dokunmuyoruz” dedi.","09.31: Selin bir şeye dokundu. Neyse ki kapı koluydu.","10.00: Binlerce yıllık toprak kaplar gördük. Hâlâ sağlamlar. Bizim evdeki kupalar iki ay dayanmıyor.","10.40: Rehber bir heykelin önünde 15 dakika konuştu. Heykel ve ben aynı yüz ifadesiyle dinledik.","11.20: En kalabalık bölüm hediyelik eşya dükkânıydı. Tarih, magnet olarak çok iyi satıyor.","12.00: Bahçede beslenmelerimizi yedik. Herkesin sandviçi başkasınınkinden daha güzel görünüyordu.","13.00: Dönüş yolunda kimse konuşmadı. Sabahki heyecan otobüsün bagajında kalmıştı.","Öğrendiğim en önemli şey: insanlar binlerce yıl önce de kap kacak yapıp eşyalarını saklıyormuş.","İkinci en önemli şey: yoklama, sayma becerisinin en zor sınavıdır."] },
-  { tur: "belge", ad: "güneş sistemi ödevi", baslik: "Güneş Sistemi ve Gezegenler", cumleler: ["Güneş sisteminin merkezinde bir yıldız olan Güneş bulunur. Gezegenler onun etrafında döner.","Gezegenler sırasıyla: Merkür, Venüs, Dünya, Mars, Jüpiter, Satürn, Uranüs ve Neptün.","Merkür, Güneş’e en yakın ve en küçük gezegendir. En yakın olmak, en sıcak olmak demek değil.","En sıcak gezegen Venüs’tür; kalın atmosferi ısıyı hapseder. Klimasız bir ağustos öğleden sonrası.","Dünya, bildiğimiz kadarıyla yaşam barındıran tek gezegendir. Ödev de sadece burada var.","Mars kırmızı görünür, çünkü yüzeyindeki toprakta demir oksit, yani pas bulunur.","Jüpiter en büyük gezegendir. İçine 1300’den fazla Dünya sığabilir. Deneyen olmadı.","Satürn halkalarıyla ünlüdür. Halkalar buz ve kaya parçalarından oluşur.","Plüton 2006’dan beri cüce gezegen sayılıyor. Karar alınırken ona soran olmadı.","Güneş ışığı Dünya’ya yaklaşık 8 dakikada ulaşır. Benim sabah yataktan çıkmam daha uzun sürüyor.","Maket için 8 strafor top aldım. Jüpiter’e aldığım top Güneş’ten büyük çıktı; ölçek konusu bir sonraki ödeve kaldı."] },
-  { tur: "belge", ad: "fotosentez notlarım", baslik: "Fotosentez Konu Özeti", cumleler: ["Fotosentez, bitkilerin ışık enerjisini kullanarak kendi besinlerini üretmesidir.","Gerekli malzemeler: karbondioksit, su ve ışık. Teslimat adresi: yaprak.","Su kökler yoluyla topraktan, karbondioksit ise yapraktaki gözenekler yoluyla havadan alınır.","Işık, yapraklara yeşil rengini veren klorofil tarafından yakalanır.","Klorofil, hücrelerdeki kloroplast adlı küçük yapılarda bulunur. Bitkinin mutfağı burasıdır.","Sonuçta glikoz adlı bir şeker üretilir; yan ürün olarak da havaya oksijen verilir.","Yani bitki yemek yaparken bizim soluyacağımız oksijeni de ücretsiz veriyor. Teşekkür eden yok.","Formül: karbondioksit + su + ışık → glikoz + oksijen. Sınavda en çok bu satır soruluyor.","Karanlıkta fotosentez yapılamaz. Koridorun ucundaki saksı bunun canlı kanıtı.","Odamdaki saksı çiçeği 3 aydır aynı boyda. Gözlem defterime “dinlenme dönemi” yazdım.","Özetle: bitki güneşe bakıyor, su içiyor ve iş üretiyor. Ben ilk ikisini yapabiliyorum."] },
-  { tur: "belge", ad: "kesirler konu özeti", baslik: "Kesirler Konu Özeti", cumleler: ["Kesir, bir bütünün eş parçalarından birini ya da birkaçını gösteren sayıdır.","Kesir çizgisinin üstündeki sayıya pay, altındakine payda denir. Payda, bütünün kaç eş parçaya bölündüğünü söyler.","Basit kesirde pay paydadan küçüktür: 3/4 gibi. Pizzanın bir dilimi eksik ama durum kontrol altında.","Bileşik kesirde pay paydaya eşit ya da ondan büyüktür: 5/4 gibi. Bir pizza bitmiş, ikinciye başlanmış.","Tam sayılı kesir, bir tam sayı ile bir basit kesirden oluşur: 5/4 = 1 tam 1/4.","Denk kesirler aynı miktarı farklı yazar: 1/2 = 2/4 = 4/8. Sonuç aynı, bulaşık farklı.","Paydaları eşit kesirler toplanırken paylar toplanır, payda aynen yazılır: 1/5 + 2/5 = 3/5.","Paydalar farklıysa önce eşitlenir. Bu işlem, toplantıdan önce yapılan toplantıya benzer.","Pay ve paydayı aynı sayıya bölmeye sadeleştirme denir: 6/8 = 3/4.","Sınıfta “Pastayı 8 kişiye eşit paylaştırın” sorusunun cevabı 1/8 çıktı. Uygulamada ilk alan 2/8 aldı.","Önemli not: Parçalar eşit değilse ortada kesir yoktur, anlaşmazlık vardır."] },
-  { tur: "belge", ad: "noktalama işaretleri", baslik: "Noktalama İşaretleri Özeti", cumleler: ["Nokta, cümlenin bittiğini gösterir. Bir mesajın sonuna konursa karşı taraf küstüğünüzü düşünür.","Nokta ayrıca tarihlerde ve kısaltmalarda kullanılır: 13.12.2026, Dr., Prof. gibi.","Virgül, sıralanan eş görevli kelimeleri ayırır: ekmek, süt, peynir ve markette hatırlanan dördüncü şey.","Virgül, hitaplardan sonra da konur: “Selin, toplantı 5 dakika sürecek.” (Sürmedi.)","Soru işareti, soru bildiren cümlelerin sonuna konur: “Bu toplantı bir e-posta olabilir miydi?”","Ünlem işareti; sevinç, şaşkınlık, heyecan gibi duyguları ve seslenmeleri gösterir. Üç tanesi yan yana kural değil, heyecandır.","İki nokta, kendisinden sonra örnek ya da açıklama geleceğini gösterir: tam olarak şimdi olduğu gibi.","Noktalı virgül, virgülle ayrılmış grupları birbirinden ayırır: elma, armut; domates, biber.","Tırnak işareti, aktarılan sözleri gösterir: Annem “Beş dakikaya çıkıyoruz.” dedi. 40 dakika sonra çıktık.","Kesme işareti, özel isimlere gelen ekleri ayırır: Ankara’ya, Ece’nin, 2026’da.","Noktalama olmazsa okur nefes alamaz. Bu özeti yazarken üç kez durup nefes aldım, üçü de virgüldü."] },
-  { tur: "belge", ad: "atatürk’ün hayatı", baslik: "Mustafa Kemal Atatürk’ün Hayatı", cumleler: ["Mustafa Kemal Atatürk, 1881 yılında Selanik’te doğdu. Babası Ali Rıza Efendi, annesi Zübeyde Hanım’dır.","Selanik Askerî Rüştiyesi’nde okurken matematik öğretmeni ona “Kemal” adını verdi.","Bir öğretmenin verdiği isim tarihe geçti. Benim öğretmenimin bana taktığı lakap şimdilik sınıfta kaldı.","Ardından Manastır Askerî İdadisi’ni, daha sonra İstanbul’daki Harp Okulu’nu ve Harp Akademisi’ni bitirdi.","1915’te Çanakkale Cephesi’ndeki başarılarıyla tanındı.","19 Mayıs 1919’da Samsun’a çıkarak Millî Mücadele’yi başlattı.","23 Nisan 1920’de Ankara’da Türkiye Büyük Millet Meclisi açıldı.","29 Ekim 1923’te Cumhuriyet ilan edildi ve Türkiye Cumhuriyeti’nin ilk cumhurbaşkanı oldu.","1934’te çıkarılan Soyadı Kanunu’nun ardından Meclis ona “Atatürk” soyadını verdi.","10 Kasım 1938’de İstanbul’da, Dolmabahçe Sarayı’nda hayatını kaybetti.","Çalışma yöntemim: tarihleri bir kartona yazıp buzdolabına astım. Evde şu an herkes 1923’ü biliyor."] },
-  { tur: "belge", ad: "kurtuluş savaşı özeti", baslik: "Millî Mücadele Dönemi Özeti", cumleler: ["Birinci Dünya Savaşı’nın ardından 30 Ekim 1918’de Mondros Ateşkes Antlaşması imzalandı.","Bu antlaşmadan sonra Anadolu’nun birçok bölgesi işgal edildi; halk yer yer Kuvâ-yi Milliye birlikleri kurdu.","1919 yazında Amasya Genelgesi yayımlandı; ardından Erzurum ve Sivas kongreleri toplandı.","23 Nisan 1920’de Ankara’da Türkiye Büyük Millet Meclisi açıldı.","1921’de I. ve II. İnönü muharebeleri, ardından Sakarya Meydan Muharebesi kazanıldı.","26 Ağustos 1922’de Büyük Taarruz başladı; 30 Ağustos’ta Başkomutanlık Meydan Muharebesi kazanıldı.","Ekim 1922’de Mudanya Ateşkes Antlaşması imzalandı.","24 Temmuz 1923’te imzalanan Lozan Antlaşması ile yeni Türk devletinin bağımsızlığı uluslararası alanda tanındı.","Bu konuyu çalışırken sırayı karıştırmamak için bir zaman çizelgesi çizdim. Çizelge 3 A4 kâğıdına taştı.","Kâğıtları bantla birleştirdim. Duvarımda şu an 1 metrelik bir tarih şeridi var.","Annem duvarı görünce yalnızca “Sınav ne zaman?” diye sordu. Cevap: perşembe. Şerit cuma iniyor."] },
-  { tur: "belge", ad: "su döngüsü deneyi", baslik: "Su Döngüsü Deney Raporu", cumleler: ["Deneyin amacı: doğadaki su döngüsünü mutfak tezgâhında, küçük bir kasede göstermek.","Malzemeler: geniş bir kase, sıcak su, küçük bir bardak, streç film ve birkaç buz küpü.","Sıcak suyu kaseye bir yetişkin döktü. Bunu yaparken “dikkat” kelimesini 4 kez söyledi.","Kasenin ortasına boş bardağı koyup kasenin ağzını streç filmle kapattım.","Streç film ilk denemede kendine yapıştı. İkincide bana. Üçüncüde nihayet kaseye.","Filmin üstüne, bardağın tam hizasına buz küpleri koydum.","Buharlaşma: ısınan suyun bir kısmı su buharına dönüşüp yükseldi.","Yoğuşma: buhar, buzla soğuyan filme değince küçük su damlacıklarına dönüştü.","Yağış: damlacıklar büyüyüp bardağa damladı. 25 dakikada bardakta yaklaşık bir yudum su birikti.","Doğada bu döngü Güneş’in ısısıyla durmadan tekrarlanır; denizler, bulutlar ve yağmur hep aynı suyu kullanır.","Yani bugün içtiğim su belki çok eski bir yağmurdu. Bardak bu bilgiyle biraz daha ağır geldi."] },
-  { tur: "belge", ad: "mıknatıs deneyi", baslik: "Mıknatıs Deneyi Gözlem Raporu", cumleler: ["Bu deneyde mıknatısın hangi maddeleri çektiğini araştırdım.","Mıknatısı buzdolabından ödünç aldım. Üstünde tuttuğu alışveriş listesi o günden beri kayıp.","Test edilenler: ataş, çivi, anahtar, alüminyum folyo, bozuk para, silgi, tahta kalem, plastik cetvel.","Çekilenler: ataş, çivi ve anahtar. Üçünde de demir var.","Çekilmeyenler: alüminyum folyo, silgi, tahta kalem ve plastik cetvel. Mıknatıs bunlara hiç ilgi göstermedi.","Bozuk paralarda sonuç karışık çıktı. Bu, paranın hangi metallerden yapıldığına bağlıymış.","Mıknatıslar demir, nikel ve kobalt gibi metalleri çeker. Her metal mıknatısa gelmez.","Her mıknatısın bir kuzey, bir güney kutbu vardır. Aynı kutuplar birbirini iter, zıt kutuplar çeker.","İki mıknatısı aynı kutuplarından birleştirmeye çalıştım. Başaramadım. Mıknatıslar kararlıydı.","Mıknatıs, ataşı kâğıdın arkasından bile çekti. Kâğıt bu süreçte tarafsız kaldı.","Sonuç: mıknatıs çok seçici bir nesnedir. Neyi sevdiğini biliyor, sebebini açıklamıyor."] },
-  { tur: "belge", ad: "yağmur ormanları", baslik: "Yağmur Ormanları Araştırma Ödevi", cumleler: ["Yağmur ormanları ekvatora yakın, yıl boyu sıcak ve çok yağışlı bölgelerde bulunur.","Bazıları yılda 2000 milimetreden fazla yağış alır. Oradaki hava durumu sunucusunun işi çok kolay.","Dünyadaki bitki ve hayvan türlerinin yarısından fazlası bu ormanlarda yaşar.","En büyük yağmur ormanı, Güney Amerika’daki Amazon ormanıdır.","Orman katmanlara ayrılır: en üst katman, orman örtüsü, alt kat ve orman tabanı. Tam bir apartman.","Orman örtüsü o kadar sıktır ki yere güneş ışığının yalnızca yaklaşık yüzde 2’si ulaşır.","Yani orman tabanı sürekli loştur. Perdeleri kapalı bir pazartesi sabahı gibi.","Ağaçların bir kısmı 50 metreyi aşar. Hiçbirinde asansör yok.","Yağmur ormanları büyük miktarda karbondioksit tutar ve oksijen üretir; bu yüzden korunmaları çok önemlidir.","Ancak tarım ve kereste için yapılan kesimler yüzünden her yıl büyük alanlar yok oluyor.","Ödevi bitirince odamdaki tek bitkiyi suladım. Küçük ama bir başlangıç."] },
-  { tur: "belge", ad: "geri dönüşüm projesi", baslik: "Okulumuzda Geri Dönüşüm", cumleler: ["Geri dönüşüm, kullanılmış malzemelerin yeniden işlenerek yeni ürünlere dönüştürülmesidir.","Projemiz: okulda kâğıt, plastik, cam ve metal için dört ayrı toplama kutusu kurmak.","Renkler: kâğıt için mavi, plastik için sarı, cam için yeşil, metal için gri.","İlk hafta mavi kutudan 2 kilo kâğıt, 1 muz kabuğu ve yarım bir sandviç çıktı.","İkinci hafta kutulara resimli etiketler yapıştırdık. Muz kabuğu sayısı sıfıra indi.","Bir alüminyum kutuyu geri dönüştürmek, yenisini sıfırdan üretmekten çok daha az enerji harcar.","Cam, kalitesini kaybetmeden tekrar tekrar geri dönüştürülebilir. Bir cam şişe emekliliği hiç görmeyebilir.","Ay sonunda 38 kilo atık ayrıştırıldı ve belediyenin toplama aracına teslim edildi.","Proje raporumuz 12 sayfa oldu. Raporu tek yüzlü bastık. Bunu sonradan fark ettik.","Rapor kâğıtları da mavi kutuya atıldı. Döngü tamamlandı.","Projeden öğrendiğim şey: en iyi atık, hiç oluşmayan atıktır."] },
-  { tur: "belge", ad: "çarpanlar ve katlar", baslik: "Çarpanlar, Katlar ve EBOB-EKOK", cumleler: ["Bir sayıyı kalansız bölen sayılara o sayının çarpanları denir: 12’nin çarpanları 1, 2, 3, 4, 6 ve 12’dir.","Bir sayının doğal sayılarla çarpımı, o sayının katlarını verir: 4’ün katları 4, 8, 12, 16…","Katlar sonsuza kadar gider. Bir noktada durmak öğrencinin kişisel kararıdır.","Yalnızca 1’e ve kendisine bölünebilen, 1’den büyük sayılara asal sayı denir: 2, 3, 5, 7, 11…","2, tek çift asal sayıdır. Konuyla ilgili bir açıklama yapmadı.","EBOB, iki sayının ortak bölenlerinin en büyüğüdür. 12 ve 18 için EBOB 6’dır.","EKOK, iki sayının ortak katlarının en küçüğüdür. 12 ve 18 için EKOK 36’dır.","Soru tipi: 12 günde bir ve 18 günde bir nöbet tutan iki kişi en erken kaç gün sonra yine birlikte nöbet tutar? EKOK: 36 gün.","Soru tipi: 24 elma ve 36 armut, karıştırılmadan ve artmadan eşit büyüklükte en büyük paketlere konacak. EBOB: 12’li paketler.","Kural: “en az, en erken, yeniden buluşma” görürsen EKOK; “en büyük, eşit parça” görürsen EBOB.","Bu kuralı defterin kapağına yazdım. Kapak şu an defterin en çok okunan sayfası."] },
-  { tur: "belge", ad: "yüzdeler ve indirim", baslik: "Yüzde Hesaplama ve İndirim", cumleler: ["Yüzde, bir bütünün 100 eşit parçasından kaçının alındığını gösterir ve % işaretiyle yazılır.","Bir sayının yüzde kaçı olduğunu bulmak için sayı yüzde değeriyle çarpılır ve 100’e bölünür.","Örnek: 200 liranın %25’i 50 liradır. 200 liralık mont, %25 indirimle 150 liraya düşer.","Vitrinde “%70’e varan indirim” yazıyorsa, %70 indirim genelde tek bir çift çorapta vardır.","Zam da aynı yolla hesaplanır: 80 liralık bir ürüne %10 zam gelirse yeni fiyat 88 lira olur.","Dikkat: önce %20, sonra %10 indirim yapılırsa toplam indirim %30 değil, %28’dir.","Çünkü ikinci indirim, ilk indirimden sonra kalan fiyat üzerinden hesaplanır. Mağazalar bunu çok iyi bilir.","“İkinciye %50 indirim” kampanyasında aslında iki ürünün toplamında %25 indirim alınmış olur.","Üstelik o ikinci ürüne hiç ihtiyaç yoktu. Bunu hesap makinesi söylemez.","Telefon ekranındaki %1 de bir yüzdedir. Matematiksel olarak küçük, duygusal olarak çok büyüktür.","Bu konuyu çalıştıktan sonra annemle markete gittim. Etiketleri tek tek hesapladım; çıkışımız 25 dakika gecikti."] },
-  { tur: "belge", ad: "geometri açılar", baslik: "Açı Çeşitleri ve Ölçüleri", cumleler: ["Başlangıç noktaları aynı olan iki ışının oluşturduğu şekle açı denir. Ortak noktaya köşe, ışınlara kol denir.","Açılar açıölçerle ölçülür, birimi derecedir. Açıölçer, kalemlikte en az kullanılan ama en çok kırılan eşyadır.","Dar açı: 0° ile 90° arasındadır. Örnek: pazartesi sabahı aralanan gözkapakları.","Dik açı: tam 90°’dir. Örnek: kâğıdın köşesi, kapı pervazı, nöbetçi öğrencinin duruşu.","Geniş açı: 90° ile 180° arasındadır. Örnek: kanepeye yaslanmış bir insanın sırtı.","Doğru açı: 180°’dir; iki kol aynı doğru üzerindedir. Örnek: pazar öğleden sonrası, yatakta.","Tam açı: 360°’dir. Bir tur dönüp tam başladığınız yere gelmek. Bazı toplantılar böyle biter.","Ölçüleri toplamı 90° olan iki açıya tümler açılar, 180° olan iki açıya bütünler açılar denir.","Örnek: 35°’lik bir açının tümleri 55°, bütünleri 145°’dir.","Açıölçerin merkezi köşeye, sıfır çizgisi bir kola getirilir. Yanlış sıradaki rakamı okursanız 50° yerine 130° bulursunuz; ben buldum.","Ödevde 12 açı ölçtüm, 3’ünü yanlış okudum. Başarı oranım %75. Bu da bir açı: 270°."] },
-  { tur: "belge", ad: "pisagor teoremi notu", baslik: "Pisagor Bağıntısı Konu Notu", cumleler: ["Pisagor bağıntısı yalnızca dik üçgenlerde geçerlidir. Diğer üçgenlere uygulanırsa sonuç sessizce yanlış çıkar.","Dik açının karşısındaki en uzun kenara hipotenüs denir. Adı da üçgenle ilgili en uzun kelimedir.","Kural: dik kenarların kareleri toplamı, hipotenüsün karesine eşittir: a² + b² = c².","En bilinen örnek: dik kenarları 3 ve 4 olan üçgenin hipotenüsü 5’tir, çünkü 9 + 16 = 25.","Bu 3-4-5 üçlüsü sınavlarda o kadar sık çıkıyor ki artık görünce selam veriyorum.","Sık görülen diğer üçlüler: 6-8-10, 5-12-13 ve 8-15-17.","Örnek: dik kenarları 6 ve 8 olan üçgende c² = 36 + 64 = 100, yani c = 10.","Hipotenüs biliniyor, bir dik kenar aranıyorsa çıkarma yapılır: 13² − 12² = 25, yani diğer kenar 5.","Gerçek hayat örneği: ayağı duvardan 4 metre uzakta, ucu 3 metre yükseklikte olan merdivenin boyu 5 metredir.","Odamın köşegenini de hesapladım: kenarlar 3 ve 4 metre, köşegen 5 metre. Oda bu bilgiyle büyümedi.","En sık yapılan hata karekök almayı unutmak. Bir sınavda hipotenüsü 25 buldum; üçgen itiraz etmedi, öğretmen etti."] },
-  { tur: "belge", ad: "olasılık zar atma", baslik: "Zar Atma Olasılık Deneyi", cumleler: ["Olasılık, bir olayın gerçekleşme ihtimalinin sayıyla ifade edilmesidir.","Formül: olasılık = istenen sonuç sayısı / tüm olası sonuçların sayısı.","Bir zarın 6 yüzü vardır, 6 gelme olasılığı 1/6’dır. Masa oyunlarında bu olasılık her zaman daha düşük hissedilir.","Çift sayı gelme olasılığı 3/6, yani 1/2’dir: 2, 4 ya da 6.","Olasılık 0 ise olay imkânsızdır: tek zarla 7 atmak gibi. Olasılık 1 ise olay kesindir: 1 ile 6 arası bir sayı gelmesi gibi.","Deney: zarı 60 kez attım ve her sonucu bir tabloya işledim.","Teoriye göre her sayı yaklaşık 10 kez gelmeliydi. 3 sayısı 15 kez geldi, 6 sayısı 5 kez.","Bu sapma normaldir. Atış sayısı arttıkça sonuçlar teorik olasılığa yaklaşır.","Deneyi 600 atışla tekrarlamayı düşündüm. Sonra 600 atışın kaç dakika süreceğini hesapladım. Vazgeçtim.","Zar deney sırasında iki kez masanın altına kaçtı. Bu ihtimal tabloya alınmadı.","Sonuç: zar hafızası olmayan bir nesnedir. Önceki atışları hatırlamaz, kin de tutmaz."] },
-  { tur: "belge", ad: "simple present tense", baslik: "Simple Present Tense Özeti", cumleler: ["Simple present tense; alışkanlıkları, rutinleri ve genel doğruları anlatır.","Örnek: I wake up at 7. (Ben 7’de uyanırım.) Not: uyanmak ile kalkmak farklı eylemlerdir.","He, she ve it ile fiile -s takısı gelir: She drinks tea every morning.","Fiil -s, -sh, -ch, -x ya da -o ile bitiyorsa -es eklenir: he watches, she goes, it fixes.","Olumsuzda don’t ve doesn’t kullanılır: He doesn’t like Mondays. Kimse sevmiyor; bu da genel bir doğru.","Soru cümlesi Do ya da Does ile başlar: Do you read your emails? (Cevap: “Yes.” Gerçek: “No.”)","Sıklık zarfları özneyle fiil arasına gelir: always, usually, often, sometimes, never.","Örnek: I always set three alarms. I usually wake up at the third one.","Genel doğrular da bu zamanla anlatılır: Water boils at 100 degrees.","Tarifelerde de kullanılır: The train leaves at 8.15. (Tren gerçekten 8.15’te kalkar. Sen 8.16’da gelirsin.)","Özet: her gün yaptığın her şey simple present. Yapmayı planlayıp yapmadıkların başka bir ünitenin konusu."] },
-  { tur: "belge", ad: "past tense ödevi", baslik: "Simple Past Tense Çalışması", cumleler: ["Simple past tense, geçmişte başlayıp bitmiş olayları anlatır.","Düzenli fiillere -ed eklenir: watch → watched, play → played, wait → waited.","Örnek: I waited for the bus for 25 minutes. (Durak ekranında “2 dk” yazıyordu.)","Düzensiz fiiller ezberlenir: go → went, eat → ate, see → saw, buy → bought.","Düzensiz fiil listesi 3 sayfa. “Düzensiz” kelimesinin ne demek olduğunu bu listeyle öğrendim.","Olumsuzda did not (didn’t) kullanılır ve fiil yalın hâline döner: I didn’t do my homework.","Bu cümleyi öğrenince öğretmenim “Derste kullanmana gerek yok” dedi.","Soru cümlesi Did ile başlar: Did you sleep well? Cevap: Yes, I did. (Uyumadım.)","Zaman ifadeleri: yesterday, last night, last week, two days ago, in 2020.","Ödev için dün yaptıklarımı yazdım: I woke up. I went to school. I came home. I slept.","Öğretmenin notu: “Gün çok heyecanlıymış.” Ben bunu da geçmiş zaman sayıyorum."] },
-  { tur: "belge", ad: "my family english", baslik: "My Family: Ailem", cumleler: ["My family is small. Ailem küçük: annem, babam, kardeşim, ben ve 6 yaşında bir saksı çiçeği.","My mother is an accountant. Annem muhasebeci. Evde her harcamanın bir dosyası var.","She says: “We are not rich, we are careful.” (Zengin değiliz, dikkatliyiz.)","My father is a teacher. Babam öğretmen. Akşam yemeğinde de soru sorar ve cevap bekler.","He likes fixing things. Babam bir şeyleri tamir etmeyi sever. Tamir sırası bekleyenleri daha çok sever.","My brother is eight years old. Kardeşim sekiz yaşında ve her cümleye “neden?” diye cevap verir.","My grandmother lives with us. Büyükannem bizimle yaşıyor. Evin asıl yönetim kurulu odur.","We have breakfast together on Sundays. Pazar kahvaltısı 2 saat sürer; 15 dakikası yemek yemektir.","We don’t have a pet. Evcil hayvanımız yok. Babam “Önce çiçeği yaşatalım” diyor.","Our house has three rooms and one remote control. En büyük tartışma kumanda için.","I love my family. Ailemi seviyorum. Kumanda bendeyken daha çok seviyorum."] },
-  { tur: "belge", ad: "deyimler ve anlamları", baslik: "Deyimler ve Anlamları", cumleler: ["Deyimler, gerçek anlamlarının dışında, çoğunlukla mecaz anlamda kullanılan kalıplaşmış söz gruplarıdır.","Deyimdeki kelimeler değiştirilemez: “kulak vermek” dinlemektir, “kulak uzatmak” ise gizlice dinlemek.","Gözden düşmek: değerini, sevgisini yitirmek. Örnek: sabah 6’da çalan alarm haftada bir gözden düşer.","Ağzı kulaklarına varmak: çok sevinmek. Örnek: toplantı iptal mesajı gelince herkesin ağzı kulaklarına vardı.","Etekleri zil çalmak: çok sevinmek. Bunu ilk duyduğumda gerçekten zil sesi aradım.","Dili damağına yapışmak: çok susamak. Örnek: 40 slaytlık sunumun 18. slaytında konuşmacının dili damağına yapıştı.","Pireyi deve yapmak: küçük bir sorunu çok büyütmek. Örnek: mesajın sonundaki tek bir nokta.","Kulak asmamak: önemsememek. Örnek: telefonumun güncelleme bildirimlerine 4 aydır kulak asmıyorum.","Ateş pahası: çok pahalı. Örnek: kantindeki tost, son zamla ateş pahası oldu.","Göz yummak: görmezden gelmek. Kardeşim bunu duyunca bir dakika boyunca gözlerini kapatıp bekledi.","Bu ödev bitince etekleri zil çaldı ama ağzım kulaklarıma varmadı. Saat gece yarısıydı."] },
-  { tur: "belge", ad: "atasözleri ödevi", baslik: "Atasözleri ve Öğütleri", cumleler: ["Atasözleri, uzun deneyimlerden doğmuş, öğüt veren ve kuşaktan kuşağa aktarılan kısa sözlerdir.","Deyimlerden farkı: atasözü genellikle bir yargı bildirir ve tam bir cümle hâlindedir.","Damlaya damlaya göl olur: küçük birikimler zamanla büyür. Kumbaramda 47 lira var; göl henüz su birikintisi aşamasında.","Sakla samanı, gelir zamanı: gereksiz görünen şey bir gün işe yarar. Babamın kablo kutusu bu sözle savunuluyor.","Bugünün işini yarına bırakma: işini zamanında yap. Bu cümleyi ödevin son günü, saat 23.40’ta yazıyorum.","Ayağını yorganına göre uzat: harcamanı gelirine göre yap. Annem bunu market arabasının yanında söyler.","Bir elin nesi var, iki elin sesi var: birlikte çalışmak başarı getirir. Grup ödevinde iki el genelde aynı kişiye ait olur.","Ak akçe kara gün içindir: biriktirilen para zor günde işe yarar. Benim kara günüm genelde kantinin önünde gelir.","Komşu komşunun külüne muhtaçtır: insanlar birbirine her zaman ihtiyaç duyar. Apartmanda en çok ihtiyaç duyulan şey matkaptır.","Atasözlerinin çoğu yüzlerce yıllık ama hâlâ geçerli. Sadece örnekler değişti.","Ödevin sonuna kendi atasözümü ekledim: “Şarjı %1 olan, yolu kısa sanır.” Öğretmen “Atasözü olmaz.” dedi. Henüz."] },
-  { tur: "belge", ad: "eş anlamlı kelimeler", baslik: "Eş Anlamlı ve Zıt Anlamlı Kelimeler", cumleler: ["Yazılışları farklı, anlamları aynı ya da çok yakın olan kelimelere eş anlamlı kelimeler denir.","Örnekler: siyah–kara, okul–mektep, yanıt–cevap, sözcük–kelime, hediye–armağan.","Eş anlamlılar, metinde tekrara düşmemek için kullanılır. Ödevimde “çok” kelimesi 14 kez geçince öğrendim.","“Cevap bekliyorum” ile “Yanıtınızı rica ederim” aynı şeyi söyler. Biri dilekçede yazılır.","Anlamca birbirinin karşıtı olan kelimelere zıt anlamlı kelimeler denir.","Örnekler: sıcak–soğuk, uzun–kısa, erken–geç, kolay–zor, açık–kapalı.","Pazartesi sabahı bu çiftlerin üçü tek cümlede kullanılabilir: hava soğuk, gün uzun, ben geç.","Bir kelimenin zıttı anlamına göre değişir: “açık kapı”nın zıttı “kapalı kapı”, “açık renk”in zıttı “koyu renk”tir.","Sesteş kelimelerle karıştırılmamalıdır: “yüz” hem bir sayı, hem çehre, hem de yüzmek eyleminin köküdür.","Alıştırmada “hızlı”nın zıttına “yavaş”, “yavaş”ın eş anlamlısına “ağır” yazdım. İkisi de doğru çıktı; şaşırdım.","Özet: bu ödev kolay değildi. Zıt anlamlılar ünitesine göre bu, “zordu” demektir."] },
-  { tur: "belge", ad: "hikâye yazma ödevi", baslik: "Kayıp Pelüş Ayı Macerası", cumleler: ["Bir zamanlar küçük bir kasabada Deniz adında bir çocuk ve Pamuk adında 7 yaşında bir pelüş ayı yaşarmış.","Bir salı sabahı Pamuk ortadan kaybolmuş. Son görüldüğü yer: kanepe, sol köşe, minderin altı.","Deniz hemen bir arama ekibi kurmuş. Ekip: Deniz, kedi ve isteksiz bir abla.","Önce minderlerin altına bakılmış. Bulunanlar: 2 bozuk para, 1 kumanda pili, geçen yıldan kalma bir kraker.","Sonra çamaşır sepeti aranmış. Kedi bu aşamada ekipten ayrılıp sepetin içinde uyumuş.","Abla “Annem yıkamaya atmış olabilir” demiş. Herkes susmuş. Makine o sırada sıkma yapıyormuş.","Makinenin kapağı açılınca Pamuk görünmüş: tertemiz, biraz şaşkın ve bir kulağı hâlâ ıslak.","Pamuk balkonda 3 saat kurumuş. Deniz bu 3 saat boyunca balkonda nöbet tutmuş.","Akşam Pamuk eski yerine, kanepenin sol köşesine dönmüş. Bu kez minderin üstüne.","Hikâyenin ana fikri: kaybettiğin şey çoğu zaman sandığın kadar uzakta değildir.","İkinci ana fikir: bir şeyi yıkamaya atmadan önce etrafına bakılmalıdır. Pelüş ayılar da buna dâhildir."] },
-  { tur: "belge", ad: "mektup yazma ödevi", baslik: "Uzaktaki Arkadaşıma Mektup", cumleler: ["Sevgili Tuna, umarım iyisindir. Bu mektup bir Türkçe ödevi ama içindeki her şey gerçek.","Mektup yazmak ilginçmiş. Yazdığın cümleyi silemiyorsun; üstünü çizince de herkes görüyor.","Burada her şey aynı. Okul 08.30’da başlıyor, servis 08.29’da geliyor.","Yeni sınıfta pencere kenarındaki sırayı kaptım. Bunun için tebriklerini bekliyorum.","Geçen hafta matematik sınavımız vardı. Sonuçlar açıklanınca sana ayrıca yazmayacağım.","Senin yeni okulun nasıl? Oranın kantininde de tost her ay zamlanıyor mu?","Annem sana selam söyledi. Bir de “Montunu giysin.” dedi. Bunu her mektuba eklemem istendi.","Kedimiz hâlâ senin unuttuğun atkının üstünde uyuyor. Atkıyı geri istersen kediyle görüşmen gerekecek.","Yazın gelirsen bahçedeki fidanımızı da görürsün. Adı “Pazartesi.” Uzun hikâye.","Cevabını beklerken posta kutusuna her gün bakacağım. Şimdiye kadar sadece fatura geldi, o da bize değildi.","Şimdilik bu kadar. Kâğıdın sonuna geldim, söyleyeceklerimin sonuna değil. Sevgiyle, Ece."] },
-  { tur: "belge", ad: "sağlıklı beslenme", baslik: "Sağlıklı Beslenme Rehberi", cumleler: ["Sağlıklı beslenme, vücudun ihtiyaç duyduğu besinleri yeterli ve dengeli miktarda almaktır.","Temel besin grupları: süt ürünleri; et, yumurta ve baklagiller; sebze ve meyveler; tahıllar.","Her öğünde farklı gruplardan besin bulunması önerilir. Tabağın tek renk olması iyiye işaret değildir.","Kahvaltı günün önemli öğünlerindendir. Servise koşarken yenen yarım dilim ekmek resmî olarak kahvaltı sayılmaz.","Günde en az 5 porsiyon sebze ve meyve yenmesi önerilir. Patates kızartması bu sayıma dâhil edilmiyor.","Su içmek çok önemlidir; gün boyunca düzenli aralıklarla su içilmelidir.","Masamdaki su şişesi sabah dolu, akşam yine dolu. Şişe çok sadık, ben pek değil.","Şekerli içecekler ve paketli atıştırmalıklar sınırlı tüketilmelidir. Kantin rafları bu konuda farklı düşünüyor.","Yemek yavaş ve iyice çiğnenerek yenmelidir. Teneffüs 10 dakika olduğu için bu madde bazen esniyor.","Bu hafta beslenme çantama her gün bir meyve koydum. Pazartesi elma, salı elma, çarşamba yine elma.","Perşembe mandalinaya geçtim. Çeşitlilik, bu ödevin en zor kısmıydı."] },
-  { tur: "belge", ad: "sindirim sistemi notları", baslik: "Sindirim Sistemi Konu Notları", cumleler: ["Sindirim sistemi, yediğimiz besinleri vücudun kullanabileceği küçük parçalara ayırır.","Süreç ağızda başlar: dişler besinleri parçalar, tükürük onları yumuşatır ve sindirimi başlatır.","Bu yüzden iyi çiğnemek önemlidir. Midede diş yok; oradaki ekip sonradan şikâyet ediyor.","Yutulan lokma yemek borusundan geçerek mideye ulaşır. Yemek borusu sadece taşır, yorum yapmaz.","Mide, besinleri kaslarıyla karıştırır ve mide öz suyuyla sindirime devam eder.","Besinlerin asıl sindirildiği ve kana geçtiği yer ince bağırsaktır. Yetişkinlerde uzunluğu 6–7 metreyi bulur.","Karaciğer salgıladığı safrayla yağların sindirimine, pankreas da salgıladığı öz sularla sindirime yardım eder.","Kalın bağırsak, sindirilemeyen artıklardaki suyu geri emer. Sistemin tasarruf birimi burasıdır.","Bir öğünün bu yolculuğu toplamda bir günü aşabilir. Kargo takip numarası verilmiyor.","Konuyu çalışırken bir paket kraker yedim. Şu an hangi aşamada olduğunu biliyorum ve bu biraz garip."] },
-  { tur: "belge", ad: "kalp ve dolaşım", baslik: "Dolaşım Sistemi Ödevi", cumleler: ["Dolaşım sistemi kalp, kan ve kan damarlarından oluşur. Görevi: her hücreye oksijen ve besin taşımak.","Kalp yumruk büyüklüğünde, kaslı bir organdır ve dört odacığı vardır: iki kulakçık, iki karıncık.","Dinlenirken bir yetişkinin kalbi dakikada yaklaşık 60–100 kez atar. Hafta sonu dâhil. İzin günü yok.","Atardamarlar kanı kalpten vücuda götürür. Toplardamarlar kanı vücuttan kalbe geri getirir.","Kılcal damarlar atardamarlarla toplardamarları birbirine bağlar. Asıl alışveriş bu ince damarlarda yapılır.","Küçük kan dolaşımı kalp ile akciğerler arasındadır. Kan burada karbondioksit bırakıp oksijen alır.","Büyük kan dolaşımı kalp ile vücudun geri kalanı arasındadır. Oksijenli kan bütün organlara dağıtılır.","Alyuvarlar oksijen taşır, akyuvarlar mikroplara karşı vücudu korur, kan pulcukları kanın pıhtılaşmasını sağlar.","Düzenli hareket kalbi güçlendirir. Asansör yerine merdiveni seçmek de buna dâhil.","Ödev için nabzımı ölçtüm: dinlenirken 82. Öğretmen “Sınav sonuçlarıyla ilgili bir duyurum var” deyince 110.","Sonuç: kalp, vücudun hiç tatil yapmayan tek çalışanı. En azından bir teşekkür kartını hak ediyor."] },
-  { tur: "belge", ad: "elektrik devresi deneyi", baslik: "Basit Elektrik Devresi Kurma", cumleler: ["Basit bir elektrik devresi pil, ampul, bağlantı kabloları ve bir anahtardan oluşur.","Güvenlik notu: bu deney yalnızca pille yapılır. Prizle deney yapılmaz; bu madde pazarlığa açık değildir.","Pilin artı ucundan çıkan kabloyu ampule, ampulden anahtara, anahtardan da pilin eksi ucuna bağladım.","Anahtar kapanınca devre tamamlandı ve ampul yandı. 4 saniyelik bir başarı.","Sonra kablolardan biri yerinden çıktı, ampul söndü. Buna açık devre denir. Bana söylenen tek kelime ise “bant”tı.","Elektrik akımı ancak devre kesintisiz ve kapalıysa akar. Tek bir gevşek uç bütün sistemi durdurur.","Devreye bir ataş eklediğimde ampul yine yandı: ataş iletkendir. Silgi eklediğimde yanmadı: silgi yalıtkandır.","Kabloların plastik kaplaması da yalıtkandır; böylece akım kablonun içinde kalır.","İkinci pili seri bağlayınca ampul daha parlak yandı. Kardeşim alkışladı. Pil başına bir alkış bekledim.","Deneyin toplam süresi: 15 dakika bağlantı, 45 dakika “neden yanmıyor?”","Sorunun kaynağı sonunda bulundu: pil ters takılmamıştı, pil bitmişti. Kumandadan aldığım pildi."] },
-  { tur: "belge", ad: "ses ve titreşim", baslik: "Ses Nasıl Oluşur?", cumleler: ["Ses, titreşen cisimlerin oluşturduğu ve dalgalar hâlinde yayılan bir enerji türüdür.","Gitar teline dokununca tel titrer, titreşim havayı titreştirir, hava da sesi kulağımıza taşır.","Ses yayılmak için maddesel bir ortama ihtiyaç duyar: katı, sıvı ya da gaz. Boşlukta ses yayılmaz.","Yani uzayda kimse alarmınızı duymaz. Bu bilgi uzayı epey cazip gösteriyor.","Ses havada saniyede yaklaşık 340 metre, suda yaklaşık 1500 metre yol alır. Katılarda genellikle daha da hızlıdır.","Bu yüzden üst kattaki komşunun sandalye sürükleme sesi tavandan çok net gelir.","Titreşim sayısı arttıkça ses incelir, azaldıkça kalınlaşır. Sivrisinek ince, kamyon kalın.","Titreşimin büyüklüğü sesin şiddetini belirler. Kapıyı “kapatmak” ile “çarpmak” arasındaki fark budur.","Ses bir engele çarpıp geri dönerse yankı oluşur. Eşyası taşınmamış boş bir evde bunu hemen fark edersiniz.","Deney: iki karton bardağı iple bağlayıp telefon yaptık. İp gerginken ses geldi, gevşekken gelmedi.","Karşı uçtaki Kerem’in ilk cümlesi “Beni duyabiliyor musun?” oldu. Toplantıların değişmeyen açılışı."] },
-  { tur: "belge", ad: "ışığın yansıması", baslik: "Işığın Yansıması ve Aynalar", cumleler: ["Işık doğrusal bir yol izleyerek yayılır. Köşeyi kendi başına dönemez; bunun için aynaya ihtiyacı vardır.","Işığın bir yüzeye çarpıp geri dönmesine yansıma denir.","Ayna gibi düzgün yüzeylerde düzgün yansıma olur: ışınlar düzenli biçimde döner ve net bir görüntü oluşur.","Pürüzlü yüzeylerde dağınık yansıma olur: ışınlar her yöne saçılır. Odamdaki halı bu konuda uzman.","Yansıma kanunu: gelme açısı, yansıma açısına eşittir. Masa tenisi oynayan herkes bunu sezgiyle bilir.","Düz aynada görüntü cisimle aynı boydadır, düzdür ve sağ-sol yer değiştirmiştir.","Sağ elimi kaldırınca aynadaki ben sol elini kaldırıyor. 12 yıldır bu konuda anlaşamıyoruz.","Düz aynada görüntü, cismin aynaya olan uzaklığı kadar aynanın arkasındaymış gibi görünür.","Tümsek aynalar daha geniş bir alanı gösterir; araçların yan aynaları ve mağaza köşelerindeki aynalar böyledir.","Çukur aynalar ışığı bir noktada toplar; el fenerinin içindeki parlak yüzey buna örnektir.","Ödevin son sorusu “Aynaya bakınca ne görürsün?” idi. Cevabım: “Saat 07.10’u.” Öğretmen yarım puan verdi."] },
-  { tur: "belge", ad: "volkanlar ödevi", baslik: "Volkanlar Hakkında Bilgiler", cumleler: ["Volkan, yerin derinliklerindeki erimiş kayaçların, yani magmanın yeryüzüne çıktığı yerdir.","Magma yeryüzüne çıkınca adı lav olur. Aynı madde, iki farklı unvan.","Bir volkanın bölümleri: magma odası, baca ve tepedeki krater.","Hâlâ püskürme ihtimali olanlara etkin volkan, etkinliğini uzun zaman önce yitirmiş olanlara sönmüş volkan denir.","Dünyadaki etkin volkanların çoğu, Pasifik Okyanusu’nu çevreleyen Ateş Çemberi üzerindedir.","Türkiye’deki Ağrı Dağı, Erciyes, Hasan Dağı, Nemrut ve Süphan volkanik kökenli dağlardır.","Kapadokya’daki peribacaları, volkanik küllerden oluşan yumuşak kayaçların rüzgâr ve suyla aşınmasıyla oluştu.","Tahmini yapım süresi: milyonlarca yıl. Bizim apartmanın tadilatı da aşağı yukarı bu hızla ilerliyor.","Volkanik topraklar mineral bakımından zengindir ve verimlidir; bu yüzden volkanların çevresinde tarım yapılır.","Ödev için karbonat ve sirkeyle bir volkan maketi yaptım. Köpükler taştı, tepsi yetmedi.","Maket 3 saniye püskürdü. Mutfağı temizlemek 40 dakika sürdü."] },
-  { tur: "belge", ad: "depremden korunma", baslik: "Deprem Anında Neler Yapmalıyız?", cumleler: ["Deprem, yer kabuğundaki kırılmalar sonucu oluşan sarsıntılardır. Ne zaman olacağı bilinmez; hazırlıklı olmak ise elimizdedir.","Deprem anında yapılacak üç hareket: Çök, Kapan, Tutun.","Sağlam bir masanın yanına ya da altına çök, başını ve enseni kollarınla koru, sarsıntı bitene kadar sabit bir yere tutun.","Pencerelerden, camlı dolaplardan ve devrilebilecek eşyalardan uzak durulmalıdır.","Sarsıntı sırasında merdivenlere koşulmaz, asansör kesinlikle kullanılmaz.","Dışarıdaysan binalardan, ağaçlardan ve elektrik direklerinden uzak, açık bir alana geçmelisin.","Evde dolaplar ve kitaplıklar duvara sabitlenmeli, ağır eşyalar üst raflara konmamalıdır.","Deprem çantasında su, kuru gıda, el feneri, yedek pil, düdük, ilk yardım malzemesi ve battaniye bulunmalıdır.","Çantadaki su ve yiyeceklerin son kullanma tarihleri yılda en az bir kez kontrol edilmelidir.","Bizim çantayı kontrol ettik: fenerin pili kumandaya, düdük kardeşimin oyuncak kutusuna taşınmıştı. Hepsi yerine kondu.","Ailece en yakın toplanma alanını öğrendik ve bir buluşma noktası belirledik. Tatbikatı her yıl tekrarlıyoruz."] },
-  { tur: "belge", ad: "iklim ve hava durumu", baslik: "Hava Durumu ve İklim Arasındaki Fark", cumleler: ["Hava durumu, bir yerde kısa sürede görülen sıcaklık, yağış, nem ve rüzgâr koşullarıdır.","İklim ise geniş bir bölgede uzun yıllar boyunca görülen ortalama hava koşullarıdır.","Kısacası: hava durumu bugün ne giyeceğini, iklim ise dolabında ne olacağını belirler.","Hava durumunu meteoroloji, iklimi klimatoloji bilimi inceler.","Hava durumu birkaç saatte değişebilir. Sabah güneşli, öğlen yağmurlu; şemsiye ise evde.","İklim, en az 30 yıllık gözlemlerin ortalamasıyla belirlenir. Tek bir soğuk hafta iklim değildir.","Türkiye’de üç ana iklim tipi görülür: Akdeniz iklimi, Karadeniz iklimi ve karasal iklim.","Akdeniz ikliminde yazlar sıcak ve kurak, kışlar ılık ve yağışlıdır. Karadeniz ikliminde her mevsim yağış görülür.","Karasal iklimde yazlar sıcak ve kurak, kışlar soğuk ve kar yağışlıdır.","Telefondaki uygulamaya göre bugün yağış ihtimali %10’du. Okuldan dönerken o %10’un tam ortasındaydım.","Ders notu: tahmin, kesinlik değildir. Hayat notu: çantada her zaman katlanır bir şemsiye bulunmalıdır."] },
-  { tur: "belge", ad: "türkiye nehirleri", baslik: "Türkiye’nin Önemli Akarsuları", cumleler: ["Türkiye’nin sınırları içinde doğup denize dökülen en uzun akarsuyu Kızılırmak’tır. Sivas’tan doğar, Karadeniz’e dökülür.","Kızılırmak’ın uzunluğu yaklaşık 1355 kilometredir. Haritada çizerken kalemim yarı yolda bitti.","Yeşilırmak ve Sakarya da Karadeniz’e dökülen önemli akarsulardandır.","Fırat ve Dicle Türkiye’den doğar, sınırı geçip birleşir ve Basra Körfezi’ne dökülür.","Fırat ve Dicle üzerinde enerji üretimi ve sulama için çok sayıda büyük baraj kurulmuştur.","Büyük Menderes Ege’ye dökülür ve kıvrıla kıvrıla akar. Coğrafyada kıvrımlı akışa “menderes” denmesi bu nehirden gelir.","Yani bu nehir, A noktasından B noktasına en uzun yoldan gidiyor. Bizim okul servisi de öyle.","Gediz de Ege’ye, Seyhan ve Ceyhan ise Akdeniz’e dökülür.","Aras, Hazar Denizi’ne ulaşan sulara karışır; Meriç ise sınır boyunca akıp Ege’ye dökülür.","Akarsular tarımda sulama, barajlarda elektrik üretimi ve içme suyu için çok önemlidir.","Sınav için nehirleri döküldükleri denize göre grupladım. Yöntem işe yaradı; Kızılırmak artık rüyama giriyor."] }
+  { tur: "belge", ad: "türkçe kompozisyon", baslik: "Unutamadığım Bir Yaz Tatili", cumleler: [
+    "Geçen yaz ailemle deniz kenarında küçük bir yere gittik. Orada bir hafta kaldık. Hava güneşliydi ve deniz çok güzeldi.",
+    "İkinci gün iskelede otururken terliğimin teki denize düştü. Babam arkasından atladı ama terlik iskelenin altına kaçtı. Ertesi sabah deniz gözlüğüyle bir daha baktı, yine bulamadı.",
+    "Orada çocuk terliği satan bir yer yoktu. Yani vardı ama hepsi çok küçüktü. Tatilin kalanında bir ayağımda kendi terliğim, öbüründe babamınki vardı.",
+    "Kumda yürürken sorun olmuyordu, yalnız çarşıda herkes ayağıma bakıyordu. Annem “Kimse fark etmiyor.” dedi. Sonra o da güldü.",
+    "Son gün eşyaları arabaya yüklerken bir amca iskelenin oradan terliğimle geldi. Dört gündür çay bahçesinin rafında duruyormuş.",
+    "Bu tatili hiç unutamam. Konu da unutamadığımız bir tatil olduğu için bunu seçtim. O terlik hâlâ duruyor ama artık olmuyor."
+  ] },
+  { tur: "belge", ad: "fen deneyi raporu", baslik: "Mayalı Balon Deneyi", cumleler: [
+    "Amacımız mayanın şekerle beslenince gaz çıkarıp çıkarmadığını görmek.",
+    "Hipotezim: Balon şişecek. Çünkü kitapta şişmiş hâlinin fotoğrafı var.",
+    "Malzemeler: küçük bir şişe, ılık su, iki tatlı kaşığı şeker, bir paket kuru maya, balon.",
+    "Şişenin yarısına kadar ılık su koydum. Suyun kaynar olmaması gerekiyor, yoksa maya ölüyor. Şekeri ve mayayı ekleyip çalkaladım, balonu şişenin ağzına geçirdim.",
+    "İlk on dakika bir değişiklik görmedim. Sonra suyun üstü köpürdü ve balon yavaşça dikildi. Kırk dakika sonra mandalina kadar olmuştu.",
+    "Maya canlı bir mantardır. Şekeri parçalarken karbondioksit gazı çıkarır. Gaz şişeden kaçamadığı için balona dolar.",
+    "Ekmek hamurunun kabarması da aynı sebeptendir.",
+    "Hipotezim doğru çıktı."
+  ] },
+  { tur: "belge", ad: "matematik problemleri çözüm", baslik: "Problem Çözümleri (sayfa 84)", cumleler: [
+    "1) 240 sayfalık kitap, günde 15 sayfa okunuyor. 240 / 15 = 16 gün.",
+    "2) 200 liralık ayakkabıya yüzde 25 indirim yapılmış. 200 x 25 / 100 = 50. Yeni fiyat 150 lira.",
+    "3) Ardışık üç sayının toplamı 48. Ortadaki sayı 48 / 3 = 16. Sayılar 15, 16, 17.",
+    "4) 29 kişilik sınıfta kızların sayısı, erkeklerin sayısının 2 katından 4 eksik. x + 2x - 4 = 29, 3x = 33, x = 11. Erkek 11, kız 18. İlk çözümde eksi yerine artı yazmışım, erkek sayısı 8,33 çıktı. Öğrenci sayısı virgüllü olmaz, baştan yaptım.",
+    "5) Saatte 60 km giden araç 3 saatte 60 x 3 = 180 km yol alır.",
+    "6) Havuz sorusu. Birinci musluk 3 saatte, ikincisi 6 saatte dolduruyor. İkisi birlikte 1/3 + 1/6 = 1/2, yani 2 saatte dolar.",
+    "7) Bunu yapamadım. Tahtada çözersek sevinirim."
+  ] },
+  { tur: "belge", ad: "okuma günlüğü kasım", baslik: "Kasım Ayı Okuma Günlüğü", cumleler: [
+    "3 Kasım: Kitabıma başladım. 20 sayfa okudum. Çocuk ormanda bir kulübe buldu.",
+    "9 Kasım: 30 sayfa okudum. Kulübede eski bir harita varmış.",
+    "15 Kasım: 40 sayfa okudum. Olaylar gelişti.",
+    "21 Kasım: 45 sayfa okudum. Olaylar gelişmeye devam etti.",
+    "28 Kasım: 50 sayfa okudum. Merakla okuyorum.",
+    "topladım 185 ediyo. kitap 144 sayfa. annem imzalamadan sayıları küçült"
+  ] },
+  { tur: "belge", ad: "tarih sunum notları", baslik: "Osmanlı’nın Kuruluşu – Konuşma Notları", cumleler: [
+    "Slayt 1, ben: Merhaba, konumuz Osmanlı Devleti’nin kuruluşu. (gülme)",
+    "Slayt 2, ben: Osmanlı Beyliği 1299’da Söğüt ve çevresinde, Osman Bey’in önderliğinde kuruldu. Osmanlılar Oğuzların Kayı boyundandır.",
+    "Slayt 3, Ela: Beylik, Bizans sınırında bir uç beyliğiydi. 1302’deki Koyunhisar Savaşı, Bizans’a karşı kazanılan ilk önemli zafer sayılır.",
+    "Slayt 4, Berke: Osman Bey’den sonra başa oğlu Orhan Bey geçti. 1326’da Bursa alındı ve başkent oldu.",
+    "Berke tarihi elinden okusun. Provada 1926 dedi, bir daha sorduk yine 1926 dedi.",
+    "Slayt 5, Kerem: “Dinlediğiniz için teşekkürler.” diyecek. Başka cümlesi yok, unutmaz.",
+    "Soru gelirse Ela cevaplayacak. Ela’ya haber ver."
+  ] },
+  { tur: "belge", ad: "coğrafya bölgeler ödevi", baslik: "Türkiye’nin Coğrafi Bölgeleri", cumleler: [
+    "Türkiye yedi coğrafi bölgeye ayrılır. Bu ayrım 1941’deki Birinci Coğrafya Kongresi’nde yapılmıştır.",
+    "Marmara Bölgesi nüfusu en kalabalık bölgedir. Sanayi gelişmiştir. Çok güzel bir bölgemizdir.",
+    "Ege Bölgesi’nde dağlar denize dik uzanır, bu yüzden kıyısı girintili çıkıntılıdır. Zeytin ve incir yetişir. Bu da çok güzel bir bölgemizdir.",
+    "Akdeniz Bölgesi’nde yazlar sıcak ve kurak, kışlar ılık ve yağışlıdır. Turunçgil yetişir. Güzel bir bölgemizdir.",
+    "Karadeniz Bölgesi en çok yağış alan bölgedir. Çay ve fındık yetişir. Yeşil ve güzel bir bölgemizdir.",
+    "İç Anadolu Bölgesi’nde karasal iklim görülür, en çok tahıl yetişir. Başkentimiz buradadır. Bu bölgemiz de güzeldir.",
+    "Doğu Anadolu yüzölçümü en büyük bölgedir. Yükseltisi fazla, kışları uzun ve soğuktur. Karlı ve güzel bir bölgemizdir.",
+    "Güneydoğu Anadolu yüzölçümü en küçük bölgedir. Yazları çok sıcaktır. Küçük ama güzel bir bölgemizdir.",
+    "Görüldüğü gibi yedi bölgemizin yedisi de güzeldir."
+  ] },
+  { tur: "belge", ad: "english kelime listesi", baslik: "Unit 2: Classroom Vocabulary", cumleler: [
+    "Ödev: Her kelimeyle bir cümle kurunuz.",
+    "pencil: kurşun kalem. This is a pencil.",
+    "ruler: cetvel. This is a ruler.",
+    "eraser: silgi. This is an eraser. (sesli harfle başlıyor, an)",
+    "scissors: makas. These are scissors. (hep çoğul)",
+    "window: pencere. This is a window.",
+    "homework: ödev. This is homework. (sayılmaz, başına a gelmez)",
+    "friend: arkadaş. This is a friend.",
+    "teacher: öğretmen. This is a teacher. She is happy."
+  ] },
+  { tur: "belge", ad: "renk çemberi resim ödevi", baslik: "Renk Çemberi", cumleler: [
+    "Ana renkler kırmızı, sarı ve mavidir. Boyaları karıştırarak bu renkleri elde edemeyiz.",
+    "İki ana rengi karıştırınca ara renkler oluşur. Kırmızı ile sarı turuncu, sarı ile mavi yeşil, kırmızı ile mavi mor verir.",
+    "Çemberde karşı karşıya duran renklere zıt (tamamlayıcı) renk denir: kırmızı–yeşil, sarı–mor, mavi–turuncu.",
+    "Zıt renkler yan yana gelince ikisi de daha parlak görünür.",
+    "Çemberin kırmızı, turuncu, sarı tarafına sıcak; mavi, yeşil, mor tarafına soğuk renkler diyoruz.",
+    "Çemberde on iki dilim olacaktı, ben on bir çizmişim. Boyamaya başladıktan sonra fark ettim. Kırmızı-mor ile mor aynı dilimde duruyor.",
+    "Kullandığım malzeme: 35x50 resim kâğıdı, sulu boya, pergel."
+  ] },
+  { tur: "belge", ad: "müzik notaları ve süreleri", baslik: "Nota Süreleri", cumleler: [
+    "Yedi nota var: do, re, mi, fa, sol, la, si.",
+    "Dizek beş çizgi, dört aralıktan oluşur. Alttan yukarı sayılır.",
+    "Sol anahtarı ikinci çizgiden başlar. O çizgide sol notası durur.",
+    "Birlik nota 4 vuruş, ikilik 2 vuruş, dörtlük 1 vuruş, sekizlik yarım vuruş.",
+    "Her notanın aynı sürede susu da var. Dörtlük sus 1 vuruş susulur.",
+    "Notanın yanındaki nokta süresini yarısı kadar uzatır. Noktalı ikilik 2 + 1 = 3 vuruş.",
+    "4/4’lük ölçüde her ölçünün toplamı 4 vuruş olmalı.",
+    "Flütte sol el üstte, sağ el altta. Cuma günü ilk iki satır çalınacak."
+  ] },
+  { tur: "belge", ad: "ısınma hareketleri raporu", baslik: "Isınma Hareketlerinin Önemi", cumleler: [
+    "Beden eğitimi dersinde eşofmanımı üçüncü kez unuttuğum için bu ödevi hazırladım.",
+    "Isınma, vücudu spora yavaş yavaş hazırlamaktır. Isınınca kalp hızlanır, kaslara daha çok kan gider ve sakatlanma ihtimali azalır.",
+    "Isınma beş ile on dakika sürer. Önce hafif tempoda koşulur.",
+    "Sonra eklemler çalıştırılır. Boyun, omuzlar, bilekler, kalça, dizler ve ayak bilekleri sırayla çevrilir.",
+    "Ardından diz çekme, topuk vurma ve kol çevirme gibi hareketli esnetmeler yapılır.",
+    "Spor bitince de birden durulmaz. Yavaş yürünür ve kaslar esnetilir. Buna soğuma denir.",
+    "Isınma kot pantolonla yapılamamaktadır. Haftaya eşofmanımı getireceğim, çantama şimdiden koydum."
+  ] },
+  { tur: "belge", ad: "ağaç dikme etkinliği", baslik: "Ağaç Dikme Etkinliğimiz", cumleler: [
+    "Geçen perşembe sınıfça okulun arka bahçesine çam fidanı diktik. Dört gruba ayrıldık.",
+    "Bahçıvan amca çukurun fidanın kökünden geniş olması gerektiğini gösterdi. Fidanı torbasından çıkarıp dik tuttuk, toprağı doldurup ayağımızla hafifçe bastırdık.",
+    "Bizim grupta kazma işini Kerem yaptı. Ben fidanı tuttum. Berke kovayla su getirdi, yolda yarısını ayakkabısına döktü.",
+    "Dikilen fidana hemen bol su vermek gerekiyormuş. İlk yazlarda da sulanmazsa kuruyabilirmiş.",
+    "Her grup kendi fidanına isim verdi. Bizimki Çamur oldu, Berke’nin ayakkabısına bakarken karar verdik.",
+    "İsim kâğıtları ilk yağmurda uçtu. Hangisi bizimdi bilmiyoruz, o yüzden dördünü de suluyoruz."
+  ] },
+  { tur: "belge", ad: "kitap özeti ödevi", baslik: "Kitap Özeti: Saat Kulesi", cumleler: [
+    "Okuduğum kitabın adı Saat Kulesi’dir. Kitap 176 sayfadır. Ben de 176 sayfasını okudum.",
+    "Elif’in yaşadığı köyde meydandaki saat yıllardır çalışmamaktadır. Elif bir gün kulenin kapısını açık bulur ve hiç kimsenin bilmediği bir sırla karşılaşır.",
+    "Peki Elif, saati yeniden çalıştırabilecek mi? Nuri Dede ondan ne saklıyor?",
+    "Dostluk, cesaret ve merak üzerine, bir solukta okuyacağınız sıcacık bir macera! 9 yaş ve üzeri için.",
+    "Ben de bir solukta okudum. En beğendiğim karakter Elif’tir, çünkü kitap onun hakkındadır.",
+    "Kitabın fiyatı barkodun üstünde yazmaktadır."
+  ] },
+  { tur: "belge", ad: "su tasarrufu projesi", baslik: "Evde Su Tasarrufu", cumleler: [
+    "Dünyadaki suyun yaklaşık yüzde 97’si tuzludur. Tatlı suyun da büyük kısmı buzullardadır. Kullanabildiğimiz su çok azdır.",
+    "Projemde bir hafta boyunca evde suyun nerelerde boşa aktığına baktım.",
+    "Diş fırçalarken musluğu açık bırakıyormuşuz. Dişimi fırçalarken altına kova koydum, iki dakikada kovanın yarısı doldu.",
+    "Banyo musluğu damlatıyordu. Altına bir bardak koydum, sabah bardak taşmıştı. Bunu babama gösterince contasını değiştirdi.",
+    "Duş sürelerini de ölçtüm. Ablam kapıda kronometreyle beklememi istemedi. Duşta şarkı açtığı için onun süresini şarkılardan hesapladım.",
+    "Önerilerim: musluğu sabunlanırken kapatmak, çamaşır makinesini dolunca çalıştırmak, sebze yıkadığımız suyla çiçek sulamak.",
+    "Bir haftanın sonunda balkondaki çiçekleri hiç musluk suyu kullanmadan suladık."
+  ] },
+  { tur: "belge", ad: "sınıf anketi sonuçları", baslik: "En Sevdiğimiz Ders Anketi", cumleler: [
+    "Sınıfımızdaki 24 kişiye en sevdikleri dersi sordum. İsim yazmadılar, kâğıtları kutuya attılar.",
+    "Beden eğitimi 9, matematik 5, resim 4, fen bilimleri 4, Türkçe 3 oy aldı.",
+    "Toplayınca 25 çıktı. Bir daha saydım, yine 25.",
+    "Berke iki kâğıt atmış. Birine beden eğitimi, öbürüne Türkçe yazmış. Türkçeyi öğretmen görür diye yazdığını söyledi.",
+    "Onun Türkçe oyunu çıkardım. Türkçe 2 oya düştü, toplam 24 oldu.",
+    "Sütun grafiğini kareli kâğıda çizdim. Yatay eksene dersleri, dikey eksene oy sayısını yazdım. En uzun sütun beden eğitiminindir."
+  ] },
+  { tur: "belge", ad: "büyükannemle röportaj", baslik: "Büyükannemle Röportaj", cumleler: [
+    "Ben: Çocukken okula nasıl giderdiniz? Büyükannem: Yürürdük. Kışın ablamın ayağına naylon torba geçirirlerdi, ayakkabısı su alırdı. Bunu yazma.",
+    "Ben: En sevdiğiniz ders hangisiydi? Büyükannem: Dikiş. Öğretmen benim yaptığım önlüğü bütün sınıfa göstermişti. Bunu yaz.",
+    "Ben: Okulda hiç ceza aldınız mı? Büyükannem: Bir kere, camı ben kırmadım, Hatice kırdı. Hatice’yi de yazma, kızı karşı apartmanda oturuyor.",
+    "Ben: Hangi oyunları oynardınız? Büyükannem: Beş taş, seksek, ip atlama. Beş taşta beni geçen olmadı. İstersen göstereyim, taş bul.",
+    "Ben: Şimdiki çocuklara ne söylemek istersiniz? Büyükannem: Akşam olunca arasınlar, merak ediyoruz. Sen de geçen hafta aramadın.",
+    "Büyükannem sonunda yazdıklarımı okumamı istedi. Okudum. Yazma dediklerimi de duydu ama Hatice kısmına çok güldü, kalsın dedi."
+  ] },
+  { tur: "belge", ad: "okul gezisi günlüğü", baslik: "Müze Gezimiz", cumleler: [
+    "Sabah okulun önünde buluştuk ve otobüsle arkeoloji müzesine gittik. Yolda Kerem’in midesi bulandı, öne oturdu.",
+    "Müzede çanak çömlekler, eski paralar, heykeller ve kil tabletler vardı. Rehberimiz bazılarının üç bin yıldan eski olduğunu söyledi.",
+    "Bahçede sütun parçaları vardı. Birinin üstünde sarı bir kedi yatıyordu. Rehber kedinin adının Paşa olduğunu ve müzede doğduğunu anlattı.",
+    "Paşa bizimle ikinci salona kadar geldi. Görevli onu kucağına alıp dışarı çıkardı ama biz para bölümündeyken yine içerideydi.",
+    "Öğle yemeğimizi bahçede yedik. Paşa’ya sandviçimin peynirini verdim.",
+    "Öğretmenimiz dönüşte herkese en çok hangi eseri beğendiğini sordu. Dokuz kişi Paşa dedi. Eser olması gerektiğini söyleyince ben tabletleri seçtim."
+  ] },
+  { tur: "belge", ad: "güneş sistemi ödevi", baslik: "Güneş Sistemi", cumleler: [
+    "Güneş sistemi, Güneş ile onun çevresinde dolanan gök cisimlerinden oluşur.[1] Merkezinde bir yıldız olan Güneş vardır.",
+    "Gezegenler Güneş’e yakınlık sırasına göre Merkür, Venüs, Dünya, Mars, Jüpiter, Satürn, Uranüs ve Neptün’dür.",
+    "En küçük gezegen Merkür’dür. En sıcak gezegen ise Venüs’tür, çünkü kalın atmosferi ısıyı tutar.[4]",
+    "Mars, toprağındaki demir oksit nedeniyle kızıl görünür. (Ayrıca bakınız: Pas)",
+    "En büyük gezegen Jüpiter’dir. Satürn’ün halkaları buz ve kaya parçalarından oluşur.[değiştir]",
+    "Plüton 2006’dan beri cüce gezegen sayılmaktadır.",
+    "Bu ödevi kendi cümlelerimle yazdım."
+  ] },
+  { tur: "belge", ad: "fotosentez notlarım", baslik: "Fotosentez", cumleler: [
+    "Bitkilerin ışık enerjisiyle kendi besinini üretmesine fotosentez denir. Algler ve bazı bakteriler de fotosentez yapar.",
+    "Karbondioksit + su, ışık ve klorofil yardımıyla glikoz + oksijen olur.",
+    "Olay hücrede kloroplastta gerçekleşir. Klorofil ışığı tutan yeşil maddedir.",
+    "Su kökten alınır, odun boruları ile yaprağa taşınır. Karbondioksit yapraktaki gözeneklerden girer.",
+    "Hızını etkileyenler: ışık şiddeti, karbondioksit miktarı, sıcaklık, su miktarı, ışığın rengi.",
+    "En hızlı kırmızı ve mor ışıkta, en yavaş yeşil ışıkta olur. Çünkü yaprak yeşili yansıtır.",
+    "Dikkat: Solunum gece gündüz devam eder. Fotosentez ışık varken olur. Yapay ışıkta da olur!",
+    "Sınavda grafik sorusu çıkabilir, sıcaklık grafiği çok sıcakta aşağı iner çünkü enzimler bozulur."
+  ] },
+  { tur: "belge", ad: "kesirler konu özeti", baslik: "Kesirler", cumleler: [
+    "Bir bütünün eş parçalarını gösteren sayılara kesir denir. Üstteki sayı pay, alttaki sayı paydadır.",
+    "Basit kesir: payı paydasından küçük, 3/4 gibi. Bileşik kesir: payı paydasına eşit ya da büyük, 7/4 gibi.",
+    "7/4 kesrini tam sayılıya çevirmek için 7’yi 4’e böleriz: 1 tam 3/4.",
+    "Toplama ve çıkarmada paydalar eşitlenir: 1/2 + 1/3 = 3/6 + 2/6 = 5/6. Paydalar toplanmaz!",
+    "Çarpmada pay payla, payda paydayla çarpılır: 2/3 x 4/5 = 8/15.",
+    "Bölmede ikinci kesir ters çevrilip çarpılır: 1/2 : 3/4 = 1/2 x 4/3 = 4/6 = 2/3.",
+    "Paylar eşitse paydası küçük olan daha büyüktür. 1/3, 1/8’den büyüktür. Defne’ye sekizde bir pasta teklif ettim, sekiz büyük diye kabul etti."
+  ] },
+  { tur: "belge", ad: "noktalama işaretleri", baslik: "Noktalama İşaretleri", cumleler: [
+    "Nokta biten cümlelerin sonuna konur",
+    "Virgül eş görevli kelimeleri ayırmak için kullanılır örneğin elma armut kiraz aldım",
+    "Soru işareti soru cümlelerinin sonuna konur, bunu zaten herkes biliyor değil mi",
+    "Ünlem işareti sevinç, korku, şaşkınlık bildiren cümlelerin sonuna konur, Eyvah ödev yarınmış.",
+    "Kesme işareti özel isimlere gelen ekleri ayırır, Ankaranın Elanın gibi",
+    "Bunu böyle mi vereceksin? – ablan"
+  ] },
+  { tur: "belge", ad: "atatürk’ün hayatı", baslik: "Mustafa Kemal Atatürk’ün Hayatı", cumleler: [
+    "Mustafa Kemal Atatürk 1881’de Selanik’te doğdu. Annesi Zübeyde Hanım, babası Ali Rıza Efendi’dir.",
+    "Şemsi Efendi Okulu’nda okudu. Selanik Askerî Rüştiyesi’nde matematik öğretmeni ona Kemal adını verdi.",
+    "Manastır Askerî İdadisi’nden sonra İstanbul’da Harp Okulu’nu ve Harp Akademisi’ni bitirdi.",
+    "1915’te Çanakkale Cephesi’nde görev yaptı.",
+    "19 Mayıs 1919’da Samsun’a çıktı ve Millî Mücadele’yi başlattı. 23 Nisan 1920’de Ankara’da Türkiye Büyük Millet Meclisi açıldı.",
+    "29 Ekim 1923’te Cumhuriyet ilan edildi. Atatürk ilk cumhurbaşkanımız oldu.",
+    "Harf İnkılabı 1928’de yapıldı. 1934’te Meclis ona Atatürk soyadını verdi.",
+    "10 Kasım 1938’de İstanbul’da, Dolmabahçe Sarayı’nda hayatını kaybetti. Kabri Anıtkabir’dedir."
+  ] },
+  { tur: "belge", ad: "kurtuluş savaşı özeti", baslik: "Millî Mücadele – Tarih Sırası", cumleler: [
+    "30 Ekim 1918: Mondros Ateşkes Antlaşması imzalandı. Ardından işgaller başladı.",
+    "19 Mayıs 1919: Mustafa Kemal Samsun’a çıktı.",
+    "1919 yazı ve sonbaharı: Amasya Genelgesi, Erzurum Kongresi, Sivas Kongresi. Sıra önemli, sınavda karıştırılıyor.",
+    "23 Nisan 1920: Türkiye Büyük Millet Meclisi açıldı.",
+    "1921: Birinci ve İkinci İnönü Muharebeleri, Kütahya-Eskişehir Muharebeleri, Sakarya Meydan Muharebesi.",
+    "26-30 Ağustos 1922: Büyük Taarruz ve Başkomutanlık Meydan Muharebesi. 9 Eylül’de İzmir kurtarıldı.",
+    "11 Ekim 1922: Mudanya Ateşkes Antlaşması.",
+    "24 Temmuz 1923: Lozan Barış Antlaşması. Türkiye’nin bağımsızlığı uluslararası alanda tanındı."
+  ] },
+  { tur: "belge", ad: "su döngüsü deneyi", baslik: "Poşette Su Döngüsü Deneyi", cumleler: [
+    "Malzemeler: kilitli buzdolabı poşeti, su, mavi gıda boyası, bant, keçeli kalem.",
+    "Poşetin üstüne keçeli kalemle bulut ve güneş çizdim. Dibine iki parmak kadar mavi su koyup ağzını kapattım ve güneş alan cama bantladım.",
+    "Öğleye doğru poşetin üst tarafı buğulandı. Güneş suyu ısıttı, su buharlaştı. Buhar cama değen soğuk yerde tekrar damla oldu. Buna yoğuşma denir.",
+    "Damlalar büyüyünce aşağı kaydı ve dipteki suya karıştı. Bu da yağıştır.",
+    "Üstteki damlaların mavi olmadığını fark ettim. Su buharlaşırken boya aşağıda kalıyor. Denizin tuzlu, yağmurun tuzsuz olmasının sebebi de budur.",
+    "Gece bant söküldü, poşet yere düşüp açıldı. Bu yüzden ikinci günün gözlemi yoktur. Halıdaki leke için annem sirkeli su denedi, biraz açıldı."
+  ] },
+  { tur: "belge", ad: "mıknatıs deneyi", baslik: "Mıknatıs Neleri Çeker?", cumleler: [
+    "Bu deneyde evdeki eşyalardan hangilerinin mıknatısa yapıştığını araştırdım.",
+    "Yapışanlar: ataş, çivi, toplu iğne, konserve kapağı, makas.",
+    "Yapışmayanlar: tahta kaşık, silgi, cam bardak, alüminyum folyo, bakır tel, annemin yüzüğü.",
+    "Folyonun yapışmasını bekliyordum çünkü o da metal. Ama mıknatıs her metali çekmiyormuş. Demir, nikel ve kobaltı çekiyor.",
+    "Çatalların bazısı yapıştı, bazısı yapışmadı. Paslanmaz çeliğin çeşidine göre değişiyormuş.",
+    "Mıknatısın iki kutbu vardır. Aynı kutuplar birbirini iter, zıt kutuplar çeker.",
+    "Mıknatısa bir ataş astım, ona bir ataş daha tutundu. Üçüncü de durdu, dördüncüde hepsi düştü. Mıknatısa değen ataş geçici olarak mıknatıs gibi davranıyormuş."
+  ] },
+  { tur: "belge", ad: "yağmur ormanları", baslik: "Yağmur Ormanları", cumleler: [
+    "Yağmur ormanları, çok yağmur yağan ormanlardır. Yağmurun çok yağması nedeniyle bu ormanlara yağmur ormanları denmiştir. Yağmur ormanlarında yağmur çok önemlidir.",
+    "Yağmur ormanları ekvatora yakın yerlerde bulunur. En büyüğü Güney Amerika’daki Amazon’dur. Afrika’da ve Güneydoğu Asya’da da yağmur ormanları vardır.",
+    "Bu ormanlara yılda yaklaşık 2000 milimetre veya daha fazla yağmur yağar. Bu da gerçekten çok yağmurdur.",
+    "Dünyadaki canlı türlerinin yarısından fazlasının burada yaşadığı tahmin edilmektedir. Jaguar, tembel hayvan, tukan ve çok sayıda böcek bunlara örnektir.",
+    "Ağaçlar o kadar sıktır ki yere çok az güneş ışığı ulaşır.",
+    "Tarla açmak ve kereste elde etmek için ağaçlar kesilmektedir. Yağmur ormanlarını korumalıyız, çünkü korumazsak yağmur ormanı kalmaz.",
+    "Yazı boyutu 14 yapılınca iki sayfa oluyor."
+  ] },
+  { tur: "belge", ad: "geri dönüşüm projesi", baslik: "Okulda Geri Dönüşüm Projesi", cumleler: [
+    "Projemizin amacı okulda çöpe giden kâğıt, plastik, cam ve metali ayrı toplamak.",
+    "Koridora dört kutu koyduk. Kâğıt için mavi, plastik için sarı, cam için yeşil, metal için gri kullandık.",
+    "İlk gün hepsine her şey atıldı. Kutuların üstüne ne atılacağının resmini yapıştırınca düzeldi.",
+    "Kâğıt kutusu en hızlı dolan kutu oldu. Açıp baktık, içindekilerin çoğu bizim bastığımız proje afişleriydi. İlk afişte “geri dönşüm” yazıyordu, hepsini yeniden basmıştık.",
+    "Cam ve metal kalitesini kaybetmeden tekrar tekrar dönüştürülebilir. Kâğıt ise birkaç kez dönüştürülebilir, çünkü lifleri kısalır.",
+    "Yağlı pizza kutusu ve ıslak peçete kâğıt kutusuna atılmaz.",
+    "Toplananları ay sonunda belediyenin aracı aldı. Kutular koridorda durmaya devam edecek."
+  ] },
+  { tur: "belge", ad: "çarpanlar ve katlar", baslik: "EBOB – EKOK", cumleler: [
+    "12’nin çarpanları: 1, 2, 3, 4, 6, 12. 12’nin katları: 12, 24, 36, 48...",
+    "Asal sayılar 1’den ve kendisinden başka böleni olmayan sayılardır: 2, 3, 5, 7, 11, 13, 17, 19... 1 asal değildir. Tek çift asal 2’dir.",
+    "36’yı asal çarpanlarına ayırma: 36 = 2² x 3².",
+    "EBOB ortak bölenlerin en büyüğü. EBOB(24, 36) = 12.",
+    "EKOK ortak katların en küçüğü. EKOK(24, 36) = 72.",
+    "Adında büyük geçen küçük, küçük geçen büyük çıkıyor. EBOB sayılardan büyük çıktıysa yanlış yapmışsındır.",
+    "Bidondaki yağları eşit şişelere bölme, tarlanın kenarına eşit aralıkla ağaç dikme: EBOB.",
+    "Aynı anda kalkan otobüsler, birlikte çalan ziller, fayansla kare yapma: EKOK."
+  ] },
+  { tur: "belge", ad: "yüzdeler ve indirim", baslik: "Yüzde Problemleri", cumleler: [
+    "Yüzde 25 demek 25/100 demek, yani çeyrek. Yüzde 50 yarısı, yüzde 10 onda biri.",
+    "Örnek: 400 liranın yüzde 30’u 400 x 30 / 100 = 120 liradır.",
+    "Örnek: 400 liralık mont yüzde 30 indirimle 400 - 120 = 280 lira olur. Kısa yolu 400 x 0,70.",
+    "Art arda iki indirim toplanmaz. Yüzde 20, sonra yüzde 10 indirim yüzde 30 etmez, yüzde 28 eder. 100 lira önce 80, sonra 72 olur.",
+    "Evden örnek: Harçlığım 300 liraydı. Babam önce yüzde 10 zam yaptı, 330 oldu. Bu ay yüzde 10 indirim yaptı ve “Eski hâline döndü.” dedi. 330’un yüzde 10’u 33 olduğu için 297 oldu.",
+    "Bu hesabı babama gösterdim. Üç lirayı verdi."
+  ] },
+  { tur: "belge", ad: "geometri açılar", baslik: "Açılar", cumleler: [
+    "Başlangıç noktası ortak olan iki ışın bir açı oluşturur. Ortak noktaya köşe denir.",
+    "Dar açı 90 dereceden küçüktür. Dik açı 90 derecedir. Geniş açı 90 ile 180 derece arasındadır. Doğru açı 180, tam açı 360 derecedir.",
+    "Toplamı 90 derece olan iki açı tümler, 180 derece olan iki açı bütünlerdir.",
+    "35 derecenin tümleri 55, bütünleri 145 derecedir.",
+    "İki doğru kesişince karşılıklı oluşan açılara ters açı denir. Ters açılar eşittir.",
+    "Evden örnekler: Saat 3’te akreple yelkovan dik açı yapar. Saat 1’de 30 derecelik dar açı, 5’te 150 derecelik geniş açı, 6’da doğru açı olur.",
+    "Üçgenin iç açılarının toplamı 180 derecedir."
+  ] },
+  { tur: "belge", ad: "pisagor teoremi notu", baslik: "Pisagor Bağıntısı", cumleler: [
+    "Sadece dik üçgende kullanılır. Önce dik açıyı bul.",
+    "Dik açının karşısındaki kenar hipotenüstür ve en uzun kenardır.",
+    "a² + b² = c². c hipotenüs.",
+    "Örnek: dik kenarlar 6 ve 8. 36 + 64 = 100, hipotenüs 10. Karekökü almayı unutma.",
+    "Dik kenar soruluyorsa çıkar: 13² - 5² = 169 - 25 = 144, kenar 12.",
+    "Ezberle: 3-4-5, 5-12-13, 8-15-17, 7-24-25. Katları da olur: 6-8-10, 9-12-15.",
+    "Merdiven, uçurtma ipi, televizyonun köşegeni, tarlanın içinden kestirme yol soruları hep bu."
+  ] },
+  { tur: "belge", ad: "olasılık zar atma", baslik: "Zar Deneyi", cumleler: [
+    "Bir olayın olasılığı, istenen durumların sayısının bütün durumların sayısına bölünmesiyle bulunur.",
+    "Zarda altı yüz var. 5 gelme olasılığı 1/6, çift sayı gelme olasılığı 3/6 yani 1/2’dir. 7 gelme olasılığı 0’dır.",
+    "Zarı 60 kere attım. 1’den 6’ya kadar sırayla 9, 12, 8, 11, 13 ve 7 kere geldi.",
+    "Hepsinin 10 gelmesini beklemiyordum ama yakın çıktılar. Daha çok atsaydım oranlar 1/6’ya daha çok yaklaşırdı.",
+    "Birkaç atışı Defne yaptı. Defne zarı atmıyor, altı üste gelecek şekilde masaya koyuyor. Onları saymadım.",
+    "Zar yere düşünce o atışı tekrarladım. Zarın bir önceki atışta kaç geldiği sonrakini etkilemez."
+  ] },
+  { tur: "belge", ad: "simple present tense", baslik: "Simple Present Tense", cumleler: [
+    "Her zaman yaptığımız işleri, alışkanlıkları ve genel doğruları anlatır.",
+    "I, you, we, they: fiil yalın. I play football. He, she, it: fiil -s alır. Ela studies every day. (study → studies)",
+    "Olumsuz: don’t / doesn’t. Berke doesn’t bring his book. Berke doesn’t bring his pencil.",
+    "Soru: Do / Does. Does Berke do his homework? No, he doesn’t.",
+    "Sıklık zarfları özneden sonra gelir: always, usually, sometimes, never. Berke always forgets. Berke never remembers.",
+    "doesn’t gelince fiildeki -s düşer. He doesn’t knows yanlış, he doesn’t know doğru.",
+    "Water boils at 100 degrees. The sun rises in the east.",
+    "Berke bu kâğıdı istedi, cümleleri değiştirip ver."
+  ] },
+  { tur: "belge", ad: "past tense ödevi", baslik: "Past Tense Story", cumleler: [
+    "Listedeki on fiilin hepsini kullanarak bir hikâye yazınız: go, buy, see, eat, run, lose, find, give, say, sleep.",
+    "Yesterday I went to the market. I bought bread.",
+    "I saw a dog. The dog saw the bread. I ran. The dog ran too.",
+    "I lost the bread. The dog found the bread. The dog ate the bread.",
+    "I went home and I said, “I lost the bread.” My mother gave me money. I went to the market again. I bought bread again.",
+    "The dog was there.",
+    "I gave him the bread. I slept."
+  ] },
+  { tur: "belge", ad: "my family english", baslik: "My Family", cumleler: [
+    "My name is Kaan. I am 13 years old. There are five people in my family.",
+    "My mother is a nurse. She works at a hospital. She likes flowers and tea.",
+    "My father is a driver. He is tall. He likes football and tea.",
+    "My sister is 17 years old. She is a student. She likes music and she doesn’t like me in her room.",
+    "My brother is 4 years old. He has got a red toy car. He likes tea but he can’t drink tea.",
+    "My grandfather lives in a village. He has got two cows and a big garden. He likes tea very much.",
+    "I love my family. We drink tea."
+  ] },
+  { tur: "belge", ad: "deyimler ve anlamları", baslik: "Deyimler ve Anlamları", cumleler: [
+    "Etekleri zil çalmak: Çok sevinmek. Geziye gideceğimizi duyunca etekleri zil çaldı.",
+    "Küplere binmek: Çok öfkelenmek. Camın kırıldığını görünce küplere bindi.",
+    "Kulak misafiri olmak: Yanında konuşulanları istemeden duymak. Otobüste iki kişinin konuşmasına kulak misafiri oldum.",
+    "Ağzı kulaklarına varmak: Çok mutlu olup gülümsemek. Karnesini gösterirken ağzı kulaklarına varıyordu.",
+    "Pabucu dama atılmak: Yeni biri gelince eski önemini yitirmek. Kardeşi doğunca pabucu dama atıldı.",
+    "İpe un sermek: Yapmamak için bahane bulmak. Odasını toplaması istenince ipe un serdi.",
+    "Deyimlerde kelimeler genellikle gerçek anlamından uzaklaşır. Deyimler kalıplaşmıştır, kelimelerin yeri değiştirilemez.",
+    "Pabucu dama atılmak için kendi hayatımdan cümle yazmıştım, annem okuyunca üzüldü, değiştirdim."
+  ] },
+  { tur: "belge", ad: "atasözleri ödevi", baslik: "Atasözleri", cumleler: [
+    "Damlaya damlaya göl olur: Küçük şeyler birikince büyük olur. Bu yüzden biriktirmek gerekir.",
+    "Sakla samanı, gelir zamanı: Bugün işimize yaramayan bir şey ileride işe yarayabilir. Bu yüzden biriktirmek gerekir.",
+    "Ak akçe kara gün içindir: Para zor günler için saklanmalıdır. Bu da biriktirmek demektir.",
+    "İşten artmaz, dişten artar: Çok kazanarak değil, tutumlu davranarak para birikir.",
+    "Bir elin nesi var, iki elin sesi var: Birlikte yapılan iş daha kolay olur.",
+    "Ayağını yorganına göre uzat: Harcamalarımızı gelirimize göre yapmalıyız. Yine biriktirmekle ilgilidir.",
+    "Atasözleri, uzun denemeler sonucu oluşmuş, söyleyeni belli olmayan, öğüt veren sözlerdir. Öğütlerin çoğu biriktirmekle ilgilidir."
+  ] },
+  { tur: "belge", ad: "eş anlamlı kelimeler", baslik: "Eş Anlamlı Kelimeler", cumleler: [
+    "Yazılışı farklı, anlamı aynı olan kelimelere eş anlamlı kelimeler denir.",
+    "okul = mektep, öğretmen = muallim, öğrenci = talebe, sınav = imtihan, soru = sual",
+    "siyah = kara, beyaz = ak, kırmızı = al, yaşlı = ihtiyar",
+    "doktor = hekim, misafir = konuk, hediye = armağan, cevap = yanıt",
+    "yıl = sene, zaman = vakit, gökyüzü = sema, rüzgâr = yel",
+    "Eş anlamlılar her cümlede birbirinin yerine geçmez. “Kara haber” deriz ama “siyah haber” demeyiz.",
+    "Alıştırma: Cümleleri eş anlamlılarıyla yeniden yazınız.",
+    "Yaşlı doktor misafire hediye verdi. → İhtiyar hekim konuğa armağan verdi.",
+    "Öğretmenim, sınavda iki soruya cevap veremedim. → Muallimim, imtihanda iki suale yanıt veremedim."
+  ] },
+  { tur: "belge", ad: "hikâye yazma ödevi", baslik: "Ormandaki Işık", cumleler: [
+    "Mert o gece uyuyamadı. Pencereden baktığında ormanın içinde bir ışığın yanıp söndüğünü gördü.",
+    "Montunu giydi, el fenerini aldı ve sessizce dışarı çıktı. Karda kendi ayak izlerinden başka izler de vardı. Kocaman izlerdi bunlar.",
+    "İzleri takip etti. Işık her adımda biraz daha uzaklaşıyordu. Derken bir ses duydu.",
+    "“Sonunda geldin.” dedi ses. “Seni yüz yıldır bekliyorum.”",
+    "Mert arkasını döndü ve gördüğü şeye inanamadı.",
+    "Tam o sırada annesi seslendi. Mert uyandı. Hepsi rüyaymış.",
+    "Öğretmenim, en fazla bir sayfa dediğiniz için burada bitirdim. Devamı var, isterseniz getirebilirim."
+  ] },
+  { tur: "belge", ad: "mektup yazma ödevi", baslik: "Arkadaşıma Mektup", cumleler: [
+    "İzmir, 12 Kasım",
+    "Sevgili Deniz, nasılsın? Ben iyiyim. Umarım sen de iyisindir. Bu mektubu Türkçe dersi için yazıyorum ama sana gerçekten göndereceğim, çünkü öğretmen pul da istedi.",
+    "Siz taşındıktan sonra sizin eve ikizleri olan bir aile geldi. İkisi de çok hızlı koşuyor. Kaleye artık ben geçiyorum.",
+    "Sen giderken bende bir kitabın kalmış. Ayracı 60. sayfadaydı, elletmedim. Aslında elledim, okudum, sonra ayracı yerine koydum. Çok güzelmiş.",
+    "Yeni okulun nasıl? Yemekhanede kimle oturuyorsun? Bunu telefonda sorunca “iyi” deyip geçtin.",
+    "Sömestirde gelirsen bizde kalabilirsin. Annem çekyatı açarız dedi.",
+    "Kendine iyi bak. Annene, babana selam söyle.",
+    "Arkadaşın Arda"
+  ] },
+  { tur: "belge", ad: "sağlıklı beslenme", baslik: "Sağlıklı Beslenme", cumleler: [
+    "Sağlıklı beslenmek için besin gruplarından yeterli ve dengeli almak gerekir.",
+    "Karbonhidratlar enerji verir: ekmek, makarna, pirinç. Proteinler vücudu onarır: et, yumurta, süt, kuru baklagiller.",
+    "Yağlar da enerji verir ve bazı vitaminlerin emilmesini sağlar. Vitamin ve mineraller hastalıklardan korur, en çok sebze ve meyvede bulunur.",
+    "Günde bol su içilmeli, kahvaltı atlanmamalıdır. Şekerli içecekler az tüketilmelidir.",
+    "Bir günlük örnek menüm: Kahvaltıda yumurta, peynir, domates. Öğlen mercimek çorbası, pilav, salata. Akşam balık, roka. Ara öğünde elma ve badem.",
+    "Ödevde “gerçekten uyguladığınız bir gün” yazıyormuş, yeni gördüm. Dünkü menüm: Kahvaltı yok. Öğlen tost. Akşam mercimek çorbası, yanında tost.",
+    "Çorba baklagil grubuna girer."
+  ] },
+  { tur: "belge", ad: "sindirim sistemi notları", baslik: "Sindirim Sistemi", cumleler: [
+    "Sıra: ağız, yutak, yemek borusu, mide, ince bağırsak, kalın bağırsak, anüs.",
+    "Mekanik (fiziksel) sindirim: besinin parçalanıp küçülmesi, çiğneme gibi. Kimyasal sindirim: enzimlerle yapı taşlarına ayrılması.",
+    "Karbonhidratın sindirimi ağızda, proteinin midede, yağın ince bağırsakta başlar.",
+    "Ekmeği uzun çiğneyince tatlılaşır, çünkü tükürükteki enzim nişastayı parçalar.",
+    "Karaciğer safra üretir. Safra yağları küçük damlacıklara ayırır, enzim değildir! Pankreas özsuyunu ince bağırsağa gönderir.",
+    "Emilim ince bağırsaktaki villuslarda olur. Kalın bağırsak su ve mineralleri geri emer, sindirim yapmaz.",
+    "Karaciğer ve pankreastan besin geçmez. Yardımcı organlardır. Boşluk doldurmada hep bunu soruyor."
+  ] },
+  { tur: "belge", ad: "kalp ve dolaşım", baslik: "Kalp ve Dolaşım Sistemi", cumleler: [
+    "Kalp göğüs boşluğunda, yaklaşık yumruğumuz büyüklüğünde bir organdır. Dört odacığı vardır: üstte iki kulakçık, altta iki karıncık.",
+    "Sağ tarafta karbondioksitçe zengin (kirli) kan, sol tarafta oksijence zengin (temiz) kan bulunur.",
+    "Atardamar kanı kalpten götürür, toplardamar kalbe getirir. Kılcal damarlarda madde alışverişi olur.",
+    "Küçük kan dolaşımı kalp ile akciğerler arasındadır. Büyük kan dolaşımı kalp ile bütün vücut arasındadır.",
+    "Nabız ölçümü: Otururken bir dakikada 78 saydım. Yerimde otuz saniye zıpladıktan sonra 124 oldu. Beş dakika sonra 82’ye indi.",
+    "Aynı ölçümü dedemle yapamadık, otururken uyudu. Uykudaki nabzı 58 çıktı.",
+    "Alyuvarlar oksijen taşır, akyuvarlar mikroplarla savaşır, kan pulcukları kanı pıhtılaştırır."
+  ] },
+  { tur: "belge", ad: "elektrik devresi deneyi", baslik: "Basit Elektrik Devresi", cumleler: [
+    "Malzemeler: 1,5 voltluk iki pil, pil yatağı, ampul, duy, anahtar, bağlantı kabloları.",
+    "Pilin artı ucundan çıkan kabloyu anahtara, anahtardan duya, duydan pilin eksi ucuna bağladım. Anahtarı kapatınca ampul yanmalıydı, yanmadı.",
+    "Kabloları tek tek kontrol ettim. Pilleri değiştirdim. Duyu söküp yeniden taktım. Yaklaşık yarım saat uğraştım.",
+    "Ampulü çevirince yandı. Gevşekmiş.",
+    "Devrede akım, ancak yol kesintisiz olduğunda dolaşır. Anahtar açıkken yol kesiktir, ampul yanmaz.",
+    "İkinci ampulü seri bağlayınca ikisi de sönük yandı. Paralel bağlayınca ikisi de parlak yandı.",
+    "Güvenlik: Bu deney yalnızca pille yapılır. Prizle asla yapılmaz."
+  ] },
+  { tur: "belge", ad: "ses ve titreşim", baslik: "Ses ve Titreşim", cumleler: [
+    "Ses, titreşen maddelerden çıkar. Cetvelin ucunu masadan sarkıtıp vurunca hem titrediğini görür hem sesini duyarız.",
+    "Ses yayılmak için maddeye ihtiyaç duyar. Bu yüzden boşlukta, yani uzayda yayılmaz.",
+    "Havada saniyede yaklaşık 340 metre, suda yaklaşık 1500 metre hızla gider. Katılarda genellikle daha da hızlıdır.",
+    "İnce ses yüksek frekanslı, kalın ses düşük frekanslıdır. Frekansın birimi hertzdir. İnsan kulağı 20 ile 20.000 hertz arasını duyar.",
+    "Sesin şiddeti desibelle ölçülür.",
+    "Deney: İki karton bardağın dibini delip arasına on metre ip gerdim. Ablam öbür uçtan fısıldadı, sesi ipten geldi. İp gevşeyince ses kesildi.",
+    "Ne dediğini yazmıyorum ama anlaşılıyordu."
+  ] },
+  { tur: "belge", ad: "ışığın yansıması", baslik: "Işığın Yansıması", cumleler: [
+    "Işık doğrusal yolla yayılır. Bir yüzeye çarpıp geri dönmesine yansıma denir.",
+    "Gelme açısı yansıma açısına eşittir. Açılar yüzeyle değil, yüzeye dik çizilen normal ile ölçülür.",
+    "Gelen ışın, normal ve yansıyan ışın aynı düzlemdedir.",
+    "Pürüzsüz yüzeyde düzgün yansıma (ayna, durgun su), pürüzlü yüzeyde dağınık yansıma (kâğıt, duvar) olur.",
+    "Düz aynada görüntü cisimle aynı boydadır, aynaya eşit uzaklıktadır, sağı solu yer değiştirmiş görünür.",
+    "Çukur ayna: el feneri, diş hekimi aynası. Tümsek ayna: dikiz aynası, mağazalardaki güvenlik aynası.",
+    "Ambulansın önündeki yazı ters yazılır, çünkü öndeki sürücü onu aynadan okur."
+  ] },
+  { tur: "belge", ad: "volkanlar ödevi", baslik: "Volkanlar", cumleler: [
+    "Yerin derinliklerindeki erimiş kayaya magma denir. Magma yeryüzüne çıkınca lav adını alır. Lavın sıcaklığı 700 ile 1200 derece arasındadır.",
+    "Volkanın bölümleri: magma odası, baca, krater, koni.",
+    "Türkiye’deki volkanik dağlardan bazıları Ağrı, Erciyes, Hasan Dağı, Nemrut ve Süphan’dır. Kula çevresinde de genç volkan konileri vardır.",
+    "Volkanik topraklar mineral bakımından zengindir, bu yüzden verimlidir.",
+    "Maketim için kartondan bir dağ yaptım. İçine bir bardak yerleştirip karbonat, kırmızı boya ve biraz bulaşık deterjanı koydum.",
+    "Üstüne sirke dökünce köpürüp taştı. Asit olan sirke ile karbonat birleşince karbondioksit çıkar. Gerçek volkanda böyle olmaz, orada magmadaki gazlar iter.",
+    "Maketi evde denerken sirkenin hepsini bitirdim. Yarın sınıfa sirke getirebilecek var mı?"
+  ] },
+  { tur: "belge", ad: "depremden korunma", baslik: "Depremden Korunma", cumleler: [
+    "Türkiye deprem kuşağında yer alır. Depremi önceden bilemeyiz ama hazırlıklı olabiliriz.",
+    "Deprem öncesi: Dolap ve kitaplıklar duvara sabitlenir. Yatağın üstüne ağır eşya asılmaz. Ailece dışarıda bir buluşma yeri belirlenir.",
+    "Deprem çantası: su, bozulmayan yiyecek, el feneri, pil, düdük, ilk yardım malzemesi, battaniye, önemli belgelerin kopyası.",
+    "Deprem sırasında: Çök, kapan, tutun. Sağlam bir masanın altına gir, başını ve enseni koru. Pencerelerden uzak dur.",
+    "Merdivene, balkona koşulmaz. Asansöre binilmez.",
+    "Deprem sonrası: Sarsıntı durunca büyüklerle birlikte binadan çıkılır, toplanma alanına gidilir. Artçı sarsıntılar olabilir.",
+    "Telefon hatları kısa ve gerekli konuşmalar için kullanılır. Acil durumda 112 aranır.",
+    "Bizim mahallenin toplanma alanı okulun arkasındaki park."
+  ] },
+  { tur: "belge", ad: "iklim ve hava durumu", baslik: "Hava Durumu ve İklim", cumleler: [
+    "Hava durumu, bir yerde kısa süre içinde görülen hava olaylarıdır. İklim ise geniş bir bölgede uzun yıllar boyunca görülen havanın ortalamasıdır.",
+    "Örnek: “Yarın yağmur yağacak.” hava durumudur. “Karadeniz’de her mevsim yağış görülür.” iklimdir.",
+    "Hava olaylarını meteoroloji, iklimi klimatoloji inceler.",
+    "Bir hafta gözlem yaptım. Pazartesi güneşli 14 derece, salı bulutlu 12, çarşamba yağmurlu 9, perşembe yağmurlu 8.",
+    "Cuma, cumartesi ve pazar için de bulutlu 10 yazdım.",
+    "Türkiye’de Akdeniz, Karadeniz ve karasal iklim görülür. Marmara’da bunların arasında bir geçiş iklimi vardır.",
+    "İklimi etkileyenler: enlem, yükselti, denize uzaklık, dağların uzanışı."
+  ] },
+  { tur: "belge", ad: "türkiye nehirleri", baslik: "Türkiye’nin Akarsuları", cumleler: [
+    "Kızılırmak yaklaşık 1355 km ile Türkiye’de doğup Türkiye’de denize dökülen en uzun akarsudur. Sivas’tan doğar, Karadeniz’e dökülür.",
+    "Fırat ve Dicle Türkiye’de doğar, ülke dışında birleşip Basra Körfezi’ne dökülür.",
+    "Karadeniz’e dökülenler: Kızılırmak, Yeşilırmak, Sakarya, Çoruh. Çoruh denize Gürcistan’da dökülür.",
+    "Ege’ye dökülenler: Gediz, Küçük Menderes, Büyük Menderes, Bakırçay.",
+    "Akdeniz’e dökülenler: Seyhan, Ceyhan, Göksu, Aksu, Manavgat.",
+    "Aras ve Kura Hazar Denizi’ne ulaşır. Hazar göl olduğu için bunlara kapalı havza denir.",
+    "Akarsularımızın çoğunun akışı hızlı ve düzensizdir, taşımacılığa pek uygun değildir. Hidroelektrik için uygundur."
+  ] }
 );
 window.Oyun = window.Oyun || {};
 (window.Oyun.DOSYA_KONULARI = window.Oyun.DOSYA_KONULARI || []).push(
-  { tur: 'belge', ad: 'türkiye gölleri', baslik: 'Türkiye’nin Gölleri: Kiralık Göl İlanları', cumleler: [
-    'Satılık değil, sadece tanıtım. Emlakçı dilini ödev için ödünç aldım.',
-    'VAN GÖLÜ: Türkiye’nin en büyük gölü. Yaklaşık 3.700 km². Karşı kıyıyı görmek için ekstra sabır gerekir.',
-    'Suyu sodalı ve tuzludur. Çamaşır yıkanabilir. Bunu ilan metnine annem ekletti.',
-    'Bu suda yaşayabilen tek balık inci kefalidir. Her bahar üremek için tatlı su nehirlerine göç eder. Kirasını hiç ödemez.',
-    'TUZ GÖLÜ: Yüzölçümünde ikinci. Derinliği yer yer bir metreyi bile bulmaz. "Göl" demek biraz cesaret ister.',
-    'Ülkemizdeki sofra tuzunun büyük kısmı buradan çıkar. Yani bu göl hepimizin yemeğinde zaten var.',
-    'BEYŞEHİR GÖLÜ: Türkiye’nin en büyük tatlı su gölü. Konya ve Isparta arasında. Sakin, düzenli, şikâyet yok.',
-    'SALDA GÖLÜ: Burdur’da, beyaz kıyılı, turkuaz sulu. Fotoğrafı çekildikten sonra kimse onun gerçek olduğuna inanmıyor.',
-    'MANYAS (KUŞ) GÖLÜ: Kıyısındaki Kuş Cenneti’ne yüzlerce tür uğrar. Rezervasyon sistemi: göç mevsimi.',
-    'Not: Göllerimiz su kıtlığına karşı korunmalıdır. Bu ilanın tek gerçekten ciddi cümlesi budur.'
+  { tur: "belge", ad: "türkiye gölleri", baslik: "Türkiye’nin Gölleri", cumleler: [
+    "Van Gölü, yaklaşık 3700 km² ile en büyük gölümüzdür. Suyu sodalıdır. Volkanik set gölüdür. İnci kefali yalnızca bu göl havzasında yaşar.",
+    "Tuz Gölü ikinci büyük gölümüzdür. Çok sığdır, yazın büyük kısmı kurur. Ülkemizin tuzunun önemli bir bölümü buradan sağlanır.",
+    "Beyşehir en büyük tatlı su gölümüzdür. Eğirdir de tatlı su gölüdür.",
+    "Oluşumuna göre: Tuz Gölü tektonik, Nemrut krater (kaldera), Uzungöl ve Tortum heyelan set, Salda karstik-tektonik göldür.",
+    "Baraj gölleri yapay göldür. En büyüğü Atatürk Baraj Gölü’dür.",
+    "Van Gölü o kadar büyüktür ki çevresinde yaşayanlar ona deniz der.",
+    "Ödevde beş göl istenmişti, dokuz tane yazmışım. Artanları Berke’ye verdim."
   ] },
-  { tur: 'belge', ad: 'hititler araştırma', baslik: 'Hititler: Arşivden Çıkan Belgeler', cumleler: [
-    'Hititler yaklaşık 4.000 yıl önce Anadolu’da güçlü bir devlet kurdu. Ben dün nereye şarj aleti koyduğumu hatırlamıyorum.',
-    'Başkentleri Hattuşa’ydı; bugün Çorum’daki Boğazkale. Adres değişikliği bildirimi yapılmamış, kalıntılar hâlâ orada.',
-    'Yazılarını çivi yazısıyla kil tabletlere yazdılar. Silmek mümkündü ama kurumadan önce. Sonrası kalıcı kayıt.',
-    'Arkeologlar binlerce tablet buldu. Bir kısmı antlaşma, bir kısmı mektup, bir kısmı da muhtemelen "tablet nerede?" notu.',
-    'En ünlü belge Kadeş Antlaşması. Hititler ile Mısır arasında, MÖ 1259 civarında imzalandı.',
-    'Bilinen en eski yazılı barış antlaşmalarından biri sayılır. Bir kopyası bugün bir uluslararası kuruluşun binasında sergilenir.',
-    'Yani iki büyük devlet oturup "Tamam, yeter" demiş ve bunu yazıya geçirmiş. Bu, birçok sınıf grubundan daha olgun.',
-    'Hititçe, bilinen en eski Hint-Avrupa dillerindendir. Okunabilmesi için bilim insanlarının yıllarca uğraşması gerekti.',
-    'Hititler ayrıca savaş arabalarını hafif ve hızlı yapmalarıyla bilinirdi. Kervandan önceki hızlı kargo.',
-    'Sonuç: 4.000 yıl önce yazılan tabletler hâlâ okunuyor. Benim dün yazdığım notu ise ben bile okuyamıyorum.'
+  { tur: "belge", ad: "hititler araştırma", baslik: "Hititler", cumleler: [
+    "Kapak resmi: Hattuşa’daki Aslanlı Kapı, pastel boya. Karışmasın diye aslanların altına aslan yazdım.",
+    "Hititler, MÖ 17. ve 12. yüzyıllar arasında Anadolu’da büyük bir devlet kurmuştur. Başkentleri Hattuşa’dır, bugün Çorum’un Boğazkale ilçesindedir.",
+    "Hattuşa’daki Aslanlı Kapı ve yakınındaki Yazılıkaya bugün gezilebilir.",
+    "Hititler çivi yazısı ile kendi hiyeroglif yazılarını kullanmıştır. Krallar her yıl yaptıklarını yıllıklara yazdırırdı.",
+    "Kadeş Antlaşması, MÖ 1259 dolaylarında Mısır ile yapılmıştır. Bilinen en eski yazılı barış antlaşmalarındandır.",
+    "Kral ülkeyi pankuş adlı bir mecliste danışarak yönetirdi. Kraliçeye tavananna denirdi ve o da söz sahibiydi.",
+    "Çok sayıda tanrıya inandıkları için ülkelerine “bin tanrılı il” denmiştir."
   ] },
-  { tur: 'belge', ad: 'selçuklular ödevi', baslik: 'Anadolu Selçukluları: Kervansaray Değerlendirmeleri', cumleler: [
-    '1071’de Malazgirt Savaşı kazanıldı ve Anadolu’nun kapıları Türklere açıldı. Bu, ödevin "giriş" kısmıydı.',
-    'Anadolu Selçuklu Devleti 1077’de kuruldu. İlk başkent İznik’ti, daha sonra Konya oldu.',
-    'Konya’ya taşınma kararı alındı ve uygulandı. Bizim evde perde takma kararı üç aydır toplantı aşamasında.',
-    'Selçuklular ticaret yollarına kervansaraylar yaptırdı. Aralarında yaklaşık bir günlük kervan yolu vardı.',
-    'Kervansarayda yatacak yer, yemek, ahır, hatta hasta tüccarlar için bakım vardı. Hepsi ücretsizdi, en azından ilk üç gün.',
-    'Yolda malı çalınan tüccarın zararını devlet karşılardı. Kayıtlara göre bu, bir tür devlet sigortasıydı.',
-    'Bugün bir kargo kaybolsa önce 45 dakika bekleme müziği dinliyoruz. Selçuklular bunu 800 yıl önce çözmüş.',
-    'Aksaray’daki Sultanhanı, en büyük ve en bilinen kervansaraylardan biridir. Taç kapısı ayrıntılı taş işçiliğiyle süslüdür.',
-    'Kervansaray müşteri yorumu (uydurma): "Deveme ayrı oda verdiler. Beş yıldız. Deve de memnun."',
-    'Sonuç olarak Selçuklular Anadolu’yu yollarla, binalarla ve ticaretle birbirine bağladı. Ben de bu ödevi üç kaynağa bağladım.'
+  { tur: "belge", ad: "selçuklular ödevi", baslik: "Anadolu Selçukluları", cumleler: [
+    "1071’de Malazgirt Savaşı’nda Büyük Selçuklu Sultanı Alparslan Bizans’ı yendi. Böylece Anadolu’nun kapıları Türklere açıldı.",
+    "Anadolu Selçuklu Devleti’ni Süleyman Şah kurdu. İlk başkent İznik, sonraki başkent Konya’dır.",
+    "1176’daki Miryokefalon Savaşı’ndan sonra Anadolu’nun Türk yurdu olduğu kesinleşti.",
+    "Ticaret yollarına kervansaraylar yapıldı. Aksaray yakınındaki Sultanhanı en büyüklerindendir. Yolcular buralarda üç gün ücretsiz kalabilirdi.",
+    "Malı zarar gören tüccarın zararını devlet karşılardı. Bu, bir çeşit sigortaydı.",
+    "Medreselerde ve şifahanelerde eğitim verildi. Çini ve taş işçiliği çok gelişti.",
+    "1243’teki Kösedağ Savaşı’nda Moğollara yenilen devlet zayıfladı ve zamanla beyliklere ayrıldı."
   ] },
-  { tur: 'belge', ad: 'ipek yolu notlarım', baslik: 'İpek Yolu: Kargonuz Yolda (Tahmini Teslim: 1 Yıl)', cumleler: [
-    'Gönderi takip numarası: İPEK-001. Çıkış noktası: Çin. Varış noktası: Akdeniz kıyıları ve Avrupa.',
-    'İpek Yolu tek bir yol değil, birbirine bağlanan bir ticaret ağıydı. Haritada bakınca kulaklık kablosu gibi görünüyor.',
-    'Taşınan ürünler: ipek, baharat, porselen, çay, kâğıt ve değerli taşlar. Kargo hacmi: deve kapasitesine bağlı.',
-    'Yolculuk aylarca, bazen yıllarca sürerdi. "Tahmini teslim: 3 gün" diyen modern uygulamalar bunu okumamalı.',
-    'Mallar genellikle baştan sona tek tüccarla gitmezdi. Şehirden şehre el değiştirirdi. Her durakta biraz da pahalılanırdı.',
-    'Anadolu bu yolun önemli geçiş noktalarından biriydi. Kervansaraylar tam bu yüzden yapıldı.',
-    'Yolda sadece mal değil, fikir de taşındı. Kâğıt yapımı, matematik bilgileri ve tarifler kervanla yayıldı.',
-    'Yani dünya, ipek sipariş ederken yanına ücretsiz bilgi de almış oldu. Kampanya bitmeden.',
-    'Deniz yolları gelişince karadaki kervan trafiği zamanla azaldı. Kervancıların yerini gemiler aldı.',
-    'Gönderi durumu: Teslim edildi. Alıcı: bütün insanlık. İmza: okunaksız.'
+  { tur: "belge", ad: "ipek yolu notlarım", baslik: "İpek Yolu", cumleler: [
+    "Çin’den başlayıp Orta Asya, İran ve Anadolu’dan geçerek Akdeniz’e ve Avrupa’ya uzanan ticaret yolları. Tek yol değil, birçok kol var.",
+    "Taşınanlar: ipek, porselen, kâğıt, baharat, değerli taş. Batıdan doğuya cam, yün, altın gitmiş.",
+    "Yol çok uzun olduğu için tüccarların çoğu baştan sona gitmiyor. Mal şehirden şehre el değiştiriyor.",
+    "Mal kadar bilgi de taşınmış. Kâğıt yapımı bu yolla yayılmış.",
+    "Kervansaraylar yaklaşık bir günlük yol aralıklarıyla kurulmuş (30-40 km).",
+    "Coğrafi Keşifler’den sonra deniz yolları önem kazanınca eski canlılığını kaybetti. Sınavda sebep-sonuç sorusu.",
+    "Baharat Yolu başka! O Hindistan’dan geliyor. Karıştırma."
   ] },
-  { tur: 'belge', ad: 'matbaanın önemi', baslik: 'Matbaa: Kopyala-Yapıştır’ın Atası', cumleler: [
-    'Matbaadan önce kitaplar elle yazılıp çoğaltılırdı. Tek bir kitap için aylar gerekirdi. Bir de imla hatası olursa.',
-    '15. yüzyılda Avrupa’da hareketli metal harflerle çalışan baskı makinesi geliştirildi. Her harf ayrı dökülüp dizilirdi.',
-    'Harfler dizilir, mürekkeplenir, kâğıda bastırılırdı. Sayfa tamam. Sonra yine dizilir. Sonra yine.',
-    'Bu sayede kitaplar hızlandı, ucuzladı ve çoğaldı. Bilgi, sadece zengin kütüphanelerin malı olmaktan çıktı.',
-    'Gazeteler, ders kitapları ve haritalar yayıldı. Okuma yazma bilen insan sayısı arttı.',
-    'Osmanlı’da Türkçe kitap basan ilk matbaa 1727’de İstanbul’da kuruldu. İlk basılan eser bir sözlüktü.',
-    'Bir sözlükle başlamak bence çok yetişkince bir karar. Önce kelimeleri anlaşalım, sonra konuşuruz.',
-    'Bugün okuldaki yazıcı da aynı işi yapıyor. Tek farkı, beş yüz yıl önceki makinenin "kâğıt sıkıştı" dememesi.',
-    'Kısacası matbaa, bilginin seri üretime geçtiği andır. İnsanlık o günden beri yazdırıyor.',
-    'Bu ödevi de üç kopya bastım. Biri öğretmene, biri bana, biri de her zamanki gibi yazıcının içinde kaldı.'
+  { tur: "belge", ad: "matbaanın önemi", baslik: "Matbaanın Önemi", cumleler: [
+    "Matbaadan önce kitaplar elle çoğaltılırdı. Bu işi yapanlara müstensih denirdi. Bir kitabı yazmak aylar sürebilirdi.",
+    "İlk baskı yöntemleri Çin’de bulundu. Uygurlar da hareketli harfler kullandı.",
+    "Avrupa’da Gutenberg, 15. yüzyılın ortasında metal harflerle baskı yapan matbaayı geliştirdi.",
+    "Osmanlı’da Türkçe kitap basan ilk matbaayı 1727’de İbrahim Müteferrika ile Said Efendi kurdu. İlk basılan eser Vankulu Lügati’dir.",
+    "Kitaplar ucuzladı, bilgi daha çok insana ulaştı, okuma yazma yayıldı.",
+    "Matbaa sayesinde aynı kitabın bütün kopyaları birbirinin aynısı oldu. Elle yazarken yapılan hatalar azaldı.",
+    "ela: çıktı kabul etmiyomuş, ödevi elle yazıcaz"
   ] },
-  { tur: 'belge', ad: 'piri reis ve haritası', baslik: 'Piri Reis: Rota Yeniden Hesaplanmadı', cumleler: [
-    'Piri Reis, 16. yüzyılda yaşamış bir Osmanlı denizcisi ve haritacısıdır. Navigasyon uygulaması yoktu. O vardı.',
-    'Denizciliği, ünlü bir denizci olan amcası Kemal Reis’in yanında öğrendi. Staj süresi: yıllar. Maaş: deniz manzarası.',
-    'En ünlü eseri 1513’te çizdiği dünya haritasıdır. Ceylan derisi üzerine çizildi. Silgi kullanma şansı yoktu.',
-    'Haritada Avrupa ve Afrika kıyıları ile Amerika’nın kıyılarının bir kısmı yer alır.',
-    'Piri Reis haritayı hazırlarken eski haritalar dahil birçok kaynaktan yararlandığını kendisi not etmiştir. Kaynakça vermiş yani.',
-    'Bugün haritanın elimizdeki parçası, 1929’da Topkapı Sarayı’nda bulundu. Yaklaşık dört yüz yıl çekmecede beklemiş.',
-    'Benim kayıp ödevim de bir gün böyle bulunacak. Ama tarihî önem taşıyacağını sanmıyorum.',
-    'Piri Reis ayrıca "Kitab-ı Bahriye" adlı bir denizcilik kitabı yazdı. Limanlar, kıyılar, rüzgârlar; hepsi tek kitapta.',
-    'Kısacası bir kılavuz kitabı yazdı ve insanlar o kitabı gerçekten okudu. Bizim buzdolabının kılavuzu hâlâ ambalajında.',
-    'Sonuç: Piri Reis haritayı kaybolmamak için çizdi. Ben bu ödevi kaybolmasın diye üç kere kaydettim.'
+  { tur: "belge", ad: "piri reis ve haritası", baslik: "Piri Reis ve Dünya Haritası", cumleler: [
+    "Piri Reis, 15. ve 16. yüzyılda yaşamış Osmanlı denizcisi ve haritacısıdır. Denizciliği amcası Kemal Reis’in yanında öğrendi.",
+    "1513’te Gelibolu’da ünlü dünya haritasını çizdi. Harita ceylan derisi üzerinedir.",
+    "Çizerken yaklaşık yirmi eski haritadan yararlandığını kendisi haritanın üzerine yazmıştır. Kaynaklarını belirtmiştir.",
+    "Haritanın bugün yalnızca bir parçası elimizdedir. Bu parçada Avrupa ve Afrika’nın batı kıyıları ile Güney Amerika’nın doğu kıyıları görülür.",
+    "Parça, 1929’da Topkapı Sarayı’nda bulundu.",
+    "Kitab-ı Bahriye adlı eserinde Akdeniz’in kıyılarını, limanlarını ve akıntılarını anlatır.",
+    "Kaynak: internet"
   ] },
-  { tur: 'belge', ad: 'mimar sinan hakkında', baslik: 'Mimar Sinan: Garanti Süresi Henüz Dolmadı', cumleler: [
-    'Mimar Sinan, 16. yüzyılda yaşamış Osmanlı’nın en ünlü mimarıdır. Yaklaşık elli yıl baş mimar olarak çalıştı.',
-    'Üç padişah döneminde görev yaptı. Bizim apartman yöneticisi iki toplantıda değişti.',
-    'Üç yüzü aşkın eser yaptığı kabul edilir: camiler, köprüler, hamamlar, medreseler, çeşmeler.',
-    'Kendi eserlerini şöyle sınıflandırdı: İstanbul’daki Şehzade "çıraklık", Süleymaniye "kalfalık", Edirne’deki Selimiye ise "ustalık" eseri.',
-    'Yani kendi gelişimini üç basamaklı bir performans raporuyla anlatmış. Hem de kimse ondan istemeden.',
-    'Yapıları bugün hâlâ ayakta ve birçoğu depremlere dayandı. Garanti belgesi yok ama ihtiyaç da olmamış.',
-    'Kubbelerin ağırlığını dağıtmak için yarım kubbeler ve ağırlık kuleleri kullandı. Mühendislik ile sanatı aynı binaya sığdırdı.',
-    'Edirne’deki Selimiye, UNESCO Dünya Mirası listesindedir. Benim maketim ise sadece buzdolabının üstünde.',
-    'Ödev için kartondan kubbe yapmayı denedim. Tahmini süre: 1 saat. Gerçekte: 4 saat ve bir tüp yapıştırıcı.',
-    'Sonuç: Mimar Sinan 450 yıl dayanan binalar yaptı. Benim kubbem sabaha kadar dayanırsa tam not isteyeceğim.'
+  { tur: "belge", ad: "mimar sinan hakkında", baslik: "Mimar Sinan", cumleler: [
+    "Mimar Sinan, 15. yüzyılın sonunda Kayseri’nin Ağırnas köyünde doğdu. Yaklaşık elli yıl Osmanlı’nın baş mimarı olarak çalıştı.",
+    "Üç yüzden fazla yapıda emeği vardır: cami, köprü, hamam, medrese, su kemeri, kervansaray.",
+    "Çıraklık eserim dediği yapı İstanbul’daki Şehzade Camii, kalfalık eserim dediği Süleymaniye Camii, ustalık eserim dediği Edirne’deki Selimiye Camii’dir.",
+    "Selimiye’nin kubbesi 31 metreden geniştir ve sekiz ayağa oturur.",
+    "Büyükçekmece Köprüsü ve Mağlova Su Kemeri de onun eseridir.",
+    "Çıraklık eserini yaptığında elli yaşını geçmişti. Selimiye bittiğinde seksenini aşmıştı.",
+    "Türbesi, Süleymaniye Camii’nin hemen yanındadır. Küçük ve sadedir, onu da kendisi yapmıştır."
   ] },
-  { tur: 'belge', ad: 'cumhuriyet bayramı kutlama', baslik: '29 Ekim: Tören Provası Tutanağı', cumleler: [
-    'Cumhuriyet, 29 Ekim 1923’te Türkiye Büyük Millet Meclisi’nde ilan edildi. İlk cumhurbaşkanı Mustafa Kemal Atatürk oldu.',
-    'Cumhuriyet, halkın kendi yöneticilerini seçmesi demektir. Bu cümleyi her sene yazıyoruz çünkü her sene önemli.',
-    'Okulumuzda tören için hazırlıklar bir hafta önce başladı. Prova sayısı: 6. Planlanan prova sayısı: 2.',
-    'Bayrak direğinin yanında beklemek için sıra oluşturduk. Sıranın kendisi de iki kez prova edildi.',
-    'Şiir okuyacak arkadaşımız Selin sözlerini kusursuz ezberledi. Mikrofon ise provada üç kez kendi kendine kapandı.',
-    'Sınıfça panoyu bayraklarla ve kırmızı-beyaz kâğıtlarla süsledik. Yapıştırıcı, panodan çok ellerimizde kaldı.',
-    'Akşam fener alayına katıldık. Fenerim yürüyüşün yarısında söndü ama ben yürümeye devam ettim. Mesele fener değil.',
-    'Balkonlara bayrak asılır, sokaklar kırmızı-beyaz olur. Bütün mahalle aynı gün aynı renkte uyanır.',
-    'Cumhuriyet bize okulu, oyu ve kendi kararlarımızı verme hakkını bıraktı. Bu, çok büyük bir miras.',
-    'Tören bitti, provaların hepsine değdi. Gelecek yıl yine altı prova yapacağız, eminim.'
+  { tur: "belge", ad: "cumhuriyet bayramı kutlama", baslik: "29 Ekim Kutlama Programı", cumleler: [
+    "Saygı duruşu ve İstiklal Marşı",
+    "Günün anlam ve önemini belirten konuşma: Ela",
+    "Şiirler: 5/A’dan bir kişi, 7/C’den bir kişi, 8/B’den Kerem",
+    "Koro: Onuncu Yıl Marşı. Koro sahnenin solundan çıkacak, uzunlar arkada.",
+    "Halk oyunları ekibi. Müziğin çalıp çalmadığı sabahtan denensin, geçen yıl ortada bekledik.",
+    "Oratoryo: “Cumhuriyet’e Doğru”, 8. sınıflar. Bayrakları taşıyanlar beyaz gömlek giyecek.",
+    "Cumhuriyet, 29 Ekim 1923’te ilan edildi. Sunucu programı bu cümleyle açacak.",
+    "Yağmur yağarsa tören spor salonunda. Sandalyeleri taşımak için 8/B erken gelecek."
   ] },
-  { tur: 'belge', ad: 'çocuk bayramı kompozisyon', baslik: '23 Nisan: Bir Günlük Müdür Genelgesi', cumleler: [
-    '23 Nisan 1920’de Türkiye Büyük Millet Meclisi Ankara’da açıldı. Atatürk bu günü çocuklara armağan etti.',
-    'Dünyada çocuklara bayram armağan eden ilk ülke olduğumuz söylenir. Bunu her yıl gururla tekrar ediyoruz.',
-    'Bu yıl okulumuzda bir günlüğüne müdür koltuğuna ben oturdum. Koltuk döner. Önemli bir bilgi.',
-    'Göreve başlar başlamaz ilk genelgemi yazdım: "Teneffüs süresi gözden geçirilecektir." Gözden geçirildi. Aynı kaldı.',
-    'Masada imza bekleyen bir dosya vardı. Kalemi aldım, sonra kimse bana neyi imzaladığımı söylemedi. Gerçek bir yönetici gibi hissettim.',
-    'Saat 10.30’da bir toplantıya katıldım. Toplantıda bir sonraki toplantının saati belirlendi.',
-    'Öğleden sonra okulun bahçesinde çocuklar halk oyunları sergiledi. Bu kısım toplantılardan çok daha verimliydi.',
-    'Farklı ülkelerden çocukların ülkemize gelip bayrama katıldığı gelenek de bu günün güzel bir parçasıdır.',
-    'Gün sonunda koltuğu gerçek müdürümüze iade ettim. Bana teşekkür etti ve rahatlamış görünüyordu.',
-    '23 Nisan bize şunu hatırlatır: Ülkenin geleceği bugünün çocuklarıdır. Ben de geleceğim, yarın erken kalkabilirsem.'
+  { tur: "belge", ad: "çocuk bayramı kompozisyon", baslik: "23 Nisan", cumleler: [
+    "23 Nisan 1920’de Ankara’da Türkiye Büyük Millet Meclisi açıldı. Atatürk bu günü çocuklara armağan etti.",
+    "Küçükken 23 Nisan benim için en çok kostüm demekti. Birinci sınıfta papatya olmuştum. Yakam çok kaşındırıyordu ama çıkarmadım.",
+    "O gün okulun bahçesi bayraklarla dolar. Başka ülkelerden gelen çocukların dans ettiğini televizyonda izlerdik.",
+    "Bu yıl gösteride ben yoktum. Kardeşim vardı, o da papatya oldu. Yakası onu da kaşındırdı.",
+    "Bir ülkenin meclisinin açıldığı günün çocuk bayramı olması bence çok anlamlı. Çünkü o mecliste alınan kararlar bizim de geleceğimizle ilgilidir.",
+    "Tören bitince kardeşim kostümle markete gitmek istedi. Annem izin verdi, bayramdı çünkü."
   ] },
-  { tur: 'belge', ad: '10 kasım anma yazısı', baslik: '10 Kasım: Bir Dakikalık Sessizlik', cumleler: [
-    '10 Kasım 1938’de Mustafa Kemal Atatürk, İstanbul’daki Dolmabahçe Sarayı’nda hayatını kaybetti.',
-    'Her yıl saat 09.05’te sirenler çalar ve bütün ülke bir dakikalık saygı duruşunda bulunur.',
-    'O bir dakikada sınıfımızda kimse kımıldamaz. Yılın en sessiz anı budur ve kimse bunu söylemek zorunda kalmaz.',
-    'Sokakta arabalar durur, insanlar yürürken olduğu yerde kalır. Bütün şehir aynı anda bekler.',
-    'Okulda tören yapılır, bayraklar yarıya indirilir, şiirler okunur. Bu yıl şiiri Kerem okudu ve sesi titremedi.',
-    'Atatürk eğitime, bilime ve sanata çok önem verdi. Harf İnkılabı ile okuma yazmayı herkes için kolaylaştırdı.',
-    'Bugün bu kâğıda yazdığım her harf, o dönemde alınmış bir kararın sonucudur. Bunu düşününce kalemimi daha dikkatli tuttum.',
-    'Öğretmenimiz onun çok okuduğunu, kitaplarının kenarlarına notlar aldığını anlattı. Ben de kenar boşluklarını artık boş bırakmıyorum.',
-    'Akşam evde hep birlikte onun hayatını anlatan bir belgesel izledik. Kimse telefonuna bakmadı.',
-    'Sonuç olarak 10 Kasım; saygı, minnet ve sessizlikle geçen bir gündür. Bu yazıda espri yok. Olması gerekmiyor.'
+  { tur: "belge", ad: "10 kasım anma yazısı", baslik: "10 Kasım", cumleler: [
+    "10 Kasım 1938’de saat dokuzu beş geçe Mustafa Kemal Atatürk’ü kaybettik.",
+    "Her yıl o saatte sirenler çalar. Arabalar durur, insanlar iner ve ayakta bekler.",
+    "Geçen yıl o sırada okula yürüyordum. Fırından çıkan bir amca, elinde ekmeklerle kaldırımda durdu. Karşı kaldırımda bir kadın bebek arabasını durdurdu. Kimse konuşmadı.",
+    "Bir dakika çok kısa bir süre ama o sabah bana uzun geldi.",
+    "Atatürk cumhuriyeti kurdu, yeni harfleri kazandırdı, kadınlara seçme ve seçilme hakkının tanınmasına öncülük etti. Bugün bu yazıyı onun getirdiği harflerle yazıyorum.",
+    "Onu saygıyla ve özlemle anıyoruz."
   ] },
-  { tur: 'belge', ad: 'çanakkale geçilmez', baslik: 'Çanakkale: Ödev Notlarım ve Bir Sessiz An', cumleler: [
-    'Çanakkale Savaşları 1915’te, Birinci Dünya Savaşı sırasında yaşandı. Hem denizde hem karada sürdü.',
-    'İtilaf Devletleri, boğazı geçip İstanbul’a ulaşmayı ve müttefiklerine yol açmayı planlıyordu.',
-    '18 Mart 1915’te boğazı geçmeye çalışan büyük donanma durduruldu. Bu gün her yıl Çanakkale Zaferi olarak anılır.',
-    'Döşenen mayınlar bu zaferde büyük rol oynadı. Nusret mayın gemisinin adı bu yüzden ders kitaplarında geçer.',
-    'Kara savaşları aylarca sürdü ve iki taraf da çok büyük kayıplar verdi.',
-    'Mustafa Kemal bu savaşta öne çıkan komutanlardan biriydi. Anafartalar adı onunla birlikte anılır.',
-    'Bu ödevi hazırlarken kaynakları üç kez okudum. Bir kez bilgi için, iki kez de sayıların büyüklüğünü anlamak için.',
-    '"Çanakkale geçilmez" sözü bu yüzden bir slogan değil, yaşanmış bir tarihin özetidir.',
-    'Bugün Gelibolu Yarımadası’nda her iki taraftan kaybedilenler için anıtlar ve mezarlıklar bulunur.',
-    'Sonuç: Bu konu, sınıfta herkesin sesini kendiliğinden alçalttığı nadir konulardan biri. Öyle de kalmalı.'
+  { tur: "belge", ad: "çanakkale geçilmez", baslik: "Çanakkale Savaşları", cumleler: [
+    "Birinci Dünya Savaşı’nda İtilaf Devletleri, Çanakkale Boğazı’nı geçip İstanbul’u almak ve Rusya’ya yardım ulaştırmak istedi.",
+    "18 Mart 1915’te büyük bir donanmayla saldırdılar. Nusret mayın gemisinin döktüğü mayınlar ve kıyıdaki topçular donanmayı durdurdu.",
+    "25 Nisan 1915’te Gelibolu Yarımadası’na asker çıkardılar. Arıburnu, Anafartalar ve Conkbayırı’nda aylarca savaşıldı.",
+    "Mustafa Kemal, Anafartalar’daki başarısıyla tanındı.",
+    "İtilaf güçleri 1916’nın başında yarımadadan tamamen çekildi.",
+    "Şehit olanların arasında lise ve üniversite öğrencileri de vardı. Bazı okullar o yıl hiç mezun veremedi.",
+    "Her yıl 18 Mart’ta Çanakkale Deniz Zaferi kutlanır ve şehitlerimiz anılır."
   ] },
-  { tur: 'belge', ad: 'mevsimlerin oluşumu', baslik: 'Mevsimler: Dünya Müşteri Hizmetleri Yanıtı', cumleler: [
-    'Sayın öğrenci, mevsimlerle ilgili şikâyetiniz alınmıştır. Dosya numaranız: 23,5.',
-    'Mevsimler, Dünya’nın Güneş’e yakınlaşıp uzaklaşmasından oluşmaz. Bu yaygın bir yanlış anlamadır, kendinizi kötü hissetmeyin.',
-    'Asıl sebep, Dünya’nın dönme ekseninin yaklaşık 23,5 derece eğik olmasıdır. Bu bir arıza değil, tasarım tercihidir.',
-    'Bu eğiklik nedeniyle Güneş ışınları yıl boyunca yeryüzüne farklı açılarla gelir. Dik gelen ışın daha çok ısıtır.',
-    'Kuzey yarım küre Güneş’e doğru eğik olduğunda bizde yaz olur. Aynı anda güney yarım kürede kış yaşanır.',
-    'Yani siz denize girerken birileri kar küremektedir. Bu konuda tarafımıza iletilen şikâyetler eşittir.',
-    'Dünya, Güneş etrafındaki turunu yaklaşık 365 gün 6 saatte tamamlar. Fazladan 6 saat, dört yılda bir şubata eklenir.',
-    'Yaz aylarında günler uzun, gece kısa olur. Kışın ise saat 17.00’de hava kararır ve herkes bundan şikâyet eder.',
-    'Ekvator çevresinde mevsim farkı azdır. Kutuplara gidildikçe bu fark büyür.',
-    'Talebiniz doğrultusunda eksen düzeltilmeyecektir. Anlayışınız için teşekkür ederiz. Bu bir otomatik mesajdır.'
+  { tur: "belge", ad: "mevsimlerin oluşumu", baslik: "Mevsimler Nasıl Oluşur?", cumleler: [
+    "Mevsimlerin sebebi iki şeydir: Dünya’nın eksen eğikliği (yaklaşık 23,5 derece) ve Güneş’in etrafında dolanması.",
+    "Yazın Dünya Güneş’e yaklaşır sanılır. Bu yanlıştır. Dünya Güneş’e en yakın konumdayken ocak ayıdır.",
+    "21 Haziran’da ışık Yengeç Dönencesi’ne dik gelir. Kuzey Yarım Küre’de yaz başlar, en uzun gündüz yaşanır.",
+    "21 Aralık’ta ışık Oğlak Dönencesi’ne dik gelir. Bizde kış başlar, en uzun gece yaşanır.",
+    "21 Mart ve 23 Eylül’de ışık Ekvator’a dik gelir, gece ile gündüz eşit olur.",
+    "Güney Yarım Küre’de mevsimler bizim tersimizdir. Orada yılbaşı yazın kutlanır.",
+    "Portakala kürdan saplayıp lambanın etrafında döndürerek denedim. Kürdan hep aynı yöne eğik kalacak, döndürürken onu da çevirirsen olmuyor."
   ] },
-  { tur: 'belge', ad: 'ayın evreleri deneyi', baslik: 'Ay Gözlem Defteri (Bulutlar Hariç)', cumleler: [
-    'Amaç: Ay’ın görünüşünün nasıl değiştiğini bir ay boyunca her akşam gözlemlemek. Ekipman: pencere, defter, sabır.',
-    'Ön bilgi: Ay’ın kendi ışığı yoktur. Güneş’ten aldığı ışığı yansıtır. Yani gece lambası değil, ayna.',
-    '1. gün: Yeni ay. Hiçbir şey görünmüyor. Bu durum deftere "gözlem yapıldı" diye yazıldı.',
-    '4. gün: İnce bir hilal. Sağ tarafı aydınlık. Çizimim muz gibi oldu, ama bilimsel bir muz.',
-    '8. gün: İlk dördün. Ay’ın yarısı aydınlık. Bulut yok. Defterin en mutlu sayfası.',
-    '11. ve 12. gün: Kapalı hava. Gözlem yerine bulut çizildi. Bulutların bilimsel değeri tartışmalıdır.',
-    '15. gün: Dolunay. Bütün yüz aydınlık. Komşunun kedisi de aynı saatte pencereye çıkıp gözlem yaptı.',
-    '22. gün: Son dördün. Bu kez sol yarı aydınlık. Saat 23.40’a kadar beklemem gerekti, annem bu kısmı onaylamadı.',
-    'Sonuç: Ay’ın evreleri, Ay’ın Dünya etrafında dönerken Güneş ışığını farklı açılardan yansıtmasıyla oluşur. Bir tur yaklaşık 29,5 gün sürer.',
-    'Ek not: Ay her gece yaklaşık 50 dakika geç doğar. Bunu öğrendikten sonra benim geç kalmalarım daha bilimsel görünmeye başladı.'
+  { tur: "belge", ad: "ayın evreleri deneyi", baslik: "Ay’ın Evreleri", cumleler: [
+    "Ay kendi ışığını üretmez, Güneş’ten gelen ışığı yansıtır. Dünya’nın etrafında dolanırken aydınlık kısmının ne kadarını gördüğümüz değişir.",
+    "Dört ana evre vardır: yeni ay, ilk dördün, dolunay, son dördün. İki aynı evre arası yaklaşık 29,5 gündür.",
+    "Karanlık odada lambayı Güneş, beyaz topu Ay yaptım, ben Dünya oldum. Topu kolumla uzatıp kendi etrafımda yavaşça döndüm.",
+    "Lambaya bakarken topun bana dönük yüzü karanlıktı: yeni ay. Lamba arkamda kalınca topun tamamı aydınlandı: dolunay.",
+    "Bunun için topu başımın biraz üstünde tutmam gerekti. Yoksa kafamın gölgesi topa düşüyor. O da Ay tutulmasıdır.",
+    "Gerçek Ay’ı da gözledim. 4 Kasım ince hilal, 9 Kasım yarım, 12 Kasım bulutlu, 13 Kasım bulutlu, 14 Kasım bulutlu, 17 Kasım dolunay.",
+    "Hilalken bile Ay’ın karanlık kısmı belli belirsiz görünüyor. O ışık Dünya’dan yansıyormuş."
   ] },
-  { tur: 'belge', ad: 'canlıları sınıflandırma', baslik: 'Canlılar Dünyası: İnsan Kaynakları Dosyası', cumleler: [
-    'Canlılar, ortak özelliklerine göre gruplara ayrılır. Bilim insanları buna sınıflandırma der. Ben buna "dosyalama" diyorum.',
-    'Ana birimler: hayvanlar, bitkiler, mantarlar ve mikroskobik canlılar. Her birimin kendi çalışma koşulları var.',
-    'Hayvanlar önce ikiye ayrılır: omurgalılar ve omurgasızlar. Kriter tek: sırtında omurga var mı?',
-    'Omurgalılar beş bölümde çalışır: memeliler, kuşlar, sürüngenler, balıklar ve iki yaşamlılar.',
-    'Memeliler: Yavrularını sütle besler, vücutları genelde kıllıdır. Yarasa da bu birimdedir. Kimse ona itiraz edemedi.',
-    'Kuşlar: Tüylü, gagalı, yumurtayla çoğalır. Penguen de kuştur. Uçamaz ama kadrosu kalıcıdır.',
-    'İki yaşamlılar: Kurbağa gibi, hayatına suda başlayıp karada devam edenler. Uzaktan çalışma ile ofis arasında gidip gelenler.',
-    'Omurgasızlar: Böcekler, solucanlar, ahtapotlar, deniz yıldızları. Hayvanların büyük çoğunluğu aslında bu birimdedir.',
-    'Mantarlar ayrı bir gruptur. Bitki gibi görünür ama fotosentez yapmaz. Yanlış birime atanmış gibi duruyor ama değil.',
-    'Sonuç: Doğada her canlının bir dosyası var. Benim odamda ise kıyafetlerin dosyası "sandalyenin üstü" klasöründe.'
+  { tur: "belge", ad: "canlıları sınıflandırma", baslik: "Canlıların Sınıflandırılması", cumleler: [
+    "Canlılar benzerliklerine göre gruplara ayrılır. Gruplar: bitkiler, hayvanlar, mantarlar, mikroskobik canlılar.",
+    "Hayvanlar omurgalı ve omurgasız olarak ikiye ayrılır.",
+    "Omurgalılar: memeliler, kuşlar, sürüngenler, kurbağalar (iki yaşamlılar), balıklar.",
+    "Omurgasızlar: böcekler, örümcekler, solucanlar, yumuşakçalar, süngerler, denizanaları.",
+    "Şaşırtanlar: Yarasa ve yunus memelidir. Penguen kuştur. Örümcek böcek değildir, sekiz bacağı vardır. Mantar bitki değildir, fotosentez yapamaz.",
+    "Bitkiler çiçekli ve çiçeksiz diye ayrılır. Eğrelti otu ve kara yosunu çiçeksizdir.",
+    "Ornitorenk hem yumurtlar hem yavrusunu sütle besler. Memeli sayılıyor. Yazılıda çıkarsa çok düşünme, memeli yaz geç."
   ] },
-  { tur: 'belge', ad: 'fasulye çimlendirme', baslik: 'Fasulye Deneyi: 3 Bardak, 1 Kazanan', cumleler: [
-    'Amaç: Tohumun çimlenmesi için hangi koşulların gerekli olduğunu bulmak. Bütçe: bir avuç kuru fasulye.',
-    'Hazırlık: Üç bardağa ıslak pamuk koydum, her birine iki fasulye yerleştirdim. Annem fasulyelerin akşam yemeğinden eksildiğini fark etti.',
-    'Bardak A: ıslak pamuk, oda sıcaklığı. Bardak B: kuru pamuk. Bardak C: ıslak pamuk, buzdolabı.',
-    '2. gün: Hiçbir şey olmadı. Deneyin en zor kısmı, bir şey olmamasını izlemek.',
-    '4. gün: Bardak A’daki fasulyenin kabuğu çatladı ve küçük bir kök çıktı. Bardak B ve C sessiz.',
-    '7. gün: A’da filiz boyu 4 cm oldu. B kurudu, C ise buzdolabında soğuk soğuk bekliyor.',
-    'Ek gözlem: Işık, çimlenmenin başlaması için şart değildir. Ama filiz büyüdükçe yapraklar için ışığa ihtiyaç duyar.',
-    'Sonuç: Çimlenme için su, hava ve uygun sıcaklık gerekir. Üçü bir arada olunca fasulye işe başlar.',
-    'Bardak B’yi kontrol grubu sanıyordum. Öğretmenim kontrol grubunun aslında Bardak A olduğunu söyledi. Raporu yeniden yazdım.',
-    'Not: Bardak C’deki fasulyeler yanlışlıkla akşam yemeğine karıştı. Deney verisi kaybı: kabul edilebilir.'
+  { tur: "belge", ad: "fasulye çimlendirme", baslik: "Fasulye Çimlendirme Gözlemi", cumleler: [
+    "1. gün: Üç kuru fasulyeyi ıslak pamuğun arasına koyup cam kenarına bıraktım.",
+    "3. gün: Fasulyeler şişti, kabukları buruştu.",
+    "5. gün: İkisinden beyaz kök çıktı. Üçüncüsünde değişiklik yok.",
+    "8. gün: Filizler pamuktan yukarı kalktı. Pamuk kurumuştu, su verdim.",
+    "11. gün: İlk yapraklar açıldı. En uzunu 9 santim. Hepsi cama doğru eğiliyor. Bardağı çevirdim, ertesi gün yine cama döndüler.",
+    "14. gün: Üçüncü fasulye hâlâ aynı. Annem onun barbunya olduğunu söyledi. Yine de çimlenmesi gerekirdi.",
+    "16. gün: Uzun olan ikisini saksıya diktim. Üçüncüsünü çöpe atacaktım, kök vermiş. Onu da diktim.",
+    "Çimlenme için su, hava ve uygun sıcaklık gerekir. Işık şart değildir."
   ] },
-  { tur: 'belge', ad: 'göç eden kuşlar', baslik: 'Kuş Göçü: Sezonluk Tur Programı', cumleler: [
-    'Göç, bazı hayvanların mevsimlere göre yaşam alanlarını değiştirmesidir. Kuşlar bunu her yıl, randevu almadan yapar.',
-    'Ana sebepler: besin bulmak, sıcak bölgelerde kışı geçirmek ve yavru büyütmek için uygun yer seçmek.',
-    'Leylekler sonbaharda Afrika’ya gider, ilkbaharda geri döner. Eski yuvalarına geri dönmeleriyle bilinirler. Depozito istemeden.',
-    'Türkiye, kuş göçünün en yoğun yolları üzerindedir. İstanbul Boğazı ve Hatay’daki Belen Geçidi önemli geçiş noktalarıdır.',
-    'Sonbaharda bazı günlerde binlerce yırtıcı kuş ve leylek gökyüzünden geçer. Kuş gözlemcileri o gün işe gitmez.',
-    'Kuşlar yön bulmak için Güneş’i, yıldızları ve Dünya’nın manyetik alanını kullanır. Navigasyon güncellemesi gerekmez.',
-    'Bazı türler V şeklinde uçar. Öndeki kuş rüzgârı karşılar, arkadakiler enerji tasarrufu yapar. Sırayla değişirler.',
-    'Bu sistem bir ekip projesine benziyor. Tek farkı, kuşlarda herkes gerçekten sırasını alıyor.',
-    'Göç yolları üzerindeki sulak alanlar dinlenme durağıdır. Bu alanların korunması kuşlar için hayati önem taşır.',
-    'Sonuç: Kuşlar her yıl binlerce kilometre uçup aynı yere döner. Ben okulun yolunu bazen ikinci dönem hâlâ şaşırıyorum.'
+  { tur: "belge", ad: "göç eden kuşlar", baslik: "Göçmen Kuşlar", cumleler: [
+    "Kuşlar en çok besin bulmak ve yavrularını uygun yerde büyütmek için göç eder. Havanın soğuması böcekleri ve besinleri azaltır.",
+    "Türkiye önemli göç yolları üzerindedir. İstanbul Boğazı ve Hatay’da ilkbahar ve sonbaharda binlerce leylek ve yırtıcı kuş görülür.",
+    "Leylek, kırlangıç, ebabil ve turna göçmen kuşlardandır. Serçe, saksağan ve karga genellikle bütün yıl kalır.",
+    "Yönlerini Güneş’e, yıldızlara, Dünya’nın manyetik alanına ve yeryüzü şekillerine bakarak bulurlar.",
+    "Kutup sumrusu yılda on binlerce kilometre uçarak en uzun göçü yapan kuştur.",
+    "Kazlar V şeklinde uçar, böylece arkadakiler daha az yorulur. Öndeki yorulunca yer değiştirirler.",
+    "Kırlangıçlar çoğu zaman bir yıl önceki yuvalarına döner. Yuva boş kaldı diye kışın bozulmamalıdır."
   ] },
-  { tur: 'belge', ad: 'arılar ve bal üretimi', baslik: 'Arı Kovanı A.Ş. Faaliyet Raporu', cumleler: [
-    'Şirketimiz koloni adı verilen bir yapıda faaliyet gösterir. Çalışan sayısı yaz aylarında on binleri bulur.',
-    'Kraliçe arı: Kovandaki tek yumurtlayan dişi. Toplantılara katılmaz, sadece çalışır. Günde binlerce yumurta bırakabilir.',
-    'İşçi arılar: Temizlik, petek yapımı, yavru bakımı, nöbet ve nektar toplama. Hepsi aynı kişide, sırayla.',
-    'Erkek arılar: Sayıları azdır ve bal toplamazlar. Görev tanımları rapora sığmayacak kadar kısadır.',
-    'İletişim: Arılar çiçeklerin yönünü ve uzaklığını "sallanma dansı" ile birbirine anlatır. E-posta yok, sadece dans.',
-    'Üretim: Arılar çiçeklerden topladıkları nektarı peteklerde suyunu buharlaştırarak bala dönüştürür.',
-    'Bir işçi arı ömrü boyunca bir çay kaşığının küçük bir kısmı kadar bal üretir. Performans değerlendirmesi: yine de tam puan.',
-    'Yan hizmetler: Arılar çiçekten çiçeğe giderken tozlaşmayı sağlar. Yediğimiz meyve ve sebzelerin çoğu bu hizmete bağlıdır.',
-    'Risk raporu: Tarım ilaçları ve yaşam alanı kaybı arı nüfusunu tehdit ediyor. Bu kısım ciddidir.',
-    'Sonuç: Bal sofraya gelene kadar binlerce arı mesai yapar. Kahvaltıda bunu bilerek yemek, bal tadını değiştirmiyor ama düşündürüyor.'
+  { tur: "belge", ad: "arılar ve bal üretimi", baslik: "Arılar ve Bal", cumleler: [
+    "Bir kovanda bir kraliçe arı, birkaç yüz erkek arı ve on binlerce işçi arı yaşar. İşçi arıların hepsi dişidir.",
+    "İşçi arı çiçekten nektar toplar ve bal midesinde kovana taşır. Orada nektar arıdan arıya aktarılır, peteğe konur.",
+    "Arılar kanatlarını çırparak suyunu uçurur. Koyulaşınca bal olur ve gözün üstü balmumuyla kapatılır.",
+    "Petek gözleri altıgendir. Altıgenler arada boşluk kalmadan yan yana dizilir ve az balmumu harcanır.",
+    "Çiçek bulan arı, kovandakilere yerini dans ederek anlatır.",
+    "Bir arı hayatı boyunca bir çay kaşığının küçük bir bölümü kadar bal yapar.",
+    "Arılar çiçekten çiçeğe polen taşır. Elma, kiraz, badem ve kabak gibi birçok bitki böyle meyve verir."
   ] },
-  { tur: 'belge', ad: 'dinozorlar proje', baslik: 'Dinozor Müzesi Sesli Rehberi (Kısaltılmış)', cumleler: [
-    'Hoş geldiniz. Sesli rehbere devam etmek için 1’e, dinozor sesi duymak için 2’ye basınız. 2 çalışmamaktadır.',
-    'Dinozorlar yaklaşık 230 milyon yıl önce ortaya çıktı ve 160 milyon yıldan uzun süre yeryüzünde yaşadı.',
-    'Bu dönem Mezozoik Zaman olarak bilinir: Trias, Jura ve Kretase dönemleri. Sınavda sorulur.',
-    'Bazı dinozorlar otobüs boyutundaydı. Bazıları ise bir tavuktan büyük değildi. Herkes dev değildi, kendinizi kötü hissetmeyin.',
-    'Otçul dinozorlar uzun boyunlarıyla ağaçların tepesine uzanırdı. Etçil olanlar ise keskin dişleriyle bilinir.',
-    'Yaklaşık 66 milyon yıl önce büyük bir göktaşı Dünya’ya çarptı. İklim değişti ve dinozorların çoğu yok oldu.',
-    'Çoğu, ama hepsi değil. Bugünkü kuşlar, dinozorların soyundan gelir. Balkondaki güvercin bunu bilmiyor.',
-    'Dinozorları fosillerinden tanıyoruz. Kemikler, ayak izleri, hatta yumurtalar taşlaşarak milyonlarca yıl korunmuş.',
-    'Paleontologlar fosilleri fırçayla, santim santim temizler. Bir iskeletin çıkarılması yıllar sürebilir. Sabır şarttır.',
-    'Turumuz sona erdi. Hediyelik eşya mağazası çıkışın solundadır. Çıkış, mağazanın içinden geçer.'
+  { tur: "belge", ad: "dinozorlar proje", baslik: "Dinozorlar Projesi", cumleler: [
+    "Dinozorlar yaklaşık 230 milyon yıl önce ortaya çıktı. Kuşlar dışındaki dinozorların soyu yaklaşık 66 milyon yıl önce tükendi.",
+    "Triyas, Jura ve Kretase dönemlerinde yaşadılar. Bunların üçüne birden Mezozoyik Zaman denir.",
+    "Tyrannosaurus rex etçildi. Triceratops ve Stegosaurus otçuldu. Stegosaurus ile T. rex aynı dönemde yaşamadı, aralarında yaklaşık 80 milyon yıl var.",
+    "Yok olmalarının en önemli sebebinin Meksika’daki Yucatán Yarımadası’na düşen büyük bir gök taşı olduğu düşünülüyor.",
+    "Pterodaktiller uçan sürüngenlerdi, dinozor sayılmazlar.",
+    "Bilgiler fosillerden elde edilir. Fosilleri inceleyen bilime paleontoloji denir.",
+    "Maket için kuzenimin oyuncak dinozorlarını ödünç aldım. Kuzenim beş yaşında, listeme bakıp iki ismi yanlış yazdığımı söyledi. Kitaptan kontrol ettim, haklıydı."
   ] },
-  { tur: 'belge', ad: 'okyanuslar araştırması', baslik: 'Dünya’nın Su Faturası (Okyanuslar Dönemi)', cumleler: [
-    'Abone: Dünya gezegeni. Fatura dönemi: son birkaç milyar yıl. Toplam yüzey: yaklaşık yüzde 71’i su.',
-    'Kalem 1 — Büyük Okyanus (Pasifik): En büyük ve en derin okyanus. Bütün kıtalar birleşse bile içine sığar.',
-    'Kalem 2 — Atlas Okyanusu: İkinci büyük. Avrupa ve Afrika ile Amerika kıtaları arasında uzanır.',
-    'Kalem 3 — Hint Okyanusu: Üçüncü büyük, en sıcak okyanus. Faturada "ılık su" olarak ayrıca gösterilmiştir.',
-    'Kalem 4 ve 5 — Güney Okyanusu ve Arktik Okyanusu: Antarktika’yı çevreleyen ve Kuzey Kutbu’nu kaplayan soğuk sular.',
-    'En derin nokta: Pasifik’teki Mariana Çukuru, yaklaşık 11 kilometre. Dibine inen insan sayısı, bir sınıf mevcudunu ancak geçer.',
-    'Okyanus tabanının büyük kısmı hâlâ ayrıntılı olarak keşfedilmedi. Fatura ekinde "inceleniyor" yazıyor.',
-    'Soluduğumuz oksijenin büyük bölümünü okyanuslardaki küçücük bitkisel planktonlar üretir. Her nefes biraz deniz kokuyor.',
-    'Okyanuslar ayrıca iklimi düzenler, ısıyı dünyaya dağıtır. Kalorifer petek gibi, ama gezegen boyunda.',
-    'Ödeme durumu: Plastik atıklar nedeniyle hesap risk altında. Lütfen kumsalda çöplerinizi geri götürün.'
+  { tur: "belge", ad: "okyanuslar araştırması", baslik: "Okyanuslar", cumleler: [
+    "Dünya yüzeyinin yaklaşık yüzde 71’i suyla kaplıdır. Beş okyanus vardır: Büyük Okyanus (Pasifik), Atlas, Hint, Güney ve Arktik Okyanusu.",
+    "En büyüğü Büyük Okyanus’tur. Bütün karaların toplamından daha geniştir. En küçüğü Arktik Okyanusu’dur.",
+    "Bilinen en derin yer Mariana Çukuru’dur, derinliği yaklaşık 11 kilometredir.",
+    "Suyun ortalama tuzluluğu binde 35’tir. 200 metreden sonra ışık çok azalır, 1000 metrenin altı tamamen karanlıktır.",
+    "Gelgitlerin asıl sebebi Ay’ın çekim gücüdür. Güneş’in de etkisi vardır.",
+    "Soluduğumuz oksijenin yaklaşık yarısını okyanuslardaki planktonlar ve yosunlar üretir.",
+    "Türkiye’nin okyanusa kıyısı yoktur. Akdeniz, Cebelitarık Boğazı ile Atlas Okyanusu’na bağlanır."
   ] },
-  { tur: 'belge', ad: 'kutup bölgeleri', baslik: 'Kutuplar: Ofis Dışındayım Otomatik Yanıtı', cumleler: [
-    'Merhaba. Şu anda kutuptayım ve mesajlarınıza altı ay sonra, güneş doğduğunda dönüş yapacağım.',
-    'Bilginize: Kuzey Kutbu çoğunlukla donmuş bir deniz üzerindedir. Güney Kutbu ise Antarktika adlı bir kıtadadır.',
-    'Kutup ayıları kuzeyde, penguenler güneyde yaşar. Birbirlerini hiç görmezler. Toplantı ayarlamaya çalışmayın.',
-    'Antarktika, Dünya’nın en soğuk, en rüzgârlı ve en kuru kıtasıdır. Evet, kuru. Teknik olarak bir çöldür.',
-    'Kutuplarda yaz boyunca güneş batmaz, kışın ise aylarca doğmaz. Alarm kurmak burada anlamını yitirir.',
-    'Antarktika’da kalıcı halk yaşamaz. Sadece araştırma istasyonlarında, nöbetleşe çalışan bilim insanları bulunur.',
-    'Kutup ayılarının kalın yağ tabakası ve iki katlı kürkü vardır. Benim ise bir montum ve iyi niyetim var.',
-    'Penguenler sıcak kalmak için iç içe toplanır ve sırayla kenardan ortaya geçer. Adil bir oturma düzeni.',
-    'İklim değişikliğiyle kutup buzulları eriyor ve deniz seviyesi yükseliyor. Bu bölümü otomatik yanıta ciddi bir not olarak ekledim.',
-    'Acil durumlarda lütfen bir penguenle iletişime geçin. Cevap vermezse, o da ofis dışındadır.'
+  { tur: "belge", ad: "kutup bölgeleri", baslik: "Kutup Bölgeleri", cumleler: [
+    "slayt 3 metin (kerem yapıştırıcak)",
+    "Kuzey Kutbu’nda kara yoktur, donmuş bir okyanus vardır. Güney Kutbu ise buzla kaplı bir kıta olan Antarktika’dadır.",
+    "Kutup ayısı kuzeyde, penguen güneyde yaşar. Doğada hiç karşılaşmazlar.",
+    "kerem kapağa kutup ayısıyla pengueni yan yana koymuşsun, birini sil",
+    "Antarktika Dünya’nın en soğuk, en rüzgârlı ve en kurak kıtasıdır. Ölçülen en düşük hava sıcaklığı eksi 89,2 derecedir.",
+    "Kutuplarda yılın bir bölümünde güneş hiç batmaz, bir bölümünde hiç doğmaz.",
+    "Yeryüzündeki tatlı suyun büyük kısmı Antarktika’daki buzlardadır. Türk bilim insanları da burada araştırma yapmaktadır.",
+    "ikisini de silmişsin"
   ] },
-  { tur: 'belge', ad: 'çöller ve çöl hayatı', baslik: 'Çöl Hava Durumu Bülteni', cumleler: [
-    'İyi akşamlar. Çöl bölgesi için hava durumu: yarın güneşli. Ertesi gün güneşli. Gelecek ay da büyük ihtimalle güneşli.',
-    'Çöl, yılda çok az yağış alan bölgedir. Genellikle 250 milimetrenin altında. Şemsiye satıcıları için zorlu bir pazar.',
-    'Çöl her zaman sıcak değildir. Antarktika da yağışı çok az olduğu için bir çöl sayılır.',
-    'Sıcak çöllerde gündüz hava çok ısınır, gece ise aniden soğur. Sabah tişört, akşam mont. Tıpkı nisan ayı gibi.',
-    'Kaktüsler gövdelerinde su depolar. Yaprakları dikene dönüşmüştür, böylece daha az su kaybederler.',
-    'Develerin hörgücünde su değil, yağ depolanır. Bu yanlışı ben de yıllarca doğru sandım. Kimseye söylemeyin.',
-    'Çöl hayvanlarının çoğu gündüz saklanıp gece avlanır. Çöl tilkisinin büyük kulakları vücut ısısını atmasına yardım eder.',
-    'Kum tepeleri rüzgârla yer değiştirir. Yani çölde adres tarif etmek gerçekten zordur.',
-    'Dünyanın en büyük sıcak çölü Afrika’daki Sahra Çölü’dür. Kum havuzu için biraz büyük.',
-    'Bültenimiz burada sona erdi. Yarın için tahmin: güneşli. Sürpriz yapmayacağız.'
+  { tur: "belge", ad: "çöller ve çöl hayatı", baslik: "Çöller", cumleler: [
+    "Yılda 250 milimetreden az yağış alan yerlere çöl denir. Çöl olmak için sıcak olmak gerekmez. Antarktika da soğuk bir çöldür.",
+    "En büyük sıcak çöl Afrika’daki Sahra’dır. Yüzölçümü yaklaşık 9 milyon kilometrekaredir.",
+    "Çöllerin çoğu kum değil, taş ve çakılla kaplıdır.",
+    "Gündüzle gece arasında büyük sıcaklık farkı olur, çünkü havada ısıyı tutacak nem azdır.",
+    "Deve hörgücünde su değil yağ depolar. Kirpikleri ve burun delikleri kuma karşı korur.",
+    "Kaktüsün dikenleri aslında değişmiş yapraklardır. Böylece az su kaybeder. Suyu gövdesinde tutar.",
+    "Çöl tilkisinin büyük kulakları vücudunun serinlemesine yarar.",
+    "Suyun yeryüzüne çıktığı yeşil yerlere vaha denir."
   ] },
-  { tur: 'belge', ad: 'enerji kaynakları', baslik: 'Enerji Kaynakları (Yazarın Şarjı: %4)', cumleler: [
-    'Enerji, iş yapabilme yeteneğidir. Bu ödeve başladığımda benim enerjim %100’dü. Şu an %4 ve düşüyor.',
-    'Enerji kaynakları ikiye ayrılır: yenilenebilir ve yenilenemez. Benim enerji kaynağım ise kahvaltıdır, yenilenebilir.',
-    'Yenilenemez kaynaklar: kömür, petrol ve doğal gaz. Milyonlarca yılda oluşurlar, birkaç yüz yılda tükenebilirler.',
-    'Bu yakıtlar yakıldığında havaya karbondioksit salınır. İklim değişikliğinin önemli sebeplerinden biri budur.',
-    'Yenilenebilir kaynaklar: güneş, rüzgâr, akarsu, jeotermal ve biyokütle. Kullandıkça bitmezler, sadece bazen gelmezler.',
-    'Güneş paneli bulutlu günde az üretir. Rüzgâr türbini rüzgârsız günde durur. Her kaynağın bir "bugün olmaz" günü var.',
-    'Türkiye’de hidroelektrik santralleri uzun yıllardır kullanılıyor. Son yıllarda güneş ve rüzgâr enerjisi de hızla arttı.',
-    'Evde enerji tasarrufu: boş odada ışığı kapat, şarjı dolan cihazı prizden çek, buzdolabının kapısını açıp düşünme.',
-    'Son madde özellikle bizim ev için yazıldı. Buzdolabı önünde düşünme süresi ortalama 40 saniye.',
-    'Sonuç: Geleceğin enerjisi yenilenebilir olmalı. Yazarın enerjisi ise şu an %2. Rapor burada biter.'
+  { tur: "belge", ad: "enerji kaynakları", baslik: "Enerji Kaynakları", cumleler: [
+    "Yenilenebilir: güneş, rüzgâr, hidroelektrik, jeotermal, biyokütle, dalga.",
+    "Yenilenemez: kömür, petrol, doğal gaz, nükleer (uranyum).",
+    "Fosil yakıtlar milyonlarca yılda oluşur, yanınca karbondioksit çıkarır.",
+    "Yenilenebilirlerin eksik yanı: güneş gece yok, rüzgâr her zaman esmez, baraj çevresini su altında bırakır.",
+    "Türkiye’de jeotermal en çok Ege’de (Denizli, Aydın), rüzgâr Ege ve Marmara’da, güneş Güneydoğu Anadolu ve Akdeniz’de elverişli.",
+    "Münazara: Biz “yenilenebilir enerji yeterlidir” tarafındayız. Karşı taraf Ela’nın grubu.",
+    "Ela’nın bize soracağı sorular (kendisi yolladı): Rüzgâr esmezse ne olacak? Enerji nasıl depolanacak? Maliyeti kim karşılayacak?",
+    "Cevapları bulamazsak onu da soralım, söyler."
   ] },
-  { tur: 'belge', ad: 'rüzgâr enerjisi raporu', baslik: 'Bir Rüzgâr Türbininin Mesai Günlüğü', cumleler: [
-    'Pazartesi 06.00: Uyandım. Daha doğrusu rüzgâr beni uyandırdı. Kendi isteğimle dönmüyorum, belirteyim.',
-    'İş tanımım: Rüzgâr kanatlarımı döndürür, kanatlar içimdeki jeneratörü çevirir, jeneratör elektrik üretir. Üç adımlı süreç.',
-    'Yani esen havanın hareket enerjisini elektriğe çeviriyorum. Kimse bana teşekkür etmiyor ama ışıklar yanıyor.',
-    'Boyum yaklaşık 100 metreden fazla. Her kanadım bir otobüsten uzun. Yine de toplantılarda fark edilmiyorum.',
-    'Salı: Rüzgâr yok. Durdum. Bütün gün tepeden manzaraya baktım. Raporda "bakım" olarak geçecek.',
-    'Çarşamba: Fırtına. Güvenlik için otomatik olarak kanatlarımı rüzgâra göre çevirip durdum. Fazla rüzgâr da istemiyoruz.',
-    'Çalışma yerim genelde tepeler, kıyılar ve açık denizlerdir. Türkiye’de çoğunlukla Ege ve Marmara’dayız.',
-    'Avantajlarım: Yakıt istemem, duman çıkarmam, tükenmem. Dezavantajım: Rüzgâr nasıl isterse öyle çalışırım.',
-    'Komşular bazen hafif uğultumdan şikâyet ediyor. Ben de onların sabah 07.00’deki matkabından şikâyet etmiyorum.',
-    'Perşembe: Rüzgâr orta şiddette. Verimli bir gün. Bu raporu ben yazmadım, ben sadece döndüm.'
+  { tur: "belge", ad: "rüzgâr enerjisi raporu", baslik: "Rüzgâr Enerjisi", cumleler: [
+    "Rüzgâr, havanın yüksek basınçtan alçak basınca doğru hareketidir. Bu harekette enerji vardır.",
+    "Rüzgâr türbininin kanatları dönünce mili çevirir, mil de jeneratörü çalıştırır. Hareket enerjisi elektriğe dönüşür.",
+    "Büyük türbinlerin bir kanadı 60 metreden uzun olabilir. Kuleler yüksek yapılır, çünkü yukarıda rüzgâr daha güçlüdür.",
+    "Türkiye’de İzmir, Balıkesir, Çanakkale ve Manisa’da çok sayıda türbin vardır.",
+    "Kartondan dört kanatlı küçük bir pervane yapıp oyuncak motorun ucuna taktım. Motorun kablolarına minik bir led bağladım.",
+    "Üfleyince led yanmadı. Vantilatörün önüne koyunca yandı.",
+    "Öğretmenim sunumda “Vantilatör elektriği nereden alıyor?” diye sordu. Bu soruyu düşünmemiştim. Dışarıda, gerçek rüzgârda tekrar deneyeceğim."
   ] },
-  { tur: 'belge', ad: 'sözlü sınav hazırlık', baslik: 'Sözlü Sınav: Toplantı Öncesi Hazırlık Notları', cumleler: [
-    'Sözlü sınav, kamerası kapatılamayan bir toplantıdır. Hazırlık şarttır.',
-    'Adım 1: Konuyu sessizce oku ve ana başlıkları çıkar. Beş başlıktan fazlası varsa, bunlar başlık değil paragraftır.',
-    'Adım 2: Her başlığı tek cümleyle anlatabildiğini kontrol et. Anlatamıyorsan, henüz bilmiyorsun demektir.',
-    'Adım 3: Konuyu yüksek sesle anlat. Aynaya, kardeşine ya da sandalyeye. Sandalye en sabırlı dinleyicidir.',
-    'Adım 4: Bir yetişkinden sana soru sormasını iste. Babam her konuyu bir şekilde trafiğe bağlıyor, ona dikkat.',
-    'Adım 5: Sınavdan önceki gece iyi uyu. Gece 01.30’da yapılan tekrar, sabah 09.00’da yok olur.',
-    'Sınav sırasında soruyu dinle, bir saniye düşün, sonra cevap ver. O bir saniye kimseye uzun gelmez, sadece sana.',
-    'Bilmediğin bir soru gelirse dürüst ol: "Bunu tam hatırlamıyorum ama şunu biliyorum" de. Yetişkinler de toplantıda bunu yapıyor.',
-    '"Şöyle ki…" diye başlayıp üç kez tekrarlamak cevap sayılmaz. Bu deneyle kanıtlanmıştır.',
-    'Sonuç: Sözlü sınavda iyi olmak, konuyu bilmek ve sakin anlatmaktır. Ve sınıfın en arkasında oturmamak.'
+  { tur: "belge", ad: "sözlü sınav hazırlık", baslik: "Türkçe Sözlü – Çıkabilecek Sorular", cumleler: [
+    "Fiilimsi nedir? Fiilden türeyen ama tam fiil gibi çekimlenmeyen sözcük. İsim-fiil, sıfat-fiil, zarf-fiil.",
+    "İsim-fiil ekleri: -ma, -ış, -mak. Sıfat-fiil: -an, -ası, -mez, -ar, -dik, -ecek, -miş.",
+    "Zarf-fiil: -ken, -alı, -madan, -ince, -ip, -arak, -dıkça.",
+    "Özne nasıl bulunur? Yüklemi bul, “kim, ne” diye sor.",
+    "Benzetme, kişileştirme, abartma farkı? Kişileştirme: insan özelliği vermek. Konuşuyorsa ayrıca intak.",
+    "Numaram 14. Listeden sırayla kaldırırsa 14. soru bana geliyor, o da özne bulma.",
+    "Sondan başlarsa 11. soru. Onu da çalış.",
+    "Karışık kaldırdı. Zarf-fiil eklerini sordu, -dıkça’yı unuttum."
   ] },
-  { tur: 'belge', ad: 'sınav kaygısı ile baş etme', baslik: 'Sistem Uyarısı: Sınav Heyecanı Algılandı', cumleler: [
-    'Uyarı: Kalp hızında artış, avuç içinde terleme ve karında kelebek tespit edildi. Bu bir hata değildir.',
-    'Sınav öncesi biraz heyecan normaldir. Hatta az miktarda heyecan dikkati artırabilir. Sistem çalışıyor demektir.',
-    'Önerilen işlem 1: Burnundan dört saniyede nefes al, dört saniye tut, dört saniyede ver. Üç kez tekrarla.',
-    'Önerilen işlem 2: Sınavdan önceki gece en az sekiz saat uyu. Sabaha kadar tekrar yapmak sistemi yavaşlatır.',
-    'Önerilen işlem 3: Kahvaltı yap. Boş mideyle sınava girmek, şarjı %3 olan telefonla yola çıkmaya benzer.',
-    'Önerilen işlem 4: Sınav kâğıdını alınca önce bütün soruları gözden geçir. Bildiğin sorudan başla.',
-    'Takıldığın soruda beş dakikadan fazla kalma. İşaretle, geç, sonra dön. Soru kaçmaz, o da seni bekler.',
-    'Kendine "Hiçbir şey bilmiyorum" deme. Bu cümle genelde doğru değildir ve hiçbir işe yaramaz.',
-    'Kaygı çok uzun sürüyor ya da günlük hayatı zorlaştırıyorsa bir öğretmenle, aileyle veya okul rehber öğretmeniyle konuş.',
-    'Sistem mesajı: Sınav bir gün sürer. Sen ise çok daha uzun süreceksin. Yeniden başlatma gerekmiyor.'
+  { tur: "belge", ad: "sınav kaygısı ile baş etme", baslik: "Sınav Kaygısıyla Baş Etme", cumleler: [
+    "Rehberlik dersinde dağıtılan kâğıttan:",
+    "Biraz heyecan normaldir, dikkati artırır. Çok artınca bildiğimizi hatırlamamızı zorlaştırabilir.",
+    "Konuları küçük parçalara böl. Son geceye bırakma. Sınavdan önceki gece uykunu al.",
+    "Nefes: Dört saniyede burnundan al, altı saniyede ağzından ver. Beş kere tekrarla.",
+    "Sınavda önce bildiğin sorulardan başla. Takıldığın soruya işaret koy, sonra dön.",
+    "“Kesin kötü geçecek” yerine “çalıştım, elimden geleni yapacağım” de.",
+    "Kaygın uzun sürüyorsa, uykunu ya da iştahını etkiliyorsa ailenle ve rehber öğretmeninle konuş.",
+    "Nefesi matematikte denedim, iyi geldi. İçimden sayarken biraz sesli saymışım, öndeki döndü."
   ] },
-  { tur: 'belge', ad: 'ders çalışma programım', baslik: 'Haftalık Çalışma Programı: Plan ve Gerçekleşen', cumleler: [
-    'Pazartesi planı: 17.00–18.00 matematik. Gerçekleşen: 17.00–17.40 masa düzenleme, 17.40–18.00 matematik.',
-    'Salı planı: Türkçe okuma, 30 sayfa. Gerçekleşen: 12 sayfa. Ama 12 sayfayı gerçekten anladım.',
-    'Çarşamba planı: Fen tekrarı. Gerçekleşen: Fen tekrarı. Bu satırı tekrar okudum, gerçekten yapmışım.',
-    'Perşembe planı: İngilizce kelime, 20 tane. Gerçekleşen: 20 kelimeyi deftere yazdım. Ezberleme aşaması cumaya devredildi.',
-    'Cuma planı: Haftalık genel tekrar. Gerçekleşen: Perşembeden devreden kelimeler. Genel tekrar cumartesiye devredildi.',
-    'Cumartesi planı: Serbest gün ve genel tekrar. Gerçekleşen: Serbest gün. Genel tekrar kendi kendine iptal oldu.',
-    'Pazar planı: Hafta değerlendirme. Gerçekleşen: Bu yazıyı yazmak. Bu da bir değerlendirme sayılır.',
-    'Haftanın verimlilik oranı: yaklaşık %60. Geçen hafta bu rakam bilinmiyordu, çünkü program yoktu.',
-    'Öğrendiğim şey: 25 dakika çalışıp 5 dakika ara vermek, iki saat "çalışıyormuş gibi" yapmaktan daha verimli.',
-    'Gelecek haftanın programı hazır. Bu kez daha gerçekçi: masa düzenleme için ayrı bir satır açtım.'
+  { tur: "belge", ad: "ders çalışma programım", baslik: "Haftalık Ders Çalışma Programı", cumleler: [
+    "Pazartesi 17.00-17.40 matematik, 17.50-18.30 fen, 20.00 kitap",
+    "Salı 17.00-17.40 Türkçe, 17.50-18.30 İngilizce, 20.00 kitap",
+    "Çarşamba basketbol var, sadece tekrar",
+    "Perşembe 17.00-17.40 matematik, 17.50-18.30 sosyal, 20.00 kitap",
+    "Cuma boş. Cumartesi 10.00 deneme sınavı.",
+    "17.00’de daha servistesin. – annen",
+    "Tamam, dersleri bir saat ileri aldım. Kitap aynı.",
+    "19.00’da yemek yiyoruz. – annen"
   ] },
-  { tur: 'belge', ad: 'kütüphane kuralları', baslik: 'Okul Kütüphanesi Kullanım Yönetmeliği', cumleler: [
-    'Madde 1: Kütüphane sessiz çalışma alanıdır. Fısıltı serbesttir. Fısıltıyla tartışmak ise yine de duyulur.',
-    'Madde 2: Telefonlar sessize alınır. Titreşim de ses sayılır. Masanın üstünde titreyen telefon herkesi uyandırır.',
-    'Madde 3: Kitaplar temiz elle tutulur. Sayfanın köşesini kıvırmak yerine ayraç kullanılır. Ayraç olarak fiş de olur.',
-    'Madde 4: Ödünç alınan kitap iki hafta içinde iade edilir. Uzatma mümkündür. Unutmak bir uzatma yöntemi değildir.',
-    'Madde 5: Okunan kitap rafta bulunduğu yere geri konur. Emin değilseniz iade masasına bırakın. Rastgele rafa koymayın.',
-    'Madde 6: Kütüphanede yiyecek yenmez. Kraker kırıntısı kitapların en büyük düşmanıdır. Su şişesi kapalıysa kabul edilir.',
-    'Madde 7: Masada yer ayırmak için çanta bırakıp 40 dakika kaybolmak yasaktır. Sandalyeler sahipsiz kalmamalıdır.',
-    'Madde 8: Kitaplar alfabetik ve konu sırasıyla dizilidir. Aradığınızı bulamazsanız görevliye sorun. Görevli her şeyi bilir.',
-    'Madde 9: Gecikmiş iadelerde ceza yoktur, sadece görevlinin bakışı vardır. Bu bakış çoğu cezadan etkilidir.',
-    'Bu yönetmelik kütüphane panosuna asılmıştır. Panonun önünde yüksek sesle okumak da Madde 1’e aykırıdır.'
+  { tur: "belge", ad: "kütüphane kuralları", baslik: "Okul Kütüphanesi Kuralları", cumleler: [
+    "Kütüphanede sessiz konuşulur.",
+    "Bir seferde en fazla iki kitap alınır. Süresi on beş gündür, istenirse bir kez uzatılır.",
+    "Yiyecek ve içecekle girilmez. Su şişesinin kapağı kapalı olmalıdır.",
+    "Kitapların sayfası kıvrılmaz, üzerine yazı yazılmaz. Ayraçlar masanın üstündedir.",
+    "Yerini bilmediğiniz kitabı rafa koymayınız, sepete bırakınız.",
+    "Kaybolan kitabın yerine aynısı getirilir.",
+    "Kitabın sonunu ilk sayfaya yazmayınız. Polisiye rafındakileri silmek iki öğle arası sürdü.",
+    "Öğle arasında nöbetçi öğrenci: pazartesi ve çarşamba Ela, diğer günler sırayla."
   ] },
-  { tur: 'belge', ad: 'trafik kuralları ödevi', baslik: 'Trafik Işığının İç Sesi', cumleler: [
-    'Ben bir trafik ışığıyım. Üç rengim var ve günde binlerce kez aynı şeyi söylüyorum. Dinlenmek de bir seçenek.',
-    'Kırmızı: Dur. Yayalar için de, araçlar için de. Kırmızıda geçen "acelem vardı" diyor. Herkesin acelesi var.',
-    'Sarı: Dikkat, ışık değişiyor. Sarı "hızlan" demek değildir. Bunu her gün birilerine anlatmak zorunda kalıyorum.',
-    'Yeşil: Geç. Ama yayaysan önce sağına soluna bak. Yeşilim, araçların dikkatli olduğunu garanti etmez.',
-    'Yaya geçidi kullanılır. İki park etmiş aracın arasından çıkmak, beni yok saymak demektir. Gönül koyarım.',
-    'Kaldırım yayalar içindir. Kaldırım yoksa yolun kenarından, araçlara karşı yönde yürünür.',
-    'Arabada her koltukta emniyet kemeri takılır. Arka koltuk da dahil. "Kısa yola gidiyoruz" bir istisna değildir.',
-    'Bisiklete binerken kask takılır, akşamları açık renk giyilir. Bisiklet de bir trafik aracıdır, oyuncak değil.',
-    'Okul servisinden inerken araç tamamen durmadan kapıya yaklaşılmaz. Servis şoförü de bunu her gün söylüyor.',
-    'Ben bütün gün renk değiştiriyorum ve hiç şikâyet etmiyorum. Sizden tek isteğim: Kurallara uyun ki ben boşuna yanmayayım.'
+  { tur: "belge", ad: "trafik kuralları ödevi", baslik: "Trafik Kuralları", cumleler: [
+    "Yayalar kaldırımdan yürür. Kaldırım yoksa taşıtların geldiği yöne bakarak yolun solundan yürünür.",
+    "Karşıya yaya geçidinden, alt ya da üst geçitten geçilir. Yeşil yansa bile önce sola, sonra sağa, sonra tekrar sola bakılır.",
+    "Araçta herkes emniyet kemeri takar. Çocuklar arka koltukta oturur.",
+    "Bisiklet sürerken kask takılır, gece ışık ve reflektör kullanılır.",
+    "Üçgen levhalar tehlikeyi bildirir. Yuvarlak levhalar genellikle yasaklama bildirir. DUR levhası sekizgendir.",
+    "Yolda yürürken telefona bakılmaz, kulaklık takılmaz.",
+    "Ambulans ve itfaiyeye yol verilir."
   ] },
-  { tur: 'belge', ad: 'ilk yardım bilgileri', baslik: 'Temel İlk Yardım: Panik Kullanım Kılavuzu', cumleler: [
-    'İlk yardım, sağlık ekibi gelene kadar yapılan ilk ve basit yardımdır. Çocuklar için en önemli adım: bir yetişkine haber vermek.',
-    'Adım 1: Sakin kal. Panik, kullanım kılavuzunda yer alan hiçbir maddeye yardımcı olmaz.',
-    'Adım 2: Çevrenin güvenli olup olmadığına bak. Yardım edeceğim derken ikinci yaralı olmak plan dışıdır.',
-    'Adım 3: Acil durumda 112’yi ara. Sakince adı, yeri ve ne olduğunu söyle. Telefonu görevli söylemeden kapatma.',
-    'Küçük sıyrıklarda yara temiz suyla yıkanır ve temiz bir yara bandıyla kapatılır. Bu kadar. Yaraya tuhaf şeyler sürülmez.',
-    'Burun kanamasında baş hafifçe öne eğilir ve burnun yumuşak kısmı birkaç dakika sıkılır. Baş geriye atılmaz.',
-    'Küçük yanıklarda bölge birkaç dakika serin, akan suyun altında tutulur. Buz, diş macunu veya yoğurt konmaz.',
-    'Bilmediğin bir şey yapma. İlk yardımın kuralı "en azından zarar verme"dir.',
-    'Okulda ilk yardım dolabının ve görevli öğretmenin nerede olduğunu öğren. Bu bilgi, en hızlı yardım planıdır.',
-    'Sonuç: Bu kılavuzun özeti üç kelime: Sakin ol, haber ver. Üç kelime değil, dört. Panikle saydım.'
+  { tur: "belge", ad: "ilk yardım bilgileri", baslik: "Temel İlk Yardım Bilgileri", cumleler: [
+    "Önce kendi güvenliğini sağla, sonra bir yetişkine haber ver ve 112’yi ara. Adresi, ne olduğunu ve kaç kişinin etkilendiğini söyle. Görevli kapat demeden kapatma.",
+    "Burun kanaması: Oturt, başını hafifçe öne eğ. Burun kanatlarını yaklaşık beş dakika sık. Baş geriye atılmaz.",
+    "Yanık: Serin, akan suyun altında en az 15-20 dakika tut. Diş macunu, yoğurt, buz sürülmez. Su toplayan yer patlatılmaz.",
+    "Küçük kesik: Suyla yıka, temiz bezle bastır, üstünü kapat.",
+    "Burkulma: Hareket ettirme, soğuk uygula, yukarıda tut. Buz doğrudan cilde konmaz.",
+    "Bayılma: Yere yatır, ayaklarını yaklaşık 30 santim yükselt, sıkı giysileri gevşet.",
+    "Düşme sonrası boyun ya da sırt ağrısı varsa kişi yerinden oynatılmaz, 112 beklenir.",
+    "Bu notlar eğitimin yerini tutmaz. Ayrıntılı uygulamaları ilk yardım kursunda öğretiyorlar."
   ] },
-  { tur: 'belge', ad: 'algoritma ve kodlama', baslik: 'Algoritma: Çay Robotu Hata Raporu', cumleler: [
-    'Algoritma, bir işi yapmak için adım adım izlenen sıralı talimatlar listesidir. Bilgisayarlar talimatı ne yazıyorsa onu yapar.',
-    'Test görevi: Robota çay demletmek. Algoritma v1: "Çay yap." Sonuç: Robot 40 dakika boyunca bekledi.',
-    'Algoritma v2: "Çaydanlığa su koy. Ocağı aç. Çay koy." Sonuç: Çay kuru demliğe kondu, su ise ayrı kaynadı.',
-    'Hata analizi: Sıra önemlidir. Robot, adımların arasında ne olduğunu tahmin etmez. Tahmin eden sadece insanlardır.',
-    'Algoritma v3: Su kaynayana kadar bekle. Bu bir döngüdür: "Kaynadı mı? Hayır. Bekle. Kaynadı mı?"',
-    'Döngü sırasında robot her 3 saniyede bir sordu. Mutfaktaki herkes bu döngüden etkilendi.',
-    'Algoritma v4: "Eğer demlik boşsa çay koy, değilse koyma." Buna koşul denir. Robot ikinci kez çay koymadı.',
-    'Algoritma v5: Kaynayan suyu demliğe dök, 15 dakika bekle, sonra bardağa koy. Sonuç: Çay oldu. Ekip ayakta alkışladı.',
-    'Öğrendiğimiz şey: Bilgisayar zeki değil, itaatkârdır. Ne eksik yazarsan o eksik çalışır.',
-    'Sürüm notu: Robot şimdi çay yapabiliyor. Bulaşık yıkama özelliği bir sonraki güncellemeye bırakıldı.'
+  { tur: "belge", ad: "algoritma ve kodlama", baslik: "Algoritma Nedir?", cumleler: [
+    "Bir işi yapmak için sırayla izlenen adımlara algoritma denir. Adımların sırası önemlidir ve her adım açık olmalıdır.",
+    "Örnek algoritma, tost yapma: 1. Ekmeği al. 2. Arasına peynir koy. 3. Makineye koy. 4. Pişince çıkar.",
+    "Öğretmenimiz bu adımları tahtada bir bilgisayar gibi aynen uyguladı. Ekmeği poşetiyle aldı. Peyniri de paketiyle koydu.",
+    "Düzeltilmiş hâli: 1. Ekmeği poşetten çıkar. 2. İki dilim ayır. 3. Peynirin paketini aç. 4. Bir dilimi ekmeklerin arasına koy. 5. Makinenin fişini tak. 6. Ekmeği makineye koy. 7. Pişince çıkar.",
+    "“Pişince” de yeterince açık değilmiş, bilgisayar piştiğini nereden bilecek? Onu “3 dakika bekle” yaptık.",
+    "Karar yapısı: “Eğer ... ise ... yap, değilse ... yap.” Akış şemasında baklava dilimiyle gösterilir.",
+    "Döngü: Bir adımı belli sayıda ya da bir koşul sağlanana kadar tekrarlamak.",
+    "Hata ayıklama (debug): Programdaki hatayı bulup düzeltme."
   ] },
-  { tur: 'belge', ad: 'internet güvenliği', baslik: 'İnternet Güvenliği: Gelen Kutusu İncelemesi', cumleler: [
-    'Gelen mesaj 1: "Tebrikler! Telefon kazandınız, sadece bilgilerinizi girin." Kimse durup dururken telefon kazanmaz.',
-    'Kural: Tanımadığın kişilerden gelen bağlantılara tıklama. Ne kadar acil görünürse o kadar şüphelidir.',
-    'Gelen mesaj 2: "Hesabınız kapanıyor! Şifrenizi hemen yazın." Gerçek kurumlar şifreni asla mesajla istemez.',
-    'Şifren diş fırçan gibidir: Kimseyle paylaşılmaz ve arada bir değiştirilir. En yakın arkadaşınla bile.',
-    'Güçlü şifre uzun olur ve harf, rakam, işaret içerir. "123456" bir şifre değil, bir davetiyedir.',
-    'Ev adresini, okulunu, telefon numaranı ve tatile ne zaman gittiğini internette paylaşma. Bunlar fotoğraf açıklaması değildir.',
-    'İnternetteki herkes söylediği kişi olmayabilir. "13 yaşındayım" yazan hesap aslında herhangi biri olabilir.',
-    'Seni rahatsız eden, korkutan ya da garip hissettiren bir mesaj alırsan cevap verme. Bir yetişkine göster.',
-    'İnternette gördüğün her bilgi doğru değildir. Önemli bir şeyi en az iki güvenilir kaynaktan kontrol et.',
-    'Gelen mesaj 3: "Annen: Yemek hazır." Bu mesaj güvenlidir. Hemen cevap verilmesi önerilir.'
+  { tur: "belge", ad: "internet güvenliği", baslik: "Güvenli İnternet Kullanımı", cumleler: [
+    "Ad, adres, okul, telefon ve fotoğraf gibi kişisel bilgiler tanımadığımız kişilerle paylaşılmaz.",
+    "Şifre uzun olmalı, içinde büyük harf, küçük harf, rakam ve işaret bulunmalıdır. Doğum tarihi ve isim kullanılmaz. Her hesap için ayrı şifre seçilir.",
+    "“Ödül kazandınız” gibi mesajlardaki bağlantılara tıklanmaz.",
+    "İnternette tanışılan biriyle tek başına buluşulmaz.",
+    "Rahatsız eden bir mesaj gelirse cevap verilmez, ekran görüntüsü alınır, engellenir ve bir yetişkine söylenir.",
+    "Ailemle yaptığım görüşme: Babam bütün şifrelerinin farklı olduğunu söyledi. Annem “Hepsi doğum günün.” dedi. O akşam birlikte değiştirdik.",
+    "Şifre bir kâğıda yazılıp herkesin göreceği yere asılmaz. Babam yenisini buzdolabına asmış, kaldırdım."
   ] },
-  { tur: 'belge', ad: 'kolaj çalışması', baslik: 'Sonbahar Kolajı: Malzeme ve Hasar Tespit Raporu', cumleler: [
-    'Kolaj, farklı malzemelerin bir yüzeye yapıştırılmasıyla oluşturulan bir sanat tekniğidir. Evdeki her şey potansiyel malzemedir.',
-    'Konu: Sonbahar. Zemin: 35x50 cm kartondan. Süre tahmini: 1 ders saati. Gerçekte: 1 ders saati ve bütün akşam.',
-    'Kullanılan malzemeler: 14 kuru yaprak, 3 gazete sayfası, 1 pul, 2 düğme, bir parça kumaş ve bir miktar sabır.',
-    'Yapraklar bahçeden toplandı. 6 tanesi eve gelene kadar ufalandı. Kalan 8 tanesi sanata dönüştü.',
-    'Gökyüzü için mavi bir dergi sayfası kullandım. Sayfanın arkasında bir buzdolabı reklamı vardı. Ön yüzü sonbahar, arka yüzü indirim.',
-    'Ağaç gövdesi için kahverengi ambalaj kâğıdı yırttım. Makasla kesmek yerine yırtmak, daha doğal bir doku verir.',
-    'Malzemeler katman katman yapıştırıldı: önce zemin, sonra büyük parçalar, en son küçük ayrıntılar.',
-    'Hasar tespiti: Masa örtüsünde iki yapıştırıcı lekesi. Parmaklarımda üç gün kalan bir parlak sim.',
-    'Kardeşimin "Bu ne?" sorusuna "Mevsimin parçalanmış duygusu" diye cevap verdim. İkna olmadı.',
-    'Sonuç: Kolaj sınıfta panoya asıldı. Buzdolabı reklamı görünmüyor, kimse fark etmedi. Şimdi siz biliyorsunuz.'
+  { tur: "belge", ad: "kolaj çalışması", baslik: "Kolaj Çalışması", cumleler: [
+    "Kolaj, kâğıt, kumaş, fotoğraf gibi parçaların bir yüzeye yapıştırılmasıyla yapılan resimdir. Fransızca “yapıştırmak” anlamına gelen kelimeden gelir.",
+    "Konum: Deniz kıyısında bir şehir.",
+    "Dergilerden mavi tonlu sayfaları yırtıp denizi yaptım. Makasla kesmek yerine yırtınca kenarları dalga gibi durdu.",
+    "Evleri market broşürlerinden kestim. Yakından bakınca birinin duvarında kıyma, öbürününkinde deterjan görünüyor.",
+    "Güneş için annemin düğme kutusundan sarı bir düğme aldım. Sonradan montunun düğmesi olduğu ortaya çıktı.",
+    "Şimdi güneş portakal kabuğundan. İki günde kurudu ve kahverengi oldu, o yüzden resmin adı “Akşam”.",
+    "Malzemeler: 35x50 karton, yapıştırıcı, eski dergi ve broşürler."
   ] },
-  { tur: 'belge', ad: 'ebru sanatı notları', baslik: 'Ebru: Suyun Üstüne Yazılan Plan', cumleler: [
-    'Ebru, su yüzeyinde oluşturulan desenlerin kâğıda aktarılmasıyla yapılan geleneksel bir sanattır. "Suya yazı yazmak" burada mecaz değil.',
-    'Ebru teknesine kitre adlı bir bitki özüyle koyulaştırılmış su konur. Su biraz kıvamlı olmalı ki boyalar batmasın.',
-    'Doğal toprak boyalar, sığır ödü ile karıştırılır. Öd, boyanın su yüzeyinde yayılmasını sağlar.',
-    'Boyalar at kılı ve gül dalından yapılan fırçalarla suya serpilir. Fırça sallamak düşündüğümden zor.',
-    'Sonra bizle yani ince bir uçla desen çizilir. Lale, karanfil, gelgit desenleri en bilinenlerdir.',
-    'En son kâğıt suyun üstüne dikkatlice yatırılır ve kaldırılır. Desen kâğıda geçer. Aynısı bir daha asla olmaz.',
-    'Benim ilk denemem bir lale olacaktı. Kâğıdı kaldırdığımda bir bulut çıktı. Öğretmenim "Ebru da bazen kendi karar verir" dedi.',
-    'Bu sanatın en dinlendirici yanı, kontrolün tamamen sende olmaması. Pazartesi sabahlarına çok benziyor.',
-    'Türk ebru sanatı 2014’te UNESCO’nun Somut Olmayan Kültürel Miras listesine alındı.',
-    'Sonuç: Ebru, sabır, dikkat ve suyun sözünü dinlemeyi öğretir. Benim bulutum da şimdi odamın duvarında. Lale olduğuna inanıyoruz.'
+  { tur: "belge", ad: "ebru sanatı notları", baslik: "Ebru Sanatı", cumleler: [
+    "Ebru, yoğunlaştırılmış suyun üstüne boya serpip oluşan deseni kâğıda geçirme sanatıdır. 2014’te UNESCO’nun Somut Olmayan Kültürel Miras listesine girdi.",
+    "Su kitre ya da deniz kadayıfı ile koyulaştırılır. Boyaya öd katılır, bu sayede boya dibe batmaz ve yayılır.",
+    "Fırça gül dalı ve at kılından yapılır. Deseni şekillendirmek için biz ve tarak kullanılır.",
+    "Çeşitleri: battal, gelgit, taraklı, bülbül yuvası, hatip, çiçekli ebru.",
+    "Kâğıt suyun üstüne bir kenarından yavaşça yatırılır, altında hava kalmamalı. Sonra teknenin kenarına sıyırarak çekilir.",
+    "Aynı desen bir daha yapılamaz, her ebru tektir.",
+    "Atölyede bir battal, bir de taraklı ebru yaptım. Boya elden kolay çıkmıyor, eski tişörtle gidin."
   ] },
-  { tur: 'belge', ad: 'perspektif çizimi', baslik: 'Perspektif: Kayıp Yol Tutanağı', cumleler: [
-    'Tutanaktır. Resim dersinde çizdiğim yol, kâğıdın ortasında tek bir noktada kayboldu. Olay yeri incelendi.',
-    'İnceleme sonucu: Yol kaybolmadı. Kaçış noktasına ulaştı. Bu durum perspektif çiziminde normal kabul edilir.',
-    'Perspektif, üç boyutlu nesneleri iki boyutlu kâğıda derinlik hissiyle çizme yöntemidir.',
-    'Önce ufuk çizgisi çizilir. Bu, göz hizamızı gösteren yatay çizgidir. Denizde gökyüzüyle suyun buluştuğu yer gibi.',
-    'Ufuk çizgisi üzerinde bir kaçış noktası seçilir. Uzaklaşan bütün paralel çizgiler bu noktada birleşir.',
-    'Tek kaçış noktası, karşıdan bakılan yol veya koridor için kullanılır. İki kaçış noktası ise bir binanın köşesinden bakarken kullanılır.',
-    'Kural: Uzaktaki nesneler daha küçük, daha soluk ve ufuk çizgisine daha yakın çizilir.',
-    'Bu kuralı uygulayınca resmimdeki ağaçlar uzaklaştıkça küçüldü. Annem "Ağaçlar neden ufaldı?" diye sordu. Açıkladım. Hâlâ şüpheli.',
-    'Cetvel bu çizimin en önemli tanığıdır. Elle çizilen kaçış çizgileri genellikle başka bir noktada buluşur.',
-    'Tutanak sonucu: Kimse kaybolmadı, sadece uzaklaştı. Dosya kapatılmıştır.'
+  { tur: "belge", ad: "perspektif çizimi", baslik: "Perspektif", cumleler: [
+    "Perspektif, üç boyutlu görünen şeyleri kâğıtta derinlik hissi vererek çizmektir. Uzaktaki nesneler küçük, yakındakiler büyük çizilir.",
+    "Önce ufuk çizgisi çizilir. Göz hizamızı gösterir.",
+    "Kaçış noktası: Birbirine paralel çizgilerin uzakta birleşiyor gibi göründüğü nokta. Tek kaçış noktalı çizimde tren rayı en bilinen örnek.",
+    "Yoldaki direkler uzaklaştıkça hem kısalır hem birbirine yaklaşır.",
+    "Hava perspektifi: Uzaktaki dağlar daha soluk ve mavimsi boyanır.",
+    "Köşeden bakılan bina için iki kaçış noktası kullanılır.",
+    "Ödev: Okul koridorunu tek kaçış noktasıyla çiz. Cetvel serbest, yardımcı çizgiler silinmeyecek."
   ] },
-  { tur: 'belge', ad: 'bağlama ve türk halk müziği', baslik: 'Bağlama Çalışma Günlüğü (Komşu Notlarıyla)', cumleler: [
-    'Bağlama, Türk halk müziğinin en yaygın telli çalgısıdır. Halk arasında "saz" olarak da bilinir.',
-    'Bölümleri: gövde (tekne), göğüs kapağı, sap, perdeler ve kulaklar. Kulaklar duymaz, teli gerer.',
-    'Sapın üzerindeki perdeler, notaların yerini belirler. Bağlamada çeyrek sesler de çalınabilir. Bu çok önemli. Ve zor.',
-    'Bağlama genellikle mızrapla çalınır. Mızrapsız, parmaklarla çalınan tekniğe şelpe denir.',
-    'Boyuna göre farklı isimler alır: en küçüğü cura, orta boyu bağlama, büyüğü divan sazıdır.',
-    'Halk ozanları yüzyıllardır türkülerini bağlamayla çalıp söyler. Saz, onların hem defteri hem mikrofonudur.',
-    'Pazartesi: İlk ders. Teli akort etmeyi öğrendim. Ders bitti, hâlâ akort ediyordum.',
-    'Çarşamba 21.40: Aynı türkünün ilk dört ölçüsünün 14. tekrarı. Komşudan kibar bir not geldi: "İlerleme kaydediyorsun."',
-    'Cuma: İlk kez bütün türküyü durmadan çaldım. Ailem alkışladı. Kedi odadan çıkmadı, bu da bir onay.',
-    'Sonuç: Bağlama sabır ister. Komşular da. Herkese teşekkür ederim.'
+  { tur: "belge", ad: "bağlama ve türk halk müziği", baslik: "Bağlama ve Türk Halk Müziği", cumleler: [
+    "Bağlama, Türk halk müziğinin en yaygın telli çalgısıdır. Tekne, göğüs (ses tahtası), sap, perdeler ve burgulardan oluşur.",
+    "Genellikle yedi teli vardır, üç grup hâlinde bağlanır. Mızrap (tezene) ya da parmakla çalınır. Parmakla çalmaya şelpe denir.",
+    "Ailesindeki diğer çalgılar: cura, tambura, divan sazı.",
+    "Türküler sözlü gelenekle yayılır, çoğunun söyleyeni belli değildir. Uzun havalar serbest ritimli, kırık havalar düzenli ritimlidir.",
+    "Yöreye göre oyunlar da değişir: zeybek Ege’de, horon Karadeniz’de, halay Doğu ve İç Anadolu’da yaygındır.",
+    "Âşık Veysel, Neşet Ertaş ve Muharrem Ertaş önemli ustalardandır.",
+    "Ses kaydında bağlamayı dayım çalıyor. Türkü kaydın sonunda, ondan öncesi akort."
   ] },
-  { tur: 'belge', ad: 'orkestra ve çalgılar', baslik: 'Orkestra: Herkesin Dinlediği Tek Toplantı', cumleler: [
-    'Orkestra, bir şefin yönetiminde birlikte çalan büyük bir müzisyen topluluğudur. Senfoni orkestrasında yüze yakın kişi olabilir.',
-    'Yüz kişi aynı anda bir şey yapıyor ve kimse "sesim gidiyor mu?" diye sormuyor. Bu bile başlı başına bir başarı.',
-    'Yaylı çalgılar en kalabalık gruptur: keman, viyola, viyolonsel ve kontrbas. Sahnenin önünde otururlar.',
-    'Tahta üflemeliler: flüt, obua, klarnet ve fagot. Flüt metalden yapılır ama yine de bu gruptadır. Tarihî bir karar.',
-    'Bakır üflemeliler: trompet, korno, trombon ve tuba. En gür sesliler arkada oturur. Herkes için daha iyi.',
-    'Vurmalı çalgılar: davul, timpani, zil, ksilofon. Bazen 20 dakika bekleyip tek bir zil çalarlar. O zil kusursuzdur.',
-    'Şef, çubuğuyla tempoyu ve girişleri gösterir. Kendisi hiç ses çıkarmaz ama herkes ona bakar. Gerçek bir yönetici.',
-    'Konserden önce bütün orkestra obuanın verdiği "la" sesine göre akort yapar. Bu, toplantı öncesi mikrofon kontrolüdür.',
-    'Konser sırasında hareketler arasında alkışlanmaz. Bunu bilmeden alkışlayan tek kişi olmak, unutulmaz bir deneyimdir.',
-    'Sonuç: Orkestra bize, herkes kendi sırasını beklerse yüz kişinin de uyum içinde çalışabileceğini gösterir. Grup ödevlerine örnek olsun.'
+  { tur: "belge", ad: "orkestra ve çalgılar", baslik: "Senfoni Orkestrası", cumleler: [
+    "Konser gezisinden sonra hazırlanmıştır. Gezide üçgen çalan kişiyi izledim. Uzun süre bekledi, iki kere vurdu, sonra oturdu.",
+    "Yaylılar: keman, viyola, viyolonsel, kontrbas. Orkestranın en kalabalık grubudur, önde oturur.",
+    "Tahta üflemeliler: flüt, obua, klarnet, fagot. Flüt bugün metalden yapılsa da bu gruba girer.",
+    "Bakır üflemeliler: trompet, korno, trombon, tuba.",
+    "Vurmalılar: timpani, zil, trampet, üçgen, ksilofon.",
+    "Orkestra çalmaya başlamadan önce obuanın verdiği la sesine göre akort yapar.",
+    "Orkestra şefi hızı, ses şiddetini ve girişleri yönetir. Başkemancı şeften sonraki en sorumlu kişidir."
   ] },
-  { tur: 'belge', ad: 'voleybol kuralları', baslik: 'Voleybol Kuralları (Beden Dersi Yorumlarıyla)', cumleler: [
-    'Voleybol, iki takımın file üzerinden topu karşı sahaya geçirmeye çalıştığı bir takım sporudur. Sahada her takımdan 6 oyuncu bulunur.',
-    'Her takım topu karşıya geçirmeden önce en fazla 3 kez dokunabilir. Bizim takım genelde 1’de bitiriyor, istemeden.',
-    'Aynı oyuncu topa üst üste iki kez dokunamaz. Blok bu kuralın dışındadır.',
-    'Oyun servisle başlar. Servis atan oyuncu, arka çizginin gerisinden vurur. Çizgiye basmak servis hatasıdır.',
-    'Bir set, 25 sayıya ilk ulaşan ve en az 2 sayı farkla öne geçen takım tarafından kazanılır. 25-24 yetmez.',
-    'Maçlar genellikle 5 set üzerinden oynanır. Üç seti alan takım kazanır. Beşinci set 15 sayıyla oynanır.',
-    'Servis hakkı kazanılınca oyuncular saat yönünde bir pozisyon döner. Buna rotasyon denir. Kimse yerinde kalamaz.',
-    'Top filedeki antenlerin dışından geçerse hata sayılır. Saha çizgisine değen top ise "içeri"dir.',
-    'Beden dersindeki ek kural: Top tavana çarparsa öğretmen düdük çalar ve sessizce tavana bakar.',
-    'Sonuç: Voleybol ekip işidir. Üç dokunuşun hepsini aynı kişi yapmak istiyorsa, o kişi kuralları okumamıştır.'
+  { tur: "belge", ad: "voleybol kuralları", baslik: "Voleybol Kuralları", cumleler: [
+    "Takımlar sahada altı kişidir. Libero savunma oyuncusudur, forması farklı renktedir. Libero servisi karşılar ama hücumda file üstünden topa vuramaz.",
+    "Bir takım topa en fazla üç kez dokunup karşıya geçirir. Blok dokunuşu sayılmaz.",
+    "Bir oyuncu arka arkaya iki kez dokunamaz.",
+    "Setler 25 sayıda biter ama iki sayı fark olmalıdır. Üç set alan kazanır. 2-2 olursa beşinci set 15 sayıya oynanır.",
+    "Servis hakkı kazanılınca oyuncular saat yönünde bir yer döner.",
+    "Fileye değmek, orta çizgiyi tamamen geçmek hatadır.",
+    "Çizgi sahaya dâhildir. Çizgiye değen top içeridedir. Bunu 7/B’ye de gösterin lütfen."
   ] },
-  { tur: 'belge', ad: 'basketbol notlarım', baslik: 'Basketbol: Maç Sonrası Değerlendirme Toplantısı', cumleler: [
-    'Basketbolda her takımdan sahada 5 oyuncu bulunur. Amaç topu karşı takımın potasından geçirmektir.',
-    'Pota, yerden 3,05 metre yüksekliktedir. Bu ölçü oyun icat edildiğinden beri değişmedi. Market fiyatları değişti, pota değişmedi.',
-    'Puanlama: Normal atış 2 sayı, üç sayı çizgisinin dışından atış 3 sayı, serbest atış 1 sayıdır.',
-    'Top sürmeden adım atmak "adım hatası"dır. Topu iki elle tutup tekrar sürmeye başlamak "çift dribling" sayılır.',
-    'Faul yapılan oyuncu bazı durumlarda serbest atış kullanır. Bütün salon susar. Baskı gerçektir.',
-    'Maç dört periyottan oluşur. Okul liginde her periyot kısaltılmış olarak oynanır. Kısaltılmış sürede yorgunluk aynıdır.',
-    'Geçen maçta takımımız 14 atış yaptı ve 3’ünü soktu. İsabet oranı %21. Moralimiz %100.',
-    'Antrenörümüz devre arasında "Pas verin" dedi. İkinci yarıda pas verdik. Top bu kez rakibe gitti.',
-    'Öğrendiğimiz şey: Basketbol bir kişinin değil, beş kişinin oyunudur. Bu cümle soyunma odasına asıldı.',
-    'Gelecek maçın hedefi: İsabet oranını %30’a çıkarmak ve topu en az bir kez kendi takımımıza atmak.'
+  { tur: "belge", ad: "basketbol notlarım", baslik: "Basketbol", cumleler: [
+    "Takım beş kişi. Maç 4 periyot, her biri 10 dakika. Pota yüksekliği 3,05 metre.",
+    "Serbest atış 1, normal atış 2, çizginin gerisinden 3 sayı.",
+    "Hücum süresi 24 saniye. Yarı sahayı 8 saniyede geç. Boyalı alanda 3 saniyeden fazla durma.",
+    "Hatalı yürüme: topu sektirmeden fazla adım. Çift dribling: durup tekrar sektirmek.",
+    "5 faulde oyundan çıkılır.",
+    "Turnike: sağdan girerken sağ-sol-zıpla, karedeki köşeye bırak. Soldan tam tersi.",
+    "Koçun dediği: topa bakma, karşıya bak. Şutta dirseği içeri al.",
+    "Çarşamba antrenman 17.30. Suyu unutma, geçen hafta herkesten birer yudum istedim."
   ] },
-  { tur: 'belge', ad: 'satranç kulübü notları', baslik: 'Satranç Kulübü Toplantı Tutanağı', cumleler: [
-    'Toplantı saati: Çarşamba 15.30. Katılımcı sayısı: 12. Toplantı süresi: bir oyun kadar, yani belirsiz.',
-    'Gündem 1: Satranç 64 karelik bir tahtada iki oyuncu arasında oynanır. Her oyuncunun 16 taşı vardır.',
-    'Gündem 2: Taşların hareketi. Kale düz, fil çapraz, vezir her yöne gider. At ise "L" çizer ve taşların üstünden atlar.',
-    'At hamlesi bu toplantıda dördüncü kez anlatıldı. Kerem hâlâ "Neden atlıyor?" diye soruyor. Soru kayda geçti.',
-    'Gündem 3: Rok. Şah ve kale aynı hamlede yer değiştirir. İkisi de daha önce hiç oynamamış olmalı. Şartlar sıkı.',
-    'Gündem 4: Piyon terfisi. Tahtanın sonuna ulaşan piyon vezir olabilir. Kulübün en motive edici kuralı.',
-    'Gündem 5: Şah mat. Şah tehdit altındaysa ve kaçacak yeri kalmadıysa oyun biter. Şah hiçbir zaman alınmaz, sadece köşeye sıkışır.',
-    'Gündem 6: Turnuva kuralı. Hamle yapılan taş bırakılınca hamle geri alınmaz. "Bir dakika, öyle demek istemedim" geçerli değildir.',
-    'Serbest oyun bölümünde 6 maç oynandı. Bir maç berabere bitti, çünkü iki taraf da kimin sırası olduğunu unuttu.',
-    'Toplantı sona erdi. Gelecek hafta gündem: Açılışlar. Ve atın neden atladığına dair kapanış açıklaması.'
+  { tur: "belge", ad: "satranç kulübü notları", baslik: "Satranç Kulübü – 3. Hafta", cumleler: [
+    "Taş değerleri: piyon 1, at 3, fil 3, kale 5, vezir 9. Şahın değeri yok, kaybedilmez.",
+    "Açılışta: Merkezi piyonla tut. Önce atları ve filleri çıkar. Aynı taşı boşuna iki kez oynama. Erken rok at.",
+    "Veziri erken çıkarma, kovalanır.",
+    "Çatal: bir taşla iki taşa birden saldırmak. Açmaz: arkasındaki değerli taş yüzünden kıpırdayamayan taş.",
+    "Pat: Şah çekilmemiş ama oynayacak hamle yok. Kimse kazanmaz.",
+    "Dokunulan taş oynanır. Oynamadan düzelteceksen “düzeltiyorum” de.",
+    "Birinci sınıflardan bir kız beni çoban matıyla yendi. Dört hamle sürdü. O kadar kısa ki yazayım: e4 e5, Fc4 Ac6, Vh5 Af6, Vxf7 mat.",
+    "Çoban matına karşı g6 oyna, sonra atı çıkar."
   ] },
-  { tur: 'belge', ad: 'sınıf sözcüsü planım', baslik: 'Sınıf Sözcüsü Planım (Gerçekçi Sürüm)', cumleler: [
-    'Sevgili arkadaşlar, sınıf sözcülüğüne adayım. Size uçan sıralar vaat etmeyeceğim. Bütçemiz yok.',
-    'Vaat 1: Tahta silgisi kaybolduğunda 5 dakika içinde bulunacak. Gerekirse sınıfça arama ekibi kurulacak.',
-    'Vaat 2: Pencere açık mı kapalı mı tartışması için bir oylama sistemi getireceğim. Her teneffüste yenilenecek.',
-    'Vaat 3: Nöbet çizelgesi adil hazırlanacak ve buzdolabı mıknatısı gibi duvara sabitlenecek. Kimse "bilmiyordum" demeyecek.',
-    'Vaat 4: Öğretmenimize sınav tarihlerini önceden haber vermesini kibarca rica edeceğim. Söz veremem, rica ederim.',
-    'Benim tecrübem: Geçen yıl kayıp mont kutusunu tek başıma düzenledim. 14 mont, 3 eldiven, 1 sahipsiz kurbağa kalem kutusu.',
-    'Ben sınıf sözcüsü olarak konuşan değil, dinleyen biri olacağım. Önerilerinizi yazın. Okuyacağım. Belki ilk teneffüste değil.',
-    'Arkadaşım Burak da çok iyi bir aday. Onun planları daha heyecanlı. Benimkiler ise daha uygulanabilir.',
-    'Seçim sonucu ne olursa olsun, kayıp mont kutusu yine bende kalacak. Bu bir sorumluluktur.',
-    'Oyunuzu bekliyorum. Oy vermezseniz de sorun yok, silgi yine bulunacak. Teşekkür ederim.'
+  { tur: "belge", ad: "sınıf sözcüsü planım", baslik: "Sınıf Sözcüsü Adaylık Konuşmam", cumleler: [
+    "Merhaba arkadaşlar. Ben sınıf sözcüsü olursam isteklerinizi öğretmenlerimize düzenli olarak ileteceğim.",
+    "Sınıf kitaplığını yenileyeceğim. Herkes evden okuduğu bir kitabı getirirse yirmi sekiz yeni kitabımız olur.",
+    "Pencere kenarında oturma işini haftalık sıraya bağlayacağım.",
+    "tenefüs uzasın yaz, herkes alkışlar",
+    "teneffüsü ben uzatamam berke",
+    "yaz sen, sonra bakarız",
+    "Teneffüslerin uzaması konusunu okul idaresine soracağım. Söz veremem ama soracağım.",
+    "Beni dinlediğiniz için teşekkür ederim. Oy vermeseniz de kitap getirebilirsiniz."
   ] },
-  { tur: 'belge', ad: 'karne günü yazısı', baslik: 'Karne Günü: Saat Saat Tutanak', cumleler: [
-    '07.10: Alarm çaldı. Normalde ilk alarmda kalkmam. Bugün kalktım. Bu durum bile bir şeyleri ele veriyor.',
-    '07.45: Kahvaltı. Annem "Heyecanlı mısın?" diye sordu. "Hayır" dedim ve çayı ikinci kez şekersiz içtiğimi fark ettim.',
-    '08.30: Okul. Herkes sakin görünmeye çalışıyor. Koridor, yarıyıl tatili ile karne arasında sıkışmış bir bekleme salonu.',
-    '09.15: Öğretmenimiz karneleri alfabetik sırayla dağıtmaya başladı. Soyadım bu sırada 23. Bekleme süresi: uzun.',
-    '09.40: Karne elimde. Önce davranış notlarına baktım. Sonra derslerin hepsine aynı anda bakmaya çalıştım.',
-    '09.41: Matematik notum geçen döneme göre bir puan arttı. Bir puan, ama dürüst bir puan.',
-    '09.42: Türkçe aynı kaldı. Fen bir düştü. Beden eğitimi her zamanki gibi tam. Kimse beden eğitiminden şaşırmıyor.',
-    '12.30: Eve geldim. Babam karneyi okudu, gözlüğünü çıkardı ve "Güzel, devam" dedi. Bu, onun dilinde uzun bir konuşmadır.',
-    'Akşam kendime ikinci dönem için bir hedef yazdım: Fen notunu geri almak. Hedef buzdolabına asıldı.',
-    'Karne bir notlar listesi değil, bir dönemin özetidir. İkinci dönem yeni bir sayfa. Tatile önce bir uyku ile başlıyorum.'
+  { tur: "belge", ad: "karne günü yazısı", baslik: "Karne Günü", cumleler: [
+    "Karne günü okula çantasız gidilir. Bu yüzden sabah servise binerken bir şey unutmuşum gibi hissettim.",
+    "İlk iki ders kimse yerinde oturmadı. Öğretmenimiz sırayla adımızı okudu, karnemizi verirken herkese kısa bir şey söyledi. Bana “Matematikte çok yol aldın.” dedi.",
+    "Matematiğim 58’den 74’e çıktı. Başkasına az gelebilir ama ben her salı kursa kaldım.",
+    "Berke karnesini açmadan çantasına koyacaktı, çantası olmadığı için tişörtünün içine soktu. Bahçede çıkardığında biraz ıslaktı.",
+    "Çıkışta herkes birbirine iyi tatiller dedi. Yedi sekiz kere vedalaştık, sonra aynı servise bindik.",
+    "Eve gelince karneyi önce anneannem istedi. Gözlüğü yanında değildi, ben okudum. Matematiği iki kere okudum."
   ] },
-  { tur: 'belge', ad: 'arkadaşlık üzerine', baslik: 'Arkadaşlık Sözleşmesi (Taraflarca Okunmuştur)', cumleler: [
-    'İşbu sözleşme, aynı sırada oturan iki taraf arasında, süresiz olarak imzalanmıştır.',
-    'Madde 1: Taraflardan biri kalemini unutursa diğeri, sorgusuz sualsiz kalem verir. Kalem iadesi beklenmez ama takdir edilir.',
-    'Madde 2: Taraflardan biri kötü bir gün geçiriyorsa diğeri "Ne oldu?" diye bir kez sorar. Cevap gelmezse yanında sessizce oturur.',
-    'Madde 3: Sırlar saklanır. Sadece birinin güvenliği söz konusu olduğunda bir yetişkine söylenir. Bu bir ihanet değil, görevdir.',
-    'Madde 4: Taraflar birbirinin başarısına sevinir. Kıskançlık hissedilirse bu, en geç teneffüs bitimine kadar giderilir.',
-    'Madde 5: Küslük süresi en fazla bir gündür. Uzatma talepleri bir paket kraker ile değerlendirmeye alınır.',
-    'Madde 6: Taraflar birbirinin diğer arkadaşlarını kıskanmaz. Arkadaşlık bir sınav değil, sınırlı kontenjanı yoktur.',
-    'Madde 7: Taraflardan biri hata yaparsa diğeri bunu kibarca, baş başayken söyler. Grup sohbetinde değil.',
-    'Gerçek arkadaş, iyi günde gelen değil, kötü günde gitmeyen kişidir. Bu sözleşmenin en kısa maddesi budur.',
-    'İmzalar: Taraf 1 (okunaksız), Taraf 2 (kalp çizmiş). Sözleşme, teneffüs zili ile yürürlüğe girmiştir.'
+  { tur: "belge", ad: "arkadaşlık üzerine", baslik: "Arkadaşlık Üzerine", cumleler: [
+    "“Arkadaşlık bir ağaç gibidir, sulanmazsa kurur.” diye başlayacaktım ama bunu üç kişinin yazdığını gördüm.",
+    "Dördüncü sınıfta Kerem’le bir ay küs kaldık. Sebebi neydi, ikimiz de hatırlamıyoruz. Barışmamız çok kolay oldu. Yağmur yağdı, onun şemsiyesi vardı, bana doğru tuttu.",
+    "Kerem fazla konuşmaz. Mesajlara tek kelime yazar. Ama ameliyat olduğumda iki gün üst üste geldi ve yatağın yanında oturup ödevini yaptı.",
+    "Bence arkadaşlık her şeyi konuşmak demek değil. Bazen aynı yerde sessizce durmak da yetiyor.",
+    "Arkadaşımız yanlış bir şey yapınca bunu ona söyleyebilmeliyiz. Başkalarının yanında değil, ona.",
+    "Bu yazıyı Kerem’e okuttum. “Tmm” yazdı."
   ] },
-  { tur: 'belge', ad: 'en sevdiğim mevsim', baslik: 'İlkbahar: Yıllık Mevsim Değerlendirmesi', cumleler: [
-    'Değerlendirme konusu: İlkbahar. Değerlendiren: Ben. Puan: 10 üzerinden 9. Bir puan rüzgâr yüzünden kırıldı.',
-    'İlkbahar, mart sonundan haziran sonuna kadar süren, doğanın uyandığı mevsimdir. Ağaçlar çiçek açar, günler uzar.',
-    'Sabah sıcaklığı: 9 derece. Öğlen sıcaklığı: 22 derece. Sonuç: Herkes montunu yanında taşır ama giymez.',
-    'Bu mevsimde akşam saat 19.00’da hâlâ hava aydınlıktır. Kış boyunca saat 17.00’de karanlık olmasına karşı adil bir intikam.',
-    'Kiraz ağaçları önce beyaz çiçek açar, sonra yaprak verir. Bizim bahçedeki ağaç bunu her yıl aynı haftada yapar. Dakiktir.',
-    'Kırlangıçlar ve leylekler göçten döner. Yuvalarını tamir ederler. Kimse onlara usta çağırmaz.',
-    'Olumsuz yön 1: Polen. Olumsuz yön 2: Aniden bastıran sağanak yağış. Şemsiye her zaman evde unutulmuş olur.',
-    'Olumsuz yön 3: Bahar havası insanın içini dışarı çeker. Ders çalışmak bu mevsimde iki kat irade ister.',
-    'Yine de ilkbahar bir başlangıç mevsimidir. Kışın ertelediğimiz her şey için ikinci bir şanstır.',
-    'Sonuç: İlkbahar yılın en iyi mevsimi seçilmiştir. Yaz itiraz etti. İtiraz değerlendirmeye alınacak.'
+  { tur: "belge", ad: "en sevdiğim mevsim", baslik: "En Sevdiğim Mevsim", cumleler: [
+    "En sevdiğim mevsim sonbahardır. Herkes yaz der, çünkü tatil var. Ben sonbaharı okul açıldığı için değil, buna rağmen seviyorum.",
+    "Eylülde yeni defterlerin ilk sayfasına çok güzel yazarım. Ekimde el yazım eski hâline döner.",
+    "Okul yolunda iki sıra çınar var. Yapraklar dökülünce belediye görevlisi onları kaldırımın kenarına yığıyor. İçinden geçmeden okula gitmişliğim yok.",
+    "Bir keresinde yığının altında bordür varmış. Pantolonum dizinden yırtıldı. Anneme sadece düştüğümü söyledim. Bu ödevi veliye imzalatmıyoruz, değil mi öğretmenim?",
+    "Sonbaharda hava ne çok sıcak ne çok soğuktur. Evde ilk kestane kavrulur.",
+    "Akşamları erken karanlık olduğu için eve erken çağrılırım. Tek kötü yanı budur."
   ] },
-  { tur: 'belge', ad: 'hayalimdeki meslek', baslik: 'Veteriner Hekimlik İçin Erken Başvuru Mektubu', cumleler: [
-    'Sayın Gelecek, büyüyünce veteriner hekim olmak istiyorum. Bu mektup, başvurumun erken bir kopyasıdır.',
-    'Veteriner hekimler hayvanların sağlığını korur, hastalıklarını tedavi eder ve aşılarını yapar. Hastaları şikâyet etmez, sadece miyavlar.',
-    'Bu meslek için üniversitede veteriner fakültesinde beş yıl eğitim alınır. Biyoloji ve kimya ön şarttır.',
-    'Tecrübem: Kedimizin aşı günlerini iki yıldır takvimde ben takip ediyorum. Bir kez bile kaçırmadım. Kedi de kaçırmadı, maalesef.',
-    'Ek tecrübe: Balkona gelen güvercinlerin sayısını not ediyorum. Ortalama: 4. Rekor: 11. Veriler düzenlidir.',
-    'Zayıf yönüm: Hastalanan her hayvana bir isim vermek istiyorum. Bunun profesyonel olmadığını biliyorum. Çalışıyorum.',
-    'Veterinerler sadece kedi ve köpeklere değil, inek, at, kuş, hatta balıklara da bakar. Balık muayenesi nasıl yapılır, henüz bilmiyorum.',
-    'Bu meslekte sabah çok erken başlayan nöbetler olabilir. Alarmla aram iyi değil ama bu konuda gelişmeye açığım.',
-    'Bu meslek bana sabrı, sorumluluğu ve konuşamayan birinin derdini anlamayı öğretecek. Kardeşimle de pratik yapıyorum.',
-    'Başvurumun değerlendirilmesini arz ederim. Ekler: Kedimizin aşı takvimi (1 adet), güvercin sayım çizelgesi (1 adet).'
+  { tur: "belge", ad: "hayalimdeki meslek", baslik: "Hayalimdeki Meslek", cumleler: [
+    "Ben veteriner olmak istiyorum. Buna yedi yaşındayken karar verdim, hâlâ değiştirmedim.",
+    "Geçen yaz mahalledeki veteriner Selin Abla’nın yanında bir hafta durdum. Bekleme odasını süpürdüm, kediler tartılırken kâğıda kilolarını yazdım.",
+    "Kedileri tutmanın bir yolu varmış, ben bulamadım. Üç gün uzun kollu giydim.",
+    "Bir köpeğin patisinden diken çıkardılar. Köpek sonra Selin Abla’nın değil, benim elimi yaladı. Halbuki ben sadece orada duruyordum.",
+    "Veteriner fakültesi beş yıl sürüyor. Biyoloji ve kimyanın iyi olması gerekiyor. Fenim iyi, matematiğe çalışıyorum.",
+    "Selin Abla en zor yanının hayvanların neresinin ağrıdığını söyleyememesi olduğunu anlattı."
   ] },
-  { tur: 'belge', ad: 'bir gün evcil hayvan olsam', baslik: 'Bir Günlüğüne Kedi: Ajanda', cumleler: [
-    '05.30: Ev halkını uyandır. Sebep yok. Gerekçe de sunulmaz.',
-    '05.35: Mama kabına bak. Yarısı dolu. Bunu boş kabul et ve durumu yüksek sesle bildir.',
-    '07.00: Herkes evden çıkarken kapının tam önüne uzan. Ayakkabı giyme sürecini denetle.',
-    '08.00–12.00: Güneşin düştüğü yere göre üç farklı noktada uyu. Her saat başı güneşi takip et. Bu bir tam zamanlı iştir.',
-    '12.30: Masadaki kalemi kenara doğru yavaşça it. Düşmesini izle. Kimse yokken de yap, prensip meselesi.',
-    '14.00: Senin için alınan yeni yatağı reddet. Yatağın geldiği karton kutuyu ise resmî yatağın ilan et.',
-    '15.00: Dizüstü bilgisayarın klavyesine otur. Bir e-posta gönderildiyse sorumluluk kabul edilmez.',
-    '17.30: Ev halkı geri döndü. Kapıda karşıla. Sonra hemen başka odaya git. Sevgi gösterildi, yeterli.',
-    '22.00: Herkes yatınca koridorda 4 tur koş. Sebep yine yok. Gece mesaisi.',
-    'Gün sonu değerlendirmesi: Hiçbir toplantıya katılmadım, 14 saat uyudum ve herkes bana teşekkür etti. Kedi olmak verimli.'
+  { tur: "belge", ad: "bir gün evcil hayvan olsam", baslik: "Bir Gün Evcil Hayvan Olsam", cumleler: [
+    "Bir gün evcil hayvan olsam kendi evimizin kedisi olmak isterdim. Bizim kedimizin adı Limon.",
+    "Sabah beşte uyanırdım. Neden beşte uyandığını hep merak ettim, belki o zaman öğrenirdim.",
+    "Mama kabımın dibini görünce ağlardım. Kabın kenarlarında mama olurdu ama ortası boş olunca bitmiş sayılıyor.",
+    "Annem “Kanepeye çıkma.” derdi, bakardım, çıkardım. Aynısını ben yapınca annem kızıyor. Limon’a “Ay nasıl da yayılmış.” diyor.",
+    "Öğlen güneş halının üstündeyken orada yatardım. Güneş kaydıkça ben de kayardım.",
+    "Akşam olunca okuldan gelen çocuğu kapıda beklerdim. Limon beni her gün bekliyor, çok da belli etmiyor. Kapıyı açınca başka tarafa bakıyor.",
+    "Bir gün yeterdi. Ertesi gün aşısı var."
   ] },
-  { tur: 'belge', ad: 'doğa yürüyüşü günlüğü', baslik: 'Doğa Yürüyüşü: Tahmini 2 Saat (Gerçekte: 4)', cumleler: [
-    '08.00: Okulun bahçesinde toplandık. Rehber öğretmenimiz rotayı anlattı: "Kolay bir parkur, 2 saat." Not alındı.',
-    '08.20: Herkesin çantasında su, şapka ve bir yiyecek var. Burak’ın çantasında ise ayrıca üç paket kraker ve bir şemsiye var. Şemsiye gerekmedi.',
-    '09.10: İlk yokuş. "Kolay parkur" ifadesinin göreceli olduğu anlaşıldı.',
-    '09.45: Bir sincap gördük. Bütün grup durdu. Sincap 4 saniye bakıp ağaca çıktı. Bu, günün en kalabalık izleyici etkinliğiydi.',
-    '10.30: Mola. Öğretmenimiz bitkileri anlattı: meşe, çam ve kuşburnu. Kuşburnu toplamak yasaktı, sadece bakmak serbestti.',
-    '11.15: Patikada iki yol ayrıldı. Harita kontrol edildi. Doğru yolu seçtik. Bunu sonradan öğrendik.',
-    '12.00: Tepeye ulaştık. Manzara gerçekten güzeldi. Herkes fotoğraf çekmek yerine bir dakika sessizce baktı.',
-    'Kural hatırlatması: Patikadan ayrılmamak, çöplerini geri götürmek, hayvanlara yiyecek vermemek ve gruptan uzaklaşmamak.',
-    '13.50: Okula döndük. Toplam süre: 4 saat. Rehber öğretmenimiz "Fotoğraf molaları sayılmaz" dedi.',
-    'Sonuç: Doğa yürüyüşü yorucu ama zihni temizliyor. Bacaklarım ise bu cümleye katılmıyor.'
+  { tur: "belge", ad: "doğa yürüyüşü günlüğü", baslik: "Doğa Yürüyüşü", cumleler: [
+    "08.30 Otobüsten indik. Hava 11 derece, biraz sisli. Rehberimiz yürüyüşün 6 kilometre olduğunu söyledi.",
+    "09.15 Dere kenarında kurbağa yumurtası gördük. Jöle gibi, içinde siyah noktalar var. Dokunmadık.",
+    "10.00 Meşe ile kayın yaprağını ayırmayı öğrendik. Meşenin kenarı girintili.",
+    "10.40 Yerden çam kozalağı topladık. Kozalağın pulları nemli havada kapanır, kuruyunca açılırmış.",
+    "11.30 Yol ikiye ayrıldı, soldan gittik. On dakika sonra geri döndük, sağdanmış.",
+    "12.15 Mola. Ela’nın çantasından yara bandı, yağmurluk, düdük ve ıslak mendil çıktı. Berke’nin çantasından geçen haftanın beslenmesi çıktı.",
+    "14.00 Ağaçkakan duyduk, göremedik. Sincabı bir tek Kerem görmüş. Neden söylemedin dedik, sormadınız dedi.",
+    "15.20 Otobüse döndük. Çöplerimizi poşetle geri getirdik. Ayakkabılar çamurlu olduğu için otobüsün yerine gazete serdiler."
   ] },
-  { tur: 'belge', ad: 'okul kantini anketi', baslik: 'Kantin Memnuniyet Anketi: Sonuç Raporu', cumleler: [
-    'Anketin amacı: Öğrencilerin kantin hakkındaki görüşlerini öğrenmek. Katılımcı sayısı: 84. Geçerli anket: 79. Beş anket karalama yapılmış.',
-    'Soru 1: "Kantinde en çok ne alıyorsunuz?" Sonuç: Tost (%41), simit (%23), ayran (%18), meyve (%11), diğer (%7).',
-    'Meyve oranı %11. Kantin görevlisi bu rakamı görünce "Muz satıyorum aslında" dedi. Kayda geçirildi.',
-    'Soru 2: "Kantindeki sıra ne kadar sürüyor?" Ortalama cevap: 6 dakika. Teneffüs: 10 dakika. Kalan süre: yeme süresi.',
-    'Soru 3: "Kantinde neyin değişmesini istersiniz?" En çok yazılan cevap: "Sıra daha hızlı ilerlesin." İkinci cevap: "Tost daha büyük olsun."',
-    'Soru 4: "Sağlıklı ürünlerin artmasını ister misiniz?" Cevap: %62 evet. Aynı kişilerin %80’i yine tost aldığını belirtti.',
-    'Bu sonuç, anketin en dürüst ve en tutarsız verisidir. Yetişkin dünyasına ilk adım.',
-    'Öneri 1: Teneffüs başında sınıflar sırayla kantine gidebilir. Öneri 2: Hazır paketlenmiş meyve ürünleri ön rafa konabilir.',
-    'Rapor kantin görevlisine teslim edildi. Görevli raporu okudu, teşekkür etti ve bana tost hazırladı. Tarafsızlığım sorgulanabilir.',
-    'Sonuç: Kantin, okulun en çok ziyaret edilen alanıdır. Kütüphane ise ikinci olmak için çok çalışmalıdır.'
+  { tur: "belge", ad: "okul kantini anketi", baslik: "Kantin Anketi", cumleler: [
+    "Teneffüste 40 öğrenciye kantinden en çok ne aldıklarını sorduk.",
+    "Tost 15, simit 9, ayran 6, su 6, meyve 4.",
+    "“Kantinde ne değişsin?” sorusuna en çok verilen cevap sıranın kısalması oldu. Anketi sıradakilere yaptığımız için böyle çıkmış olabilir.",
+    "Diğer öneriler: tostun içinde peynir olsun, meyve çeşidi artsın, küçükler için ayrı sıra olsun.",
+    "Sonuçları kantinci Hasan Abi’ye gösterdik. Peynir olan maddeyi iki kez okudu.",
+    "Ertesi gün tostların peyniri dışarı taşıyordu. Bir hafta sonra eski hâline döndü.",
+    "Yüzdeler: tost 37,5, simit 22,5, ayran 15, su 15, meyve 10. Toplam 100. Daire grafiğinde tostun açısı 135 derece."
   ] },
-  { tur: 'belge', ad: 'komik ödev bahanesi', baslik: 'Ödev Teslim Edilememesine İlişkin Dilekçe', cumleler: [
-    'Sınıf Öğretmenliğine, dün verilen matematik ödevinin bugün teslim edilememesine ilişkin açıklamamı bilgilerinize sunarım.',
-    'Olayın başlangıcı: Saat 19.00’da masaya oturuldu. Kalem, silgi ve defter hazır edildi. Buraya kadar her şey yolundaydı.',
-    'Saat 19.05: Defterin son sayfasının fen ödevine ait olduğu fark edildi. Yeni defter arandı. Arama 25 dakika sürdü.',
-    'Saat 19.30: Yeni defter bulundu. Ancak kalemin ucu kırıldı. Kalemtıraş, kardeşimin odasında koruma altındaydı.',
-    'Saat 20.10: Kalemtıraş müzakereleri tamamlandı. Ödeve başlandı. İlk iki soru çözüldü.',
-    'Saat 20.40: Üçüncü soruda takıldım. Babamdan yardım istendi. Babam "Biz bunu böyle öğrenmedik" dedi ve kendi yöntemini anlattı.',
-    'Saat 21.40: İki yöntem karşılaştırıldı. İkisi farklı sonuç verdi. Kitabın arkasındaki cevap üçüncü bir sonuçtu.',
-    'Saat 22.00: Yatma saati geldi. Ödev, 3 soru çözülmüş ve 1 aile tartışması tamamlanmış hâlde bırakıldı.',
-    'Talebim: Ödevin yarın teslimine izin verilmesi ve üçüncü sorunun derste birlikte çözülmesidir.',
-    'Gereğinin yapılmasını saygılarımla arz ederim. Ek: Yarım ödev (1 adet), babamın yöntemi (1 sayfa, açıklamasız).'
+  { tur: "belge", ad: "komik ödev bahanesi", baslik: "Ödevimi Neden Yapamadım", cumleler: [
+    "Sayın öğretmenim, ödevimi yaptım fakat bilgisayarım bozulduğu için size yazamıyorum.",
+    "berke bunu neyle yazıyosun",
+    "Sayın öğretmenim, ödevimi yaptım fakat defterim yağmurda ıslandı.",
+    "iki haftadır yağmur yağmadı",
+    "Sayın öğretmenim, ödevimi yaptım fakat kuzenimin defteriyle karışmış, o da Bursa’ya döndü.",
+    "bu iyi ama kuzenin bizim sınıfta",
+    "bu kadar yazana kadar yapardın ödevi. zaten yarım sayfa",
+    "Sayın öğretmenim, ödevimi yapmadım. Özür dilerim. Yarın getireceğim.",
+    "bunu gönder"
   ] },
-  { tur: 'belge', ad: 'ay yolculuğu hayali', baslik: 'Astronot Adayı Hazırlık Kontrol Listesi', cumleler: [
-    'Hedef: Bir gün uzaya, mümkünse Ay’a gitmek. Durum: Hazırlık aşamasında. Yaş: henüz uygun değil.',
-    'Ay, Dünya’dan ortalama 384.000 kilometre uzaktadır. Roketle yaklaşık üç gün sürer. Uzun yol için atıştırmalık şart.',
-    'Ay’da yerçekimi Dünya’dakinin yaklaşık altıda biri kadardır. Yani orada zıplamak bir spor değil, ulaşım yöntemidir.',
-    'Ay’ın atmosferi yok denecek kadar azdır. Bu yüzden ses yayılmaz. Ay’da kimse kimseye "Odanı topla" diyemez.',
-    'Astronot olmak için fen ve matematikte iyi olmak, sağlıklı yaşamak ve yıllarca eğitim almak gerekir.',
-    'Kontrol 1: Matematik çalışıyorum. ✔ Kontrol 2: Fen dersinde sorular soruyorum. ✔ Kontrol 3: Erken kalkmak. Beklemede.',
-    'Astronotlar uzayda bir program dahilinde, dakikası dakikasına çalışır. Uyku saatleri bile planlıdır. Benim için ciddi bir uyum süreci olacak.',
-    'Uzay istasyonunda su geri dönüştürülür ve astronotlar uyku tulumlarını duvara bağlayarak uyur. Yatak toplamak sorun değil yani.',
-    'Ailem bu hayale destek veriyor. Annem sadece bir şart koştu: Uzaya gitmeden önce odamı toplamam.',
-    'Sonuç: Hedef 384.000 kilometre uzakta. İlk adım ise 3 metre ötede: masa. Bugün oradan başlıyorum.'
+  { tur: "belge", ad: "ay yolculuğu hayali", baslik: "Ay’a Yolculuk", cumleler: [
+    "Ay, Dünya’dan ortalama 384.000 kilometre uzaktadır. Uzay aracıyla gitmek yaklaşık üç gün sürer. Üç gün, anneannemlere arabayla gidişimizden uzun.",
+    "Aracın camından Dünya’nın küçüldüğünü görürdüm. Önce Türkiye’yi seçerdim, sonra yalnızca mavi bir top kalırdı.",
+    "Ay’da yer çekimi Dünya’dakinin altıda biri kadardır. 48 kiloyum, oradaki tartı 8 gösterirdi. Okul çantamla bile 9 olurdum.",
+    "Hava olmadığı için ses yayılmaz. Yanımdaki arkadaşımla ancak telsizle konuşurdum. Gökyüzü gündüz de siyah görünürdü.",
+    "Rüzgâr da yok, bu yüzden ayak izim çok uzun süre orada kalırdı. Güzel bir iz olsun diye iki kere basmazdım.",
+    "Yanıma kitap, fotoğraf makinesi ve annemin yaptığı börekten alırdım. Annem “Oraya eli boş gidilmez.” derdi.",
+    "Dönüşte en çok pencereyi açıp yüzüme gelen rüzgârı özlemiş olurdum."
   ] }
 );

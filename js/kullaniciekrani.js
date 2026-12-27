@@ -124,6 +124,7 @@
     const cb = el('input'); cb.type = 'checkbox'; cb.id = 'ayarAdKartta';
     const an = el('span', 'anahtar'); an.setAttribute('aria-hidden', 'true');
     const yz = el('span', 'anahtar-yazi'); yz.appendChild(el('b', '', T().ayarKartta)); yz.appendChild(el('small', '', T().ayarKartNot));
+    if (O.Ikon) lab.appendChild(O.Ikon.yap('kisi', 'ay-ikon'));
     lab.appendChild(cb); lab.appendChild(an); lab.appendChild(yz);
     icerik.appendChild(bol); icerik.appendChild(lab);
     O.Arayuz.metinleriYerlestir(icerik);

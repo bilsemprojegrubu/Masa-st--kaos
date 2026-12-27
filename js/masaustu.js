@@ -151,6 +151,7 @@
     }
     return { gx, gy, sut, sat, x0: kx + cw / 2, y0: ky + ust + ik / 2 };
   }
+  M.izgara = izgaraOlcu;                       // sagtik.js boş göz ararken aynı ölçüyü kullanır
   function hucreyeKoy(s, g) {
     const h = s.dizili, sut = h.sira !== undefined ? Math.floor(h.sira / g.sat) : Math.min(h.sut, g.sut - 1), sat = h.sira !== undefined ? h.sira % g.sat : Math.min(h.sat, g.sat - 1);
     s.x = g.x0 + sut * g.gx; s.y = g.y0 + sat * g.gy;
@@ -564,7 +565,7 @@
         if (M.bekleyen && M.bekleyen.s === s && simdi - M.bekleyen.t <= D.cifTikSure) {
           M.bekleyen = null;
           s.secili = false; s.ol.h += 3; s.ezX.h += 0.6;
-          if (O.DosyaPenceresi) O.DosyaPenceresi.ac(s.ad, s.tip);
+          if (O.DosyaPenceresi) O.DosyaPenceresi.ac(s.ad, s.tip, s._oge);
           return;
         }
         M.bekleyenAt();            // başka simge bekliyorsa onu hemen gönder

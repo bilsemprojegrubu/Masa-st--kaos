@@ -25,6 +25,7 @@
       if (O.Serbest.sov) O.Serbest.guncelle(dt);
       KS.galeriGuncelle(dt);
       O.Panel.adim(dt);           // kâğıt uçak
+      O.SagTik.adim(dt);          // çöpe uçan simge
     },
     olay(ad, a, b, c) { KS.galeriOlay(ad, a, b, c); }, // galeride sayaç yok; Kaos parçaları çalışsın
     dokun: (x, y) => !!(O.Dertler && O.Dertler.dokun(x, y)),   // dev virüse vurma, kardeşin imlecini kovma
@@ -483,6 +484,10 @@
       tuslar: [['Belge', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('belge'), 'belge')], ['Not', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('metin'), 'metin')], ['Resim', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('resim'), 'resim')], ['Sunum', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('sunum'), 'sunum')], ['Tablo', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('tablo'), 'tablo')], ['Müzik', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('muzik'), 'muzik')], ['Video', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('video'), 'video')], ['Klasör', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('klasor'), 'klasor')], ['Arşiv', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('arsiv'), 'arsiv')], ['Program', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('program'), 'program')]],
     },
     {
+      ad: 'Dosya Gezgini ve Not Defteri', aciklama: 'Gezgin: dosyaya tek tık seçer, çift tık açar; çöp kutusunu boşaltınca dosyalar sırayla küçülüp gider, Yenile düğmesi döner, menüler hafifçe açılır. Hareketi azaltınca hepsi durur.',
+      tuslar: [['Gezgin', () => O.DosyaPenceresi.onizle('Belgeler', 'klasor')], ['Geri Dönüşüm Kutusu', () => O.DosyaPenceresi.onizle('Geri Dönüşüm Kutusu', 'copkutusu')], ['Not Defteri', () => O.DosyaPenceresi.onizle('günlük.txt', 'metin')]],
+    },
+    {
       ad: 'İsim havuzu', aciklama: 'Binlerce farklı dosya adı karışık torbadan çekilir; torba bitmeden aynı ad gelmez. Düğme 1000 ad çeker ve kaç tanesinin farklı olduğunu yazar.',
       tuslar: [['1000 ad çek', () => { O.Dosya.torbayiSifirla(); const s = new Set(); for (let i = 0; i < 1000; i++) s.add(O.Dosya.adSec()); alert('1000 adın ' + s.size + ' tanesi farklı. Havuz: ' + O.Dosya.boyut()); }]],
     },
@@ -649,6 +654,14 @@
       ad: 'Uyku ve güncelleme ekranı', aciklama: 'Başlat menüsündeki güç düğmesinden. Herhangi bir tuş ya da dokunuş kapatır.',
       tuslar: [['Uyku', () => O.Baslat.guc.uyku()], ['Yeniden başlat', () => O.Baslat.guc.yeniden()]],
     },
+    {
+      ad: 'Simge siliniyor', aciklama: 'Menüdeki masaüstünde sağ tık › Sil. Simge bir yay çizip Geri Dönüşüm Kutusu’na uçar, kutu dolar.',
+      tuslar: [['Bir simge sil', () => {
+        if (!M.simgeler.some((s) => s.dizili)) { M.simgeler.length = 0; M.doldur(40, { dizili: true, giris: false }); }
+        O.SagTik.hazirla(); const l = M.simgeler.filter((s) => !s._ucuyor && !/copkutusu|bilgisayar/.test(s.tip)); if (l.length) O.SagTik._sil(O.Y.sec(l));
+      }]],
+      kay: [['Uçuş süresi', 'sagTik.ucusSure', 0.2, 2, 0.05]],
+    },
 
     { bolum: 'Arayüz' },
     {
@@ -665,6 +678,25 @@
       ad: 'Pencere aç / kapa', aciklama: 'Pencereler zıplayarak açılır: "dıt-dıt".',
       tuslar: [['Aç', () => S().pencereAc()], ['Kapa', () => S().pencereKapat()], ['Duraklat', () => S().duraklat()], ['Devam', () => S().devam()]],
       ses: ['pencereAc', 'pencereKapat', 'duraklat', 'devam'],
+    },
+    {
+      ad: 'Kilit ekranı', aciklama: 'Oyun her açılışta buradan başlar. Tıkla ya da yukarı kaydır: saat yukarı kayar, oturum kendiliğinden açılır.',
+      tuslar: [['Kilitle', () => { O.Kayit.veri.oyuncu.soruldu = true; O.Kabuk.kilitle(null, true); }], ['Kaldır', () => O.Kabuk.kilitKaldir()]],
+      kay: [['Kayma süresi (ms)', 'kabuk.kilitMs', 100, 1200, 20], ['Oturum ekranı (ms)', 'kabuk.girisMs', 200, 4000, 100]],
+    },
+    {
+      ad: 'Görev çubuğu simgesi', aciklama: 'Basınca küçülür, bırakınca zıplar. Az harekette durur.',
+      tuslar: [['Uygulama', () => zipSimge('')], ['Başlat', () => zipSimge(' gc-baslat')]],
+    },
+    {
+      ad: 'Ekran parlaklığı', aciklama: 'Hızlı ayarlardaki kaydırıcı. En altta bile ekran okunur kalır.',
+      tuslar: [['En düşük', () => O.Kabuk.parlaklik(O.AYARLAR.kabuk.parlakEnAz)], ['Tam', () => O.Kabuk.parlaklik(100)]],
+      kay: [['En koyu cam', 'kabuk.parlakKarartma', 0, 0.7, 0.05]],
+    },
+    {
+      ad: 'Pencere hareketleri', aciklama: 'Hafif büyüyerek açılır, küçülüp soluklaşarak kapanır. Yaslama ve büyütme yumuşak geçer (geniş ekranda, fareyle).',
+      tuslar: [['Aç', () => ornekPencere(true)], ['Kapa', () => ornekPencere(false)],
+        ['Büyüt / eski boy', () => { const p = ornekPencere(true); O.Yerlesim.buyut(p); }], ['Sağa yasla', () => { const p = ornekPencere(true); O.Yerlesim.yasla(p, 'sag'); }], ['Köşeye yasla', () => { const p = ornekPencere(true); O.Yerlesim.yasla(p, 'sagalt'); }]],
     },
 
     { bolum: 'Müzik' },
@@ -773,6 +805,26 @@
   }
 
   /* ---------- Üst tuşlar ---------- */
+  /* Görev çubuğu simgesi kartının örneği: ekranın altında kısa süre durur */
+  function zipSimge(ek) {
+    const b = document.createElement('button'); b.className = 'gc-app acik calisiyor' + ek; b.style.cssText = 'position:fixed;left:50%;bottom:70px;z-index:80;width:46px;height:46px;border:0';
+    b.appendChild(O.Ikon.yap('kaos')); document.body.appendChild(b); void b.offsetWidth; b.classList.add('kb-zipla'); setTimeout(() => b.remove(), 1300);
+  }
+  /* Pencere hareketleri kartının örnek penceresi: fareyi yutmaz, galeri tuşları çalışmaya devam eder */
+  let ornekEk = null;
+  function ornekPencere(ac) {
+    if (!ornekEk) {
+      ornekEk = document.createElement('div'); ornekEk.className = 'ekran pencereli'; ornekEk.id = 'ekran-ornek'; ornekEk.style.cssText = 'pointer-events:none;z-index:30;left:0 !important';
+      ornekEk.innerHTML = '<div class="pencere"><div class="pencere-baslik"><span>Örnek pencere</span></div><div class="pencere-govde" style="padding:24px;min-height:260px">Bu pencerenin tek işi açılıp kapanmak.</div></div>';
+      document.body.appendChild(ornekEk);
+    }
+    const acikti = ornekEk.classList.contains('acik');
+    if (ac !== acikti) {
+      ornekEk.classList.toggle('acik', ac);
+      if (ac) { ornekEk._yeni = true; O.Pencere.goster(ornekEk); } else O.Pencere.gizle(ornekEk);
+    }
+    return ornekEk.firstChild;
+  }
   function bilgi(m) { const b = document.getElementById('gBilgi'); b.textContent = m; clearTimeout(bilgi._z); bilgi._z = setTimeout(() => { b.textContent = ''; }, 4000); }
 
   function degisiklikler(simdi, ilk, yol, cikti) {
