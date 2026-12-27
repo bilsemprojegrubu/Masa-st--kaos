@@ -1097,6 +1097,16 @@
         if (!ic || typeof ic !== 'object') throw new Error('içerik yok: ' + x);
       }
     });
+    ekle('Klasör içindeki her resmin adına bağlanmış bir resmi var', () => {
+      const D = O.Dosya, havuz = new Set(D.tumAdlar());
+      for (const v of Object.values(O.DOSYA_RESIM_ES)) for (const x of v.split('|')) {
+        const i = D.icerik(x, 'resim');
+        if (!D.resimBul(x) || !(i.foto || i.cizim)) throw new Error('resmi yok: ' + x);
+      }
+      for (const x of havuz) for (const y of (D.icerik(x, O.Simgeler.tipBul(x)).icindekiler || [])) {
+        if (/\.(jpe?g|png)$/i.test(y) && !O.DOSYA_OZEL[y] && !havuz.has(y) && !D.resimBul(y)) throw new Error(x + ' içinde alakasız resim: ' + y);
+      }
+    });
     ekle('Dosya içeriği: aynı ad her zaman aynı içeriği verir', () => {
       const x = O.Dosya.rastAd('belge'), a1 = JSON.stringify(O.Dosya.icerik(x, 'belge')), a2 = JSON.stringify(O.Dosya.icerik(x, 'belge'));
       esit(a1, a2);

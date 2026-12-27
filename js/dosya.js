@@ -66,6 +66,37 @@
     }
   }
   D.kur = kur;
+
+  /* Klasör içindeki resim adları: DOSYA_RESIM_ES tablosundan uygun resmi bulur. Karşılığı yoksa null. */
+  let resimEs = null;
+  function resimBul(ad) {
+    kur();
+    if (!resimEs) {
+      resimEs = new Map();
+      const havuzda = new Map((O.DOSYA_KONULARI || []).filter((k) => k.tur === 'resim').map((k) => [k.ad, k]));
+      const es = O.DOSYA_RESIM_ES || {};
+      for (const sol of Object.keys(es)) {
+        const [kaynak, hal] = sol.split('#');
+        const k = havuzda.get(kaynak) || { tur: 'resim', cizim: kaynak };
+        for (const a of es[sol].split('|')) resimEs.set(a, hal ? Object.assign({}, k, { hal }) : k);
+      }
+    }
+    if (resimEs.has(ad)) return resimEs.get(ad);
+    // tablodaki ya da havuzdaki adın kopyası / eskisi: "manzara (3).jpg" → "manzara.jpg"
+    const m = ad.match(/^(.*?)(?: \(\d+\)| - Kopya|_son|_eski)?\.(?:jpe?g|png)$/i);
+    if (!m) return null;
+    for (const uz of ['.jpg', '.png']) {
+      const h = harita.get(m[1] + uz);
+      if (h && h.konu.tur === 'resim') return h.konu;
+      if (resimEs.has(m[1] + uz)) return resimEs.get(m[1] + uz);
+      const oz = (O.DOSYA_OZEL || {})[m[1] + uz];
+      if (oz && oz.tur === 'resim') return oz;
+    }
+    return null;
+  }
+  D.resimBul = resimBul;
+  /* Resmi olmayan resim adını klasörde gösterme */
+  const gosterilir = (ad) => !/\.(jpe?g|png)$/i.test(ad) || !!(O.DOSYA_OZEL || {})[ad] || harita.has(ad) || !!resimBul(ad);
   D.boyut = () => { kur(); return havuz.length; };
   D.tumAdlar = () => { kur(); return havuz.map((g) => g.ad); };
   D.konuSayisi = () => (O.DOSYA_KONULARI || []).length;
@@ -125,7 +156,8 @@
       const tur = turEsle[tip] || 'yazi';
       // 1) önemli dosya / günlük / virüs adları: ada özel içerik  2) diğerleri: adından türetilen mini içerik (rastgele konu seçilmez)
       const ozel = (O.DOSYA_OZEL || {})[ad];
-      if (ozel) g = { konu: ozel, ek: 0 };
+      const es = tur === 'resim' && !ozel ? resimBul(ad) : null;
+      if (ozel || es) g = { konu: ozel || es, ek: 0 };
       else {
         const sab = (O.DOSYA_SABLON || {})[tur];
         if (!sab || !sab.length) return { tur: 'yok', ad };
@@ -145,12 +177,12 @@
       case 'muzik': o.sarki = k.sarki; o.sanatci = k.sanatci; o.album = k.album; o.sure = k.sure; o.sozler = k.sozler; break;
       case 'video': o.baslik = k.baslik; o.sure = k.sure; o.ozet = k.ozet; o.foto = (O.VIDEO_KAPAK || {})[k.ad]; break;
       case 'klasor':
-        o.icindekiler = k.sabit ? k.icindekiler.slice() : karistir(azalt(k.icindekiler, r, 5, g.ek % 2), r);
+        o.icindekiler = k.sabit ? k.icindekiler.filter(gosterilir) : karistir(azalt(k.icindekiler.filter(gosterilir), r, 5, g.ek % 2), r);
         o.suruculer = k.suruculer;
         if (k.karisik) o.icindekiler = o.icindekiler.concat(karisikAdlar(ad, k.karisik));
         if (k.canli) { const l = canliAdlar(); if (l.length) o.icindekiler = l; }
         break;
-      case 'arsiv': o.icindekiler = azalt(k.icindekiler, r, 4, g.ek % 2); o.not = k.not; break;
+      case 'arsiv': o.icindekiler = azalt(k.icindekiler.filter(gosterilir), r, 4, g.ek % 2); o.not = k.not; break;
       case 'program': o.baslik = k.baslik; o.mesaj = k.mesaj; break;
       default: break;
     }
