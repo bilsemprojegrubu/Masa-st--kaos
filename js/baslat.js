@@ -25,13 +25,15 @@
   const MENU = { kaos: 'menuKaos', firtina: 'menuFirtina', serbest: 'menuSerbest', magaza: 'menuMagaza', basarimlar: 'menuBasarim', ayarlar: 'menuAyarlar', nasil: 'menuNasil', gizlilik: 'menuGizlilik' };
   const SORU = ['bilgi', 'zincir', 'meydan', 'karsilama', 'gelsifre'];   // cevap bekleyen pencereler: görev çubuğu bunları kapatamaz
 
+  B.EKRAN = EKRAN; B.SORU = SORU;            // kabuk.js: masaüstünü göster
+
   const modUyg = () => (K.durum !== 'oyun' ? '' : K.mod === O.Firtina ? 'firtina' : K.mod === O.Serbest ? 'serbest' : 'kaos');
 
   /* ---------- Başlat: aç / kapat ---------- */
   B.acik = () => U.acikEkran === 'menu';
   B.ac = function (ara) {
     if (K.durum !== 'menu') return;
-    if (!B.acik()) { sonTik = null; secimiBirak(); U.ekranGoster('menu', { odaksiz: true }); ses().slaytKay(); }
+    if (!B.acik()) { sonTik = null; secimiBirak(); if (O.Kabuk) O.Kabuk.oneriYaz(); U.ekranGoster('menu', { odaksiz: true }); ses().slaytKay(); }
     if (ara) try { $('basAra').focus({ preventScroll: true }); } catch (e) { /* */ }
   };
   B.kapa = function () {
@@ -73,6 +75,7 @@
     if (SORU.indexOf(acik) >= 0) { silkele(document.querySelector('#ekran-' + acik + ' .pencere')); ses().yetmez(); return; }
     if (acik && EKRAN[acik] === ad) { O.Pencere.kucult(acik); return; }
     if (acik === 'dosya') O.DosyaPenceresi.kapat();
+    if (O.Pencere.geriAc(ad)) return;                      // küçültülmüş dosya penceresi
     if (MENU[ad]) $(MENU[ad]).click();
   };
 
@@ -91,7 +94,10 @@
   /* ---------- Arama ---------- */
   const duz = (m) => m.toLocaleLowerCase('tr').replace(/[ıİ]/g, 'i').replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/[üû]/g, 'u').replace(/â/g, 'a').trim();
   const ayarSayfasi = (ad) => () => { $('menuAyarlar').click(); U.ayarSayfa(ad); };
-  // [ikon, görünen ad, tür, arama sözcükleri, ne yapar]
+  /* Masaüstündeki yerler: Başlat'a sabitlenir, "Tüm uygulamalar"da ve aramada da çıkar (kabuk.js) */
+  B.yerler = () => T.masaSabit.slice(0, 3).sort((a, b) => (a[1] === 'copkutusu') - (b[1] === 'copkutusu')).map((s) => [null, s[0], 'dosya', '', () => { B.kapa(); O.DosyaPenceresi.ac(s[0], s[1]); }, s[1]]);
+  B.ayarSayfasi = ayarSayfasi;
+  // [ikon, görünen ad, tür, arama sözcükleri, ne yapar, dosya türü (ikon yoksa)]
   const LISTE = () => [
     ['kaos', T.menuKaos, 'mod', 'oyna basla bolum dalga oyun', () => $('menuKaos').click()],
     ['firtina', T.menuFirtina, 'mod', 'oyna hizli pil rekor oyun', () => $('menuFirtina').click()],
@@ -106,7 +112,7 @@
     ['erisim', T.ayarErisimBolum, 'ayar', 'buyuk yazi rahat mod cift tik', ayarSayfasi('erisim')],
     ['kayit', T.kayitBolum, 'ayar', 'sifirla yedek disa ice aktar kaydet', ayarSayfasi('kayit')],
     ['gizlilik', T.menuGizlilik, 'uygulama', 'veri guvenlik', () => $('menuGizlilik').click()],
-  ];
+  ].concat(B.yerler());
 
   function ara(yazi) {
     const q = duz(yazi), kap = $('basSonuc');
@@ -115,7 +121,8 @@
     if (!q) return;
     const puanla = (ad, ek) => { const a = duz(ad); return a.startsWith(q) ? 3 : a.split(/[\s_.()-]+/).some((k) => k.startsWith(q)) ? 2 : (ek || '').split(' ').some((k) => k.startsWith(q)) ? 1 : a.indexOf(q) >= 0 ? 0.5 : 0; };
     const bulunan = LISTE().map((o) => ({ o, p: puanla(o[1], o[3]) })).filter((x) => x.p > 0);
-    M.simgeler.forEach((s) => { const p = puanla(s.ad); if (p) bulunan.push({ o: [null, s.ad, 'dosya', '', () => { B.kapa(); O.DosyaPenceresi.ac(s.ad, s.tip); }, s.tip], p: p * 0.3 }); });   // uygulama ve ayarlar dosyalardan önce gelir
+    const yer = B.yerler().map((o) => o[1]);
+    M.simgeler.forEach((s) => { const p = yer.indexOf(s.ad) < 0 && puanla(s.ad); if (p) bulunan.push({ o: [null, s.ad, 'dosya', '', () => { B.kapa(); O.DosyaPenceresi.ac(s.ad, s.tip); }, s.tip], p: p * 0.3 }); });   // uygulama ve ayarlar dosyalardan önce gelir
     bulunan.sort((a, b) => b.p - a.p);
     if (!bulunan.length) {
       const d = document.createElement('div'); d.className = 'bas-yok';
@@ -130,14 +137,17 @@
     });
   }
   function baslikEkle(m) { const h = document.createElement('h2'); h.className = 'bas-baslik'; h.textContent = m; $('basSonuc').appendChild(h); }
+  /* Masaüstündeki dosyanın kendi simgesi */
+  B.dosyaIkon = function (tip) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64; cv.setAttribute('aria-hidden', 'true');
+    const c = cv.getContext('2d'); c.scale(2, 2); O.Simgeler.ikonCiz(c, tip, 32);
+    return cv;
+  };
   function satirEkle(o, sinif, alt) {
     const b = document.createElement('button');
     b.className = 'bas-satir' + sinif;
     if (o[0]) b.appendChild(O.Ikon.yap(o[0]));
-    else {   // masaüstündeki dosyanın kendi simgesi
-      const cv = document.createElement('canvas'); cv.width = cv.height = 64; cv.setAttribute('aria-hidden', 'true');
-      const c = cv.getContext('2d'); c.scale(2, 2); O.Simgeler.ikonCiz(c, o[5], 32); b.appendChild(cv);
-    }
+    else b.appendChild(B.dosyaIkon(o[5]));
     const y = document.createElement('span'), ad = document.createElement('b');
     y.className = 'bas-yazi'; ad.textContent = o[1]; y.appendChild(ad);
     if (alt) { const tur = document.createElement('small'); tur.textContent = alt; y.appendChild(tur); }
@@ -195,8 +205,9 @@
   const satir = (kap, sinif, metin) => { const e = document.createElement('div'); e.className = sinif; if (metin) e.textContent = metin; kap.appendChild(e); return e; };
 
   const GUC = B.guc = {            // efekt galerisi de buradan oynatır
+    kilit() { if (O.Kabuk) O.Kabuk.kilitle(); },
     uyku() {
-      const x = perde('uyku'), d = new Date();
+      const x = perde('uyku', () => GUC.kilit()), d = new Date();
       satir(x.p, 'perde-saat', String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'));
       satir(x.p, 'perde-alt', T.uykuAlt);
     },
@@ -221,11 +232,12 @@
 
   /* ---------- Menüdeki masaüstü ---------- */
   /* Menüye dönünce: simgeler ızgarada durur, bir süre sonra teker teker kopar */
-  B.masaKur = function () { sayac = A.dizili.menuBekle; bas = null; sonTik = null; O.DosyaPenceresi.copBos = false; };
+  B.masaKur = function () { sayac = A.dizili.menuBekle; bas = null; sonTik = null; O.DosyaPenceresi.copBos = false; if (O.SagTik) O.SagTik.sifirla(); };
   B.adim = function (dt) {
     if (O.Panel) O.Panel.adim(dt);
+    if (O.SagTik) O.SagTik.adim(dt);
     sayac -= dt;
-    if (sayac > 0) return;
+    if (sayac > 0 || (O.SagTik && O.SagTik.beklesin())) return;
     sayac = Y.rast(A.dizili.menuAralik[0], A.dizili.menuAralik[1]);
     const l = M.simgeler.filter((s) => s.dizili && s.dizili.uyan === Infinity && s.gelisGecikme <= 0 && !s.secili);
     if (l.length) Y.sec(l).dizili.uyan = A.dizili.titreme;
@@ -238,7 +250,7 @@
     if (e.button !== 0 || e.clientY > M.H) return;
     const s = M.uzerindeBul(p.x, p.y);
     secimiBirak();
-    bas = { id: e.pointerId, x: p.x, y: p.y, s, kutu: false, kapandi: !!kapandi };
+    bas = { id: e.pointerId, x: p.x, y: p.y, s, kutu: false, kapandi: !!kapandi || !!(O.SagTik && O.SagTik.kapandi(e)) };
     try { K.tuval.setPointerCapture(e.pointerId); } catch (er) { /* */ }
     if (s) { s.secili = true; s.ol.h += 3; ses().secim(0, O.Efekt.pan(p.x)); }
   };
@@ -278,28 +290,8 @@
     bas = null; M.kutu.aktif = false; secimiBirak();
   };
 
-  /* Sağ tık menüsü: menüdeyken masaüstünde. Açılacak bir şey yoksa false döner. */
-  B.sagTik = function (e, menu) {
-    if (K.durum !== 'menu' || (U.acikEkran && !B.acik()) || (e.target.closest && e.target.closest('#basPanel, #gorevCubugu'))) return false;
-    B.kapa(); B.masaIptal();
-    const p = K.konum(e), s = M.uzerindeBul(p.x, p.y);
-    secimiBirak();
-    if (s) s.secili = true;
-    menu._simge = s;
-    menu.querySelector('[data-sag="ac"]').hidden = !s;
-    return true;
-  };
-  const SAG = {
-    ac(s) { if (s) { secimiBirak(); O.DosyaPenceresi.ac(s.ad, s.tip); } },
-    yenile() { M.simgeler.forEach((s) => { if (s.gelisGecikme <= 0) s.gelisGecikme = 0.09; }); },
-    hizala() {
-      M.simgeler.forEach((s) => { s.titreme = 0; s.ezY.h += 1.2; });
-      M.diz(M.simgeler, { sirali: true }); sayac = A.dizili.menuBekle;
-      U.afislerTemizle(); U.afis(T.sagTik.hizalandi[0], T.sagTik.hizalandi[1], { sure: 2600, ikon: 'tamam' });
-    },
-    tamekran() { K.tamEkranDegistir(); },
-    ayarlar() { $('menuAyarlar').click(); },
-  };
+  /* Sağ tık menüleri, Yeni/Yapıştır/Sil gibi işler: sagtik.js. Düzenlemeden sonra simgeler bir süre kopmasın */
+  B.bekle = function (sn) { sayac = Math.max(sayac, sn); };
 
   /* ---------- Kurulum (cekirdek.js açılışta bir kez çağırır) ---------- */
   B.hazirla = function () {
@@ -338,8 +330,7 @@
     // Başlat'ın dışına basınca kapanır; aynı basışla masaüstünde kutu da çizilebilir
     $('ekran-menu').addEventListener('pointerdown', (e) => { if (e.target.id !== 'ekran-menu' || e.button !== 0) return; B.kapa(); B.masaBas(e, true); });
 
-    const sm = $('sagMenu');
-    sm.querySelectorAll('[data-sag]').forEach((b) => b.addEventListener('click', () => { sm.classList.remove('acik'); SAG[b.dataset.sag](sm._simge); }));
+    if (O.SagTik) O.SagTik.hazirla();
     if (O.Panel) O.Panel.hazirla();
     B.guncelle();
   };

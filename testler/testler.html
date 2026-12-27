@@ -48,6 +48,8 @@
   <script src="../data/dosyalar/klasor_arsiv_program.js"></script>
   <script src="../js/dosya.js"></script>
   <script src="../js/dosyapenceresi.js"></script>
+  <script src="../js/gezgin.js"></script>
+  <script src="../js/sagtik.js"></script>
   <script src="../js/dogusmesajlari.js"></script>
   <script src="../js/dogus.js"></script>
   <script src="../js/gelisim.js"></script>
@@ -69,6 +71,7 @@
   <script src="../js/sorular.js"></script>
   <script src="../js/sorular-ek.js"></script>
   <script src="../js/pencere.js"></script>
+  <script src="../js/yerlesim.js"></script>
   <script src="../js/minioyunlar/foto.js"></script>
   <script src="../js/minioyunlar/odev.js"></script>
   <script src="../js/minioyunlar/ritim.js"></script>
@@ -83,6 +86,7 @@
   <script src="dertler/paylasim.js"></script>
   <script src="dertler/pencereler.js"></script>
   <script src="dertler/patron.js"></script>
+  <script src="../js/kabuk.js"></script>
   <script>
   (function () {
     'use strict';
@@ -1121,6 +1125,24 @@
         if (!ic || ic.tur === 'yok') throw new Error('açılamıyor: ' + a);
       }
     });
+    ekle('Dosya Gezgini: Sırala klasörleri üstte tutar, yön tersine döner, listeyi bozmaz', () => {
+      const l = [{ ad: 'şeker.txt', tip: 'metin' }, { ad: 'Zil', tip: 'klasor' }, { ad: 'not 10.txt', tip: 'metin' }, { ad: 'not 9.txt', tip: 'metin' }, { ad: 'Arı', tip: 'klasor' }].map((x) => Object.assign(x, { kaynak: x.ad })), once = l.map((x) => x.ad).join();
+      esit(O.Gezgin.sirala(l, 'ad', 1).map((x) => x.ad).join(), 'Arı,Zil,not 9.txt,not 10.txt,şeker.txt');
+      esit(O.Gezgin.sirala(l, 'ad', -1).map((x) => x.ad).join(), 'Zil,Arı,şeker.txt,not 10.txt,not 9.txt');
+      esit(l.map((x) => x.ad).join(), once);
+      const b = O.Gezgin.sirala(l, 'boyut', 1); if (b[0].tip !== 'klasor' || b[1].tip !== 'klasor') throw new Error('klasörler üstte değil');
+    });
+    ekle('Dosya Gezgini: arama büyük-küçük harf ve ı/i, ş/s ayırmaz; boş arama hepsini verir', () => {
+      const l = [{ ad: 'Işık.txt' }, { ad: 'ŞİŞE.txt' }, { ad: 'kedi.jpg' }];
+      esit(O.Gezgin.suz(l, 'isik').length, 1); esit(O.Gezgin.suz(l, 'şişe').length, 1); esit(O.Gezgin.suz(l, 'SISE')[0].ad, 'ŞİŞE.txt');
+      esit(O.Gezgin.suz(l, '  ').length, 3); esit(O.Gezgin.suz(l, 'yok').length, 0);
+    });
+    ekle('Ayarlar penceresi: metinler tam, dosya ve ayar sayıları yerinde', () => {
+      const t = O.METIN.gezgin.ayar, a = O.AYARLAR.gezgin;
+      for (const k of Object.keys(t)) if (!t[k] || !t[k].length) throw new Error('boş metin: ' + k);
+      if (t.gunYanit.length < 3 || new Set(t.gunYanit).size !== t.gunYanit.length) throw new Error('güncelleme yanıtları yetersiz');
+      if (!(a.denetimSure > 0 && a.depoToplam > 0 && a.vurguSure > 0)) throw new Error('ayar sayısı eksik');
+    });
     ekle('Dosya içeriği: eski/yeni Unicode emojileri (Unicode 13+) kullanılmamış', () => {
       const yasak = /[\u{1F972}\u{1F977}-\u{1F979}\u{1F90C}\u{1F9A3}\u{1F9A4}\u{1F9AB}\u{1F9AC}\u{1F9CB}\u{1F9CC}\u{1F6D6}\u{1F6D7}\u{1F6DC}-\u{1F6DF}\u{1F6FB}\u{1F6FC}\u{1FA74}\u{1FA83}-\u{1FA86}\u{1FA96}-\u{1FAFF}]/u;
       for (const k of O.DOSYA_KONULARI) { const m = yasak.exec(JSON.stringify(k)); if (m) throw new Error('yeni emoji (' + m[0] + ') konu: ' + k.ad); }
@@ -1176,6 +1198,38 @@
       p.innerHTML = '<button>a</button><button>b</button>'; document.body.appendChild(p);
       const [a, b] = p.querySelectorAll('button'), bas = (g) => { const e = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: g, cancelable: true }); O.Pencere.sekme(e); };
       try { b.focus(); bas(false); esit(document.activeElement, a); bas(true); esit(document.activeElement, b); } finally { p.remove(); }
+    });
+    ekle('Yerleşim: kenar ve köşeler doğru bölgeye yaslar, bölgeler ekranı boşluksuz doldurur', () => {
+      const YL = O.Yerlesim, W = 1366, H = 720, b = (x, y) => YL.bolgeBul(x, y, W, H);
+      esit(b(2, 360), 'sol'); esit(b(1365, 360), 'sag'); esit(b(700, 1), 'tam'); esit(b(2, 5), 'solust'); esit(b(1365, 715), 'sagalt'); esit(b(700, 400), ''); esit(b(700, 719), '');
+      for (const l of [['sol', 'sag'], ['solgenis', 'sagdar'], ['soldar', 'saggenis'], ['solust', 'sagust', 'solalt', 'sagalt']]) {
+        const k = l.map((ad) => YL.bolgeKutusu(ad, W, H));
+        esit(k.reduce((t, q) => t + q.w * q.h, 0), W * H, l.join());
+        l.forEach((ad) => { if (!O.METIN.yerlesim.bolge[ad]) throw new Error('adı yok: ' + ad); });
+      }
+    });
+    ekle('Yerleşim: elle boyutlandırılan pencere ekran küçülünce dışarıda kalmaz, büyüyünce eski yerine döner', () => {
+      const YL = O.Yerlesim, k = { x: 900, y: 400, w: 420, h: 300 };
+      const q = YL.sigdir(k, 800, 500);
+      if (q.x < 0 || q.y < 0 || q.x + q.w > 800 || q.y + q.h > 500) throw new Error('dışarıda: ' + JSON.stringify(q));
+      const r = YL.sigdir(k, 360, 200); esit(r.w, 360); esit(r.h, 200); esit(r.x, 0);
+      esit(JSON.stringify(YL.sigdir(k, 1366, 720)), JSON.stringify(k));
+    });
+    ekle('Yerleşim: kenardan çekince karşı kenar yerinde kalır, en küçük boyun altına inmez', () => {
+      const YL = O.Yerlesim, A = O.AYARLAR.yerlesim, k = { x: 200, y: 100, w: 700, h: 500 };
+      const s = YL.cek(k, 'kb', 5000, 5000, 1366, 720);
+      esit(s.w, A.enAzGen); esit(s.h, A.enAzYuk); esit(s.x + s.w, 900); esit(s.y + s.h, 600);
+      const b = YL.cek(k, 'gd', 5000, 5000, 1366, 720);
+      esit(b.x, 200); esit(b.y, 100); esit(b.x + b.w, 1366); esit(b.y + b.h, 720);
+      esit(YL.cek(k, 'd', 40, 40, 1366, 720).h, 500);
+    });
+    ekle('Pencere: kapanma görüntüsü sürerken ekran kapalı sayılır, hızlı aç-kapada takılı pencere kalmaz', async () => {
+      const e = document.createElement('div'); e.className = 'ekran pencereli acik'; e.id = 'ekran-ph-deneme'; e.innerHTML = '<div class="pencere">x</div>'; document.body.appendChild(e);
+      try {
+        for (let i = 0; i < 5; i++) { e._yeni = true; e.classList.add('acik'); O.Pencere.goster(e); if (e.inert || e.classList.contains('kapaniyor')) throw new Error('açık pencere kilitli'); e.classList.remove('acik'); O.Pencere.gizle(e); }
+        await new Promise((r) => setTimeout(r, O.AYARLAR.yerlesim.kapanisMs + 200));
+        if (e.classList.contains('kapaniyor') || e.inert || e._hareket) throw new Error('pencere takılı kaldı');
+      } finally { e.remove(); }
     });
     ekle('Fırtına: puan, şarj ve pil tüketimi doğru yönde büyür', () => {
       const F = O.Firtina;
@@ -1329,6 +1383,63 @@
     ekle('Dertler: Dev Virüs her gelişinde güçlenir ama vurulabilir kalır', () => {
       const P = O.AYARLAR.kaos.dert.patron;
       if (!(P.can < P.can + P.canArtis && P.canEnCok >= P.can && P.sersemRahat >= P.sersem)) throw new Error('patron sayıları');
+    });
+    ekle('Kabuk: Önerilen yeni oyuncuda da dolu, kayıt değişince gerçek değeri yazıyor', () => {
+      const v = O.Kayit.varsayilan(), KB = O.Kabuk, ilk = KB.oneriler(v);
+      if (ilk.length < 3) throw new Error('yeni oyuncuda ' + ilk.length + ' öneri');
+      v.kaos.bolum = 7; v.kaos.rekorPuan = 18450; v.firtina.rekor = 9120; v.basarim.sayac.temizSeri = 3;
+      const l = KB.oneriler(v), yazi = l.map((x) => x.baslik + ' ' + x.alt).join(' | ');
+      ['7', '18.450', '9.120', '3'].forEach((n) => { if (!yazi.includes(n)) throw new Error(n + ' yok: ' + yazi); });
+      if (/[{}]|undefined|NaN/.test(yazi)) throw new Error('doldurulmamış: ' + yazi);
+      if (l.length > O.AYARLAR.kabuk.oneriSayisi || l[0].ne !== 'kaos') throw new Error('sıra ya da sayı');
+    });
+    ekle('Kabuk: sıradaki başarım en çok yaklaşılan; gizliyi ve alınmışı söylemiyor', () => {
+      const v = O.Kayit.varsayilan(), s = () => O.Kabuk.siradakiBasarim(v), b = (id) => O.BASARIMLAR.find((x) => x.id === id);
+      v.serbest.enBuyukKombo = b('kombo10').hedef - 1; esit(s().b.id, 'kombo10');
+      v.basarim.kazanilan.kombo10 = { t: 1 }; if (s().b.id === 'kombo10') throw new Error('alınmış başarım önerildi');
+      O.BASARIMLAR.forEach((x) => { if (!x.gizli) v.basarim.kazanilan[x.id] = { t: 1 }; }); esit(s(), null);
+    });
+    ekle('Kabuk: parlaklık alt sınırın altına inmiyor, tam parlakta cam kalkıyor', () => {
+      const K = O.Kayit, eski = K.veri, A1 = O.AYARLAR.kabuk;
+      try {
+        K.veri = K.varsayilan(); esit(K.veri.ayarlar.parlaklik, 100);
+        esit(O.Kabuk.parlaklik(1), A1.parlakEnAz);
+        const c = document.getElementById('parlakCam');
+        if (!c || +c.style.opacity > A1.parlakKarartma || A1.parlakKarartma > 0.6) throw new Error('ekran fazla karardı');
+        esit(O.Kabuk.parlaklik(100), 100); if (document.getElementById('parlakCam')) throw new Error('cam kaldı');
+      } finally { K.veri = eski; const c = document.getElementById('parlakCam'); if (c) c.remove(); }
+    });
+    ekle('Sağ tık: aynı addan ikincisi (2) oluyor, kopyanın uzantısı yerinde kalıyor', () => {
+      const ST = O.SagTik;
+      esit(ST.bosAd('Yeni klasör', ['Ödevler']), 'Yeni klasör');
+      esit(ST.bosAd('Yeni klasör', ['yeni klasör']), 'Yeni klasör (2)');
+      esit(ST.bosAd('not.txt', ['not.txt', 'not (2).txt']), 'not (3).txt');
+      esit(ST.kopyaAdi('kedi.jpg', ['kedi.jpg']), 'kedi - Kopya.jpg');
+      esit(ST.kopyaAdi('kedi.jpg', ['kedi.jpg', 'kedi - Kopya.jpg']), 'kedi - Kopya (2).jpg');
+    });
+    ekle('Sağ tık: yazılan dosya adı temizleniyor ve sınırlanıyor', () => {
+      const f = O.SagTik.adTemizle, n = O.AYARLAR.sagTik.adEnCok;
+      esit(f('  <b>ödev</b>  \u202e son. '), 'bödevb son');
+      esit(f(' /:*? '), '');
+      if (Array.from(f('ç'.repeat(300))).length !== n) throw new Error('uzunluk sınırı');
+      if (f('constructor') === 'constructor') throw new Error('nesne adı geçti');
+    });
+    ekle('Sağ tık: sıralama ada, türe ve boyuta göre; çöp kutusu hep başta', () => {
+      const ST = O.SagTik, l = [['resim', 'çay.png'], ['copkutusu', 'Geri Dönüşüm Kutusu'], ['klasor', 'Zil'], ['metin', 'not 10.txt'], ['metin', 'not 2.txt'], ['resim', 'cam.png']].map(([tip, ad]) => ({ tip, ad }));
+      const ad = (o, t) => ST.sirala(l, o, t).map((s) => s.ad);
+      esit(ad('ad').join('|'), 'Geri Dönüşüm Kutusu|cam.png|çay.png|not 2.txt|not 10.txt|Zil');
+      esit(ad('ad', true)[0], 'Geri Dönüşüm Kutusu'); esit(ad('ad', true)[1], 'Zil');
+      esit(ad('tur').slice(1, 2)[0], 'Zil');
+      const b = ST.sirala(l, 'boyut').slice(2).map(ST.boyut);
+      if (b.some((x, i) => i && x < b[i - 1])) throw new Error('boyut sırası: ' + b);
+      esit(l[0].ad, 'çay.png');
+    });
+    ekle('Sağ tık: Görev Yöneticisi gerçek kaydı yazıyor, yeni oyuncuda da bozulmuyor', () => {
+      const v = O.Kayit.varsayilan(), yaz = () => JSON.stringify(O.SagTik.sayilar(v));
+      if (/undefined|NaN|\{/.test(yaz().replace(/[\[\]]/g, ''))) throw new Error(yaz());
+      v.kaos.rekorPuan = 18450; v.kaos.istatistik.patlatilanVirus = 37;
+      if (!yaz().includes('18.450') || !yaz().includes('"37"')) throw new Error(yaz());
+      O.SagTik.sayilar(v).forEach((x) => { if (!O.Ikon.var(x[0])) throw new Error('ikon yok: ' + x[0]); });
     });
     (window.DERT_TESTLERI || []).forEach((f) => f({ ekle, esit, O }));
 

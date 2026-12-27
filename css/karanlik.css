@@ -32,6 +32,13 @@
 }
 html.karanlik {
   color-scheme: dark;
+  --st-zemin: #2c2c2e; --st-kenar: rgba(255, 255, 255, 0.13); --st-ust: rgba(255, 255, 255, 0.085); --st-bas: rgba(255, 255, 255, 0.045); --st-ayrac: rgba(255, 255, 255, 0.11);
+  --st-yazi: #f3f3f3; --st-soluk: #b9bdc2; --st-golge: 0 8px 22px rgba(0, 0, 0, 0.45); --st-kart: #2d3035; --st-dip: #202226; --st-alan: rgba(108, 180, 245, 0.18);
+  --yr-alan: rgba(70, 78, 90, 0.5); --yr-alan-kenar: rgba(255, 255, 255, 0.28); --yr-kutucuk: #2c2c2c; --yr-kutucuk-kenar: rgba(255, 255, 255, 0.16); --yr-bolme: #4a4a4a; --yr-bolme-kenar: #7a7a7a;   /* pencere yerleştirme (yerlesim.css) */
+  /* kabuk.css: mika yüzeyler */
+  --kb-opak: #22262c; --kb-ton: rgba(30, 32, 37, 0.8); --kb-ton-alt: rgba(0, 0, 0, 0.16); --kb-kart: rgba(255, 255, 255, 0.08); --kb-kart-ust: rgba(255, 255, 255, 0.13); --kb-kart-kenar: rgba(255, 255, 255, 0.1);
+  --kb-ust: rgba(255, 255, 255, 0.1); --kb-bas: rgba(255, 255, 255, 0.05); --kb-kenar: rgba(0, 0, 0, 0.5); --kb-ayrac: rgba(255, 255, 255, 0.17); --kb-soluk: #c8ccd1; --kb-vurgu: #6cb4f5; --kb-iz: rgba(255, 255, 255, 0.22);
+  --kb-golge: 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 18px 50px rgba(0, 0, 0, 0.5);
   --yuz: #202020; --kagit: #2b2b2b; --isik: #2d2d2d; --kenar: #454545; --golge-ac: #3a3a3a; --golge-koyu: #6f6f6f;
   --not: #2b2b2b; --murekkep: #f3f3f3; --kabarik: 0 1px 0 rgba(0, 0, 0, 0.4);
   --c-0-0-0-12: rgba(255, 255, 255, 0.084); --c-0-0-0-16: rgba(255, 255, 255, 0.112);
@@ -85,3 +92,13 @@ html.karanlik .bas-kaos .bas-oyna { background: #fff; color: #0b5cad; }
 .g-sistem { background: linear-gradient(90deg, #3f8fd4 50%, #12385f 50%); }
 .g-sistem i { background: linear-gradient(90deg, transparent 50%, #202020 50%), linear-gradient(#e3e3e3 0 9px, #fff 9px); }
 .gorunum-kutu small { display: block; margin-top: 9px; font-size: 12.5px; line-height: 1.4; color: var(--y-5a5a5a); }
+
+/* Gezgin, Not Defteri, Ayarlar (açık değerleri css/gezgin.css) */
+html.karanlik {
+  --dx-bant: #181a1d; --dx-cubuk: #2c2f33; --dx-kutu: #36393e; --dx-ic: #1c1e21; --dx-cizgi: #3a3d42;
+  --dx-ust: rgba(255, 255, 255, 0.075); --dx-sec: #38485a; --dx-sec-ust: #2c343d; --dx-soluk: #b4b9c0; --dx-menu: #2d3034; --dx-zemin: #17191b;
+  --ay-kart: #2b2e32; --ay-kart-ust: #32363b; --ay-kart-kenar: #1f2124; --ay-kirmizi: #ff9c92;
+}
+/* karanlıkta simgelerin mavisi açılır, yoksa zeminde kaybolur */
+html.karanlik :is(#ekran-dosya, #ekran-ayarlar) svg:not(.ay-guncel > svg) { --lacivert: #6cb4f0; }
+html.karanlik :is(.st-menu:not(.st-klasik), .st-pen) svg { --lacivert: #6cb4f0; }   /* sagtik.css */

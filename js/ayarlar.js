@@ -104,6 +104,24 @@ Oyun.AYARLAR = {
     oyunUyan: [0.9, 1.9],        // Kaos ve Serbest Mod başında simgeler kaçıncı saniyede kopar (en az – en çok)
   },
 
+  /* ---------------- SAĞ TIK MENÜLERİ ----------------
+     Yalnızca menüdeki masaüstünü etkiler; hiçbiri kaydedilmez. */
+  sagTik: {
+    uzunBas: 480,                // telefonda menünün açılması için basılı tutma (ms)
+    uzunKayma: 10,               // basılı tutarken parmak en çok bu kadar oynayabilir (piksel)
+    altAc: 160, altKapat: 260,   // alt menü: üstüne gelince açılma, ayrılınca kapanma gecikmesi (ms)
+    dar: 560,                    // ekran bundan darsa alt menü yana değil, aynı menünün içine açılır (piksel)
+    boy: { buyuk: 1.45, orta: 1, kucuk: 0.72 },   // simge büyüklüğü (orta = normal)
+    duzenBekle: 9,               // düzenleme işinden sonra simgeler kaç saniye yerinde durur
+    toplaBekle: 1.4,             // "Simgeleri hizala" açıkken dağılan simge kaç saniyede geri toplanır
+    tasimaSure: 0.42,            // simgelerin yeni yerine kayma süresi (sn)
+    ucusSure: 0.5,               // silinen simgenin çöpe uçma süresi (sn)
+    adEnCok: 40,                 // yeniden adlandırırken en fazla harf
+    enCokSimge: 80,              // masaüstünde en çok kaç simge olabilir (yeni / yapıştır)
+    gorevAra: 0.5,               // Görev Yöneticisi grafiği kaç saniyede bir yenilenir
+    gorevNokta: 48,              // grafikte kaç nokta görünür
+  },
+
   /* ---------------- FİZİK ---------------- */
   fizik: {
     adim: 1 / 120,               // oyun her saniye 120 kez hesaplanır (yavaş bilgisayarda da aynı hız)
@@ -271,6 +289,24 @@ Oyun.AYARLAR = {
     cifTikSure: 0.34,          // iki tık arası en fazla süre (saniye)
     tekTikBekle: 0.2,          // tek tık: ikinci tıkı bu kadar bekle; simge bu sırada geri çekilip gerilir (saniye)
     ikinciTikEk: 0.3,          // ikinci kez basıldıysa bırakması için tanınan ek süre (saniye)
+  },
+  gezgin: {                    // dosya gezgini, Not Defteri ve öteki dosya pencereleri
+    sekmeEnCok: 5,             // aynı anda açık sekme
+    bilgiSure: 3600,           // alttaki kısa yanıt ne kadar durur (ms)
+    uzunBas: 450,              // telefonda satırı seçmek için basılı tutma (ms)
+    adEnCok: 40,               // yeniden adlandırırken en fazla harf
+    sonOge: 8,                 // Giriş sayfasında en çok kaç "son öğe"
+    tarihGun: 700,             // uydurma değiştirme tarihleri en çok bu kadar gün geriye gider
+    notBoy: 15,                // Not Defteri'nde %100 yazı boyu (px)
+    yakin: [50, 70, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300],   // yakınlık basamakları (%)
+    denetimSure: 1.8,          // Ayarlar > Güncelleme: denetleme kaç saniye sürer
+    depoToplam: 5,             // tarayıcının kayda ayırdığı yer (MB, yaklaşık)
+    vurguSure: 1.6,            // aramada bulunan ayar satırı kaç saniye belirgin kalır
+    videoSure: 9,              // videoda çubuk baştan sona kaç saniyede dolar
+    boyut: {                   // dosya boyutu aralıkları (KB); adına göre bu arada bir sayı çıkar
+      metin: [1, 14], belge: [18, 940], tablo: [12, 620], sunum: [900, 18400], resim: [140, 6800], muzik: [2400, 9600],
+      video: [18000, 980000], arsiv: [300, 64000], program: [420, 210000],
+    },
   },
 
   /* ---------------- SERİ (üç modda ortak) ----------------
@@ -742,6 +778,37 @@ Oyun.AYARLAR = {
     odevCanavariSure: 20,      // "Ödev Canavarı": 3 soruyu en fazla bu kadar saniyede çöz
     zincir10Sayisi: 10,        // "Bıktım Ama Yaptım": zincir tamamlama sayısı
     seriDogusSayisi: 10,       // "On Canlı": doğuş sayısı
+  },
+
+  /* ---------------- PENCERE HAREKETLERİ (js/pencere.js, js/yerlesim.js) ---------------- */
+  yerlesim: {
+    acilisMs: 260, acilisBoyu: 0.88,     // pencere bu boydan büyüyerek açılır (1 = tam boy)
+    kapanisMs: 170, kapanisBoyu: 0.9,    // kapanırken bu boya kadar küçülüp soluklaşır
+    inisMs: 260, cikisMs: 320,           // görev çubuğuna inme / oradan çıkma süresi
+    inisBoyu: 0.12,                      // görev çubuğu düğmesine varınca kalan boy
+    gecisMs: 240,                        // büyütme, eski boy ve yaslama geçişi
+    kenarPay: 14,                        // sürüklerken fare ekran kenarına bu kadar yaklaşınca yaslama alanı görünür (piksel)
+    kosePay: 0.24,                       // kenarın üst ve alt bu kadarlık parçası köşe sayılır (çeyrek)
+    cekmePay: 6,                         // yaslı pencere fare bu kadar oynayınca yerinden çıkar (piksel)
+    tutmaPay: 110,                       // sürüklerken pencerenin en az bu kadarı ekranda kalır (piksel)
+    enAzGen: 340, enAzYuk: 240,          // elle boyutlandırmada en küçük boy (piksel)
+    tutamak: 8, tutamakIc: 3,            // kenardan tutma payı: pencerenin dışında / içinde (piksel)
+    darGen: 640,                         // pencere bundan darsa içerik tek sütuna iner (piksel)
+    duzenBekleMs: 450,                   // büyüt düğmesinin üstünde bu kadar bekleyince düzen kutucuğu çıkar
+    onizleBekleMs: 400,                  // görev çubuğu düğmesinin üstünde bu kadar bekleyince önizleme çıkar
+    kutucukKapanMs: 260,                 // fare ayrılınca kutucuklar bu kadar sonra kapanır
+    genisEkran: 700, genisYuk: 520,      // yaslama, boyutlandırma ve kutucuklar yalnızca bundan büyük fareli ekranda
+  },
+
+  /* ---------------- KABUK: kilit ekranı, Başlat, görev çubuğu (js/kabuk.js) ---------------- */
+  kabuk: {
+    kilitMs: 420,              // kilit ekranının yukarı kayma süresi
+    kilitCekme: 70,            // parmak bu kadar yukarı kayınca kilit açılır (piksel)
+    girisMs: 1300,             // oturum açma ekranı kendiliğinden bu kadar sonra geçilir (tıklayınca hemen)
+    parlakEnAz: 55,            // parlaklık en az bu olur (yüzde): ekran hiçbir zaman okunmaz hâle gelmez
+    parlakKarartma: 0.5,       // parlaklık en azdayken ekranın üstüne binen siyahlık (0–1)
+    mikaBekleMs: 70,           // duvar kâğıdı değişince yüzey renkleri bu kadar sonra yeniden alınır
+    oneriSayisi: 6,            // Başlat'taki "Önerilen" satırı sayısı (telefonda ilk 4'ü görünür)
   },
 
   /* ---------------- SES ---------------- */

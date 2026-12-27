@@ -55,7 +55,7 @@
   U.ekranGoster = function (ad, o) {
     o = o || {};
     document.querySelectorAll('.ekran.acik').forEach((el) => {
-      if (el.id !== 'ekran-' + ad) { el.classList.remove('acik'); el.setAttribute('aria-hidden', 'true'); }
+      if (el.id !== 'ekran-' + ad) { el.classList.remove('acik'); el.setAttribute('aria-hidden', 'true'); if (O.Pencere) O.Pencere.gizle(el); }
     });
     U.acikEkran = ad;
     if (!ad) { pencereSinifi(); if (O.Baslat) O.Baslat.guncelle(); return; }
@@ -69,6 +69,7 @@
     el.setAttribute('aria-hidden', 'false');
     pencereSinifi();
     if (O.Baslat) O.Baslat.guncelle();        // görev çubuğunda açık uygulama
+    if (O.Pencere) O.Pencere.goster(el);      // açılma hareketi (yalnızca görüntü)
     if (el.classList.contains('pencereli') && !o.sessiz && O.Ses) O.Ses.pencereAc();
     // ilk tuşa odaklan (klavyeyle de kullanılabilsin)
     const ilk = el.querySelector('[data-odak]') || el.querySelector('button');
@@ -80,6 +81,7 @@
     if (el && el.classList.contains('acik')) {
       el.classList.remove('acik');
       el.setAttribute('aria-hidden', 'true');
+      if (O.Pencere) O.Pencere.gizle(el);
       if (el.classList.contains('pencereli') && !(o && o.sessiz) && O.Ses) O.Ses.pencereKapat();
     }
     if (U.acikEkran === ad) {
@@ -154,6 +156,10 @@
       x.addEventListener('click', () => { el.classList.remove('gel'); el.classList.add('git'); setTimeout(() => el.remove(), 250); });
       ust.append(O.Ikon.yap('kaos'), ad, x); el.appendChild(ust);
       O.Panel.bildirim({ ikon, baslik, alt: alt || '' });
+    } else if (O.Ikon && O.Kabuk && O.Cekirdek && O.Cekirdek.durum === 'oyun') {   // oyunda: yalnızca küçük uygulama adı (kabuk.css yerleştirir)
+      const ust = document.createElement('div'), uyg = O.Kabuk.uygulama(), ad = document.createElement('span');
+      ust.className = 'afis-ust'; ad.textContent = uyg.ad;
+      ust.append(O.Ikon.yap(uyg.ikon), ad); el.appendChild(ust);
     }
     if (O.Ikon) el.appendChild(O.Ikon.yap(ikon, 'afis-ikon'));
     const y = document.createElement('div'); y.className = 'afis-yazi'; el.appendChild(y);
@@ -249,13 +255,14 @@
     U.ayarlarKapat = kapat;
     U.ayarlarYaz = yaz;
     document.querySelectorAll('#ekran-ayarlar .ayar-yan [data-sayfa]').forEach((b) => b.addEventListener('click', () => U.ayarSayfa(b.dataset.sayfa)));
-    U.ayarSayfa('ses');
+    U.ayarSayfa('sistem');
+    if (O.AyarPenceresi) O.AyarPenceresi.hazirla();
   };
 
   /* Ayarlar'ın bir bölümünü göster. Geniş ekranda solda liste, sağda tek bölüm; telefonda bölümler alt alta durur. */
   U.ayarSayfa = function (ad) {
     const dis = document.querySelector('#ekran-ayarlar .ayar-kap'), yan = document.querySelector('#ekran-ayarlar .ayar-yan');
-    const kaydir = U.acikEkran === 'ayarlar' && dis && yan && getComputedStyle(yan).display === 'none';   // telefonda bölümün tepesine kaydır
+    const kaydir = U.acikEkran === 'ayarlar' && dis && yan && getComputedStyle(yan.querySelector('[data-sayfa="ses"]')).display === 'none';   // telefonda bölümün tepesine kaydır
     document.querySelectorAll('#ekran-ayarlar [data-sayfa]').forEach((e) => {
       const s = e.dataset.sayfa === ad;
       e.classList.toggle('secili', s);
@@ -271,9 +278,10 @@
     U.ayarlarYaz();
     U.ekranGoster('ayarlar', { odaksiz: true });
     document.querySelectorAll('#ekran-ayarlar .ayar-kap, #ekran-ayarlar .ayar-sayfalar').forEach((e) => { e.scrollTop = 0; });
-    // Odak en alttaki "Geri"ye değil ilk denetime (Tüm sesler) gitsin; yazı kutusuna değil, ki telefonda klavye açılmasın
+    // Odak en alttaki "Geri"ye değil soldaki seçili bölüme (telefonda ilk denetime) gitsin; yazı kutusuna değil, ki telefonda klavye açılmasın
     setTimeout(() => {
-      const ilk = [...document.querySelectorAll('#ekran-ayarlar input:not([type="text"]):not([type="hidden"]), #ekran-ayarlar .ayar-sayfa button')].find((e) => e.offsetParent !== null && (e.type !== 'radio' || e.checked));
+      const yan = document.querySelector('#ekran-ayarlar .ayar-yan [data-sayfa].secili');
+      const ilk = yan && yan.offsetParent !== null ? yan : [...document.querySelectorAll('#ekran-ayarlar input:not([type="text"]):not([type="hidden"]), #ekran-ayarlar .ayar-sayfa button')].find((e) => e.offsetParent !== null && (e.type !== 'radio' || e.checked));
       try { if (ilk) ilk.focus({ preventScroll: true }); } catch (e) { /* */ }
     }, 60);
   };

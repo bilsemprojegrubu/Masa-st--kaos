@@ -94,7 +94,7 @@
     const E = A.ekran;
     const olcek = Y.sinirla(Math.min(W / E.tabanGen, H / E.tabanYuk), W < 700 ? E.olcekMinTelefon : E.olcekMin, E.olcekMax);
     // Kaos Modu'nda simge büyüklüğü bölüme göre değişir (1. bölümde iri, sonra küçülür)
-    const carpan = K.durum === 'oyun' && K.mod && K.mod.simgeCarpani ? K.mod.simgeCarpani : 1;
+    const carpan = (K.durum === 'oyun' ? K.mod && K.mod.simgeCarpani : O.SagTik && O.SagTik.simgeCarpani) || 1;   // menüde: Görünüm › Büyük / Orta / Küçük simgeler
     O.Simgeler.ayarla(Math.round(olcek * carpan * 100) / 100, dpr);
     O.Masaustu.boyutla(W, H - K.gcYuk(), O.Simgeler.olcek);
     if (K.durum === 'oyun' && K.mod === O.Kaos && O.Kaos.aktif && O.Masaustu.kutuSinir > 0 && !O.Kaos.galeri) O.Masaustu.kutuSinir = O.Kaos.kutuSiniriHesapla();
@@ -170,6 +170,7 @@
     try { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); } catch (e) { /* */ }
     const sm = document.getElementById('sagMenu'); if (sm) sm.classList.remove('acik');
     if (O.Panel) O.Panel.temizle();
+    if (O.SagTik) O.SagTik.temizle();
     if (K.tiklaTiklaIptal) K.tiklaTiklaIptal();
   };
 
@@ -340,9 +341,7 @@
       if (e.target.closest && e.target.closest('input, textarea')) return;
       e.preventDefault();
       sagMenu.classList.remove('acik');
-      const menude = K.durum === 'menu';
-      sagMenu.classList.toggle('masa', menude);       // menüde masaüstü seçenekleri, oyunda yalnızca "Boşalt"
-      if (menude) { if (O.Baslat && O.Baslat.sagTik(e, sagMenu)) sagAc(e); return; }
+      if (K.durum === 'menu') { if (O.SagTik) O.SagTik.ac(e); return; }   // menüdeki masaüstü ve görev çubuğu: sagtik.js; oyunda yalnızca "Boşalt"
       if (!K.oynaniyor() || (K.mod && K.mod.bitti)) return;   // bitiş ekranında menü açılmaz
       const p = konum(e), b = O.Cop.uzerinde(p.x, p.y);
       if (!b) return;

@@ -72,7 +72,6 @@
       <div id="basGovde" class="bas-govde">
         <header class="bas-bas">
           <h1 id="logo" class="logo" data-metin="oyunAdi">Masaüstü Kaosu</h1>
-          <p class="bas-alt" data-metin="altBaslik"></p>
           <div id="menuSinirsizRozet" class="sinirsiz-rozet" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 8.500c-2.200 0-3.500 1.600-3.500 3.500s1.300 3.500 3.500 3.500c3.500 0 5-7 9-7 2.200 0 3.500 1.600 3.500 3.500s-1.300 3.500-3.500 3.500c-4 0-5.500-7-9-7z" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 .5)"/></svg><span data-metin="magaza.sinirsiz.rozet"></span></div>
         </header>
         <button id="menuKaos" class="bas-kaos" data-odak>
@@ -81,18 +80,18 @@
           <span class="bas-oyna" data-metin="oyna"></span>
         </button>
         <div class="bas-ust"><h2 class="bas-baslik" data-metin="basSabit"></h2><button id="basTumu" class="bas-hap"><span data-metin="basTumu"></span><svg aria-hidden="true"><use href="#ik-ileri"/></svg></button></div>
-        <div class="bas-izgara">
+        <div id="basIzgara" class="bas-izgara">
+          <button id="menuFirtina" class="bas-uyg"><svg aria-hidden="true"><use href="#ik-firtina"/></svg><span data-metin="menuFirtina"></span></button>
+          <button id="menuSerbest" class="bas-uyg"><svg aria-hidden="true"><use href="#ik-klasor"/></svg><span data-metin="menuSerbest"></span></button>
           <button id="menuMagaza" class="bas-uyg"><svg aria-hidden="true"><use href="#ik-magaza"/></svg><span data-metin="menuMagaza"></span><i id="menuMagazaIsaret" class="menu-isaret" aria-hidden="true" hidden>1</i></button>
           <button id="menuBasarim" class="bas-uyg"><svg aria-hidden="true"><use href="#ik-basarim"/></svg><span data-metin="menuBasarim"></span></button>
           <button id="menuNasil" class="bas-uyg"><svg aria-hidden="true"><use href="#ik-nasil"/></svg><span data-metin="menuNasil"></span></button>
           <button id="menuAyarlar" class="bas-uyg"><svg aria-hidden="true"><use href="#ik-ayar"/></svg><span data-metin="menuAyarlar"></span></button>
           <button id="menuGizlilik" class="bas-uyg"><svg aria-hidden="true"><use href="#ik-gizlilik"/></svg><span data-metin="menuGizlilik"></span></button>
         </div>
-        <h2 class="bas-baslik" data-metin="basOneri"></h2>
-        <div class="bas-oneri">
-          <button id="menuFirtina" class="bas-satir"><svg aria-hidden="true"><use href="#ik-firtina"/></svg><span class="bas-yazi"><b data-metin="menuFirtina"></b><small id="menuFirtinaAlt" data-metin="menuFirtinaAciklama"></small></span></button>
-          <button id="menuSerbest" class="bas-satir"><svg aria-hidden="true"><use href="#ik-klasor"/></svg><span class="bas-yazi"><b data-metin="menuSerbest"></b><small data-metin="menuSerbestAciklama"></small></span></button>
-        </div>
+        <h2 class="bas-baslik bas-oneri-baslik" data-metin="basOneri"></h2>
+        <!-- Önerilenler oyuncunun kaydından üretilir: js/kabuk.js KB.oneriler -->
+        <div id="basOneri" class="bas-oneri"></div>
       </div>
       <div id="basSonuc" class="bas-sonuc" hidden></div>
       <footer class="bas-dip">
@@ -100,6 +99,7 @@
         <button id="menuKapat" class="bas-guc" data-baslik="basGuc" aria-haspopup="true"><svg aria-hidden="true"><use href="#ik-guc"/></svg></button>
       </footer>
       <div id="basGucMenu" class="sag-menu bas-guc-menu" role="menu">
+        <button role="menuitem" data-guc="kilit"><svg aria-hidden="true"><use href="#ik-kilit"/></svg><span data-metin="kabuk.kilit.kilitle"></span></button>
         <button role="menuitem" data-guc="uyku"><svg aria-hidden="true"><use href="#ik-uyku"/></svg><span data-metin="guc3.uyku"></span></button>
         <button role="menuitem" data-guc="kapat"><svg aria-hidden="true"><use href="#ik-guc"/></svg><span data-metin="guc3.kapat"></span></button>
         <button role="menuitem" data-guc="yeniden"><svg aria-hidden="true"><use href="#ik-yenile"/></svg><span data-metin="guc3.yeniden"></span></button>
@@ -183,32 +183,54 @@
       </div>
       <div class="pencere-icerik ayar-kap">
         <nav class="ayar-yan" aria-label="Ayar bölümleri">
-          <button class="ayar-kisi" data-sayfa="hesap"><svg aria-hidden="true"><use href="#ik-kisi"/></svg><span class="bas-yazi"><b id="ayarKisiAd"></b><small data-metin="ayarHesap"></small></span></button>
-          <button data-sayfa="ses"><svg aria-hidden="true"><use href="#ik-sesayar"/></svg><span data-metin="ayarSesBolum"></span></button>
+          <button class="ayar-kisi" data-sayfa="hesap"><svg aria-hidden="true"><use href="#ik-kisi"/></svg><span class="bas-yazi"><b id="ayarKisiAd"></b><small data-metin="gezgin.ayar.kisiAlt"></small></span></button>
+          <div class="ay-ara" role="search"><input type="text" id="ayarAra" autocomplete="off" spellcheck="false" maxlength="40" role="combobox" aria-expanded="false" aria-controls="ayarBulunan" aria-autocomplete="list"><svg aria-hidden="true"><use href="#ik-ara"/></svg><div id="ayarBulunan" class="ay-bulunan" role="listbox" hidden></div></div>
+          <button data-sayfa="sistem"><svg aria-hidden="true"><use href="#ik-g-bilgisayar"/></svg><span data-metin="gezgin.ayar.sistem"></span></button>
           <button data-sayfa="goruntu"><svg aria-hidden="true"><use href="#ik-goruntu"/></svg><span data-metin="ayarGorselBolum"></span></button>
+          <button data-sayfa="ses"><svg aria-hidden="true"><use href="#ik-sesayar"/></svg><span data-metin="ayarSesBolum"></span></button>
           <button data-sayfa="erisim"><svg aria-hidden="true"><use href="#ik-erisim"/></svg><span data-metin="ayarErisimBolum"></span></button>
           <button data-sayfa="kayit"><svg aria-hidden="true"><use href="#ik-kayit"/></svg><span data-metin="kayitBolum"></span></button>
+          <button data-sayfa="guncelle"><svg aria-hidden="true"><use href="#ik-g-guncelle"/></svg><span data-metin="gezgin.ayar.guncelle"></span></button>
+          <button data-sayfa="hakkinda"><svg aria-hidden="true"><use href="#ik-g-bilgi"/></svg><span data-metin="gezgin.ayar.hakkinda"></span></button>
         </nav>
         <div class="ayar-sayfalar">
+        <section class="ayar-sayfa" data-sayfa="sistem">
+        <h2 class="alan-baslik" data-metin="gezgin.ayar.sistem"></h2>
+        <div class="ay-aygit">
+          <span class="ay-mini" aria-hidden="true"><i></i></span>
+          <span class="anahtar-yazi"><b class="ay-aygit-ad" data-metin="gezgin.ayar.aygit"></b><small data-metin="gezgin.ayar.aygitAlt"></small></span>
+          <button type="button" class="ay-durum" data-git="guncelle"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-g-guncelle"/></svg><span class="anahtar-yazi"><b data-metin="gezgin.ayar.guncelle"></b><small class="ay-son-denetim"></small></span></button>
+        </div>
+        <button type="button" class="ay-satir ay-git" data-git="goruntu"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-goruntu"/></svg><span class="anahtar-yazi"><b data-metin="ayarGorselBolum"></b><small data-metin="gezgin.ayar.goruntuAlt"></small></span><svg class="ay-ok" aria-hidden="true"><use href="#ik-g-sag"/></svg></button>
+        <button type="button" class="ay-satir ay-git" data-git="ses"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-sesayar"/></svg><span class="anahtar-yazi"><b data-metin="ayarSesBolum"></b><small data-metin="gezgin.ayar.sesAlt"></small></span><svg class="ay-ok" aria-hidden="true"><use href="#ik-g-sag"/></svg></button>
+        <button type="button" class="ay-satir ay-git" data-git="erisim"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-erisim"/></svg><span class="anahtar-yazi"><b data-metin="ayarErisimBolum"></b><small data-metin="gezgin.ayar.erisimAlt"></small></span><svg class="ay-ok" aria-hidden="true"><use href="#ik-g-sag"/></svg></button>
+        <button type="button" class="ay-satir ay-git" data-git="kayit"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-kayit"/></svg><span class="anahtar-yazi"><b data-metin="kayitBolum"></b><small data-metin="gezgin.ayar.kayitAlt"></small></span><svg class="ay-ok" aria-hidden="true"><use href="#ik-g-sag"/></svg></button>
+        <button type="button" class="ay-satir ay-git" data-git="hakkinda"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-g-bilgi"/></svg><span class="anahtar-yazi"><b data-metin="gezgin.ayar.hakkinda"></b><small data-metin="gezgin.ayar.hakkindaAlt"></small></span><svg class="ay-ok" aria-hidden="true"><use href="#ik-g-sag"/></svg></button>
+        </section>
         <section class="ayar-sayfa" data-sayfa="hesap" id="ayarHesapSayfa"></section>
         <section class="ayar-sayfa" data-sayfa="ses">
-        <h2 class="alan-baslik" data-metin="ayarSesBolum"></h2>
+        <h2 class="alan-baslik ay-yol"><button type="button" class="ay-ust" data-git="sistem" data-metin="gezgin.ayar.sistem"></button><svg class="ay-yol-ok" aria-hidden="true"><use href="#ik-g-sag"/></svg><span data-metin="ayarSesBolum"></span></h2>
         <label class="anahtar-satir">
+          <svg class="ay-ikon" aria-hidden="true"><use href="#ik-ses"/></svg>
           <input type="checkbox" id="ayarTumSes">
           <span class="anahtar" aria-hidden="true"></span>
           <span class="anahtar-yazi"><b data-metin="ayarTumSes"></b></span>
         </label>
         <div class="kaydirici-satir">
+          <svg class="ay-ikon" aria-hidden="true"><use href="#ik-sesayar"/></svg>
           <label for="ayarEfektSes" data-metin="ayarEfektSes"></label>
           <input type="range" id="ayarEfektSes" class="kaydirici" min="0" max="100" step="1">
           <span id="ayarEfektSesDeger" class="kaydirici-deger"></span>
         </div>
+        <div class="ay-satir"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-g-cal"/></svg><span class="anahtar-yazi"><b data-metin="gezgin.ayar.sina"></b><small data-metin="gezgin.ayar.sinaAlt"></small></span><button type="button" id="ayarSesSina" class="ay-tus" data-metin="gezgin.ayar.sinaTus"></button></div>
         <label class="anahtar-satir">
+          <svg class="ay-ikon" aria-hidden="true"><use href="#ik-nota"/></svg>
           <input type="checkbox" id="ayarMuzik">
           <span class="anahtar" aria-hidden="true"></span>
           <span class="anahtar-yazi"><b data-metin="ayarMuzik"></b></span>
         </label>
         <div class="kaydirici-satir">
+          <svg class="ay-ikon" aria-hidden="true"><use href="#ik-nota"/></svg>
           <label for="ayarMuzikSes" data-metin="ayarMuzikSes"></label>
           <input type="range" id="ayarMuzikSes" class="kaydirici" min="0" max="100" step="1">
           <span id="ayarMuzikSesDeger" class="kaydirici-deger"></span>
@@ -216,7 +238,8 @@
 
         </section>
         <section class="ayar-sayfa" data-sayfa="goruntu">
-        <h2 class="alan-baslik" data-metin="ayarGorselBolum"></h2>
+        <h2 class="alan-baslik ay-yol"><button type="button" class="ay-ust" data-git="sistem" data-metin="gezgin.ayar.sistem"></button><svg class="ay-yol-ok" aria-hidden="true"><use href="#ik-g-sag"/></svg><span data-metin="ayarGorselBolum"></span></h2>
+        <h3 class="ay-grup" data-metin="gezgin.ayar.grupRenk"></h3>
         <fieldset class="gorunum-kutu">
           <legend data-metin="gorunum.baslik"></legend>
           <div class="gorunum-sira">
@@ -226,22 +249,28 @@
           </div>
           <small data-metin="gorunum.not"></small>
         </fieldset>
+        <h3 class="ay-grup" data-metin="gezgin.ayar.grupHareket"></h3>
         <label class="anahtar-satir">
+          <svg class="ay-ikon" aria-hidden="true"><use href="#ik-g-sarsinti"/></svg>
           <input type="checkbox" id="ayarSarsinti">
           <span class="anahtar" aria-hidden="true"></span>
           <span class="anahtar-yazi"><b data-metin="ayarSarsinti"></b><small data-metin="ayarSarsintiAciklama"></small></span>
         </label>
         <label class="anahtar-satir">
+          <svg class="ay-ikon" aria-hidden="true"><use href="#ik-hareket"/></svg>
           <input type="checkbox" id="ayarAzHareket">
           <span class="anahtar" aria-hidden="true"></span>
           <span class="anahtar-yazi"><b data-metin="ayarAzHareket"></b><small data-metin="ayarAzHareketAciklama"></small></span>
         </label>
+        <h3 class="ay-grup" data-metin="gezgin.ayar.grupEkran"></h3>
         <label class="anahtar-satir">
+          <svg class="ay-ikon" aria-hidden="true"><use href="#ik-tamekran"/></svg>
           <input type="checkbox" id="ayarTamEkran">
           <span class="anahtar" aria-hidden="true"></span>
           <span class="anahtar-yazi"><b data-metin="ayarTamEkran"></b><small data-metin="ayarTamEkranAciklama"></small></span>
         </label>
         <label class="anahtar-satir">
+          <svg class="ay-ikon" aria-hidden="true"><use href="#ik-g-mola"/></svg>
           <input type="checkbox" id="ayarMola">
           <span class="anahtar" aria-hidden="true"></span>
           <span class="anahtar-yazi"><b data-metin="ayarMola"></b><small data-metin="ayarMolaAciklama"></small></span>
@@ -249,34 +278,53 @@
         </section>
         <section class="ayar-sayfa" data-sayfa="erisim">
         <h2 class="alan-baslik" data-metin="ayarErisimBolum"></h2>
+        <h3 class="ay-grup" data-metin="gezgin.ayar.grupGorme"></h3>
         <label class="anahtar-satir">
+          <svg class="ay-ikon" aria-hidden="true"><use href="#ik-yazi"/></svg>
           <input type="checkbox" id="ayarBuyukYazi">
           <span class="anahtar" aria-hidden="true"></span>
           <span class="anahtar-yazi"><b data-metin="ayarBuyukYazi"></b><small data-metin="ayarBuyukYaziAciklama"></small></span>
         </label>
         <label class="anahtar-satir">
+          <svg class="ay-ikon" aria-hidden="true"><use href="#ik-g-kalp"/></svg>
           <input type="checkbox" id="ayarRahatMod">
           <span class="anahtar" aria-hidden="true"></span>
           <span class="anahtar-yazi"><b data-metin="ayarRahatMod"></b><small data-metin="ayarRahatModAciklama"></small></span>
         </label>
+        <h3 class="ay-grup" data-metin="gezgin.ayar.grupFare"></h3>
         <label class="anahtar-satir">
+          <svg class="ay-ikon" aria-hidden="true"><use href="#ik-g-fare"/></svg>
           <input type="checkbox" id="ayarCiftTik">
           <span class="anahtar" aria-hidden="true"></span>
           <span class="anahtar-yazi"><b data-metin="ayarCiftTik"></b><small data-metin="ayarCiftTikAciklama"></small></span>
         </label>
         <label class="anahtar-satir">
+          <svg class="ay-ikon" aria-hidden="true"><use href="#ik-g-dokun"/></svg>
           <input type="checkbox" id="ayarTiklaTikla">
           <span class="anahtar" aria-hidden="true"></span>
           <span class="anahtar-yazi"><b data-metin="ayarTiklaTikla"></b><small data-metin="ayarTiklaTiklaAciklama"></small></span>
         </label>
         </section>
         <section class="ayar-sayfa" data-sayfa="kayit">
-        <h2 class="alan-baslik" data-metin="kayitBolum"></h2>
-        <div class="kayit-tuslar">
-          <button id="kayitDisaTus" class="tus tus-kucuk" data-metin="kayitDisa"></button>
-          <button id="kayitIceTus" class="tus tus-kucuk" data-metin="kayitIce"></button>
-          <button id="kayitSifirlaTus" class="tus tus-kucuk tus-tehlike" data-metin="kayitSifirla"></button>
-        </div>
+        <h2 class="alan-baslik ay-yol"><button type="button" class="ay-ust" data-git="sistem" data-metin="gezgin.ayar.sistem"></button><svg class="ay-yol-ok" aria-hidden="true"><use href="#ik-g-sag"/></svg><span data-metin="kayitBolum"></span></h2>
+        <div class="ay-satir ay-depo"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-k-disk"/></svg><span class="anahtar-yazi"><b data-metin="gezgin.ayar.depo"></b><small id="ayarDepoYazi"></small><span class="ay-cubuk" aria-hidden="true"><i id="ayarDepoDolu"></i></span></span></div>
+        <h3 class="ay-grup" data-metin="gezgin.ayar.grupYedek"></h3>
+        <div class="ay-satir"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-g-disari"/></svg><span class="anahtar-yazi"><b data-metin="kayitDisa"></b><small data-metin="gezgin.ayar.disaAlt"></small></span><button id="kayitDisaTus" class="ay-tus" data-metin="gezgin.ayar.disaTus" data-etiket="kayitDisa"></button></div>
+        <div class="ay-satir"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-g-iceri"/></svg><span class="anahtar-yazi"><b data-metin="kayitIce"></b><small data-metin="gezgin.ayar.iceAlt"></small></span><button id="kayitIceTus" class="ay-tus" data-metin="gezgin.ayar.iceTus" data-etiket="kayitIce"></button></div>
+        <div class="ay-satir"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-g-sil"/></svg><span class="anahtar-yazi"><b data-metin="kayitSifirla"></b><small data-metin="gezgin.ayar.sifirlaAlt"></small></span><button id="kayitSifirlaTus" class="ay-tus ay-tehlike" data-metin="gezgin.ayar.sifirlaTus" data-etiket="kayitSifirla"></button></div>
+        </section>
+        <section class="ayar-sayfa" data-sayfa="guncelle">
+        <h2 class="alan-baslik" data-metin="gezgin.ayar.guncelle"></h2>
+        <div class="ay-guncel"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-g-guncelle"/></svg><span class="anahtar-yazi" role="status"><b id="ayarGunDurum"></b><small class="ay-son-denetim"></small></span><button type="button" id="ayarGunTus" class="ay-tus ay-ana" data-metin="gezgin.ayar.gunTus"></button></div>
+        <h3 class="ay-grup" data-metin="gezgin.ayar.grupSecenek"></h3>
+        <div class="ay-satir"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-g-dur"/></svg><span class="anahtar-yazi"><b data-metin="gezgin.ayar.durdur"></b><small id="ayarGunDurYazi" role="status"></small></span><button type="button" id="ayarGunDur" class="ay-tus"></button></div>
+        <details class="ay-ac"><summary class="ay-satir"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-kayit"/></svg><span class="anahtar-yazi"><b data-metin="gezgin.ayar.gecmis"></b><small data-metin="gezgin.ayar.gecmisAlt"></small></span><svg class="ay-ok" aria-hidden="true"><use href="#ik-g-asagi"/></svg></summary><ul id="ayarGunGecmis"></ul></details>
+        </section>
+        <section class="ayar-sayfa" data-sayfa="hakkinda">
+        <h2 class="alan-baslik ay-yol"><button type="button" class="ay-ust" data-git="sistem" data-metin="gezgin.ayar.sistem"></button><svg class="ay-yol-ok" aria-hidden="true"><use href="#ik-g-sag"/></svg><span data-metin="gezgin.ayar.hakkinda"></span></h2>
+        <div class="ay-ozellik"><h3><svg class="ay-ikon" aria-hidden="true"><use href="#ik-g-bilgisayar"/></svg><span data-metin="gezgin.ayar.aygitOzellik"></span></h3><dl id="ayarAygit"></dl></div>
+        <div class="ay-ozellik"><h3><svg class="ay-ikon" aria-hidden="true"><use href="#ik-ayar"/></svg><span data-metin="gezgin.ayar.oyunOzellik"></span></h3><dl id="ayarOyun"></dl></div>
+        <button type="button" id="ayarGizlilik" class="ay-satir ay-git"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-gizlilik"/></svg><span class="anahtar-yazi"><b data-metin="menuGizlilik"></b><small data-metin="gezgin.ayar.gizlilikAlt"></small></span><svg class="ay-ok" aria-hidden="true"><use href="#ik-g-sag"/></svg></button>
         </section>
         </div>
       </div>
@@ -557,7 +605,7 @@
     <div class="gc-sag">
       <div id="gckGuclar" class="gck-guclar"></div>
       <div id="gckAktif" class="gck-aktif"></div>
-      <button class="gc-tus gc-sus gc-dar" data-saka="gizli" data-baslik="gcGizli"><svg aria-hidden="true"><use href="#ik-yukari"/></svg></button>
+      <button class="gc-tus gc-sus gc-dar" data-panel="gizli" data-baslik="gcGizli"><svg aria-hidden="true"><use href="#ik-yukari"/></svg></button>
       <button class="gc-tus gc-sus gc-dil" data-saka="dil" data-baslik="gcDil"><span data-metin="gcDilYazi"></span></button>
       <button class="gc-tus gc-sus" data-panel="hizli" data-baslik="gcWifi"><svg aria-hidden="true"><use href="#ik-wifi"/></svg></button>
       <button id="gcSes" class="gc-tus" data-panel="hizli">
@@ -570,6 +618,7 @@
       </button>
       <button id="gcSaat" class="gc-saat" data-panel="takvim"></button>
       <button id="gcZil" class="gc-tus gc-sus" data-panel="takvim" data-baslik="gcZil"><svg aria-hidden="true"><use href="#ik-zil"/></svg></button>
+      <button id="gcMasaustu" class="gc-masaustu" data-baslik="kabuk.masaustu"></button>
     </div>
   </nav>
 
@@ -579,17 +628,24 @@
       <div class="hz-karo"><button data-hizli="ses" aria-pressed="false" aria-labelledby="hz-ses"><svg aria-hidden="true"><use href="#ik-ses"/></svg></button><span id="hz-ses" data-metin="hizli.ses"></span></div>
       <div class="hz-karo"><button data-hizli="muzik" aria-pressed="false" aria-labelledby="hz-muzik"><svg aria-hidden="true"><use href="#ik-nota"/></svg></button><span id="hz-muzik" data-metin="hizli.muzik"></span></div>
       <div class="hz-karo"><button data-hizli="ucak" aria-pressed="false" aria-labelledby="hz-ucak"><svg aria-hidden="true"><use href="#ik-ucakince"/></svg></button><span id="hz-ucak" data-metin="hizli.ucak"></span></div>
+      <div class="hz-karo"><button data-hizli="karanlik" aria-pressed="false" aria-labelledby="hz-karanlik"><svg aria-hidden="true"><use href="#ik-karanlik"/></svg></button><span id="hz-karanlik" data-metin="kabuk.hizli.karanlik"></span></div>
       <div class="hz-karo"><button data-hizli="tamekran" aria-pressed="false" aria-labelledby="hz-tamekran"><svg aria-hidden="true"><use href="#ik-tamekran"/></svg></button><span id="hz-tamekran" data-metin="hizli.tamekran"></span></div>
+      <div class="hz-karo"><button data-hizli="sarsinti" aria-pressed="false" aria-labelledby="hz-sarsinti"><svg aria-hidden="true"><use href="#ik-sarsinti"/></svg></button><span id="hz-sarsinti" data-metin="kabuk.hizli.sarsinti"></span></div>
       <div class="hz-karo"><button data-hizli="yazi" aria-pressed="false" aria-labelledby="hz-yazi"><svg aria-hidden="true"><use href="#ik-yazi"/></svg></button><span id="hz-yazi" data-metin="hizli.yazi"></span></div>
       <div class="hz-karo"><button data-hizli="hareket" aria-pressed="false" aria-labelledby="hz-hareket"><svg aria-hidden="true"><use href="#ik-hareket"/></svg></button><span id="hz-hareket" data-metin="hizli.hareket"></span></div>
+      <div class="hz-karo"><button data-hizli="kilit" aria-pressed="false" aria-labelledby="hz-kilit"><svg aria-hidden="true"><use href="#ik-kilit"/></svg></button><span id="hz-kilit" data-metin="kabuk.kilit.kilitle"></span></div>
     </div>
-    <label class="hz-satir"><svg aria-hidden="true"><use href="#ik-ses"/></svg><input id="hizliEfekt" class="kaydirici" type="range" min="0" max="100" data-etiket="hizli.efekt"></label>
-    <label class="hz-satir"><svg aria-hidden="true"><use href="#ik-nota"/></svg><input id="hizliMuzik" class="kaydirici" type="range" min="0" max="100" data-etiket="hizli.muzikDuzey"></label>
+    <div class="hz-satir"><button class="hz-sus" data-sus="parlak"><svg aria-hidden="true"><use href="#ik-parlak"/></svg></button><input id="hizliParlak" class="kaydirici" type="range" min="0" max="100" data-etiket="kabuk.hizli.parlaklik"></div>
+    <div class="hz-satir"><button class="hz-sus" data-sus="ses"><svg aria-hidden="true"><use href="#ik-ses"/></svg></button><input id="hizliEfekt" class="kaydirici" type="range" min="0" max="100" data-etiket="hizli.efekt"></div>
+    <div class="hz-satir"><button class="hz-sus" data-sus="muzik"><svg aria-hidden="true"><use href="#ik-nota"/></svg></button><input id="hizliMuzik" class="kaydirici" type="range" min="0" max="100" data-etiket="hizli.muzikDuzey"></div>
     <div class="hz-dip">
       <button id="hizliPil" class="hz-pil"><svg aria-hidden="true"><use href="#ik-pil"/></svg><span data-metin="hizli.pil"></span></button>
       <button id="hizliAyar" class="hz-ayar" data-baslik="menuAyarlar"><svg aria-hidden="true"><use href="#ik-ayarince"/></svg></button>
     </div>
   </div>
+
+  <!-- ============ GİZLİ SİMGELER (^ düğmesi; içini js/kabuk.js doldurur) ============ -->
+  <div id="gizliPanel" class="uc-panel gizli" role="dialog" aria-hidden="true" data-etiket="gcGizli"></div>
 
   <!-- ============ TAKVİM VE BİLDİRİMLER (saat, zil) ============ -->
   <div id="takvimPanel" class="uc-panel takvim" role="dialog" aria-hidden="true" data-etiket="takvim.baslik">
@@ -612,13 +668,7 @@
 
   <!-- Oyunun kendi sağ tık menüsü -->
   <div id="sagMenu" class="sag-menu" role="menu">
-    <button role="menuitem" data-sag="ac" hidden><svg aria-hidden="true"><use href="#ik-sayfa"/></svg><span data-metin="sagTik.ac"></span></button>
     <button id="sagMenuBosalt" role="menuitem"><svg aria-hidden="true"><use href="#ik-cop"/></svg><span data-metin="copBosaltUzun"></span><kbd data-metin="copBosaltKisayol"></kbd></button>
-    <button role="menuitem" data-sag="yenile"><svg aria-hidden="true"><use href="#ik-yenile"/></svg><span data-metin="sagTik.yenile"></span></button>
-    <button role="menuitem" data-sag="hizala"><svg aria-hidden="true"><use href="#ik-hizala"/></svg><span data-metin="sagTik.hizala"></span></button>
-    <hr>
-    <button role="menuitem" data-sag="tamekran"><svg aria-hidden="true"><use href="#ik-tamekran"/></svg><span data-metin="sagTik.tamekran"></span><kbd>F</kbd></button>
-    <button role="menuitem" data-sag="ayarlar"><svg aria-hidden="true"><use href="#ik-ayar"/></svg><span data-metin="menuAyarlar"></span></button>
   </div>
 
   <!-- Oyun dosyaları (sıra önemli) -->
@@ -645,6 +695,8 @@
   <script src="data/dosyalar/klasor_arsiv_program.js"></script>
   <script src="js/dosya.js"></script>
   <script src="js/dosyapenceresi.js"></script>
+  <script src="js/gezgin.js"></script>
+  <script src="js/ayarpenceresi.js"></script>
   <script src="js/cop.js"></script>
   <script src="js/arayuz.js"></script>
   <script src="js/seri.js"></script>

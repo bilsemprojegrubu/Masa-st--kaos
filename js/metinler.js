@@ -16,7 +16,7 @@ Oyun.METIN = {
   oyna: 'Oyna',
   basAra: 'Ara',
   basAraYer: 'Oyun, ayar ya da dosya ara',
-  basSabit: 'Sabitlenmiş',
+  basSabit: 'Sabitlenenler',
   basOneri: 'Önerilen',
   basMisafir: 'Misafir',
   basUnvanDogus: '{unvan} · {sayi}. doğuş',
@@ -997,14 +997,162 @@ Oyun.METIN.mini = {
     { ad: 'Suyun Yolculuğu', slaytlar: ['Güneş denizleri ısıtır', 'Su buharlaşıp yükselir', 'Buhar soğuyup bulut olur', 'Buluttan yağmur yağar', 'Su derelerle denize döner'] },
     { ad: 'Okul Gezisi', slaytlar: ['Gezi için izin kâğıdı imzalandı', 'Sabah okulda toplandık', 'Otobüsle müzeye gittik', 'Müzede rehberi dinledik', 'Akşam okula geri döndük'] },
   ],
+};
 
-  // ---------- WINDOWS HİSSİ (js/sagtik.js, js/yerlesim.js, js/kabuk.js) ----------
+/* ---------- WINDOWS HİSSİ (js/sagtik.js, js/yerlesim.js, js/kabuk.js) ---------- */
+Object.assign(Oyun.METIN, {
   sagTikMenu: {
+    masa: 'Masaüstü menüsü', simge: '“{ad}” menüsü', cubuk: 'Görev çubuğu menüsü',
+    // --- masaüstü boşluğu ---
+    gorunum: 'Görünüm', buyuk: 'Büyük simgeler', orta: 'Orta simgeler', kucuk: 'Küçük simgeler',
+    sirala: 'Sıralama ölçütü', ad: 'Ad', tur: 'Tür', boyut: 'Boyut',
+    yapistir: 'Yapıştır', yeni: 'Yeni', klasor: 'Klasör', metin: 'Metin belgesi',
+    goruntu: 'Görüntü ayarları', kisisel: 'Kişiselleştir', tamCik: 'Tam ekrandan çık',
+    fazla: 'Daha fazla seçenek göster', az: 'Daha az seçenek göster',
+    // --- simge ---
+    kes: 'Kes', kopyala: 'Kopyala', adlandir: 'Yeniden adlandır', adlandirKisa: 'Adlandır', sil: 'Sil', ozellik: 'Özellikler', bosalt: 'Geri Dönüşüm Kutusu’nu boşalt',
+    // --- görev çubuğu ---
+    cubukAyar: 'Görev çubuğu ayarları', ortada: 'Simgeler ortada', solda: 'Simgeler solda', tumAyar: 'Tüm ayarlar', gorevYon: 'Görev Yöneticisi',
+    // --- adlar ---
+    klasorAd: 'Yeni klasör', metinAd: 'Yeni metin belgesi.txt', kopyaEki: ' - Kopya', adKutusu: 'Yeni ad',
+    metinIci: ['(Bu dosya boş. Şimdilik.)'],
+    // --- bildirimler: [başlık, açıklama] ---
+    sistemDosyasi: ['Bu simge yerinde kalıyor', 'Çöp kutusu çöpe atılamaz. Denendi.'],
+    sistemBilgisayar: ['Bu simge yerinde kalıyor', 'Şu an onun içindesin.'],
+    dolu: ['Masaüstü doldu', 'Önce birkaç şey sil.'],
+    copBos: ['Kutu zaten boş', 'Boşu da boşaltamıyoruz.'],
+    adYasak: ['Bu ad olmadı', 'Dosyanın bir adı olmalı. Eskisi kaldı.'],
+    // --- özellikler penceresi ---
+    oz: { baslik: '{ad} Özellikleri', genel: 'Genel', tur: 'Tür', konum: 'Konum', boyut: 'Boyut', not: 'Not', yer: 'Masaüstü', yerDagin: 'Masaüstü, şu an yüzüyor', tamam: 'Tamam', kapat: 'Kapat',
+      oge: '{n} öğe', bos: 'Boş', bilgisayarBoyut: 'Masaya sığıyor', bilinmez: 'Tartılmadı' },
+    turler: { klasor: 'Dosya klasörü', metin: 'Metin belgesi', belge: 'Yazı belgesi', tablo: 'Hesap tablosu', sunum: 'Sunum', resim: 'Resim', muzik: 'Ses dosyası', video: 'Video', arsiv: 'Sıkıştırılmış klasör', program: 'Uygulama', bilgisayar: 'Sistem', copkutusu: 'Sistem', copkutusubos: 'Sistem', diger: 'Dosya' },
+    // kuru satırlar: türe göre, dosyanın adına göre hep aynısı çıkar
+    notlar: {
+      klasor: ['İçinde bir klasör daha var. Onun da içinde.', 'Düzen kurmak için açıldı. Kurulmadı.', 'En son ne zaman açıldığını o da bilmiyor.'],
+      metin: ['Tek satır yazıldı, üç kez kaydedildi.', 'Önemli bir şeydi. Ne olduğu yazmıyor.', 'Son satırı yarım.'],
+      belge: ['Son hâli değil. Son hâli de son hâli değil.', 'Bir sayfa. Yarısı başlık.', 'Teslim tarihi geçti, dosya duruyor.'],
+      tablo: ['Toplam satırı tutmuyor.', 'Bir hücre hariç her şey doğru.', 'Formül çalışıyor. Neden çalıştığı bilinmiyor.'],
+      sunum: ['On iki slayt. On biri “Teşekkürler”.', 'Geçiş efektleri konudan uzun.', 'Sunuldu, kimse soru sormadı.'],
+      resim: ['Net değil ama hatıra.', 'Aynısından dört tane daha var.', 'Parmak da çıkmış.'],
+      muzik: ['Yarısında kapatılıyor.', 'İlk on saniyesi güzel.', 'Kulaklık takılı sanılırken çalındı.'],
+      video: ['Dik çekilmiş.', 'İki dakika boyunca zemin görünüyor.', 'İzlenecekler listesinde, üçüncü yılı.'],
+      arsiv: ['Açmak için başka bir arşiv gerekiyor.', 'İçinden kendisi çıktı.', 'Yer açmak için sıkıştırıldı. Asıl dosyalar da duruyor.'],
+      program: ['Bir kez açıldı, yanlışlıkla.', 'Kaldırmak için önce kurmak gerekiyor.', 'Güncelleme bekliyor. Sabırla.'],
+      copkutusu: ['Bu bilgisayarın en çok çalışan simgesi.'], copkutusubos: ['Bu hâli uzun sürmez.'],
+      bilgisayar: ['Yavaş değil, düşünüyor.'], diger: ['Uzantısını o da açıklayamıyor.', 'Silinirse bir şey olmaz. Galiba.'],
+    },
+    // --- Görev Yöneticisi ---
+    gy: { alt: 'Şu an çalışanlar', daginik: 'Dağınıklık', yuzen: '{n} simge yüzüyor, {d} simge yerinde', ad: 'Ad', deger: 'Değer',
+      satir: { bolum: 'En ileri bölüm', kaos: 'Kaos rekoru', cop: 'Çöpe atılan', kombo: 'En büyük kombo', virus: 'Patlatılan virüs', firtina: 'Fırtına rekoru', sure: 'Kaos’ta geçen süre' },
+      sonlandir: 'Dağınıklığı sonlandır', bitti: ['Dağınıklık sonlandırıldı', 'Yeniden başlatılması birkaç saniye sürer.'] },
   },
   gezgin: {
+    // Ayarlar penceresi (js/ayarpenceresi.js)
+    ayar: {
+      ara: 'Ayar bul', yok: 'Böyle bir ayar yok. Olsa da kapalı olurdu.', kisiAlt: 'Yerel hesap',
+      sistem: 'Sistem', guncelle: 'Güncelleme', hakkinda: 'Hakkında',
+      aygit: 'MASAUSTU-PC', aygitAlt: 'Kişisel bilgisayar, kişisel dağınıklık',
+      goruntuAlt: 'Renk modu, tam ekran, sarsıntı, mola', sesAlt: 'Efektler, müzik, ses düzeyi', erisimAlt: 'Büyük yazı, rahat mod, çift tık',
+      kayitAlt: 'Depolama, yedekleme, sıfırlama', hakkindaAlt: 'Aygıt ve oyun bilgileri', gizlilikAlt: 'Oyun neyi biliyor, neyi bilmiyor',
+      grupRenk: 'Renk', grupHareket: 'Hareket', grupEkran: 'Ekran ve mola', grupGorme: 'Görme ve tempo', grupFare: 'Fare ve dokunma', grupYedek: 'Yedekleme', grupSecenek: 'Diğer seçenekler',
+      sina: 'Sesi sına', sinaAlt: 'Kısa bir ses çalar.', sinaTus: 'Çal', sinaKapali: 'Sesler kapalı. Sessizliği sınamış oldun.',
+      depo: 'Yerel depolama', depoYazi: 'İlerlemen {boyut} KB yer tutuyor. Tarayıcının ayırdığı yer yaklaşık {toplam} MB.',
+      disaTus: 'Dışa aktar', disaAlt: 'İlerlemeni bir koda çevirir. Yedeklemek ya da taşımak için.', iceTus: 'İçe aktar', iceAlt: 'Daha önce aldığın kodla kaldığın yerden sürdürür.',
+      sifirlaTus: 'Sıfırla', sifirlaAlt: 'Her şeyi siler. Önce sorar.',
+      gunIyi: 'Güncelsin', gunBak: 'Denetleniyor…', gunTus: 'Denetle', gunSon: 'Son denetleme: {saat}', gunHic: 'Henüz denetlenmedi',
+      gunYanit: ['Yeni bir şey yok. Eskiler de duruyor.', 'Güncelsin. Dün de günceldin.', 'Bir güncelleme bulundu, çok küçüktü, kaybettik.', 'Her şey yerli yerinde. Masaüstü hariç.'],
+      durdur: 'Güncellemeleri duraklat', durAcik: 'Güncellemeler hazır olunca gelir.', durKapali: 'Duraklatıldı. Fark eden olmadı.', durTus: 'Duraklat', durDevam: 'Sürdür',
+      gecmis: 'Güncelleme geçmişi', gecmisAlt: 'Yüklenenler ve sonuçları',
+      gecmisListe: ['Çöp kutusu güncellemesi. Kapağı artık daha kararlı.', 'Saat güncellemesi. Bir dakika sürdü, saat de bir dakika ilerledi.', 'Simge düzeni güncellemesi. Simgeler kabul etmedi.'],
+      aygitOzellik: 'Aygıt özellikleri', oyunOzellik: 'Oyun özellikleri',
+      ozAd: 'Aygıt adı', ozEkran: 'Ekran', ozEkranDeger: '{en} × {boy}', ozIslemci: 'İşlemci', ozIslemciDeger: '{n} çekirdek, biri oyunla meşgul', ozIslemciYok: 'Var, görevde', ozBellek: 'Bellek', ozBellekDeger: 'Açık sekme sayısına bağlı',
+      ozDokunma: 'Dokunma', ozDokunmaVar: 'Dokunmatik ekran var', ozDokunmaYok: 'Dokunmatik yok, parmak izi olabilir',
+      ozOyun: 'Oyun', ozYapan: 'Hazırlayan', ozYapanDeger: 'Bilsem Proje Grubu', ozKayit: 'Kayıt sürümü', ozAtilan: 'Çöpe atılan simge',
+    },
+    // --- başlık çubuğundaki sekmeler ---
+    sekmeler: 'Sekmeler', yeniSekme: 'Yeni sekme', sekmeKapat: 'Sekmeyi kapat',
+    sekmeCok: 'Bu kadar sekme yeter. Zaten hangisi hangisiydi?',
+    // --- gezinme satırı ---
+    geri: 'Geri', ileri: 'İleri', yukari: 'Üst klasör', yenile: 'Yenile', yol: 'Adres', ara: 'Ara: {ad}', aramaSil: 'Aramayı temizle',
+    yenilendi: 'Yenilendi. Hiçbir şey değişmemiş.', aramaBos: '“{yazi}” bulunamadı. Çöpe de bakmak lazım.',
+    // --- komut çubuğu ---
+    komutlar: 'Komutlar', yeni: 'Yeni', kes: 'Kes', kopyala: 'Kopyala', yapistir: 'Yapıştır', adlandir: 'Yeniden adlandır', sil: 'Sil', sirala: 'Sırala', gorunum: 'Görünüm',
+    ac: 'Aç', yeniSekmedeAc: 'Yeni sekmede aç', geriYukle: 'Geri yükle', ayikla: 'Tümünü ayıkla', yeniKlasor: 'Klasör', yeniMetin: 'Metin belgesi',
+    klasorAd: 'Yeni klasör', metinAd: 'Yeni metin belgesi.txt', kopyaEki: ' - Kopya',
+    ayrinti: 'Ayrıntılar', buyuk: 'Büyük simgeler', artan: 'Artan', azalan: 'Azalan',
+    sutun: { ad: 'Ad', tarih: 'Değiştirme tarihi', tur: 'Tür', boyut: 'Boyut' },
+    // --- kısa yanıtlar (pencerenin altında bir süre görünür) ---
+    secYok: 'Önce bir dosya seç. Hangisini, o sana kalmış.',
+    masaustuKorumali: 'Masaüstü buradan toplanmaz. Kapat ve kutu çiz.',
+    korumali: 'Bu, bilgisayarın kendi eşyası. Yerinde kalsın.',
+    arsivKorumali: 'Arşivin içi değişmez. Önce ayıkla.',
+    copKorumali: 'Çöpe yeni şey konmaz, çöpe atılır.',
+    copAcilmaz: 'Çöpteki dosya açılmaz. Önce geri yükle.',
+    panoBos: 'Pano boş. Önce bir şey kopyala.',
+    kesildi: '“{ad}” kesildi. Yapıştırana kadar burada duruyor.', kopyalandi: '“{ad}” kopyalandı. Şimdi iki derdin olabilir.',
+    yapistirildi: '“{ad}” yapıştırıldı.', silindi: '“{ad}” çöpe gitti. Oradan döner.', adlandi: 'Yeni adı “{ad}”. İçi aynı.',
+    adBos: 'Dosyanın bir adı olmalı.', adVar: 'Bu adda biri zaten var.', geldi: '“{ad}” geri geldi: {yer}.', ayiklandi: '{n} öğe ayıklandı: İndirilenler › {ad}',
+    // --- durum çubuğu ---
+    durum: '{n} öğe', secildi: '1 öğe seçildi', suzuldu: '{n} öğe bulundu',
+    liste: 'Dosyalar', gezinti: 'Gezinti bölmesi',
+    // --- giriş sayfası ve ağaç ---
+    giris: 'Giriş', hizli: 'Hızlı erişim', son: 'Son öğeler', sabit: 'Sabitlendi',
+    turler: { klasor: 'Dosya klasörü', metin: 'Metin belgesi', belge: 'Yazı belgesi', tablo: 'Hesap tablosu', sunum: 'Sunum', resim: '{uz} resmi', muzik: '{uz} ses dosyası', video: '{uz} videosu', arsiv: 'Sıkıştırılmış klasör', program: 'Uygulama', bilgisayar: 'Sistem', copkutusu: 'Sistem', diger: '{uz} dosyası' },
+
+    // --- Not Defteri ---
+    not: {
+      menuler: 'Menüler', dosya: 'Dosya', duzen: 'Düzen', gorunum: 'Görünüm', yazi: 'Yazı alanı', adsiz: 'Adsız',
+      yeniSekme: 'Yeni sekme', kaydet: 'Kaydet', yazdir: 'Yazdır', kapat: 'Pencereyi kapat',
+      geriAl: 'Geri al', kes: 'Kes', kopyala: 'Kopyala', yapistir: 'Yapıştır', bul: 'Bul', hepsi: 'Tümünü seç', saat: 'Saat ve tarih',
+      yakin: 'Yakınlaştır', uzak: 'Uzaklaştır', varsayilan: 'Varsayılan yakınlık', kaydir: 'Sözcük kaydır', durum: 'Durum çubuğu',
+      yer: 'St {st}, Stn {stn}', harf: '{n} karakter', secili: '{s} / {n} karakter', yuzde: '%{n}', satirSonu: 'Satır sonu: Enter', kod: 'UTF-8',
+      kaydedildi: 'Kaydedildi. Sayfa yenilenirse unutulur.', yazici: 'Yazıcı bulunamadı. Bulunsa da kâğıdı bitmiştir.',
+      bulYer: 'Bul', onceki: 'Önceki', sonraki: 'Sonraki', bulKapat: 'Aramayı kapat', bulYok: 'Yok', panoYok: 'Pano boş. Yazmak hâlâ mümkün.',
+    },
+    // --- öteki uygulamalar ---
+    uyg: {
+      araclar: 'Araçlar', yakin: 'Yakınlaştır', uzak: 'Uzaklaştır', dondur: 'Döndür', ayna: 'Aynala', sigdir: 'Sığdır',
+      resimBoyut: '{w} × {h} piksel', kalin: 'Kalın', italik: 'İtalik', alti: 'Altı çizili', sola: 'Sola yasla', orta: 'Ortala', buyut: 'Yazıyı büyüt', kucult: 'Yazıyı küçült',
+      sayfa: 'Sayfa 1 / 1', sozcuk: '{n} sözcük', dil: 'Türkçe',
+      hucre: 'Hücre', formul: 'Hücre içeriği', sayfaAd: 'Sayfa1', yeniSayfa: 'Yeni sayfa', sayfaSaka: 'İkinci sayfa hep boş kalıyor. Eklemedik.',
+      ozetSayi: 'Ortalama: {o}   Sayı: {n}   Toplam: {t}', ozetYok: 'Hazır', secHucre: 'Bir hücre seç, sütunu toplayalım.',
+      slaytlar: 'Slaytlar', slayt: 'Slayt {n} / {t}',
+      cal: 'Çal', dur: 'Durdur', basa: 'Başa sar', tekrar: 'Tekrarla', konum: 'Şarkıda yer', videoKonum: 'Videoda yer', sozler: 'Sözler', bilgi: 'Bilgi',
+    },
   },
   yerlesim: {
+    duzenler: 'Pencereyi yerleştir',
+    bolge: { sol: 'Sol yarı', sag: 'Sağ yarı', solust: 'Sol üst köşe', sagust: 'Sağ üst köşe', solalt: 'Sol alt köşe', sagalt: 'Sağ alt köşe', solgenis: 'Solda geniş', sagdar: 'Sağda dar', soldar: 'Solda dar', saggenis: 'Sağda geniş' },
+    onizleme: '{ad} penceresi',
+    kapat: '{ad} penceresini kapat',
   },
   kabuk: {
+    masaustu: 'Masaüstünü göster',
+    kilit: {
+      baslik: 'Kilit ekranı', kilitle: 'Kilitle', ipucu: 'Kaydır, tıkla ya da bir tuşa bas', gir: 'Oturum aç',
+      taniyor: ['Yüzüne bakılıyor…', 'Kim olduğun hatırlanıyor…', 'Klavyedeki kırıntılar inceleniyor…'],
+      tanindi: ['Tanıdık geldin.', 'Evet, bu sensin.', 'Kırıntılar uyuştu.'],
+      duvar: 'Bu fotoğrafı beğendin mi? Zaten başka yok.',
+      hava: 'Öğleden sonra çöp yağışlı',
+    },
+    oneri: {
+      bolum: ['Bölüm {n}', 'Kaldığın yer'], ilkBolum: ['1. Bölüm', 'Her kaos bir yerden başlar'],
+      firtina: ['Fırtına rekoru: {n}', 'Geçmek serbest'], firtinaYok: ['Fırtına rekoru: yok', 'İlk rekor bedava'],
+      puan: ['En iyi puan: {n}', 'Kaos Modu, tek bölümde'],
+      basarim: ['{ad}: {n} / {hedef}', 'Sıradaki başarım'], basarimTek: ['{ad}', 'Sıradaki başarım'],
+      seri: ['Temiz seri: {n} bölüm', 'Önemli dosyaya dokunmadan'], kombo: ['En uzun zincir: {n}', 'Klasörler hâlâ konuşuyor'],
+      magaza: ['{n} gelişim puanı', 'Mağazada harcanmayı bekliyor'],
+      serbest: ['{n} klasörlük temizlik', 'Serbest Mod, son ayarın'], nasil: ['Nasıl oynanır?', 'Kimse okumuyor, sen oku'],
+    },
+    hizli: { karanlik: 'Karanlık tema', sarsinti: 'Sarsıntı', parlaklik: 'Parlaklık', sus: 'Sesi aç ya da kapat', susMuzik: 'Müziği aç ya da kapat', tamParlak: 'Parlaklığı sonuna kadar aç' },
+    /* ^ kutusundaki gizli simgeler: [ikon, ad, basınca çıkan not] */
+    gizli: [
+      ['fan', 'Fan', 'Dönüyor. Neden bu kadar ses çıkardığını o da bilmiyor.'],
+      ['usb', 'USB bellek', 'Güvenle kaldırılabilir. Kimse kaldırmadı.'],
+      ['yazici', 'Yazıcı', 'Çevrimdışı. Hep öyleydi.'],
+      ['gizlilik', 'Koruma', 'Tehdit bulunamadı. Pek de aranmadı.'],
+      ['yenile', 'Güncelleme', 'Hazır. En olmadık anda yüklenecek.'],
+      ['kayit', 'Yedekleme', 'Oyunun bu tarayıcıda kayıtlı. Gerisi Ayarlar’da.'],
+    ],
   },
-};
+});
