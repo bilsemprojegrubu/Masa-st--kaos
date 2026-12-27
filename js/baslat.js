@@ -231,17 +231,29 @@
   };
 
   /* ---------- Menüdeki masaüstü ---------- */
-  /* Menüye dönünce: simgeler ızgarada durur, bir süre sonra teker teker kopar */
+  /* Menüye dönünce: simgeler ızgarada durur, bir süre sonra birkaçı kopar (sistem simgeleri ve oyuncunun kendi simgeleri kopmaz) */
+  const SISTEM = /^(bilgisayar|copkutusu|copkutusubos)$/;
   B.masaKur = function () { sayac = A.dizili.menuBekle; bas = null; sonTik = null; O.DosyaPenceresi.copBos = false; if (O.SagTik) O.SagTik.sifirla(); };
   B.adim = function (dt) {
     if (O.Panel) O.Panel.adim(dt);
     if (O.SagTik) O.SagTik.adim(dt);
+    bosaSuzul(dt);
     sayac -= dt;
     if (sayac > 0 || (O.SagTik && O.SagTik.beklesin())) return;
     sayac = Y.rast(A.dizili.menuAralik[0], A.dizili.menuAralik[1]);
-    const l = M.simgeler.filter((s) => s.dizili && s.dizili.uyan === Infinity && s.gelisGecikme <= 0 && !s.secili);
-    if (l.length) Y.sec(l).dizili.uyan = A.dizili.titreme;
+    const l = M.simgeler.filter((s) => s.dizili && s.dizili.uyan === Infinity && s.gelisGecikme <= 0 && !s.secili && !SISTEM.test(s.tip) && !s._oge);
+    const yuzen = M.simgeler.filter((s) => !s.dizili).length;
+    if (l.length && yuzen < (M.W < 700 ? A.dizili.menuEnCokDar : A.dizili.menuEnCok)) Y.sec(l).dizili.uyan = A.dizili.titreme;
   };
+
+  /* Yüzen simge dizili olanların üstünde kalmasın: ızgaranın boş tarafına (sağa) doğru itilir */
+  function bosaSuzul(dt) {
+    const uzak = 74 * O.Simgeler.olcek;
+    M.simgeler.forEach((s) => {
+      if (s.dizili || s.yol || s._ucuyor) return;
+      if (M.simgeler.some((d) => d.dizili && Math.abs(d.x - s.x) < uzak && Math.abs(d.y - s.y) < uzak)) s.vx += A.dizili.menuItme * dt;
+    });
+  }
 
   function secimiBirak() { M.simgeler.forEach((s) => { s.secili = false; }); }
 

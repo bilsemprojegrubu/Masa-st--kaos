@@ -99,8 +99,10 @@ Oyun.AYARLAR = {
     kenar: 8,                    // ekranın sol ve üst kenarından uzaklık (piksel)
     titreme: 0.55,               // kopmadan önce kaç saniye titrer
     kopmaHizi: 3.2,              // koparken normal yüzme hızının kaç katıyla fırlar (hemen yavaşlar)
-    menuBekle: 3,                // ana menüde ilk simge kaç saniye sonra kopar
-    menuAralik: [0.4, 1.3],      // ana menüde sonraki kopmalar arasındaki süre (saniye, en az – en çok)
+    menuBekle: 7,                // ana menüde ilk simge kaç saniye sonra kopar
+    menuAralik: [2.5, 5],        // ana menüde sonraki kopmalar arasındaki süre (saniye, en az – en çok)
+    menuEnCok: 5, menuEnCokDar: 3, // ana menüde aynı anda en çok kaç simge yüzer (geniş ekran / telefon)
+    menuItme: 150,               // yüzen simge dizili simgelerin üstünden boş yere bu ivmeyle itilir (piksel/sn²)
     oyunUyan: [0.9, 1.9],        // Kaos ve Serbest Mod başında simgeler kaçıncı saniyede kopar (en az – en çok)
   },
 
