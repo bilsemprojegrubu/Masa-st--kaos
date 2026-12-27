@@ -87,6 +87,11 @@
   };
 
   /* Görev çubuğundan geri aç. Dosya penceresinin menüde düğmesi yoktur; en son açık olan dosya yeniden açılır. */
+  /* Başka bir şey açılıyor: açık uygulama kapanmaz, görev çubuğuna iner */
+  PN.yerAc = function () {
+    const ad = O.Arayuz.acikEkran;
+    if (ad && O.Cekirdek.durum === 'menu' && UYGULAMA.indexOf(ad) >= 0) PN.kucult(ad);
+  };
   PN.geriAc = function (uyg) {
     if (uyg !== 'dosya' || !PN.kucuk.dosya || !PN._dosya) return false;
     const s = PN._dosya;

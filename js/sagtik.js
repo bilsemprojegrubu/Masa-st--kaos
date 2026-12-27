@@ -480,7 +480,7 @@ window.Oyun = window.Oyun || {};
   function hizala() { ST.hizali = !ST.hizali; if (ST.hizali) { topla(); ses('slaytKay'); haber(TS.hizalandi, 'tamam'); } else B.bekle(1.5); }
   function yenile() { M.simgeler.forEach((s) => { if (s.gelisGecikme <= 0 && !s._ucuyor) s.gelisGecikme = 0.09; }); }
   function ayar(sayfa, kutuya) {
-    if (U.acikEkran === 'dosya') O.DosyaPenceresi.kapat();
+    O.Pencere.yerAc();
     B.kapa(); U.ayarlarAc();
     if (sayfa) U.ayarSayfa(sayfa);
     if (!kutuya) return;

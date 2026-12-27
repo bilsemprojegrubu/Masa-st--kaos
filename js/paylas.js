@@ -289,7 +289,7 @@
   /* Küçük teklif balonu: Sınırsız Kutu, Yeniden Doğuş gibi anlarda; kendiliğinden hiçbir şey paylaşılmaz */
   P.teklif = function (olay) {
     // Pencerenin ya da oyunun üstüne binmez: ana ekrana dönülünce sorulur
-    O.Basarim.sakinken(() => teklifCiz(olay), () => O.Cekirdek.durum === 'menu' && !document.body.classList.contains('pencerede'));
+    O.Basarim.sakinken(() => teklifCiz(olay), () => O.Cekirdek.galeri || O.Cekirdek.durum === 'menu' && !document.body.classList.contains('pencerede'));
   };
   function teklifCiz(olay) {
     const kap = document.getElementById('basarimKutlama') || document.body;

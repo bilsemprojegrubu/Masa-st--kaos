@@ -630,6 +630,8 @@
     sifirla();
     if (durdurduk) { durdurduk = false; K.devam(); }
   };
+  /* Çarpı ve Esc: klasörden açılan dosya kapanınca klasör geri gelir. Oyunun ortasında pencere tümüyle kapanır, oyuna dönülür. */
+  P.carpi = function () { if (O.Cekirdek.durum === 'menu' && gezginVar()) P.geri(); else P.kapat(); };
   /* Dosyadan gezgine, gezginde bir önceki klasöre dön */
   P.geri = function () {
     if (gezginVar()) { P.goster(O.Gezgin.simdiki()); return; }
@@ -644,7 +646,7 @@
     geriTus.textContent = ''; if (O.Ikon) geriTus.appendChild(O.Ikon.yap('geri')); else geriTus.textContent = '←';
     const kapat = document.getElementById('dosyaKapat');
     kapat.setAttribute('aria-label', T().kapat); kapat.title = T().kapat;
-    kapat.addEventListener('click', P.kapat);
+    kapat.addEventListener('click', P.carpi);
     geriTus.addEventListener('click', P.geri);
     const ekran = document.getElementById('ekran-dosya');
     // dışarı basınca önce açık menü, sonra pencere kapanır

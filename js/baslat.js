@@ -74,7 +74,7 @@
     }
     if (SORU.indexOf(acik) >= 0) { silkele(document.querySelector('#ekran-' + acik + ' .pencere')); ses().yetmez(); return; }
     if (acik && EKRAN[acik] === ad) { O.Pencere.kucult(acik); return; }
-    if (acik === 'dosya') O.DosyaPenceresi.kapat();
+    O.Pencere.yerAc();
     if (O.Pencere.geriAc(ad)) return;                      // küçültülmüş dosya penceresi
     if (MENU[ad]) $(MENU[ad]).click();
   };
@@ -323,9 +323,9 @@
     $('gcMenu').addEventListener('click', (e) => {
       if (K.durum === 'oyun') { if (K.duraklatildi && U.acikEkran === 'duraklat') K.devam(); else K.duraklat(); }
       else if (B.acik()) B.kapa();
-      else if (SORU.indexOf(U.acikEkran) < 0) { if (U.acikEkran === 'dosya') O.DosyaPenceresi.kapat(); B.ac(e.detail === 0); }   // klavyeyle açıldıysa doğrudan aramaya
+      else if (SORU.indexOf(U.acikEkran) < 0) { if (U.acikEkran === 'dosya') O.Pencere.yerAc(); B.ac(e.detail === 0); }   // klavyeyle açıldıysa doğrudan aramaya
     });
-    $('gcAra').addEventListener('click', () => { if (K.durum === 'oyun') K.duraklat(); else if (SORU.indexOf(U.acikEkran) < 0) { if (U.acikEkran === 'dosya') O.DosyaPenceresi.kapat(); B.ac(true); } });
+    $('gcAra').addEventListener('click', () => { if (K.durum === 'oyun') K.duraklat(); else if (SORU.indexOf(U.acikEkran) < 0) { if (U.acikEkran === 'dosya') O.Pencere.yerAc(); B.ac(true); } });
 
     const g = $('basAra');
     g.placeholder = T.basAraYer; g.setAttribute('aria-label', T.basAraYer);

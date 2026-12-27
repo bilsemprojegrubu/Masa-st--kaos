@@ -666,6 +666,16 @@
       }]],
       kay: [['Uçuş süresi', 'sagTik.ucusSure', 0.2, 2, 0.05]],
     },
+    {
+      ad: 'Simge sürükleme', aciklama: 'Menüdeki masaüstünde simgeyi tutup sürükle. Klasörün ya da kutunun üstüne gelince hedef parlar, ne olacağı yazar. Burada bir simge kendi kendine klasöre gider, sonra yerine döner.',
+      tuslar: [['Klasöre sürükle', () => {
+        if (!M.simgeler.some((s) => s.dizili)) { M.simgeler.length = 0; M.doldur(40, { dizili: true, giris: false }); }
+        O.SagTik.hazirla(); const k = M.simgeler.find((s) => s.tip === 'klasor' && s.dizili), l = M.simgeler.filter((s) => s.dizili && !s._ucuyor && s.tip !== 'klasor' && !/copkutusu|bilgisayar/.test(s.tip));
+        if (!k || !l.length) return;
+        const s = O.Y.sec(l), x0 = s.x, y0 = s.y; if (!O.SagTik.tut(s, x0, y0)) return;
+        let n = 0; const z = setInterval(() => { n++; const o = Math.min(1, n / 40); O.SagTik.surukle(x0 + (k.x - x0) * o, y0 + (k.y - y0) * o); if (n > 90) { clearInterval(z); O.SagTik.birak(true); } }, 16);
+      }]],
+    },
 
     { bolum: 'Arayüz' },
     {

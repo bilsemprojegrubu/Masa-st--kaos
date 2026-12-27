@@ -25,6 +25,8 @@ Oyun bir bilgisayar masaüstü gibi açılır; ana menü **Başlat menüsüdür*
 
 - **Başlat** görev çubuğunun ortasındadır. Kapatınca masaüstü kalır; boş yere tıklayınca ya da **Esc** ile geri gelir. Yazmaya başlayınca uygulamalarda, ayarlarda ve masaüstündeki dosyalarda arar.
 - **Simgeler** ızgarada dizili durur, bir süre sonra teker teker kopup yüzmeye başlar. Çift tıklayınca açılırlar, sağ tık menüsündeki **Simgeleri hizala** hepsini yerine koyar.
+- **Simge taşıma:** menüdeki masaüstünde simgeyi tutup sürükle. Klasörün üstüne bırakırsan içine girer, Geri Dönüşüm Kutusu'na bırakırsan silinir, boş yere bırakırsan oraya oturur. Oyun sırasında sürüklemek her zamanki gibi seçim kutusu çizer.
+- **Pencereler:** başka bir uygulama açınca öncekisi kapanmaz, görev çubuğunda bekler. Klasörden açtığın dosyayı kapatınca klasöre dönersin.
 - **Bu bilgisayar** ve **Geri Dönüşüm Kutusu** dosya gezginini açar.
 - **Pencereler** başlığından tutulup taşınır; sağ üstte küçült, ekranı kapla ve kapat düğmeleri vardır.
 - **Saatin yanı:** hoparlör, ağ ve pil simgesi **hızlı ayarları** (ses, müzik, büyük yazı, az hareket, tam ekran, uçak modu), saat ise **takvimi ve bildirimleri** açar.
