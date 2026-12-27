@@ -484,6 +484,10 @@
       tuslar: [['Belge', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('belge'), 'belge')], ['Not', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('metin'), 'metin')], ['Resim', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('resim'), 'resim')], ['Sunum', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('sunum'), 'sunum')], ['Tablo', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('tablo'), 'tablo')], ['Müzik', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('muzik'), 'muzik')], ['Video', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('video'), 'video')], ['Klasör', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('klasor'), 'klasor')], ['Arşiv', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('arsiv'), 'arsiv')], ['Program', () => O.DosyaPenceresi.onizle(O.Dosya.rastAd('program'), 'program')]],
     },
     {
+      ad: 'Videolar', aciklama: 'Her video dosyasının adına ve konusuna uyan, kodla çizilmiş kısa bir filmi var; sesleri de kodla üretilir. Karışık düğmesi her basışta başka bir film açar. Hareketi azaltınca kendi başlamaz, kamera da sallanmaz.',
+      tuslar: [['Karışık', () => { const k = O.DOSYA_KONULARI.filter((x) => x.tur === 'video'); O.DosyaPenceresi.onizle(k[Math.floor(Math.random() * k.length)].ad + '.mp4', 'video'); }], ['Kedi', () => O.DosyaPenceresi.onizle('kedi_videosu_99.mp4', 'video')], ['Robot', () => O.DosyaPenceresi.onizle('robot yapımı.mp4', 'video')]],
+    },
+    {
       ad: 'Dosya Gezgini ve Not Defteri', aciklama: 'Gezgin: dosyaya tek tık seçer, çift tık açar; çöp kutusunu boşaltınca dosyalar sırayla küçülüp gider, Yenile düğmesi döner, menüler hafifçe açılır. Hareketi azaltınca hepsi durur.',
       tuslar: [['Gezgin', () => O.DosyaPenceresi.onizle('Belgeler', 'klasor')], ['Geri Dönüşüm Kutusu', () => O.DosyaPenceresi.onizle('Geri Dönüşüm Kutusu', 'copkutusu')], ['Not Defteri', () => O.DosyaPenceresi.onizle('günlük.txt', 'metin')]],
     },

@@ -233,6 +233,7 @@ hepsi yeşilse her şey yolunda.
 | `css/stil.css` | Görünüm (renkler, pencereler, tuşlar) |
 | `js/ayarlar.js` | Bütün sayı ayarları ve tema renkleri |
 | `js/metinler.js` | Bütün yazılar ve dosya isimleri |
+| `js/video/motor.js`, `js/video/sahne-1…8.js` | Video dosyalarının içindeki kısa çizgi filmler. Video açılınca yüklenir. Yeni video eklerken `data/dosyalar/muzik_video.js` içindeki `ad` ile aynı adda bir `film(...)` yazılır, `sure` de filmin `sn` değeridir |
 | `js/geri.js` | Telefonun geri tuşu: oyunu duraklatır, pencereyi kapatır |
 | `js/cekirdek.js` | Oyun döngüsü, fare/klavye, ekranlar |
 | `js/masaustu.js` | Yüzen simgeler, seçim kutusu, çöpe uçuş |

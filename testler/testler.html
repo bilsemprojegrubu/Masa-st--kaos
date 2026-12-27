@@ -1011,6 +1011,11 @@
       const ad = O.DOSYA_KONULARI.filter((k) => k.tur === 'video').map((k) => k.film || k.ad).concat(O.DOSYA_SABLON.video.map((k) => k.film));
       const yok = ad.filter((a) => !O.Video.var(a)); if (yok.length) return 'filmi olmayan: ' + yok.join(', ');
     }));
+    ekle('Video: yazan süre filmin gerçek uzunluğu', () => O.DosyaPenceresi.videoYukle().then(() => {
+      const sn = (s) => s.split(':').reduce((a, b) => a * 60 + +b, 0);
+      const yanlis = O.DOSYA_KONULARI.filter((k) => k.tur === 'video').concat(O.DOSYA_SABLON.video).filter((k) => Math.abs(sn(k.sure) - O.Video.al(k.film || k.ad).sn) > 0.51);
+      return yanlis.length ? 'süresi yanlış: ' + yanlis.map((k) => k.ad || k.film).join(', ') : true;
+    }));
     ekle('Video: filmler baştan sona hatasız çizilir, kareler değişir, sesler tanımlı', () => O.DosyaPenceresi.videoYukle().then(() => {
       const V = O.Video, cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true }); cv.width = 160; cv.height = 90;
       const kare = (ad, t) => { V.ciz(ad, c, t, true); const d = c.getImageData(0, 0, 160, 90).data; let h = 0; for (let i = 0; i < d.length; i += 20) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) | 0; return h; };
