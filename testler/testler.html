@@ -1445,6 +1445,20 @@
       v.basarim.kazanilan.kombo10 = { t: 1 }; if (s().b.id === 'kombo10') throw new Error('alınmış başarım önerildi');
       O.BASARIMLAR.forEach((x) => { if (!x.gizli) v.basarim.kazanilan[x.id] = { t: 1 }; }); esit(s(), null);
     });
+    ekle('Kilit: kilidi açan dokunuşun tıkı alttaki düğmeye düşmüyor, sonraki tık çalışıyor', () => {
+      const eski = O.Kayit.veri.oyuncu.soruldu; O.Kayit.veri.oyuncu.soruldu = false;
+      const d = document.createElement('button'); let n = 0; d.addEventListener('click', () => { n++; }); document.body.appendChild(d);
+      try {
+        O.Kabuk.kilitle(null, true);
+        const on = document.querySelector('#kilit .kl-on'), o = { bubbles: true, pointerId: 7, clientY: 300 };
+        on.dispatchEvent(new PointerEvent('pointerdown', o)); on.dispatchEvent(new PointerEvent('pointerup', o));
+        const tik = () => d.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+        tik(); esit(n, 0); tik(); esit(n, 1);
+      } finally {
+        O.Kayit.veri.oyuncu.soruldu = eski; d.remove();
+        const k = document.getElementById('kilit'); if (k) k.remove(); document.body.classList.remove('kilitli');
+      }
+    });
     ekle('Kabuk: parlaklık alt sınırın altına inmiyor, tam parlakta cam kalkıyor', () => {
       const K = O.Kayit, eski = K.veri, A1 = O.AYARLAR.kabuk;
       try {

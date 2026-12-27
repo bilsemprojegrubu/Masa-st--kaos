@@ -821,6 +821,7 @@ Oyun.AYARLAR = {
   /* ---------------- KABUK: kilit ekranı, Başlat, görev çubuğu (js/kabuk.js) ---------------- */
   kabuk: {
     kilitMs: 420,              // kilit ekranının yukarı kayma süresi
+    kilitTikYut: 400,          // kilidi açan dokunuşun ardından gelen tık bu süre içinde yutulur (ms)
     kilitCekme: 70,            // parmak bu kadar yukarı kayınca kilit açılır (piksel)
     girisMs: 1300,             // oturum açma ekranı kendiliğinden bu kadar sonra geçilir (tıklayınca hemen)
     parlakEnAz: 55,            // parlaklık en az bu olur (yüzde): ekran hiçbir zaman okunmaz hâle gelmez

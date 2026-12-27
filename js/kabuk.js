@@ -212,13 +212,21 @@ window.Oyun = window.Oyun || {};
     let bas = null;
     on.addEventListener('pointerdown', (e) => { if (kl && kl.durum === 'kilit') { bas = { id: e.pointerId, y: e.clientY, d: 0 }; try { on.setPointerCapture(e.pointerId); } catch (er) { /* */ } on.classList.add('cekiliyor'); } });
     on.addEventListener('pointermove', (e) => { if (!bas || e.pointerId !== bas.id) return; bas.d = Math.min(0, e.clientY - bas.y); if (!sakin()) on.style.transform = 'translateY(' + bas.d + 'px)'; });
-    const birak = (e) => { if (!bas || e.pointerId !== bas.id) return; const d = bas.d; bas = null; on.classList.remove('cekiliyor'); if (e.type === 'pointercancel' ? d < -A.kilitCekme : (d < -A.kilitCekme || d > -10)) ac(); else on.style.transform = ''; };
+    const birak = (e) => { if (!bas || e.pointerId !== bas.id) return; const d = bas.d; bas = null; on.classList.remove('cekiliyor'); if (e.type === 'pointercancel' ? d < -A.kilitCekme : (d < -A.kilitCekme || d > -10)) { yut(); ac(); } else on.style.transform = ''; };
     on.addEventListener('pointerup', birak); on.addEventListener('pointercancel', birak);
     on.addEventListener('wheel', () => ac(), { passive: true });
     kap.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); });
     try { kap.focus({ preventScroll: true }); } catch (e) { /* */ }
     return true;
   };
+
+  /* Kilidi açan dokunuşun ardından gelen "tık" alttaki düğmeye (ör. adsız devam) düşmesin: yalnızca o ilk tık yutulur */
+  function yut() {
+    const f = (e) => { if (!e.detail) return; e.preventDefault(); e.stopPropagation(); birak(); };   // detail 0: klavye ya da kod
+    const birak = () => { clearTimeout(z); window.removeEventListener('click', f, true); };
+    const z = setTimeout(birak, A.kilitTikYut);
+    window.addEventListener('click', f, true);
+  }
 
   /* Saat yukarı kayar; altında oturum açma ya da ilk oyuncunun ad sorusu */
   function ac() {
