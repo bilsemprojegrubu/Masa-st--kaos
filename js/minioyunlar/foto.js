@@ -205,6 +205,8 @@
         x.strokeStyle = 'rgba(80, 60, 40, 0.25)'; x.lineWidth = 2;
         x.strokeRect(8, 8, GEN - 16, YUK - 16);
         // benzerlik göstergesi
+        const kc = Math.max(1, Math.min(1.8, GEN * 0.92 / (x.canvas.clientWidth || GEN)));   // küçük ekranda yazı 12 pikselin altına inmesin
+        x.save(); x.scale(kc, kc);
         const bx = 18, by = 18, bw = 190, bh = 12;
         x.fillStyle = 'rgba(35, 38, 43, 0.85)';
         Y.yuvarlakDik(x, bx - 8, by - 6, bw + 16, 44, 10); x.fill();
@@ -220,7 +222,7 @@
         x.textAlign = 'right';
         x.fillStyle = 'rgba(255,255,255,0.75)';
         x.fillText(Y.doldur(MT.hedef, { hedef: Math.round(AY.hedef * 100) }), bx + bw, by - 1);
-        x.textAlign = 'left';
+        x.textAlign = 'left'; x.restore();
         // başlamadan önce elle gösterim: fırça ipucu
         if (!basladi) {
           const z = performance.now() / 1000;

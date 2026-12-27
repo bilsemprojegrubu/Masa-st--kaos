@@ -48,6 +48,7 @@
   <script src="../data/dosyalar/klasor_arsiv_program.js"></script>
   <script src="../js/dosya.js"></script>
   <script src="../js/cizimler.js"></script>
+  <script src="../js/sarki.js"></script>
   <script src="../js/dosyapenceresi.js"></script>
   <script src="../js/kalici.js"></script>
   <script src="../js/gezgin.js"></script>
@@ -1549,6 +1550,37 @@
       const P = O.Paylas, a = O.METIN.paylas; if (!a || !a.sureBaslik || a.sureBaslik === a.rekorBaslik) throw new Error('metin yok');
       if (/rekor/i.test(a.sureBaslik)) throw new Error('hâlâ rekor yazıyor');
       if (!P) throw new Error('paylaşım yok');
+    });
+    ekle('Telefon sözleri: her adres gerçek bir metni değiştiriyor', () => {
+      const kopya = JSON.parse(JSON.stringify(O.METIN)), s = O.METIN.parmakSozleri;
+      const oku = (m, yol) => yol.split('.').reduce((n, k) => (n == null ? n : n[k]), m);
+      Object.keys(s).forEach((a) => { if (typeof oku(O.METIN, a) !== 'string') throw new Error('adres boş: ' + a); });
+      O.METIN.parmagaCevir(kopya);
+      Object.keys(s).forEach((a) => esit(oku(kopya, a), s[a]));
+    });
+    ekle('Başarımlar: ilerleme çubuğu yalnız başlanmış ve bitmemiş hedefte çıkıyor', () => {
+      const eski = O.Kayit.veri; O.Kayit.veri = O.Kayit.varsayilan();
+      try {
+        const b = O.BASARIMLAR.find((x) => x.id === 'virusAvcisi'), i = O.Kayit.veri.kaos.istatistik;
+        esit(O.Basarim.ilerleme(b), null);
+        i.patlatilanVirus = 7; const g = O.Basarim.ilerleme(b); esit(g.n, 7); esit(g.m, b.hedef);
+        i.patlatilanVirus = b.hedef; esit(O.Basarim.ilerleme(b), null);
+      } finally { O.Kayit.veri = eski; }
+    });
+    ekle('Şarkılar: aynı dosya hep aynı ezgiyi çalıyor, her söz satırının başlangıcı var', () => {
+      const o = { ad: 'deneme.mp3', sarki: 'Deneme', sanatci: 'Test', album: '', sozler: ['Birinci satır', '[kapı gıcırtısı]', 'Üçüncü satır'] };
+      const a = O.Sarki.kur(o), b = O.Sarki.kur(o);
+      esit(JSON.stringify(a.notalar), JSON.stringify(b.notalar)); esit(a.baslar.length, o.sozler.length);
+      if (!(a.sure > 0)) throw new Error('süre yok');
+    });
+    ekle('Şarkılar: köşeli parantezli her satırın gerçek bir sesi var', () => {
+      let n = 0;
+      const gez = (x) => { if (!x || typeof x !== 'object') return; if (Array.isArray(x.sozler)) x.sozler.forEach((s) => { if (/^\[/.test(s)) { n++; if (!O.Sarki.SESLER[O.Sarki.sesAdi(s)]) throw new Error('ses yok: ' + s); } }); Object.keys(x).forEach((k) => gez(x[k])); };
+      gez(O.DOSYA_KONULARI); if (!n) throw new Error('hiç ses satırı bulunamadı');
+    });
+    ekle('Fotoğraf gezme: listede aynı resim iki kez yok', () => {
+      const l = O.DosyaPenceresi.fotolar(); if (l.length < 2) throw new Error('az fotoğraf: ' + l.length);
+      esit(new Set(l).size, l.length);
     });
     (window.DERT_TESTLERI || []).forEach((f) => f({ ekle, esit, O }));
 

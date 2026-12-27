@@ -368,6 +368,10 @@
       c.save(); c.strokeStyle = '#cfe6fb'; c.fillStyle = 'rgba(40, 130, 220, 0.26)'; c.lineWidth = 2; c.setLineDash([7, 5]);
       c.fillRect(x0, y0, x - x0, y - y0); c.strokeRect(x0, y0, x - x0, y - y0); c.restore();
     }
+    if (dokunmatik()) {   // telefonda ok yok: parmak izi gibi bir daire
+      c.save(); c.beginPath(); c.arc(x, y, bas ? 15 : 19, 0, Math.PI * 2); c.fillStyle = 'rgba(255, 255, 255, 0.55)'; c.fill();
+      c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.stroke(); c.restore(); return;
+    }
     c.save(); c.translate(x, y); if (bas) c.scale(0.86, 0.86);
     c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 27); c.lineTo(6.5, 21); c.lineTo(11, 31); c.lineTo(15.5, 29); c.lineTo(11, 19.5); c.lineTo(19, 19); c.closePath();
     c.fillStyle = '#ffffff'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#000000'; c.stroke(); c.restore();

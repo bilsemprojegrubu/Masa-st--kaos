@@ -13,6 +13,8 @@
 .bs-govde { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .bs-ad { font-size: 16px; }
 .bs-ac { font-size: 13px; color: #d9d3f5; font-weight: 700; }
+.bs-ilerleme { display: flex; align-items: center; gap: 8px; margin: 4px 0 2px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.bs-ilerleme .bi-cubuk { flex: 1; max-width: 220px; height: 6px; }
 .bs-alt { font-size: 12px; font-weight: 800; color: #e6e1fb; }
 .bs-sira { font-size: 12px; font-weight: 800; color: var(--vurgu); }
 #basarimKutlama { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 130; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; width: min(440px, 94vw); }

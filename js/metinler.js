@@ -1118,7 +1118,7 @@ Object.assign(Oyun.METIN, {
     },
     // --- öteki uygulamalar ---
     uyg: {
-      araclar: 'Araçlar', yakin: 'Yakınlaştır', uzak: 'Uzaklaştır', dondur: 'Döndür', ayna: 'Aynala', sigdir: 'Sığdır',
+      araclar: 'Araçlar', oncekiFoto: 'Önceki fotoğraf', sonrakiFoto: 'Sonraki fotoğraf', yakin: 'Yakınlaştır', uzak: 'Uzaklaştır', dondur: 'Döndür', ayna: 'Aynala', sigdir: 'Sığdır',
       resimBoyut: '{w} × {h} piksel', kalin: 'Kalın', italik: 'İtalik', alti: 'Altı çizili', sola: 'Sola yasla', orta: 'Ortala', buyut: 'Yazıyı büyüt', kucult: 'Yazıyı küçült',
       sayfa: 'Sayfa 1 / 1', sozcuk: '{n} sözcük', dil: 'Türkçe',
       hucre: 'Hücre', formul: 'Hücre içeriği', sayfaAd: 'Sayfa1', yeniSayfa: 'Yeni sayfa', sayfaSaka: 'İkinci sayfa hep boş kalıyor. Eklemedik.',
@@ -1163,3 +1163,34 @@ Object.assign(Oyun.METIN, {
     ],
   },
 });
+
+/* ---------- TELEFON / TABLET KARŞILIKLARI ----------
+   Birincil girdisi parmak olan cihazda fare ve klavye sözleri görünmesin diye
+   aşağıdaki yazılar yukarıdakilerin yerine geçer. Sol taraf yazının adresidir.
+   (Eğitim ve ipuçlarının dokunmatik yazıları kendi bölümlerinde: dokunmatik, ipucuDokunmatik.) */
+Oyun.METIN.parmakSozleri = {
+  'firtina.kartTus': 'Beğendiğin karta dokun',
+  'yeniTur.kacan.1': 'Parmağın yaklaşınca kaçar. Köşeye sıkıştır!',
+  'yeniTur.virus.1': 'Çöpe ATMA, çöp kutusu bozulur. Üstüne iki kez dokun, patlasın!',
+  'virusCiftTikla': 'İki kez dokun!',
+  'ipucu.guc': 'Bir güç kazandın! Alttaki yuvada duruyor. Dokununca kullanılır.',
+  'nasil.0.1': 'Boş bir yere bas, sürükle, bırak. Kutunun içindeki her şey çöpe uçar. Tek dokunuş da tek simge atar.',
+  'nasil.3.1': 'Yeşil dikenli virüsü çöpe atarsan çöp kutusu birkaç saniye bozulur. Doğrusu: üstüne iki kez dokun, patlasın.',
+  'nasil.4.1': 'Kaçan çöp parmağından kaçar, köşeye sıkıştır. Bölünen çöp uzun süre atılmazsa ikiye bölünür.',
+  'ayarCiftTik': 'Çift dokununca aç',
+  'ayarCiftTikAciklama': 'Bir simgeye hızlıca iki kez dokunursan dosya açılır. Kapalıyken tek dokunuş simgeyi hemen çöpe gönderir (açıkken çok kısa bir an bekler).',
+  'ayarTiklaTikla': 'Dokun-dokun kutu',
+  'ayarTiklaTiklaAciklama': 'Parmağını sürüklemek zorunda kalmazsın: bir köşeye dokun, sonra karşı köşeye dokun.',
+  'ayarTamEkranAciklama': 'Oyun ilk dokunuşta tam ekrana geçer. (Tarayıcılar kendiliğinden tam ekrana izin vermez, bir dokunuş gerekir.)',
+  'mini.oyunlar.ritim.ipucu': 'Notalar çizgiye gelince o kulvara dokun.',
+  'mini.oyunlar.gunluk.ipucu': 'Günlüğü sürükle, kardeşin baktığı yerden UZAĞA bırak. Son turda bakışını aniden değiştirebilir, gözünü ayırma!',
+  'mini.oyunlar.sistem.ipucu': 'Ekranda hangi tuş çıkarsa ona hemen dokun!',
+  'kabuk.kilit.ipucu': 'Yukarı kaydır ya da dokun',
+};
+Oyun.METIN.parmagaCevir = function (metin) {
+  Object.keys(metin.parmakSozleri).forEach((adres) => {
+    const yol = adres.split('.'), son = yol.pop();
+    yol.reduce((n, k) => n[k], metin)[son] = metin.parmakSozleri[adres];
+  });
+};
+if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) Oyun.METIN.parmagaCevir(Oyun.METIN);

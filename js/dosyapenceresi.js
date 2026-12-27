@@ -31,6 +31,16 @@
       c.fillStyle = g; c.fillRect(0, 0, W, H);
     },
   };
+  /* Fotoğraf gezme listesi: her resim bir kez ("kedi (2).jpg", "kedi - Kopya.jpg" tekrar gelmez) */
+  const ayniFoto = (ad) => { const i = D().icerik(ad, 'resim'); return i.foto || i.cizim || ad; };
+  let fotoListe = null;
+  function fotolar() {
+    if (fotoListe) return fotoListe;
+    const gorulen = new Set();
+    fotoListe = D().tumAdlar().filter((a) => { if (!/\.(jpe?g|png)$/i.test(a)) return false; const f = ayniFoto(a); if (gorulen.has(f)) return false; gorulen.add(f); return true; });
+    return fotoListe;
+  }
+  P.fotolar = fotolar;
   function resimCiz(cv, o, olmadi, yuklendi) {
     const c = cv.getContext('2d');
     if (o.cizim && O.Cizimler && O.Cizimler.ciz(o.cizim, c, cv.width, cv.height, 0)) return;
@@ -353,14 +363,21 @@
       const yak = (y) => { yakin = yakinAdim(yakin, y); uygula(); };
       const sigdir = () => { yakin = 100; aci = 0; ayna = 1; uygula(); };
       const dondur = () => { aci += 90; if (aci % 180 && yakin === 100) yakin = 80; uygula(); };   // yan dönünce taşmasın
-      arac.append(dugme('dx-tus', 'g-yakin', U2.yakin, () => yak(1)), dugme('dx-tus', 'g-uzak', U2.uzak, () => yak(-1)), ayrac(),
+      const gec = (y) => {   // klasördeki öteki fotoğraflar arasında gez
+        const l = fotolar(), i = l.findIndex((a) => ayniFoto(a) === ayniFoto(o.kaynak || o.ad));
+        if (l.length < 2) return;
+        P._ac(l[i < 0 ? o.tohum % l.length : (i + y + l.length) % l.length], 'resim');
+        const b = govde.querySelector(y < 0 ? '.dx-onceki' : '.dx-sonraki'); if (b) b.focus({ preventScroll: true });
+      };
+      arac.append(dugme('dx-tus dx-onceki', 'g-onceki', U2.oncekiFoto, () => gec(-1)), dugme('dx-tus dx-sonraki', 'g-sonraki', U2.sonrakiFoto, () => gec(1)), ayrac(),
+        dugme('dx-tus', 'g-yakin', U2.yakin, () => yak(1)), dugme('dx-tus', 'g-uzak', U2.uzak, () => yak(-1)), ayrac(),
         dugme('dx-tus', 'g-dondur', U2.dondur, dondur), dugme('dx-tus', 'g-ayna', U2.ayna, () => { ayna = -ayna; uygula(); }), ayrac(), dugme('dx-tus yazili', 'g-sigdir', U2.sigdir, sigdir, true));
       zemin.appendChild(cv); uygula();
       const kb = 180 + o.tohum % 2600;
       const boyutYazi = el('span'), boyutYaz = () => { boyutYazi.textContent = O.Y.doldur(U2.resimBoyut, { w: cv.width, h: cv.height }); };
       boyutYaz();
       g.append(arac, zemin, durumCubugu(boyutYazi, kb.toLocaleString('tr-TR') + ' KB', el('span', 'dx-esnek'), yuzde));
-      tusIsle = (e) => { if (e.key === '+' || e.key === '=') yak(1); else if (e.key === '-') yak(-1); else if (e.key === '0') sigdir(); else if (e.key.toLowerCase() === 'r' && !e.ctrlKey) dondur(); else return false; return true; };
+      tusIsle = (e) => { if (e.key === 'ArrowRight') gec(1); else if (e.key === 'ArrowLeft') gec(-1); else if (e.key === '+' || e.key === '=') yak(1); else if (e.key === '-') yak(-1); else if (e.key === '0') sigdir(); else if (e.key.toLowerCase() === 'r' && !e.ctrlKey) dondur(); else return false; return true; };
     },
     sunum(o, g) {   // solda küçük slaytlar, ortada açık slayt
       const U2 = UY(), sl = [{ baslik: o.baslik, madde: T().sunumKapak }].concat(o.slaytlar);
@@ -437,31 +454,40 @@
       const soz = el('div', 'dosya-sozler'); soz.appendChild(el('h3', null, U2.sozler));
       const satirlar = o.sozler.map((s) => soz.appendChild(el('div', 'dosya-soz', s)));
       ust.append(sol, soz);
-      // Çubuk, süre etiketi ve söz satırı tek bir saatten ilerler: şarkının tamamı sözlerin süresine sığdırılır
-      const toplam = sureOku(o.sure), SATIR_SN = 1.5, ADIM_MS = 250, SON = satirlar.length * SATIR_SN;
-      const alt = el('div', 'dx-oynatici'), yer = yerCubugu(U2.konum), gecenYazi = el('span', 'dosya-sure', '0:00'), kalan = el('span', 'dosya-sure', o.sure);
-      let gecen = 0, calan = false, tekrar = false;
+      // Ezgi, çubuk, süre etiketi ve söz satırı tek bir saatten ilerler (ezgi: sarki.js)
+      const sarki = O.Sarki.kur(o), SON = sarki.sure, ADIM_MS = 60, ONDEN = 0.16;
+      let son = 0, planli = 0, kis = 0;
+      const alt = el('div', 'dx-oynatici'), yer = yerCubugu(U2.konum), gecenYazi = el('span', 'dosya-sure', '0:00'), kalan = el('span', 'dosya-sure', sureYaz(SON));
+      let gecen = 0, aktif = -2, calan = false, tekrar = false;
       const guncelle = () => {
-        const oran = Math.min(1, gecen / SON), aktif = oran >= 1 ? -1 : Math.floor(oran * satirlar.length);
-        satirlar.forEach((s2, j) => s2.classList.toggle('aktif', j === aktif && (calan || gecen > 0)));
-        yerYaz(yer, oran); gecenYazi.textContent = sureYaz(toplam * oran);
+        const oran = Math.min(1, gecen / SON);
+        let yeni = -1; if (oran < 1 && gecen > 0) sarki.baslar.forEach((b, j) => { if (gecen >= b) yeni = j; });
+        if (yeni !== aktif) {
+          aktif = yeni; satirlar.forEach((s2, j) => s2.classList.toggle('aktif', j === aktif));
+          if (calan && aktif >= 0) { const u = ust.getBoundingClientRect(), r = satirlar[aktif].getBoundingClientRect(); if (r.bottom > u.bottom - 24 || r.top < u.top) ust.scrollTop += r.top - u.top - u.height * 0.55; }   // söylenen satır hep görünsün
+        }
+        yerYaz(yer, oran); gecenYazi.textContent = sureYaz(SON * oran);
       };
       const tus = dugme('dx-cal', 'g-cal', U2.cal, () => (calan ? durdur() : cal()));
       const tusYaz = () => { tus.textContent = ''; ikonKoy(tus, calan ? 'g-dur' : 'g-cal'); tus.title = calan ? U2.dur : U2.cal; tus.setAttribute('aria-label', tus.title); k.classList.toggle('calan', calan); };
-      function durdur() { calan = false; clearInterval(zamanlayici); tusYaz(); }
+      function durdur() { calan = false; clearInterval(zamanlayici); if (O.Ses && O.Ses.muzikKis) O.Ses.muzikKis(0.1, 0.05); tusYaz(); }
       function cal() {
         if (gecen >= SON) gecen = 0;   // şarkı bitmişti: baştan
         calan = true; tusYaz(); clearInterval(zamanlayici); guncelle();
+        son = performance.now(); planli = gecen; kis = 0;
         zamanlayici = setInterval(() => {
-          gecen += ADIM_MS / 1000;
-          if (gecen >= SON && tekrar) gecen = 0;
+          const an = performance.now(), dt = Math.min(0.5, (an - son) / 1000); son = an;
+          gecen += dt; kis -= dt;
+          if (kis <= 0 && O.Ses && O.Ses.muzikKis) { kis = 1.5; O.Ses.muzikKis(2.5, 0.02); }   // oyunun müziği susar, şarkı duyulur
+          if (gecen >= SON && tekrar) { gecen = 0; planli = 0; }
+          O.Sarki.cal(sarki, planli, gecen + ONDEN, gecen); planli = Math.max(planli, gecen + ONDEN);
           guncelle(); if (gecen >= SON) durdur();
         }, ADIM_MS);
       }
-      yer.addEventListener('input', () => { gecen = yer.value / 1000 * SON; guncelle(); });
+      yer.addEventListener('input', () => { gecen = planli = yer.value / 1000 * SON; guncelle(); });
       const tk = dugme('dx-tus', 'g-tekrar', U2.tekrar, () => { tekrar = !tekrar; tk.setAttribute('aria-pressed', String(tekrar)); }); tk.setAttribute('aria-pressed', 'false');
       const satir = el('div', 'dx-yer-satir'), tuslar = el('div', 'dx-tuslar'); satir.append(gecenYazi, yer, kalan);
-      tuslar.append(dugme('dx-tus', 'g-basa', U2.basa, () => { gecen = 0; guncelle(); }), tus, tk);
+      tuslar.append(dugme('dx-tus', 'g-basa', U2.basa, () => { gecen = planli = 0; guncelle(); }), tus, tk);
       alt.append(satir, tuslar); k.append(ust, alt); g.appendChild(k);
       tusIsle = (e) => { if (e.key !== ' ' || e.target.tagName === 'BUTTON') return false; tus.click(); return true; };
     },
@@ -475,7 +501,7 @@
       const cubuk = el('div', 'dx-video-cubuk'), yer = yerCubugu(U2.videoKonum), sure = el('span', 'dosya-sure');
       const kucukTus = dugme('dx-tus', 'g-cal', U2.cal, () => (calan ? durdur() : cal()));
       const sade = !!(O.Efekt && O.Efekt.azaltilmis());
-      let film = null, SON = sureOku(o.sure), gecen = 0, calan = false, basladi = false, kare = 0, onceki = 0, bitti = false;
+      let film = null, SON = sureOku(o.sure), gecen = 0, calan = false, basladi = false, kare = 0, onceki = 0, bitti = false, kis = 0;
       const guncelle = () => { yerYaz(yer, Math.min(1, gecen / SON)); sure.textContent = sureYaz(gecen) + ' / ' + sureYaz(SON); };
       const goster = () => { if (film) O.Video.ciz(o.film, c, basladi ? gecen : film.kapak, sade); guncelle(); };
       const tusYaz = () => { kucukTus.textContent = ''; ikonKoy(kucukTus, calan ? 'g-dur' : 'g-cal'); kucukTus.title = calan ? U2.dur : U2.cal; kucukTus.setAttribute('aria-label', kucukTus.title); kap.classList.toggle('oynuyor', calan); oynat.hidden = calan || !film; };
@@ -490,6 +516,7 @@
         const dt = onceki ? Math.min(0.1, (an - onceki) / 1000) : 0; onceki = an;
         const ilk = gecen; gecen = Math.min(SON, gecen + dt);
         if (dt) O.Video.sesler(o.film, ilk, gecen);
+        if ((kis -= dt) <= 0 && O.Ses && O.Ses.muzikKis) { kis = 1.5; O.Ses.muzikKis(2.5, 0.05); }   // oyunun müziği filmin sesini bastırmasın
         goster();
         if (gecen >= SON) durdur(); else kare = requestAnimationFrame(adim);
       }

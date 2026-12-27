@@ -156,7 +156,7 @@
   function bekle() {
     if (O.MiniOyun && O.MiniOyun.aktif) return true;
     const e = O.Arayuz && O.Arayuz.acikEkran;
-    return !!(e && ['bolumsonu', 'bolumkaybi', 'bitis', 'zincir', 'kalici', 'karsilama'].indexOf(e) >= 0);
+    return !!(e && ['bolumsonu', 'bolumkaybi', 'bitis', 'zincir', 'kalici', 'karsilama', 'paylas', 'meydan'].indexOf(e) >= 0);
   }
   let zamanlayici = null, gosteriliyor = false;
   B.kuyrukIsle = function () {
@@ -350,10 +350,28 @@
         g.appendChild(alt);
         const sira = kz ? B.siraMetni(t.id) : ''; if (sira) g.appendChild(el('div', 'bs-sira', sira));
         else if (kz && B.siraDurumu(t.id)) g.appendChild(el('div', 'bs-sira bs-bekliyor', MT().siraBekliyor));
+        const il = !kz && !gizli && B.ilerleme(t);
+        if (il) {
+          const kutu = el('div', 'bs-ilerleme'), cizgi = el('div', 'bi-cubuk'), d = el('i');
+          d.style.width = Math.max(2, 100 * il.n / il.m) + '%'; cizgi.setAttribute('aria-hidden', 'true'); cizgi.appendChild(d);
+          kutu.append(cizgi, el('span', '', il.n.toLocaleString('tr-TR') + ' / ' + il.m.toLocaleString('tr-TR'))); g.appendChild(kutu);
+        }
         if (kz && O.Paylas) g.appendChild(O.Paylas.tusYap({ tip: 'b', id: t.id, sira: kz.sira, toplam: kz.toplam }, false));
         satir.appendChild(g); liste.appendChild(satir);
       });
     };
+  };
+  /* Kilitli başarımda "ne kadar kaldı": yalnız kayıtta sayısı tutulanlar. Hiç başlanmamışsa çubuk çıkmaz. */
+  const enKombo = () => Math.max(O.Kayit.veri.kaos.istatistik.enBuyukKombo || 0, O.Kayit.veri.serbest.enBuyukKombo || 0);
+  const ILERLEME = {
+    toplam10k: () => O.Kayit.toplamCop(), toplam100k: () => O.Kayit.toplamCop(), toplam1m: () => O.Kayit.toplamCop(),
+    kombo10: enKombo, komboUstasi: enKombo, tekVurusBin: enKombo,
+    temizEller: () => sayac('temizSeri'), virusAvcisi: () => O.Kayit.veri.kaos.istatistik.patlatilanVirus,
+    seriYenidenBaslatici: () => (O.Kayit.veri.kaos.dogus || {}).sayi,
+  };
+  B.ilerleme = function (t) {
+    const n = ILERLEME[t.id] && t.hedef ? Math.floor(ILERLEME[t.id]() || 0) : 0;
+    return n > 0 && n < t.hedef ? { n: n, m: t.hedef } : null;   // hedef aşılmış ama rozet yoksa (Rahat mod) çubuk yanıltır
   };
   B.ekranAc = function () { B.ekranKur(); B._yenile(); O.Arayuz.ekranGoster('basarimlar'); };
 
