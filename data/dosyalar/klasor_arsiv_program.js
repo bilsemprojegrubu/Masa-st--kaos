@@ -234,7 +234,15 @@ window.Oyun.DOSYA_OZEL = Object.assign(window.Oyun.DOSYA_OZEL || {}, {
   'neden_doldu.txt': { tur: 'yazi', baslik: 'C neden doldu', satirlar: ['baktım en çok yer kaplayanlar:', 'ekran kaydı.mp4 - 3 saat, kapatmayı unutmuşum, boş masaüstü', 'defnenin oyunu', 'defnenin oyunu yedek, bunu defne yapmış, ben ona öğretmedim', 'babamın 2019 tatil videoları 41 tane', 'babam hiçbirini silme dedi, hiçbirini de izlemedi', 'D diski bomboş duruyo onu yeni gördüm'] },
   'burayı_kullan.txt': { tur: 'yazi', baslik: 'BURAYI KULLAN', satirlar: ['ablan yazıyor.', 'D diski bu. Bomboş. C dolunca bana bağırma, dosyalarını buraya taşı.', 'Sağ tık, kes, buraya gel, yapıştır.', 'tamam taşıycam', 'Bunu mart ayında da yazmıştın.', 'yarın taşıycam', 'taşınacaklar diye klasör açtım bak başladım'] },
   'Ödevler': { tur: 'klasor', icindekiler: ['ödev.docx', 'ödev son.docx', 'ödev son gerçek.docx', 'ödev elanın kontrol ettiği.docx', 'kaynakça.txt', 'kapak sayfası.docx', 'kapak sayfası 4 saat uğraştım.docx'] },
-  'aile_fotoğrafları.jpg': { tur: 'resim', emoji: ['👨‍👩‍👧', '🏠', '📷'], arka: 'bahce', yazi: 'Dedem çekti. En güzel çıkan yine o, arkadaki camda yansımış.' },
+  'aile_fotoğrafları.jpg': { tur: 'resim', foto: 'teyzemler' },
+  'berkenin çektiği ben.jpg': { tur: 'resim', foto: 'selfie-kotu', hal: 'yamuk' }, 'yamuk selfie.jpg': { tur: 'resim', foto: 'selfie-kotu', hal: 'yamuk' },
+  'gözüm kapalı.jpg': { tur: 'resim', foto: 'selfie-kotu' }, 'parmağım çıkmış.jpg': { tur: 'resim', foto: 'cocuk-parki', hal: 'parmak' },
+  'karanlıkta çektim.jpg': { tur: 'resim', foto: 'kedi', hal: 'karanlik' }, 'çorabımın teki.jpg': { tur: 'resim', foto: 'sonbahar-yapraklari', hal: 'karanlik' },
+  'tavan fotoğrafı.jpg': { tur: 'resim', foto: 'kis-sabahi', hal: 'parmak' }, 'resim.jpg': { tur: 'resim', foto: 'yuruyus-yolu' }, 'resim (1).jpg': { tur: 'resim', foto: 'marti' },
+  'atım.jpg': { tur: 'resim', foto: 'at-ciftligi' }, 'makarna portresi.jpg': { tur: 'resim', foto: 'makarna-yaptim' }, 'uykulu kedi.jpg': { tur: 'resim', foto: 'uykulu-kedi-meme' },
+  'profil_foto_final.jpg': { tur: 'resim', foto: 'baykus' }, 'köpek_uyuyor.jpg': { tur: 'resim', foto: 'kopek-uyuyor' }, 'duvar kâğıdı.png': { tur: 'resim', foto: 'masaustu-arka-plani' },
+  'harita.png': { tur: 'resim', cizim: 'korsan haritası' }, 'çizim.png': { tur: 'resim', cizim: 'paint1' }, 'adsız.png': { tur: 'resim', cizim: 'paint6' }, 'komik.png': { tur: 'resim', cizim: 'paint3' },
+  'bulut mu koyun mu.png': { tur: 'resim', foto: 'bulut-sekilleri' }, 'patates benziyor.png': { tur: 'resim', cizim: 'paint5' },
   'ödev.docx': { tur: 'belge', baslik: 'Göç Eden Kuşlar', cumleler: [
     'Leylekler ilkbaharda ülkemize gelir, yaz sonunda Afrika’ya doğru yola çıkar.',
     'Uzun mesafelerde kanat çırpmak yerine yükselen sıcak havayı kullanarak süzülürler.',
@@ -298,13 +306,10 @@ window.Oyun.DOSYA_SABLON = {
     { baslik: '{ad}', satirlar: ['başlığını yazdım', 'altını sonra yazıcam', '1.'] },
     { baslik: '{ad}', satirlar: ['asdasd', 'deneme', 'kaydediyo mu bu', 'kaydediyomuş'] },
   ],
-  resim: [
-    { emoji: ['🖼️', '📷'], arka: 'oda', yazi: '{ad}' },
-    { emoji: ['📷', '🌤️'], arka: 'gokyuzu', yazi: '{ad}, telefondan.' },
-  ],
+  resim: [{ foto: 'manzara' }, { foto: 'bulut-sekilleri' }, { foto: 'kis-sabahi' }, { foto: 'liman' }],
   video: [
-    { baslik: '{ad}', sure: '0:30', emoji: ['🎬', '🍿'], arka: 'oda', ozet: 'İlk 10 saniye yer görünüyor. Telefonu düzeltince asıl kısım başlıyor.' },
-    { baslik: '{ad}', sure: '1:02', emoji: ['🎞️', '📷'], arka: 'gokyuzu', ozet: 'Biraz sallanıyor. En sonda biri "çekiyo mu bu" diye soruyor, çekiyormuş.' },
+    { baslik: '{ad}', sure: '0:30', ozet: 'İlk 10 saniye yer görünüyor. Telefonu düzeltince asıl kısım başlıyor.' },
+    { baslik: '{ad}', sure: '1:02', ozet: 'Biraz sallanıyor. En sonda biri "çekiyo mu bu" diye soruyor, çekiyormuş.' },
   ],
   muzik: [
     { sanatci: 'telefon kaydı', album: 'ses kayıtları', sure: '2:30', sozler: ['[{ad}]', '[başta biraz hışırtı]', '[arkada annem yemeğe çağırıyor]'] },

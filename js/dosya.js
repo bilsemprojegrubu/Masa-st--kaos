@@ -139,11 +139,11 @@
     switch (k.tur) {
       case 'belge': o.baslik = k.baslik; o.cumleler = azalt(k.cumleler, r, 6, g.ek % 3); break;
       case 'yazi': o.baslik = k.baslik; o.satirlar = azalt(k.satirlar, r, 5, g.ek % 3); break;
-      case 'resim': o.emoji = k.emoji; o.arka = k.arka; o.yazi = k.yazi; break;
+      case 'resim': o.foto = k.foto; o.cizim = k.cizim; o.hal = k.hal; break;
       case 'sunum': o.baslik = k.baslik; o.slaytlar = k.slaytlar; break;
       case 'tablo': o.baslik = k.baslik; o.kolonlar = k.kolonlar; o.satirlar = k.satirlar; break;
       case 'muzik': o.sarki = k.sarki; o.sanatci = k.sanatci; o.album = k.album; o.sure = k.sure; o.sozler = k.sozler; break;
-      case 'video': o.baslik = k.baslik; o.sure = k.sure; o.ozet = k.ozet; o.emoji = k.emoji; o.arka = k.arka; break;
+      case 'video': o.baslik = k.baslik; o.sure = k.sure; o.ozet = k.ozet; o.foto = (O.VIDEO_KAPAK || {})[k.ad]; break;
       case 'klasor':
         o.icindekiler = k.sabit ? k.icindekiler.slice() : karistir(azalt(k.icindekiler, r, 5, g.ek % 2), r);
         o.suruculer = k.suruculer;

@@ -90,7 +90,7 @@
   PN.geriAc = function (uyg) {
     if (uyg !== 'dosya' || !PN.kucuk.dosya || !PN._dosya) return false;
     const s = PN._dosya;
-    O.DosyaPenceresi.ac(s.ad, s.tip);
+    O.DosyaPenceresi.ac(s.ad, s.tip, s._oge);
     return true;
   };
 

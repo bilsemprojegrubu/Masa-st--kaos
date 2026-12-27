@@ -565,7 +565,7 @@
         if (M.bekleyen && M.bekleyen.s === s && simdi - M.bekleyen.t <= D.cifTikSure) {
           M.bekleyen = null;
           s.secili = false; s.ol.h += 3; s.ezX.h += 0.6;
-          if (O.DosyaPenceresi) O.DosyaPenceresi.ac(s.ad, s.tip);
+          if (O.DosyaPenceresi) O.DosyaPenceresi.ac(s.ad, s.tip, s._oge);
           return;
         }
         M.bekleyenAt();            // başka simge bekliyorsa onu hemen gönder
