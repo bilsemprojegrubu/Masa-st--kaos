@@ -364,6 +364,7 @@ Oyun.AYARLAR = {
     gpKombo: 5,                // en büyük kombo × bu
     gpKorunan: 10,             // bölüm sonunda masaüstünde duran (korunan) her önemli dosya
     gpTemizMaks: 60,           // doluluk %0 olsaydı verilecek temizlik bonusu (doluluk arttıkça azalır)
+    gpKalanGuc: 15,           // bölüm bitince yuvada kullanılmadan kalan her güç
     gpKaybedilen: 20,          // çöpe giden her önemli dosya için düşülen
     gpKayipOran: 0.4,          // bölüm kaybedilince, puanın bu oranı kadar teselli puanı
 

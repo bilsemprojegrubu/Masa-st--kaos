@@ -134,8 +134,12 @@
   };
 
   /* Bütün afişleri kaldır (menüye dönerken / bölüm yeniden başlarken) */
+  const AFIS_ENAZ = 1200;             // sırada başka kart varken bir kartın en az görüneceği süre (ms)
+  const afisSira = [];                // oyunda bekleyen kartlar
+  let afisAcik = null, afisZaman = 0;
   U.afislerTemizle = function () {
     const kap = U.$('afisler');
+    afisSira.length = 0; clearTimeout(afisZaman); afisAcik = null;
     if (kap) kap.textContent = '';
   };
 
@@ -145,6 +149,14 @@
     o = o || {};
     const kap = U.$('afisler');
     if (!kap) return;
+    // Oyunda aynı anda tek kart durur: yenisi sıraya girer, eldeki kart okunacak kadar kalıp yerini ona bırakır
+    const oyunda = !!(O.Cekirdek && O.Cekirdek.durum === 'oyun');
+    if (oyunda && afisAcik && afisAcik.el.isConnected) {
+      afisSira.push({ baslik, alt, o, an: Date.now() });
+      if (afisSira.length > 3) afisSira.shift();
+      afisKapat(Math.max(0, AFIS_ENAZ - (Date.now() - afisAcik.an)));
+      return;
+    }
     const el = document.createElement('div');
     el.className = 'afis ' + (o.sinif || '');
     const tur = Object.keys(AFIS_IKON).find((k) => (' ' + (o.sinif || '') + ' ').indexOf(' afis-' + k + ' ') >= 0);
@@ -168,9 +180,25 @@
     if (alt) { const a = document.createElement('div'); a.className = 'afis-alt'; a.textContent = alt; y.appendChild(a); }
     kap.appendChild(el);
     requestAnimationFrame(() => el.classList.add('gel'));
+    if (oyunda) { afisAcik = { el, an: Date.now() }; afisKapat(o.sure || 2600); return; }
     setTimeout(() => { el.classList.remove('gel'); el.classList.add('git'); }, o.sure || 2600);
     setTimeout(() => el.remove(), (o.sure || 2600) + 700);
   };
+
+  /* Açık kartı "ms" sonra kapatır, sırada bekleyen varsa onu gösterir (çok beklemiş haber bayattır, gösterilmez) */
+  function afisKapat(ms) {
+    const a = afisAcik;
+    clearTimeout(afisZaman);
+    afisZaman = setTimeout(() => {
+      a.el.classList.remove('gel'); a.el.classList.add('git');
+      afisZaman = setTimeout(() => {
+        a.el.remove(); afisAcik = null;
+        let s = afisSira.shift();
+        while (s && Date.now() - s.an > 6000) s = afisSira.shift();
+        if (s) U.afis(s.baslik, s.alt, s.o);
+      }, 260);
+    }, ms);
+  }
 
   /* Büyük yazı: menü yazıları CSS ile, simge etiketleri çizimle büyür */
   U.buyukYaziUygula = function () {

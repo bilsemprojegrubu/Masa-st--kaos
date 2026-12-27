@@ -49,7 +49,7 @@
   };
 
   /* ---------- Koşullar ---------- */
-  const toplamCop = () => veri().serbest.tumZamanToplam + veri().kaos.istatistik.atilanCop;
+  const toplamCop = () => O.Kayit.toplamCop();
   function toplamKontrol() {
     const t = toplamCop();
     if (t >= 10000) B.ver('toplam10k');
@@ -299,7 +299,14 @@
       if (mola.sn - mola.son >= (mola.son ? A.molaTekrarDakika : A.molaDakika) * 60) { mola.son = mola.sn; B.molaGoster(); }
     }, 5000);
   };
-  B.molaGoster = function () {
+  /* Soru kartı ya da mini oyun açıkken araya girmez: işi, ekran boşalınca yapar */
+  B.sakinken = function (is, uygun) {
+    const mesgul = () => (O.MiniOyun && O.MiniOyun.aktif) || document.querySelector('.geri-soru') || (uygun && !uygun());
+    if (!mesgul()) { is(); return; }
+    const z = setInterval(() => { if (!mesgul()) { clearInterval(z); is(); } }, 700);
+  };
+  B.molaGoster = () => B.sakinken(molaCiz);
+  function molaCiz() {
     const kap = document.getElementById('basarimKutlama') || document.body;
     const el = document.createElement('div'); el.className = 'mola-toast';
     el.setAttribute('role', 'status');
@@ -309,7 +316,7 @@
     el.appendChild(y); el.appendChild(t); kap.appendChild(el);
     requestAnimationFrame(() => el.classList.add('gel'));
     setTimeout(() => el.remove(), 20000);
-  };
+  }
 
   /* ---------- Başarımlar ekranı ---------- */
   B.ekranKur = function () {

@@ -219,14 +219,15 @@
 
   /* Pencere boyutu değişti */
   M.boyutla = function (W, H, olcek) {
+    const oranX = M.W > 0 ? W / M.W : 1, oranY = M.H > 0 ? H / M.H : 1;   // telefon yan çevrilince simgeler kenara yığılmasın, ekrana aynı oranda yayılsın
     M.W = W; M.H = H; M.olcek = olcek;
     const sn = sinirlar();
     const g = M.simgeler.some((s) => s.dizili) ? izgaraOlcu(M.simgeler.length) : null;
     for (const s of M.simgeler) {
       if (s.dizili) { hucreyeKoy(s, g); continue; }
       if (!s.icerde) continue;
-      s.x = Y.sinirla(s.x, sn.minX, Math.max(sn.minX, sn.maxX));
-      s.y = Y.sinirla(s.y, sn.minY, Math.max(sn.minY, sn.maxY));
+      s.x = Y.sinirla(s.x * oranX, sn.minX, Math.max(sn.minX, sn.maxX));
+      s.y = Y.sinirla(s.y * oranY, sn.minY, Math.max(sn.minY, sn.maxY));
     }
   };
 

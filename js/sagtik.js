@@ -296,6 +296,7 @@ window.Oyun = window.Oyun || {};
   const panoSil = () => { kesik = null; if (O.Gezgin.pano && O.Gezgin.pano.simge) O.Gezgin.pano = null; };
   /* Masaüstünde kesilen simge bir klasöre yapıştırıldı: masaüstünden kalkar */
   ST.masadanAl = function (s) {
+    const M = O.Masaustu;
     const i = M.simgeler.indexOf(s), n = s._oge ? masadaNo(s._oge) : -1; if (i < 0) return false;
     if (n >= 0) KL().veri.masa.splice(n, 1);
     M.simgeler.splice(i, 1); hareket.delete(s); if (M.uzerindeki === s) M.uzerindeki = null; if (kesik === s) kesik = null; KL().degisti(); return true;
@@ -546,7 +547,7 @@ window.Oyun = window.Oyun || {};
   const dagin = () => { const l = M.simgeler.filter((s) => !s._ucuyor), y = l.filter((s) => !s.dizili).length; return { y, d: l.length - y, o: l.length ? y / l.length : 0 }; };
   ST.sayilar = function (v) {
     const k = v.kaos || {}, i = k.istatistik || {}, f = v.firtina || {}, s = v.serbest || {}, n = (x) => (x || 0).toLocaleString('tr'), G = T.gy.satir;
-    return [['cop', G.cop, n((i.atilanCop || 0) + (s.tumZamanToplam || 0) + (f.toplam || 0))], ['kaos', G.bolum, n(k.enYuksekBolum || k.bolum)], ['basarim', G.kaos, n(k.rekorPuan)], ['firtina', G.firtina, n(f.rekor)],
+    return [['cop', G.cop, n(O.Kayit.toplamCop(v))], ['kaos', G.bolum, n(k.enYuksekBolum || k.bolum)], ['basarim', G.kaos, n(k.rekorPuan)], ['firtina', G.firtina, n(f.rekor)],
       ['st-virus', G.virus, n(i.patlatilanVirus)], ['st-yildiz', G.kombo, n(Math.max(i.enBuyukKombo || 0, s.enBuyukKombo || 0))], ['st-saat', G.sure, O.Dogus && O.Dogus.sureYazi ? O.Dogus.sureYazi(k.oynananSure || 0) : n(Math.round((k.oynananSure || 0) / 60))]];
   };
   function gorevYoneticisi() {

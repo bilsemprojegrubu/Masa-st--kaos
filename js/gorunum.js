@@ -17,6 +17,8 @@
     kok.classList.toggle('karanlik', yeni);
     const m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute('content', yeni ? '#0b2a4a' : '#0f62ac');   // telefonda tarayıcının üst çubuğu
+    const r = document.querySelector('meta[name="color-scheme"]');
+    if (r) r.setAttribute('content', yeni ? 'dark' : 'light');         // kaydırma çubukları
     if (degisti && G.degisince) G.degisince();                         // duvar kâğıdı yeniden çizilir
   };
 

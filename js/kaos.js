@@ -105,6 +105,7 @@
     k.push({ id: 'temiz', etiket: Y.doldur(MT.bsKalemTemiz, { oran: Math.round(bos * 100) }), deger: Math.round(bos * KA.gpTemizMaks) });
     if (v.kurtarilan > 0) k.push({ id: 'kurtarilan', etiket: Y.doldur(MT.bsKalemKurtarilan, { sayi: v.kurtarilan }), deger: v.kurtarilan * O.AYARLAR.mini.gpBasari });
     if (v.kaybedilen > 0) k.push({ id: 'kaybedilen', etiket: Y.doldur(MT.bsKalemKaybedilen, { sayi: v.kaybedilen }), deger: -v.kaybedilen * KA.gpKaybedilen });
+    if (v.kalanGuc > 0) k.push({ id: 'guc', etiket: Y.doldur(MT.bsKalemGuc, { sayi: v.kalanGuc }), deger: v.kalanGuc * KA.gpKalanGuc });
     let toplam = Math.max(0, k.reduce((t, x) => t + x.deger, 0));
     // Doğuş bonusu: Altın Puan + tırmanış çarpanı (kısa tırmanış)
     const D = O.Dogus;
@@ -230,6 +231,7 @@
     KS.simgeCarpani = 1; O.Seri.bitir();
     KS.zamanlayicilar.length = 0;
     document.body.classList.remove('mod-kaos');
+    O.Arayuz.$('gckGuclar').textContent = '';   // boş güç yuvası öteki modlarda durmasın
     ipucuGizle(true);
     document.querySelectorAll('.guc-ucan').forEach((el) => el.remove());
     O.Arayuz.ekranGizle('bolumsonu', { sessiz: true });
@@ -347,7 +349,9 @@
       z.t -= dt;
       if (z.t <= 0) { KS.zamanlayicilar.splice(i, 1); z.f(); }
     }
-    gucZamanlari(dt);
+    // mini oyun ya da soru açıkken güç süresi de masaüstüyle aynı oranda yavaşlar: güç boşa akmasın
+    const miniAcik = !!(O.MiniOyun && O.MiniOyun.aktif), tanitimAcik = miniAcik && O.MiniOyun.aktif.durum === 'giris' && O.MiniOyun.aktif.ilk;
+    gucZamanlari(dt, tanitimAcik ? 0 : miniAcik ? O.AYARLAR.mini.dolulukHizi : 1);
     ozelSimgeler(dt);
     // seri süresi, oyuncunun elinde olmayan beklemelerde akmaz: mola, havadaki çöp, boşalan kutu, boş ekran, mini oyun
     tertemizBak(dt);
@@ -917,15 +921,15 @@
     return true;
   };
 
-  function gucZamanlari(dt) {
-    const M = O.Masaustu;
+  function gucZamanlari(dt, oran) {
+    const M = O.Masaustu, gd = dt * (oran === undefined ? 1 : oran);
     // Yavaşlat: simgeler ağır çekime yumuşakça girer ve çıkar
     const hedef = KS.yavasT > 0 ? KA.yavaslatOlcek : 1;
     M.zamanOlcek += (hedef - M.zamanOlcek) * Math.min(1, dt * 6);
     if (Math.abs(M.zamanOlcek - hedef) < 0.002) M.zamanOlcek = hedef;
-    if (KS.yavasT > 0) { KS.yavasT -= dt; if (KS.yavasT <= 0) { KS.yavasT = 0; if (O.Ses) O.Ses.yavaslatBitti(); } }
+    if (KS.yavasT > 0) { KS.yavasT -= gd; if (KS.yavasT <= 0) { KS.yavasT = 0; if (O.Ses) O.Ses.yavaslatBitti(); } }
     if (KS.buyukT > 0) {
-      KS.buyukT -= dt;
+      KS.buyukT -= gd;
       if (KS.buyukT <= 0) {
         KS.buyukT = 0;
         M.kutuSinir = KS.galeri && !KS.galeriSinir ? 0 : KS.kutuSiniriHesapla();
@@ -1033,7 +1037,7 @@
     if (KS.sinavmi) { sinavGecildi(); return; }
     const korunanlar = M.simgeler.filter((s) => s.tur === 'onemli');
     const doluluk = M.simgeler.length / KA.dolulukSiniri;
-    const gp = KS.gp = KS.gpHesapla({ bolum: KS.bolum, puan: KS.puan, enBuyukKombo: KS.enBuyukKombo, korunan: korunanlar.length, doluluk, kaybedilen: KS.kaybedilen, kurtarilan: KS.kurtarilan });
+    const gp = KS.gp = KS.gpHesapla({ kalanGuc: KS.guclar.length, bolum: KS.bolum, puan: KS.puan, enBuyukKombo: KS.enBuyukKombo, korunan: korunanlar.length, doluluk, kaybedilen: KS.kaybedilen, kurtarilan: KS.kurtarilan });
 
     // kayıt
     const k = O.Kayit.veri.kaos;

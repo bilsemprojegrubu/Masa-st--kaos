@@ -54,7 +54,7 @@
         const s = tam(q.get('s'), 1, 1e9), top = tam(q.get('o'), 1, 1e9);
         if (s && top && s <= top) { o.sira = s; o.toplam = top; }
       } else if (tip === 'r') {
-        const sy = tam(q.get('y'), 1, 500), sure = ondalik(q.get('v'), 0.1, 36000);
+        const sy = tam(q.get('y'), 1, O.AYARLAR.serbest.enCok), sure = ondalik(q.get('v'), 0.1, 36000);
         if (!sy || sure === null) return null;
         o.sayi = sy; o.deger = sure;
       } else if (tip === 'k' || tip === 'd') {
@@ -280,6 +280,10 @@
 
   /* Küçük teklif balonu: Sınırsız Kutu, Yeniden Doğuş gibi anlarda; kendiliğinden hiçbir şey paylaşılmaz */
   P.teklif = function (olay) {
+    // Pencerenin ya da oyunun üstüne binmez: ana ekrana dönülünce sorulur
+    O.Basarim.sakinken(() => teklifCiz(olay), () => O.Cekirdek.durum === 'menu' && !document.body.classList.contains('pencerede'));
+  };
+  function teklifCiz(olay) {
     const kap = document.getElementById('basarimKutlama') || document.body;
     const el = eleman('div', 'mola-toast paylas-teklif'); el.setAttribute('role', 'status');
     el.appendChild(eleman('span', '', MT().teklif));
@@ -288,7 +292,7 @@
     el.appendChild(t); el.appendChild(x); kap.appendChild(el);
     requestAnimationFrame(() => el.classList.add('gel'));
     setTimeout(() => el.remove(), 14000);
-  };
+  }
 
   /* ---------- Meydan okuma ekranı ---------- */
   P.bekleyen = null;
@@ -310,7 +314,7 @@
   };
   P.bekleyenGoster = function () {
     const o = P.bekleyen; if (!o) return;
-    P.bekleyen = null;
+    P.bekleyen = null; P.kabulEdilen = o;
     if (!document.getElementById('ekran-meydan')) {
       const ek = eleman('section', 'ekran pencereli meydan-ekran'); ek.id = 'ekran-meydan'; ek.setAttribute('aria-hidden', 'true');
       const pen = eleman('div', 'pencere'); pen.setAttribute('role', 'dialog'); pen.setAttribute('aria-modal', 'true');
@@ -319,7 +323,14 @@
       const ic = eleman('div', 'pencere-icerik');
       const m = eleman('p', 'meydan-metin'); m.id = 'meydanMetin'; ic.appendChild(m);
       const k = eleman('button', 'tus tus-birincil', MT().kabul); k.id = 'meydanKabul';
-      k.addEventListener('click', () => { if (!(O.Egitim && O.Egitim.ilkGiris())) O.Arayuz.ekranGoster('menu'); });
+      k.addEventListener('click', () => {
+        if (O.Egitim && O.Egitim.ilkGiris()) return;
+        O.Arayuz.ekranGoster('menu');
+        // meydan okuma neyse o açılır: süre rekoru aynı sayıyla Serbest'i, bölüm ve doğuş Kaos'u
+        const t = P.kabulEdilen;
+        if (t.tip === 'r') { O.Kayit.veri.serbest.sonAyar.sayi = t.sayi; O.Kayit.veri.serbest.sonAyar.sonsuz = false; O.Serbest.panelAc(); }
+        else if (t.tip !== 'b') O.Kaos.baslat();
+      });
       ic.appendChild(k); pen.appendChild(ic); ek.appendChild(pen); document.body.appendChild(ek);
     }
     document.getElementById('meydanMetin').textContent = P.meydanMetni(o); // textContent: ad asla HTML sayılmaz

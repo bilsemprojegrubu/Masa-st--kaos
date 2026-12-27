@@ -15,7 +15,7 @@
     ZAMAN_ANAHTAR: 'masaustuKaosu.kayit.zaman',     // son yazan sekmenin "zaman|kimlik" damgası (çoklu sekme koruması)
     ONCEKI_ANAHTAR: 'masaustuKaosu.kayit.oncekiYedek', // içe aktarma üstüne yazmadan önce eski kaydın kopyası
     KOD_ONEK: 'MK2',
-    KOD_ENFAZLA: 300000,   // içe aktarılan kodun en çok uzunluğu (karakter); gerçek kodlar ~20-60 bin
+    KOD_ENFAZLA: 3000000,  // içe aktarılan kodun en çok uzunluğu (karakter); çoğu kod 20-60 bin, masaüstü ve notlar çoksa daha uzun
     SEKME_ENFAZLA: { dugum: 200000, anahtar: 5000, dizi: 10000, derinlik: 12 }, // kodun içindeki toplam öğe / anahtar / dizi uzunluğu / iç içelik sınırı
     SAYI_ENFAZLA: 1e9,     // hiçbir sayaç bundan büyük olamaz (elle şişirilmiş kodlara karşı)
     veri: null,
@@ -327,9 +327,16 @@
     },
     kodaCevir() {
       K.hemenKaydet();
+      // masaüstü (klasörler, notlar, çöp kutusu) ayrı bir kayıtta durur; yedeğe o da konur
+      K.masaSigmadi = false;
+      if (O.Kalici) {
+        const kod = K.metniKodla(JSON.stringify(Object.assign({}, K.veri, { masa: JSON.parse(O.Kalici.metin()) })));
+        if (kod.length <= K.KOD_ENFAZLA) return kod;
+        K.masaSigmadi = true;
+      }
       return K.metniKodla(JSON.stringify(K.veri));
     },
-    /* Koddan kayıt oku: { ok:true, veri } ya da { ok:false, neden:'bos'|'bicim'|'eksik'|'buyuk'|'yeni'|'bozuk' } */
+    /* Koddan kayıt oku: { ok:true, veri, masa (masaüstü yazısı ya da null: eski kodlarda yok) } ya da { ok:false, neden:'bos'|'bicim'|'eksik'|'buyuk'|'yeni'|'bozuk' } */
     koddanOku(kod) {
       kod = String(kod || '');
       if (kod.length > K.KOD_ENFAZLA * 2) return { ok: false, neden: 'buyuk' };   // boşlukları temizlemeden önce de kaba sınır
@@ -343,9 +350,14 @@
       if (!/^[0-9a-f]{8}$/.test(sag)) return { ok: false, neden: 'eksik' };       // sağlama kısmı yok: kod ortadan kesilmiş
       if (K.sagla(b) !== sag) return { ok: false, neden: 'bozuk' };
       try {
-        const json = decodeURIComponent(escape(atob(b.replace(/-/g, '+').replace(/_/g, '/'))));
+        let json = decodeURIComponent(escape(atob(b.replace(/-/g, '+').replace(/_/g, '/')))), masa = null;
+        const h = JSON.parse(json);
+        if (h && typeof h === 'object' && 'masa' in h) {      // masaüstü kısmını kalici.js kendi kurallarıyla denetler
+          if (h.masa && typeof h.masa === 'object') masa = JSON.stringify(h.masa);
+          delete h.masa; json = JSON.stringify(h);
+        }
         const r = K.cozNeden(json);
-        return r.v ? { ok: true, veri: r.v } : { ok: false, neden: r.neden };
+        return r.v ? { ok: true, veri: r.v, masa } : { ok: false, neden: r.neden };
       } catch (e) { return { ok: false, neden: 'bozuk' }; }
     },
     /* Kayıttaki ad (içe aktarılan kod, elle değiştirilmiş kayıt) sansürden geçmiyorsa temizlenir */
@@ -366,6 +378,7 @@
         K.veri = eskiVeri;
         return { ok: false, neden: 'yazilamadi' };
       }
+      r.masaOlmadi = r.masa !== null && !!O.Kalici && !O.Kalici.yerineKoy(r.masa);   // masaüstü sığmadıysa eskisi kalır
       return r;
     },
     /* Son sağlam kopyadan geri yükle (kayıt bozulduysa) */
@@ -375,6 +388,12 @@
       if (!v) return false;
       K.veri = v; K.bozukBulundu = false; K.hemenKaydet(true);
       return true;
+    },
+    /* Bugüne kadar çöpe atılan her şey: üç mod birden (Başarımlar, Ayarlar ve Görev Yöneticisi aynı sayıyı gösterir) */
+    toplamCop(v) {
+      v = v || K.veri;
+      const f = v.firtina || {}, i = (v.kaos && v.kaos.istatistik) || {};
+      return ((v.serbest || {}).tumZamanToplam || 0) + (i.atilanCop || 0) + (f.toplam || 0);
     },
     sifirla() {
       K.veri = K.varsayilan();

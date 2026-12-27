@@ -388,6 +388,7 @@
       ['click', 'dblclick', 'pointerdown'].forEach((x) => k.addEventListener(x, (e) => e.stopPropagation()));
     }
     function geriYukle(it) {
+      if (it.eskiYer === masaYolu() && KL().veri.masa.length >= O.AYARLAR.kalici.masaEnCok) { P.soyle(O.METIN.sagTikMenu.dolu.join('. ')); return; }   // yer yoksa çöpte kalsın, kaybolmasın
       if (copKalan && copKalan.indexOf(it) >= 0) copKalan.splice(copKalan.indexOf(it), 1); else silinen.splice(silinen.indexOf(it), 1);
       const inen = G.konum(YAN()[1][0], 'klasor'), masa = masaYolu(); let adYer = it.eskiAd;
       if (it.eskiYer === masa) O.SagTik.masayaKoy(it);

@@ -117,7 +117,15 @@
     O.Cop.tusGizle();
     O.Arayuz.afislerTemizle();
     K.boyutla();
-    // menünün arkasında düzenli bir masaüstü: simgeler ızgarada durur, zamanla kopup yüzmeye başlar (baslat.js)
+    K.masaKur();
+    K.yavasT = 0;
+    K.menuYaz();
+    if (!ilk && O.Basarim) O.Basarim.oturumOzeti();
+    O.Arayuz.ekranGoster('menu', { sessiz: !!ilk, odaksiz: true });
+  };
+
+  /* Menünün arkasında düzenli bir masaüstü: simgeler ızgarada durur, zamanla kopup yüzmeye başlar (baslat.js) */
+  K.masaKur = function () {
     const M = O.Masaustu;
     O.Efekt.temizle();
     M.temizle();
@@ -132,10 +140,6 @@
     M.doldur(A.serbest.menuSimgeSayisi, { giris: true });
     M.diz(M.simgeler, { sirali: true });
     O.Baslat.masaKur();
-    K.yavasT = 0;
-    K.menuYaz();
-    if (!ilk && O.Basarim) O.Basarim.oturumOzeti();
-    O.Arayuz.ekranGoster('menu', { sessiz: !!ilk, odaksiz: true });
   };
 
   /* Menüdeki Kaos Modu tuşunun altında: hangi bölümdesin, kaç gelişim puanın var */

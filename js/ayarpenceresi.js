@@ -91,7 +91,7 @@
       [t.ozIslemci, n ? Y.doldur(t.ozIslemciDeger, { n }) : t.ozIslemciYok], [t.ozBellek, t.ozBellekDeger], [t.ozDokunma, navigator.maxTouchPoints > 0 ? t.ozDokunmaVar : t.ozDokunmaYok]]);
     ozellik($('ayarOyun'), [
       [t.ozOyun, O.METIN.oyunAdi], [t.ozYapan, t.ozYapanDeger], [t.ozKayit, String(O.Kayit.SURUM)],
-      [t.ozAtilan, ((v.kaos && v.kaos.istatistik && v.kaos.istatistik.atilanCop) || 0).toLocaleString('tr-TR')]]);
+      [t.ozAtilan, O.Kayit.toplamCop().toLocaleString('tr-TR')]]);
     const kb = JSON.stringify(v).length / 1024, top = A().depoToplam;
     $('ayarDepoYazi').textContent = Y.doldur(t.depoYazi, { boyut: kb.toLocaleString('tr-TR', { maximumFractionDigits: 1 }), toplam: top });
     $('ayarDepoDolu').style.width = Math.max(0.6, Math.min(100, kb / (top * 10.24))) + '%';

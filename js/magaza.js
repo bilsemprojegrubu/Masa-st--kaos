@@ -296,8 +296,9 @@
     kartlariCiz();
     altTuslar();
     // en ucuz alınabilir şeyi göster
-    const alinabilir = GA.sira.filter((id) => G.alinabilir(id).ok).length;
-    U.$('magazaNot').textContent = alinabilir > 0 ? MT.magazaYeniAl : (G.sinirsiz() ? '' : MT.magazaYok);
+    const alinabilir = GA.sira.filter((id) => G.alinabilir(id).ok).length + (G.sinirsizAlinabilir().ok ? 1 : 0);
+    const sinavVar = !G.sinirsiz() && G.sinavDurumu() === 'acik';
+    U.$('magazaNot').textContent = alinabilir > 0 ? MT.magazaYeniAl : G.sinirsiz() ? '' : sinavVar ? MT.magazaSinav : MT.magazaYok;
     U.$('magazaNot').classList.toggle('var', alinabilir > 0);
     U.ekranGoster('magaza');
     document.querySelectorAll('.m-kart').forEach((k, n) => { k.style.animationDelay = (0.04 + n * 0.05) + 's'; k.classList.remove('gel'); void k.offsetWidth; k.classList.add('gel'); });

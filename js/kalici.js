@@ -59,8 +59,9 @@ window.Oyun = window.Oyun || {};
   function yaz() {
     clearTimeout(zaman); zaman = 0;
     if (KL.yalnizBellek) return true;
-    const m = KL.metin();
-    return m.length <= A().harfEnCok && Y.Depo.yaz(KL.ANAHTAR, m);
+    const m = KL.metin(), ok = m.length <= A().harfEnCok && Y.Depo.yaz(KL.ANAHTAR, m);
+    if (!ok && O.Kayit && O.Kayit.yazilamadi) O.Kayit.yazilamadi();   // hafıza doluysa oyuncu bilsin (bir kez söylenir)
+    return ok;
   }
   KL.hemen = yaz;
   KL.degisti = function () { if (!zaman) zaman = setTimeout(yaz, A().yazmaAra); };
@@ -70,11 +71,27 @@ window.Oyun = window.Oyun || {};
   document.addEventListener('visibilitychange', () => { if (document.hidden) kapaniyor(); });
 
   KL.yukle = function () { const h = KL.yalnizBellek ? null : Y.Depo.oku(KL.ANAHTAR); KL.veri = h ? KL.coz(h) : bosVeri(); };
+  /* Ekrandaki masaüstü ve açık klasörler yeni veriye göre yeniden kurulur */
+  const tazele = () => { if (O.Gezgin) O.Gezgin.yenidenOku(); if (O.Cekirdek && O.Cekirdek.durum === 'menu' && O.Cekirdek.masaKur) O.Cekirdek.masaKur(); };
+  /* Yedekten gelen masaüstü şimdikinin yerine geçer; yazılamazsa eskisi kalır */
+  KL.yerineKoy = function (metin) {
+    const eski = KL.veri;
+    KL.veri = KL.coz(metin);
+    const ok = yaz();
+    if (!ok) KL.veri = eski;
+    tazele();
+    return ok;
+  };
+  /* Oyun iki sekmede açıksa: öteki sekmede yapılan değişiklik burada da görünür (yoksa bu sekme onu ezer) */
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KL.ANAHTAR || KL.yalnizBellek || zaman) return;
+    KL.yukle(); tazele();
+  });
   /* "Her şeyi sıfırla" bunu da siler */
   KL.sil = function () {
     clearTimeout(zaman); zaman = 0; KL.veri = bosVeri();
     if (!KL.yalnizBellek) Y.Depo.sil(KL.ANAHTAR);
-    if (O.Gezgin) O.Gezgin.yenidenOku();
+    tazele();
   };
 
   /* --- Not Defteri --- */

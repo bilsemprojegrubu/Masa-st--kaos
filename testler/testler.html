@@ -1479,6 +1479,30 @@
         esit(v.masa[0].ad, 'Ödevlerim'); esit(v.klasor[yol][0].ad, 'şiir.txt'); esit(v.not['yeni#2'], '<b>merhaba</b>'); esit(v.sayac, 2);
       } finally { KL.sil(); }
     });
+    ekle('Yedek kodu masaüstünü de taşıyor, eski kod masaüstüne dokunmuyor', () => {
+      const K = O.Kayit, KL = O.Kalici, eski = K.veri; KL.sil();
+      try {
+        K.veri = K.varsayilan();
+        KL.veri.masa.push({ ad: 'Ödevlerim', kaynak: KL.kimlik(), tip: 'klasor', bos: true }); KL.veri.not['yeni#1'] = 'ığüşöç';
+        const kod = K.kodaCevir(), eskiKod = K.metniKodla(JSON.stringify(K.veri));
+        KL.sil(); let r = K.koduYukle(kod);
+        esit(r.ok, true); esit(r.masaOlmadi, false); esit(KL.veri.masa[0].ad, 'Ödevlerim'); esit(KL.not('yeni#1'), 'ığüşöç'); esit('masa' in K.veri, false);
+        r = K.koduYukle(eskiKod); esit(r.ok, true); esit(r.masa, null); esit(KL.veri.masa.length, 1);
+      } finally { K.veri = eski; KL.sil(); }
+    });
+    ekle('Toplam çöp üç modu birden sayıyor', () => {
+      const v = O.Kayit.varsayilan(); v.serbest.tumZamanToplam = 5; v.kaos.istatistik.atilanCop = 7; v.firtina.toplam = 11;
+      esit(O.Kayit.toplamCop(v), 23);
+    });
+    ekle('Telefon yan çevrilince simgeler kenara yığılmıyor', () => {
+      const M = O.Masaustu, eski = M.simgeler.slice(), W = M.W, H = M.H, ol = M.olcek;
+      try {
+        M.simgeler.length = 0; M.boyutla(400, 800, 1);
+        for (let i = 0; i < 20; i++) { const s = M.yeniSimge({ ad: 'k' + i, tip: 'klasor' }); s.icerde = true; s.dizili = null; s.x = 40 + i * 16; s.y = 80 + i * 30; M.simgeler.push(s); }
+        M.boyutla(800, 400, 1);
+        const xs = M.simgeler.map((s) => s.x); if (Math.max(...xs) - Math.min(...xs) < 500) throw new Error('yayılmadı');
+      } finally { M.simgeler.length = 0; eski.forEach((x) => M.simgeler.push(x)); M.boyutla(W, H, ol); }
+    });
     ekle('Kalıcı masaüstü: bozuk ya da elle oynanmış kayıt oyunu bozmuyor', () => {
       const f = O.Kalici.coz;
       ['', 'null', '[]', '{', '{"masa":5,"klasor":[1],"not":"x","sayac":-9}', '{"masa":[null,3,{"ad":1},{"ad":"a","kaynak":"b","tip":"constructor"},{"ad":"a","kaynak":"b","tip":"copkutusu"}]}'].forEach((m) => { const v = f(m); esit(v.masa.length, 0); if (v.sayac < 0) throw new Error('sayaç'); });

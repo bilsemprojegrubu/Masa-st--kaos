@@ -55,6 +55,7 @@
     const kod = K.kodaCevir();
     const kt = $('kayitKod');
     kt.value = kod; kt.readOnly = true;
+    if (K.masaSigmadi) durum(MT.kayitMasaSigmadi, 'kotu');
     kt.focus(); kt.select();
     tus(MT.kayitKopyala, 'tus-birincil', () => {
       const bitti = (ok) => durum(ok ? MT.kayitKopyalandi : MT.kayitKopyalanamadi, ok ? 'iyi' : 'kotu');
@@ -77,7 +78,7 @@
   };
 
   const NEDEN = { bos: 'kayitIceBos', bicim: 'kayitIceEski', eksik: 'kayitIceEksik', buyuk: 'kayitIceBuyuk', yeni: 'kayitIceYeni', bozuk: 'kayitIceBozuk', yazilamadi: 'kayitIceYazilamadi' };
-  const DOSYA_ENFAZLA = 400000; // bayt; kod sınırından biraz geniş (20 MB'lık dosya tarayıcıyı dondurmasın)
+  const DOSYA_ENFAZLA = 3100000; // bayt; kod sınırından biraz geniş (20 MB'lık dosya tarayıcıyı dondurmasın)
 
   KE.iceAktar = function () {
     ac(MT.kayitIceBaslik, MT.kayitIceAciklama, true);
@@ -88,7 +89,7 @@
       const r = K.koduYukle(kt.value);
       if (r.ok) {
         tazele();
-        durum(MT.kayitIceBasarili + (K.adTemizlendi ? ' ' + MT.kullanici.gizliKayit : ''), 'iyi');
+        durum(MT.kayitIceBasarili + (r.masaOlmadi ? ' ' + MT.kayitIceMasaOlmadi : r.masa === null ? ' ' + MT.kayitIceMasaYok : '') + (K.adTemizlendi ? ' ' + MT.kullanici.gizliKayit : ''), 'iyi');
         if (K.adTemizlendi) { K.adTemizlendi = false; if (O.Cekirdek.menuYaz) O.Cekirdek.menuYaz(); }
         if (O.Ses) O.Ses.puanAkor();
         $('kayitTuslar').textContent = '';
