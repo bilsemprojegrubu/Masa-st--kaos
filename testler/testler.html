@@ -1007,6 +1007,28 @@
     let zincir = Promise.resolve();
     const ekle = (ad, f) => { zincir = zincir.then(() => atest(ad, f)); };
 
+    ekle('Video: her video adının (ve genel şablonların) oynayan bir filmi var', () => O.DosyaPenceresi.videoYukle().then(() => {
+      const ad = O.DOSYA_KONULARI.filter((k) => k.tur === 'video').map((k) => k.film || k.ad).concat(O.DOSYA_SABLON.video.map((k) => k.film));
+      const yok = ad.filter((a) => !O.Video.var(a)); if (yok.length) return 'filmi olmayan: ' + yok.join(', ');
+    }));
+    ekle('Video: filmler baştan sona hatasız çizilir, kareler değişir, sesler tanımlı', () => O.DosyaPenceresi.videoYukle().then(() => {
+      const V = O.Video, cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true }); cv.width = 160; cv.height = 90;
+      const kare = (ad, t) => { V.ciz(ad, c, t, true); const d = c.getImageData(0, 0, 160, 90).data; let h = 0; for (let i = 0; i < d.length; i += 20) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) | 0; return h; };
+      const sorun = [];
+      for (const ad of V.adlar()) {
+        const f = V.al(ad);
+        if (!(f.sn >= 6 && f.sn <= 20) || !(f.kapak >= 0 && f.kapak < f.sn)) sorun.push(ad + ': süre/kapak');
+        for (const s of f.ses || []) if (V.SES_ADLARI.indexOf(s[1]) < 0 || s[0] >= f.sn) sorun.push(ad + ': ses ' + s[1]);
+        if (f.ortam && V.ORTAM_ADLARI.indexOf(f.ortam) < 0) sorun.push(ad + ': ortam ' + f.ortam);
+        try {
+          const l = [0, 0.2, 0.4, 0.6, 0.8, 0.99].map((o) => kare(ad, f.sn * o));
+          if (new Set(l).size < 4) sorun.push(ad + ': kareler değişmiyor');
+          if (kare(ad, f.sn * 0.4) !== l[2]) sorun.push(ad + ': geri sarınca aynı kare çıkmıyor');
+        } catch (e) { sorun.push(ad + ': ' + e.message); }
+      }
+      if (sorun.length) return sorun.join(' | ');
+    }));
+
     ekle('Sayaç: gönderim yalnızca kimlik + başarım id gönderir; sıra kaydedilir', () => {
       sayacHazir(); kazan('ilkTemizlik');
       const s = kayitliSahte({ sira: 7, toplam: 120, gecikme: 0 });

@@ -175,10 +175,11 @@
   }
   /* Video sahneleri: oyunun açılışını yavaşlatmasın diye ilk video açılınca yüklenir */
   const VIDEO_SAHNE = 8;
+  const VIDEO_YOL = ((document.currentScript && document.currentScript.src) || 'js/dosyapenceresi.js').replace(/dosyapenceresi\.js.*$/, 'video/');   // galeri ve test sayfaları başka klasörde
   let videoSozu = null;
   function videoYukle() {
     const betik = (ad) => new Promise((ok) => {
-      const s = document.createElement('script'); s.src = 'js/video/' + ad + '.js';
+      const s = document.createElement('script'); s.src = VIDEO_YOL + ad + '.js';
       s.onload = () => ok(true); s.onerror = () => { videoSozu = null; ok(false); };   // internet koptuysa sonraki açılışta yeniden dener
       document.head.appendChild(s);
     });
