@@ -997,4 +997,14 @@ Oyun.METIN.mini = {
     { ad: 'Suyun Yolculuğu', slaytlar: ['Güneş denizleri ısıtır', 'Su buharlaşıp yükselir', 'Buhar soğuyup bulut olur', 'Buluttan yağmur yağar', 'Su derelerle denize döner'] },
     { ad: 'Okul Gezisi', slaytlar: ['Gezi için izin kâğıdı imzalandı', 'Sabah okulda toplandık', 'Otobüsle müzeye gittik', 'Müzede rehberi dinledik', 'Akşam okula geri döndük'] },
   ],
+
+  // ---------- WINDOWS HİSSİ (js/sagtik.js, js/yerlesim.js, js/kabuk.js) ----------
+  sagTikMenu: {
+  },
+  gezgin: {
+  },
+  yerlesim: {
+  },
+  kabuk: {
+  },
 };
