@@ -1084,6 +1084,7 @@ Object.assign(Oyun.METIN, {
     // --- kısa yanıtlar (pencerenin altında bir süre görünür) ---
     secYok: 'Önce bir dosya seç. Hangisini, o sana kalmış.',
     masaustuKorumali: 'Masaüstü buradan toplanmaz. Kapat ve kutu çiz.',
+    kendineOlmaz: 'Klasör kendi içine taşınmaz.', klasorDolu: 'Bu klasörde yer kalmadı.',
     korumali: 'Bu, bilgisayarın kendi eşyası. Yerinde kalsın.',
     arsivKorumali: 'Arşivin içi değişmez. Önce ayıkla.',
     copKorumali: 'Çöpe yeni şey konmaz, çöpe atılır.',
@@ -1106,7 +1107,7 @@ Object.assign(Oyun.METIN, {
       geriAl: 'Geri al', kes: 'Kes', kopyala: 'Kopyala', yapistir: 'Yapıştır', bul: 'Bul', hepsi: 'Tümünü seç', saat: 'Saat ve tarih',
       yakin: 'Yakınlaştır', uzak: 'Uzaklaştır', varsayilan: 'Varsayılan yakınlık', kaydir: 'Sözcük kaydır', durum: 'Durum çubuğu',
       yer: 'St {st}, Stn {stn}', harf: '{n} karakter', secili: '{s} / {n} karakter', yuzde: '%{n}', satirSonu: 'Satır sonu: Enter', kod: 'UTF-8',
-      kaydedildi: 'Kaydedildi. Sayfa yenilenirse unutulur.', yazici: 'Yazıcı bulunamadı. Bulunsa da kâğıdı bitmiştir.',
+      kaydedildi: 'Kaydedildi.', masayaKaydedildi: 'Masaüstüne kaydedildi: {ad}', kaydedilmedi: 'Kaydedilemedi. Yazı bu sayfa açık kaldıkça durur.', yazici: 'Yazıcı bulunamadı. Bulunsa da kâğıdı bitmiştir.',
       bulYer: 'Bul', onceki: 'Önceki', sonraki: 'Sonraki', bulKapat: 'Aramayı kapat', bulYok: 'Yok', panoYok: 'Pano boş. Yazmak hâlâ mümkün.',
     },
     // --- öteki uygulamalar ---

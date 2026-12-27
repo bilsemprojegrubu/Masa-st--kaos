@@ -380,6 +380,7 @@
       K.veri = K.varsayilan();
       Y.Depo.sil(K.ONCEKI_ANAHTAR); Y.Depo.sil(K.YEDEK_ANAHTAR); Y.Depo.sil(K.SON_IYI_ANAHTAR);   // "her şey silinecek" sözü: eski kopyalar da gider
       K._sonIyiZaman = 0;
+      if (O.Kalici) O.Kalici.sil();
       K.hemenKaydet(true);
     },
   };

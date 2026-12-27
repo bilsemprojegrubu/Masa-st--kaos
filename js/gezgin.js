@@ -17,9 +17,9 @@
   const el = P.el, ikonlu = P.ikonKoy;
 
   let sekmeler = [], etkin = 0;        // her sekme: { konum, geri: [], ileri: [] }
-  let klasorler = {};                  // bu oturumda dokunulan klasörler: { anahtar: [öğe] }
+  let klasorler = Object.create(null); // görülen klasörlerin içi: { anahtar: [öğe] }; değişenler kalici.js'te de durur
   let copKalan = null, silinen = [];   // Geri Dönüşüm Kutusu: kendi eşyası + oyuncunun sildikleri
-  let sonAcilan = [], pano = null, sayac = 0;
+  let sonAcilan = [], pano = null;
   const siralama = { anahtar: 'ad', yon: 1 }, gorunumler = {};
 
   /* ---------- Konum: nerede olduğumuz ---------- */
@@ -44,13 +44,56 @@
 
   /* ---------- Klasörlerin içi ---------- */
   const ogeYap = (ad) => ({ ad, kaynak: ad, tip: ad === BILGISAYAR() ? 'bilgisayar' : ad === COP() ? 'copkutusu' : O.Simgeler.tipBul(ad) });
+  const KL = () => O.Kalici;
+  const masaYolu = () => G.konum(YAN()[0][0], 'klasor').anahtar;
+  /* Bu klasör değişti: sayfa kapanınca da öyle kalsın */
+  function degisti(anahtar) { if (klasorler[anahtar]) KL().veri.klasor[anahtar] = klasorler[anahtar]; KL().degisti(); }
+  const altinda = (anahtar, yol) => anahtar === yol || anahtar.indexOf(yol + '/') === 0;
+  /* Klasörün yeri değişti: içi ve alt klasörleri de onunla gelsin */
+  function yoluTasi(eski, yeni) {
+    if (eski === yeni) return;
+    [klasorler, KL().veri.klasor].forEach((t) => Object.keys(t).forEach((k) => { if (altinda(k, eski)) { t[yeni + k.slice(eski.length)] = t[k]; delete t[k]; } }));
+  }
+  /* Tamamen silinen klasörün içi ve yazının metni de gitsin */
+  function yokEt(it) {
+    const yol = it.eskiYer && it.eskiYer + '/' + it.kaynak, n = KL().veri.not;
+    [klasorler, KL().veri.klasor].forEach((t) => Object.keys(t).forEach((k) => {
+      if (!yol || !altinda(k, yol)) return;
+      t[k].forEach((x) => { delete n[x.kimlik || x.kaynak]; }); delete t[k];
+    }));
+    if (it.kimlik || it.bos) delete n[it.kimlik || it.kaynak];
+  }
+  /* Kopya: kendi kimliği olur, birini değiştirmek ötekini değiştirmez */
+  G.cogalt = function (it, eskiUst, yeniUst) {
+    const k = { ad: it.ad, kaynak: it.kaynak, tip: it.tip, bos: it.bos, zaman: Date.now() };
+    if (it.tip === 'klasor') {
+      const eski = eskiUst + '/' + it.kaynak; k.kaynak = KL().kimlik(); k.bos = true;
+      const yeni = yeniUst + '/' + k.kaynak, ici = klasorler[eski] || (it.bos ? [] : (D.icerik(it.kaynak, 'klasor').icindekiler || []).map(ogeYap));
+      klasorler[yeni] = ici.map((x) => (x.tip === 'klasor' && (x.bos || klasorler[eski + '/' + x.kaynak]) ? G.cogalt(x, eski, yeni) : x.tip === 'klasor' ? Object.assign({}, x, { _el: null }) : G.cogalt(x, eski, yeni)));
+      degisti(yeni);
+    } else {
+      const eski = it.kimlik || it.kaynak, y = KL().kimlik();
+      if (it.bos) k.kaynak = y; else k.kimlik = y;
+      KL().notCogalt(eski, y);
+    }
+    return k;
+  };
+  /* Çöpe at: masaüstünden (sagtik.js) ya da klasörden */
+  G.copeAt = function (it, yer, yerAdi) {
+    it.eskiYer = yer || masaYolu(); it.eskiAd = yerAdi || YAN()[0][0]; silinen.push(it);
+    while (silinen.length > O.AYARLAR.kalici.copEnCok) yokEt(silinen.shift());
+    copSimgesi(true); KL().veri.cop = silinen; KL().degisti();
+  };
   function ogeler(o) {
     if (o.tip === 'copkutusu') {
       if (P.copBos) { copKalan = null; return silinen; }
       if (!copKalan) copKalan = o.icindekiler.map(ogeYap);
       return copKalan.concat(silinen);
     }
-    if (o.konu && o.konu.canli) return o.icindekiler.map(ogeYap);      // Masaüstü: o an gerçekten duran simgeler
+    if (o.konu && o.konu.canli) {      // Masaüstü: o an gerçekten duran simgeler
+      const l = (O.Masaustu && O.Masaustu.simgeler) || [];
+      return o.icindekiler.map((ad) => { const s = l.find((x) => x.ad === ad && x._oge); return s ? Object.assign({}, s._oge) : ogeYap(ad); });
+    }
     return klasorler[o.anahtar] || (klasorler[o.anahtar] = o.icindekiler.map(ogeYap));
   }
   /* Bu klasörde değişiklik yapılabilir mi? Yapılamazsa kısa yanıtını verir */
@@ -292,27 +335,31 @@
       return p[1] + ' (' + n + ')' + (p[2] || '');
     };
     function ekle(tip) {
-      const l = ogeler(o), it = { ad: benzersiz(tip === 'klasor' ? m.klasorAd : m.metinAd, l), kaynak: 'yeni#' + (++sayac), tip, bos: true, zaman: Date.now() };
-      l.push(it); kutu.value = aranan = ''; listele(); sec(it, true); adlandir(it);
+      const l = ogeler(o), it = { ad: benzersiz(tip === 'klasor' ? m.klasorAd : m.metinAd, l), kaynak: KL().kimlik(), tip, bos: true, zaman: Date.now() };
+      if (l.length >= O.AYARLAR.kalici.ogeEnCok) { P.soyle(m.klasorDolu); return; }
+      l.push(it); degisti(o.anahtar); kutu.value = aranan = ''; listele(); sec(it, true); adlandir(it);
     }
     function yapistir() {
       if (!pano) { P.soyle(m.panoBos); return; }
       const l = ogeler(o), it = pano.it;
+      if (l.length >= O.AYARLAR.kalici.ogeEnCok) { P.soyle(m.klasorDolu); return; }
       if (pano.kes) {
         if (pano.nereden === o.anahtar) { pano = null; listele(); return; }
+        if (it.tip === 'klasor' && altinda(o.anahtar, pano.nereden + '/' + it.kaynak)) { P.soyle(m.kendineOlmaz); return; }
         const e = klasorler[pano.nereden], i = e ? e.indexOf(it) : -1; if (i >= 0) e.splice(i, 1);
-        it.ad = benzersiz(it.ad, l); l.push(it); pano = null; listele(); sec(it, true);
+        yoluTasi(pano.nereden + '/' + it.kaynak, o.anahtar + '/' + it.kaynak);
+        it.ad = benzersiz(it.ad, l); l.push(it); degisti(pano.nereden); degisti(o.anahtar); pano = null; listele(); sec(it, true);
       } else {
         const ayni = pano.nereden === o.anahtar, p = /^(.*?)(\.[a-z0-9]{1,5})?$/i.exec(it.ad);
-        const k = { ad: benzersiz(ayni ? p[1] + m.kopyaEki + (p[2] || '') : it.ad, l), kaynak: it.kaynak, tip: it.tip, bos: it.bos, zaman: Date.now() };
-        l.push(k); listele(); sec(k, true);
+        const k = G.cogalt(it, pano.nereden, o.anahtar); k.ad = benzersiz(ayni ? p[1] + m.kopyaEki + (p[2] || '') : it.ad, l);
+        l.push(k); degisti(o.anahtar); listele(); sec(k, true);
       }
       P.soyle(doldur(m.yapistirildi, { ad: secili ? secili.ad : it.ad }));
     }
     function sil(it) {
       const l = ogeler(o), i = l.indexOf(it), y = hepsi[hepsi.indexOf(it) + 1] || hepsi[hepsi.indexOf(it) - 1]; if (i < 0) return;
-      l.splice(i, 1); it.eskiYer = o.anahtar; it.eskiAd = o.ad; silinen.push(it); if (pano && pano.it === it) pano = null;
-      copSimgesi(true); if (O.Ses && O.Ses.arayuzTik) O.Ses.arayuzTik();
+      l.splice(i, 1); degisti(o.anahtar); G.copeAt(it, o.anahtar, o.ad); if (pano && pano.it === it) pano = null;
+      if (O.Ses && O.Ses.arayuzTik) O.Ses.arayuzTik();
       listele(); if (y) sec(y, true); P.soyle(doldur(m.silindi, { ad: it.ad }));
     }
     function adlandir(it) {
@@ -323,8 +370,8 @@
       let bitti = false;
       const bitir = (kaydet) => {
         if (bitti) return; bitti = true;
-        const y = k.value.replace(/[\\/:*?"<>|]/g, '').trim(); let ileti = null;
-        if (kaydet && y !== it.ad) { if (!y) ileti = m.adBos; else if (ogeler(o).some((x) => x !== it && x.ad === y)) ileti = m.adVar; else { it.ad = y; it._bilgi = null; ileti = doldur(m.adlandi, { ad: y }); } }
+        const y = O.SagTik.adTemizle(k.value); let ileti = null;
+        if (kaydet && y !== it.ad) { if (!y) ileti = m.adBos; else if (ogeler(o).some((x) => x !== it && x.ad === y)) ileti = m.adVar; else { it.ad = y; it._bilgi = null; degisti(o.anahtar); ileti = doldur(m.adlandi, { ad: y }); } }
         listele(); if (hepsi.indexOf(it) >= 0) sec(it, true); if (ileti) P.soyle(ileti);
       };
       k.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); bitir(true); } else if (e.key === 'Escape') { e.preventDefault(); bitir(false); } });
@@ -333,13 +380,21 @@
     }
     function geriYukle(it) {
       if (copKalan && copKalan.indexOf(it) >= 0) copKalan.splice(copKalan.indexOf(it), 1); else silinen.splice(silinen.indexOf(it), 1);
-      const inen = G.konum(YAN()[1][0], 'klasor'), yer = it.eskiYer && klasorler[it.eskiYer] ? klasorler[it.eskiYer] : ogeler(inen);
-      it.ad = benzersiz(it.ad, yer); yer.push(it);
+      const inen = G.konum(YAN()[1][0], 'klasor'), masa = masaYolu(); let adYer = it.eskiAd;
+      if (it.eskiYer === masa) O.SagTik.geriKoy(it);
+      else {
+        // eski klasörü de çöpteyse İndirilenler'e gelir
+        const yetim = !klasorler[it.eskiYer] || silinen.some((x) => x.tip === 'klasor' && altinda(it.eskiYer, x.eskiYer + '/' + x.kaynak));
+        const yol = yetim ? inen.anahtar : it.eskiYer, yer = yetim ? ogeler(inen) : klasorler[yol];
+        if (yetim) { adYer = inen.ad; if (it.eskiYer) yoluTasi(it.eskiYer + '/' + it.kaynak, yol + '/' + it.kaynak); }
+        it.ad = benzersiz(it.ad, yer); yer.push(it); degisti(yol);
+      }
+      delete it.eskiYer; delete it.eskiAd; KL().veri.cop = silinen; KL().degisti();
       if (!ogeler(o).length) { P.copBos = true; copKalan = null; copSimgesi(false); arac.querySelector('button').disabled = true; }
-      listele(); P.soyle(doldur(m.geldi, { ad: it.ad, yer: it.eskiAd || inen.ad }));
+      listele(); P.soyle(doldur(m.geldi, { ad: it.ad, yer: adYer || inen.ad }));
     }
     function bosalt(b) {
-      b.disabled = true; P.copBos = true; silinen = []; copKalan = null; secili = null;
+      b.disabled = true; P.copBos = true; silinen.forEach(yokEt); silinen = []; KL().veri.cop = silinen; KL().degisti(); copKalan = null; secili = null;
       const l = [...liste.querySelectorAll('.gez-oge')], bekle = O.Efekt.azaltilmis() ? 0 : Math.min(55, 700 / (l.length || 1));
       l.forEach((x, i) => { x.style.animationDelay = i * bekle + 'ms'; x.classList.add('uctu'); });
       if (O.Ses) O.Ses.copBosalt(0.6, 0);
@@ -347,9 +402,9 @@
       copSimgesi(false);
     }
     function ayikla() {
-      const inen = G.konum(YAN()[1][0], 'klasor'), l = ogeler(inen), ad = benzersiz(o.ad.replace(/\.[a-z0-9]{1,5}$/i, ''), l), it = { ad, kaynak: 'yeni#' + (++sayac), tip: 'klasor', bos: true, zaman: Date.now() };
+      const inen = G.konum(YAN()[1][0], 'klasor'), l = ogeler(inen), ad = benzersiz(o.ad.replace(/\.[a-z0-9]{1,5}$/i, ''), l), it = { ad, kaynak: KL().kimlik(), tip: 'klasor', bos: true, zaman: Date.now() };
       l.push(it);
-      const hedef = G.konum(ad, 'klasor', inen, it.kaynak, true); klasorler[hedef.anahtar] = ogeler(o).map((x) => ogeYap(x.kaynak));
+      const hedef = G.konum(ad, 'klasor', inen, it.kaynak, true); klasorler[hedef.anahtar] = ogeler(o).map((x) => ogeYap(x.kaynak)); degisti(inen.anahtar); degisti(hedef.anahtar);
       G.git(hedef); P.soyle(doldur(m.ayiklandi, { n: klasorler[hedef.anahtar].length, ad }));
     }
 
@@ -416,5 +471,9 @@
     if (s) s.tip = dolu ? 'copkutusu' : 'copkutusubos';
   }
   /* Testler: bu oturumda yapılan değişiklikleri unut */
-  G.unut = () => { klasorler = {}; copKalan = null; silinen = []; sonAcilan = []; pano = null; Object.keys(gorunumler).forEach((k) => delete gorunumler[k]); siralama.anahtar = 'ad'; siralama.yon = 1; P.copBos = false; };
+  /* Kalıcı kayıt yeniden okundu ya da silindi: buradaki listeler de ona uysun */
+  G.yenidenOku = () => { klasorler = Object.assign(Object.create(null), KL().veri.klasor); silinen = KL().veri.cop; copKalan = null; sonAcilan = []; pano = null; };
+  /* Menüye dönünce çöpün kendi eşyası tazelenir */
+  G.copTazele = () => { copKalan = null; };
+  G.unut = () => { KL().sil(); sonAcilan = []; pano = null; Object.keys(gorunumler).forEach((k) => delete gorunumler[k]); siralama.anahtar = 'ad'; siralama.yon = 1; P.copBos = false; };
 })(window.Oyun);

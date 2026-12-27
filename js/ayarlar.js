@@ -122,6 +122,17 @@ Oyun.AYARLAR = {
     gorevNokta: 48,              // grafikte kaç nokta görünür
   },
 
+  /* ---------------- OYUNCUNUN MASAÜSTÜ (sayfa kapanınca da durur) ---------------- */
+  kalici: {
+    masaEnCok: 40,               // masaüstünde kalan en çok simge (oyuncunun ekledikleri)
+    klasorEnCok: 150,            // içi değiştirilmiş en çok klasör
+    ogeEnCok: 120,               // bir klasörde en çok öğe
+    copEnCok: 60,                // çöpte duran en çok öğe (dolunca en eskisi silinir)
+    notEnCok: 60, notHarf: 20000,   // kaydedilen yazı sayısı ve her birinin en çok harfi
+    harfEnCok: 1500000,          // bütün kaydın en çok harfi (tarayıcının sınırına dayanmasın)
+    yazmaAra: 400,               // art arda değişiklikler kaç ms'de bir yazılır
+  },
+
   /* ---------------- FİZİK ---------------- */
   fizik: {
     adim: 1 / 120,               // oyun her saniye 120 kez hesaplanır (yavaş bilgisayarda da aynı hız)
