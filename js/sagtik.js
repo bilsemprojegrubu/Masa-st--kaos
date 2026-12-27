@@ -3,8 +3,8 @@
    Menüdeki masaüstünde, simgelerde ve görev çubuğunda sağ tık (telefonda
    basılı tutma) menüsü; Yeni, Kopyala, Yapıştır, Yeniden adlandır, Sil,
    Sırala, simge büyüklüğü; Özellikler ve Görev Yöneticisi pencereleri.
-   Yalnızca menüdeki masaüstünü değiştirir ve kaydedilmez: menüye her
-   dönüşte masaüstü baştan kurulur. Oyun içindeki "Çöpü Boşalt" menüsü
+   Yalnızca menüdeki masaüstünü değiştirir. Eklenen ve adı değişen simgeler
+   kalıcıdır (kalici.js); ötekiler menüye her dönüşte baştan dizilir. Oyun içindeki "Çöpü Boşalt" menüsü
    burada değil, cekirdek.js'tedir.
    ===================================================================== */
 window.Oyun = window.Oyun || {};
@@ -38,16 +38,17 @@ window.Oyun = window.Oyun || {};
   /* Oyuncunun yazdığı ad: yasak ve görünmez karakterler atılır, uzunluğu sınırlanır. Boş kalırsa '' döner */
   ST.adTemizle = function (ad) {
     let y = String(ad).replace(/[\\/:*?"<>|\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, '').replace(/\s+/g, ' ').trim();
+    y = y.replace(/(\.[a-z0-9]{2,5})\1$/i, '$1');      // uzantıyı da yazdı: "şiir.txt.txt" olmasın
     y = Array.from(y).slice(0, A.adEnCok).join('').replace(/[. ]+$/, '');
     return y in {} ? '_' + y : y;          // "constructor" gibi adlar içerik tablosunu şaşırtmasın
   };
   const sistemMi = (s) => s.tip === 'bilgisayar' || s.tip === 'copkutusu' || s.tip === 'copkutusubos';
   /* Boyut (KB) addan türetilir: dosya gezgininde aynı dosyada görünen sayıyla aynıdır. Klasörde null */
   ST.boyut = function (s) {
-    if (s._bosDosya) return 0;
+    if (s._oge && s._oge.bos && s.tip !== 'klasor') return ((KL().not(s._oge.kimlik || s._oge.kaynak) || '').length) / 1024;
     const ar = ((O.AYARLAR.gezgin || {}).boyut || {})[s.tip] || (s.tip === 'klasor' || sistemMi(s) ? null : [4, 900]);
     if (!ar || !O.Dosya) return null;
-    const r = O.Dosya.rnd(O.Dosya.karma(s._kaynak || s.ad)); r(); r();
+    const r = O.Dosya.rnd(O.Dosya.karma(ogesi(s).kaynak)); r(); r();
     return Math.round(ar[0] + r() * r() * (ar[1] - ar[0]));
   };
   const turu = (s) => T.turler[s.tip] || T.turler.diger;
@@ -214,7 +215,7 @@ window.Oyun = window.Oyun || {};
 
   /* =============== 3. Simge işleri =============== */
   let sonNokta = { x: 0, y: 0 }, pano = null, kesik = null, olcut = null, tersi = false, boyAdi = 'orta', solda = false;
-  let toplaSayac = 0, ozelAdlar = [], copOzgun = null, copAsil = '';
+  let toplaSayac = 0;
   const hareket = new Map();               // yerine kayan simgeler: { x0, y0, x1, y1, t, bek }
   let ucanlar = [];                        // çöpe uçan simgeler
   const secili = () => M.simgeler.find((s) => s.secili) || null;
@@ -224,13 +225,16 @@ window.Oyun = window.Oyun || {};
   const varMi = (s) => M.simgeler.indexOf(s) >= 0;
   const dursun = () => { if (B.bekle) B.bekle(A.duzenBekle); toplaSayac = A.toplaBekle; };
 
-  /* Dosya penceresinde de aynı içerik çıksın diye geçici ad → içerik kaydı (sifirla geri alır) */
-  function ozelKoy(ad, konu) {
-    const tablo = O.DOSYA_OZEL;
-    if (!tablo || !konu || typeof konu !== 'object' || tablo[ad]) return;
-    tablo[ad] = konu; ozelAdlar.push(ad);
+  /* --- Oyuncunun eklediği ya da değiştirdiği simge (s._oge) kalici.js'te durur: sayfa kapanıp açılınca da masaüstündedir --- */
+  const KL = () => O.Kalici;
+  const ogesi = (s) => s._oge || { ad: s.ad, kaynak: s.ad, tip: s.tip };
+  const masadaNo = (it) => KL().veri.masa.findIndex((x) => x === it || (x.kaynak === it.kaynak && x.kimlik === it.kimlik && x.ad === it.ad));
+  function benim(s) {
+    const it = s._oge || (s._oge = Object.assign(ogesi(s), { zaman: Date.now() })), l = KL().veri.masa, i = masadaNo(it);
+    if (i < 0) l.push(it); else l[i] = it;
+    KL().degisti(); return it;
   }
-  const konusu = (s) => { const o = O.Dosya && !sistemMi(s) ? O.Dosya.icerik(s.ad, s.tip) : (O.DOSYA_OZEL || {})[s.ad]; return o && (o.konu || o); };
+  const yerVar = () => KL().veri.masa.length < O.AYARLAR.kalici.masaEnCok;
 
   /* Simgeleri eski yerlerinden şimdiki yerlerine kaydır */
   const yerler = () => new Map(M.simgeler.map((s) => [s, { x: s.x, y: s.y }]));
@@ -266,10 +270,10 @@ window.Oyun = window.Oyun || {};
     }
     return en;
   }
-  function ekle(ad, tip, ozel) {
-    if (M.simgeler.length - ucanlar.length >= A.enCokSimge) { haber(T.dolu, 'hata'); ses('yetmez'); return null; }
-    const s = M.yeniSimge({ ad, tip }), g = bosGoz(sonNokta.x, sonNokta.y);
-    Object.assign(s, ozel || {});
+  function ekle(it) {
+    if (M.simgeler.length - ucanlar.length >= A.enCokSimge || !yerVar()) { haber(T.dolu, 'hata'); ses('yetmez'); return null; }
+    const s = M.yeniSimge({ ad: it.ad, tip: it.tip }), g = bosGoz(sonNokta.x, sonNokta.y);
+    s._oge = it; benim(s);
     if (g) { s.x = g.x; s.y = g.y; s.dizili = { sut: g.sut, sat: g.sat, uyan: Infinity }; } else { s.x = sonNokta.x; s.y = sonNokta.y; }
     s.gelis = sakin() ? 1 : 0;
     M.simgeler.push(s); dursun(); ses('gelis', O.Efekt.pan(s.x));
@@ -277,8 +281,7 @@ window.Oyun = window.Oyun || {};
   }
   function yeni(tip) {
     const ad = ST.bosAd(tip === 'klasor' ? T.klasorAd : T.metinAd, adlar());
-    ozelKoy(ad, tip === 'klasor' ? { tur: 'klasor', sabit: true, icindekiler: [] } : { tur: 'yazi', baslik: '', satirlar: T.metinIci.slice() });
-    const s = ekle(ad, tip, tip === 'klasor' ? { _bosKlasor: true } : { _bosDosya: true });
+    const s = ekle({ ad, kaynak: KL().kimlik(), tip, bos: true, zaman: Date.now() });
     if (s) adlandir(s);
   }
   function kes(s) {
@@ -287,7 +290,7 @@ window.Oyun = window.Oyun || {};
   }
   function kopyala(s) {
     if (sistemMi(s)) { olmaz(s); return; }
-    kesik = null; pano = { ad: s.ad, tip: s.tip, konu: konusu(s), ek: { _kaynak: s._kaynak || s.ad, _bosDosya: s._bosDosya, _bosKlasor: s._bosKlasor } };
+    kesik = null; pano = { it: Object.assign({}, ogesi(s)) };
   }
   const panoDolu = () => !!pano && (!pano.s || varMi(pano.s));
   function yapistir() {
@@ -301,9 +304,9 @@ window.Oyun = window.Oyun || {};
       s.secili = true; dursun(); ses('slaytKay');
       return;
     }
-    const ad = adlar().some((a) => kucult(a) === kucult(pano.ad)) ? ST.kopyaAdi(pano.ad, adlar()) : pano.ad;
-    ozelKoy(ad, pano.konu);
-    const s = ekle(ad, pano.tip, pano.ek);
+    const p = pano.it, masa = O.Gezgin.masaYolu();
+    const it = O.Gezgin.cogalt(p, masa, masa); it.ad = adlar().some((a) => kucult(a) === kucult(p.ad)) ? ST.kopyaAdi(p.ad, adlar()) : p.ad;
+    const s = ekle(it);
     if (s) s.secili = true;
   }
   /* Sistem simgesi: yerinde kalır, başını sallar */
@@ -316,6 +319,9 @@ window.Oyun = window.Oyun || {};
     if (s._ucuyor) return;
     if (kesik === s) pano = kesik = null;
     s.secili = false; s._ucuyor = true; hareket.delete(s);
+    const it = Object.assign({}, ogesi(s)), n = s._oge ? masadaNo(s._oge) : -1;
+    if (n >= 0) KL().veri.masa.splice(n, 1);
+    O.Gezgin.copeAt(it, null, null, true); s._oge = null;                 // çöp simgesi, dosya varınca dolar
     M.simgeler.splice(M.simgeler.indexOf(s), 1); M.simgeler.push(s);     // en üstte çizilsin
     if (sakin()) { vardi(s); return; }
     s.titreme = 0; s.gelis = 1;
@@ -324,19 +330,13 @@ window.Oyun = window.Oyun || {};
     ses('kacis', O.Efekt.pan(s.x));
   }
   function vardi(s) {
-    const i = M.simgeler.indexOf(s), cop = copBul(), P = O.DosyaPenceresi;
+    const i = M.simgeler.indexOf(s), cop = copBul();
     if (i >= 0) M.simgeler.splice(i, 1);
     if (M.uzerindeki === s) M.uzerindeki = null;
     ses('copGiris', 1, cop ? O.Efekt.pan(cop.x) : 0);
-    // çöpün içinde de görünsün (dosya penceresi aynı listeyi okur)
-    const tablo = O.DOSYA_OZEL, asil = O.METIN.masaSabit[0][0];
-    if (tablo && tablo[asil]) {
-      if (!copOzgun) { copOzgun = tablo[asil]; copAsil = asil; tablo[asil] = Object.assign({}, copOzgun); }
-      tablo[asil].icindekiler = [s.ad].concat(P.copBos ? [] : tablo[asil].icindekiler);
-      if (cop && cop.ad !== asil && ozelAdlar.indexOf(cop.ad) >= 0) tablo[cop.ad] = tablo[asil];
-    }
+    O.Gezgin.copSimgesi(true);
     if (!cop) return;
-    cop.tip = 'copkutusu'; cop.spSurum = -1; P.copBos = false;
+    cop.spSurum = -1;
     if (!sakin()) { cop.ol.h += 6; cop.ezY.h += 3; }
   }
   function copuBosalt(s) {
@@ -345,7 +345,7 @@ window.Oyun = window.Oyun || {};
     const b = document.querySelector('#ekran-dosya .gz-arac button');   // pencerenin kendi "boşalt" düğmesi: ses ve hareket orada
     if (b && !b.disabled) b.click();
   }
-  function ac(s) { secimiBirak(); O.DosyaPenceresi.ac(s.ad, s.tip); }
+  function ac(s) { secimiBirak(); O.DosyaPenceresi.ac(s.ad, s.tip, s._oge); }
 
   /* --- Yeniden adlandırma: simgenin altında küçük yazı kutusu --- */
   let ad = null;                           // { s, kutu }
@@ -372,10 +372,14 @@ window.Oyun = window.Oyun || {};
     dursun(); if (varMi(s)) s.secili = true;
     if (!kaydet || yeniAd === s.ad) return;
     if (!yeniAd) { haber(T.adYasak, 'hata'); return; }
-    const son = ST.bosAd(yeniAd, adlar(s)), k = konusu(s), eskiTip = s.tip;
+    const son = ST.bosAd(yeniAd, adlar(s)), eskiTip = s.tip;
+    if (!sistemMi(s) && !s._oge && !yerVar()) { haber(T.dolu, 'hata'); return; }
     if (!sistemMi(s) && s.tip !== 'klasor' && UZ.test(son)) s.tip = SG.tipBul(son);
-    if (s.tip === eskiTip) ozelKoy(son, k);
-    s._kaynak = s._kaynak || s.ad; s.ad = son;
+    if (!sistemMi(s)) {
+      const it = benim(s); it.ad = son; it.tip = s.tip;
+      if (s.tip !== eskiTip && !it.bos) it.kaynak = son;                  // uzantısı değişti: içeriği de yeni türden olur
+    }
+    s.ad = son;
     if (!sakin()) s.ezY.h += 1.5;
     ses('secim', 0, O.Efekt.pan(s.x));
   }
@@ -501,8 +505,8 @@ window.Oyun = window.Oyun || {};
     if (s.tip === 'bilgisayar') return T.oz.bilgisayarBoyut;
     const kb = ST.boyut(s);
     if (kb === null) {
-      if (s._bosKlasor || s.tip === 'copkutusubos') return T.oz.bos;
-      const o = O.Dosya && O.Dosya.icerik(s.ad, s.tip === 'copkutusubos' ? 'copkutusu' : s.tip), l = o && (o.icindekiler || (o.konu && o.konu.icindekiler));
+      if (s.tip === 'copkutusubos') return T.oz.bos;
+      const l = O.Gezgin.icindekiler(s);
       return l ? (l.length ? Y.doldur(T.oz.oge, { n: l.length }) : T.oz.bos) : T.oz.bilinmez;
     }
     return kb >= 1048576 ? n(kb / 1048576) + ' GB' : kb >= 1024 ? n(kb / 1024) + ' MB' : n(kb) + ' KB';
@@ -516,7 +520,7 @@ window.Oyun = window.Oyun || {};
     const g = pencereAc('ozellik', Y.doldur(T.oz.baslik, { ad: s.ad }), ikonTuval(s.tip, 18));
     const sekme = el('div', 'st-oz-sekme'); sekme.appendChild(el('span', '', T.oz.genel));
     const kart = el('div', 'st-oz-kart'), ust = el('div', 'st-oz-ust'); ust.append(ikonTuval(s.tip, 52), el('b', '', s.ad));
-    const dl = el('dl'), notlar = T.notlar[s.tip] || T.notlar.diger, h = O.Dosya ? O.Dosya.karma(s._kaynak || s.ad) : 0;
+    const dl = el('dl'), notlar = T.notlar[s.tip] || T.notlar.diger, h = O.Dosya ? O.Dosya.karma(ogesi(s).kaynak) : 0;
     [[T.oz.tur, turu(s)], [T.oz.konum, s.dizili ? T.oz.yer : T.oz.yerDagin], [T.oz.boyut, boyutYaz(s)], [T.oz.not, notlar[Math.abs(h) % notlar.length]]]
       .forEach((x, i) => { const r = el('div', i === 3 ? 'st-oz-not' : ''); r.append(el('dt', '', x[0]), el('dd', '', x[1])); dl.appendChild(r); });
     kart.append(ust, dl);
@@ -621,6 +625,7 @@ window.Oyun = window.Oyun || {};
   ST.hazirla = function () {
     if (K || !O.Baslat) return;
     K = O.Cekirdek; M = O.Masaustu; U = O.Arayuz; B = O.Baslat; SG = O.Simgeler;
+    KL().yukle(); O.Gezgin.yenidenOku();
     window.addEventListener('keydown', (e) => {
       if (ad && e.target === ad.kutu) {
         if (e.key === 'Enter') { e.preventDefault(); adBitir(true); } else if (e.key === 'Escape') { e.preventDefault(); adBitir(false); }
@@ -703,15 +708,42 @@ window.Oyun = window.Oyun || {};
 
   /* Oyuna geçerken: açık menü ve pencereler kapanır */
   ST.temizle = function () { if (!K) return; kapat(); uzunIptal(); if (ad) { const a = ad; ad = null; a.kutu.remove(); } pencereHepsi(); };
-  /* Menüye dönünce: masaüstü yeniden kuruldu, buradaki her şey unutulur */
+  /* Oyuncunun kayıtlı simgelerini masaüstüne diz: sistem simgelerinden hemen sonra dururlar */
+  function kayitlilariKoy() {
+    const l = KL().veri.masa; if (!l.length) return;
+    const sis = M.simgeler.filter(sistemMi), benimkiler = l.map((it) => {
+      const s = M.yeniSimge({ ad: it.ad, tip: it.tip }); s._oge = it;
+      if (!sakin()) { s.gelis = 0; s.gelisGecikme = Math.random() * 0.2; }
+      return s;
+    });
+    const alinan = new Set(l.map((x) => kucult(x.ad))), g = M.izgara(4 + l.length), sigan = Math.max(0, g.sut * g.sat - sis.length - benimkiler.length);
+    const obur = M.simgeler.filter((s) => !sistemMi(s) && !alinan.has(kucult(s.ad))).slice(0, sigan);
+    M.simgeler.length = 0; M.simgeler.push(...sis, ...benimkiler, ...obur);
+    M.diz(M.simgeler, { sirali: true });
+  }
+  /* Çöpten geri gelen ya da Not Defteri'nden kaydedilen dosya masaüstüne konur (oyun sırasında yalnızca kaydedilir, menüde görünür) */
+  ST.masayaKoy = function (it) {
+    const mevcut = KL().veri.masa.map((x) => x.ad).concat(M && K.durum === 'menu' ? adlar() : []);
+    it.ad = ST.bosAd(it.ad, mevcut);
+    if (!M || K.durum !== 'menu') { KL().veri.masa.push(it); KL().degisti(); return it.ad; }
+    const s = M.yeniSimge({ ad: it.ad, tip: it.tip }), g = bosGoz(M.W / 2, M.H / 2);
+    s._oge = it; benim(s); s.x = g ? g.x : M.W / 2; s.y = g ? g.y : M.H / 2;
+    if (g) s.dizili = { sut: g.sut, sat: g.sat, uyan: Infinity };
+    s.gelis = sakin() ? 1 : 0; M.simgeler.push(s); dursun();
+    return it.ad;
+  };
+  /* Masaüstünde duran hazır dosyaya yazı kaydedildi: artık oyuncunundur, kaybolmaz */
+  ST.sahiplen = function (ad_) { const s = M && K.durum === 'menu' && M.simgeler.find((x) => x.ad === ad_ && !sistemMi(x)); if (s && !s._oge && yerVar()) benim(s); };
+
+  /* Menüye dönünce: masaüstü yeniden kuruldu; oyuncunun ekledikleri geri konur, gerisi unutulur */
   ST.sifirla = function () {
     if (!K) return;
     ST.temizle();
     hareket.clear(); ucanlar = []; pano = kesik = kesikGorunen = null; olcut = null; tersi = false; boyAdi = 'orta'; ST.hizali = false;
-    ozelAdlar.forEach((a) => { delete O.DOSYA_OZEL[a]; }); ozelAdlar = [];
-    if (copOzgun) { O.DOSYA_OZEL[copAsil] = copOzgun; copOzgun = null; }
+    O.Gezgin.copTazele();
     solda = false; document.body.classList.remove('gc-solda');
     if (ST.simgeCarpani !== 1) { ST.simgeCarpani = 1; K.boyutla(); }
+    kayitlilariKoy();
   };
   /* Galeri kartı için: verilen simgeyi çöpe uçur */
   ST._sil = (s) => sil(s);

@@ -122,7 +122,7 @@
     const puanla = (ad, ek) => { const a = duz(ad); return a.startsWith(q) ? 3 : a.split(/[\s_.()-]+/).some((k) => k.startsWith(q)) ? 2 : (ek || '').split(' ').some((k) => k.startsWith(q)) ? 1 : a.indexOf(q) >= 0 ? 0.5 : 0; };
     const bulunan = LISTE().map((o) => ({ o, p: puanla(o[1], o[3]) })).filter((x) => x.p > 0);
     const yer = B.yerler().map((o) => o[1]);
-    M.simgeler.forEach((s) => { const p = yer.indexOf(s.ad) < 0 && puanla(s.ad); if (p) bulunan.push({ o: [null, s.ad, 'dosya', '', () => { B.kapa(); O.DosyaPenceresi.ac(s.ad, s.tip); }, s.tip], p: p * 0.3 }); });   // uygulama ve ayarlar dosyalardan önce gelir
+    M.simgeler.forEach((s) => { const p = yer.indexOf(s.ad) < 0 && puanla(s.ad); if (p) bulunan.push({ o: [null, s.ad, 'dosya', '', () => { B.kapa(); O.DosyaPenceresi.ac(s.ad, s.tip, s._oge); }, s.tip], p: p * 0.3 }); });   // uygulama ve ayarlar dosyalardan önce gelir
     bulunan.sort((a, b) => b.p - a.p);
     if (!bulunan.length) {
       const d = document.createElement('div'); d.className = 'bas-yok';
@@ -279,7 +279,7 @@
     }
     if (b.s) {
       const t = performance.now() / 1000;
-      if (sonTik && sonTik.s === b.s && t - sonTik.t < A.dosya.cifTikSure * 1.3) { sonTik = null; secimiBirak(); O.DosyaPenceresi.ac(b.s.ad, b.s.tip); return; }
+      if (sonTik && sonTik.s === b.s && t - sonTik.t < A.dosya.cifTikSure * 1.3) { sonTik = null; secimiBirak(); O.DosyaPenceresi.ac(b.s.ad, b.s.tip, b.s._oge); return; }
       sonTik = { s: b.s, t };
       return;
     }

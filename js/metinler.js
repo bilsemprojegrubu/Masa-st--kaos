@@ -473,6 +473,7 @@ Oyun.METIN = {
   gizlilikMaddeler: [
     ['Kayıtların sende', 'İlerlemen, ayarların ve rekorların yalnızca bu tarayıcıda durur. Başka bir yere gönderilmez.'],
     ['Adın sende', 'Yazdığın ad yalnızca bu tarayıcıda saklanır. Çevrimiçi hiçbir yere gönderilmez.'],
+    ['Dosyaların sende', 'Oyundaki masaüstüne eklediğin klasörler ve Not Defteri yazıların yalnızca bu tarayıcıda durur. Bilgisayarındaki gerçek dosyalara dokunulmaz.'],
     ['Paylaşmak senin elinde', 'Oyun kendiliğinden hiçbir şey paylaşmaz. Kart ya da bağlantı ancak sen "Paylaş"a basınca oluşur. Adın kartta yalnızca "Adım kartta görünsün" açıksa yer alır.'],
     ['Başarım sırası (isteğe bağlı)', 'Çevrimiçi sayaç açıksa sadece şunlar gider: rastgele, isimsiz bir numara ve hangi başarımı kazandığın. Ad, e-posta ya da başka bir kişisel bilgi gitmez. Sayaç kapalıysa hiçbir şey gitmez.'],
     ['Bulut servisi', 'Sayaç için kullanılan bulut servisi, bağlantıların teknik kaydını (örneğin IP adresi) kendi kurallarıyla tutabilir. Oyun bunları görmez ve kullanmaz.'],
@@ -1015,7 +1016,6 @@ Object.assign(Oyun.METIN, {
     cubukAyar: 'Görev çubuğu ayarları', ortada: 'Simgeler ortada', solda: 'Simgeler solda', tumAyar: 'Tüm ayarlar', gorevYon: 'Görev Yöneticisi',
     // --- adlar ---
     klasorAd: 'Yeni klasör', metinAd: 'Yeni metin belgesi.txt', kopyaEki: ' - Kopya', adKutusu: 'Yeni ad',
-    metinIci: ['(Bu dosya boş. Şimdilik.)'],
     // --- bildirimler: [başlık, açıklama] ---
     sistemDosyasi: ['Bu simge yerinde kalıyor', 'Çöp kutusu çöpe atılamaz. Denendi.'],
     sistemBilgisayar: ['Bu simge yerinde kalıyor', 'Şu an onun içindesin.'],

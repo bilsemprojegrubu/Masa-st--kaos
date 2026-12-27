@@ -34,7 +34,7 @@
     return o;
   }
   G.konum = function (ad, tip, ust, kaynak, bos) {
-    if (ad === BILGISAYAR()) tip = 'bilgisayar'; else if (ad === COP()) tip = 'copkutusu';
+    if (!kaynak || kaynak === ad) { if (ad === BILGISAYAR()) tip = 'bilgisayar'; else if (ad === COP()) tip = 'copkutusu'; }
     if (tip === 'bilgisayar' || tip === 'copkutusu' || tip === 'giris') return konumYap([parca(ad, tip)]);
     const kok = parca(BILGISAYAR(), 'bilgisayar'), kendisi = parca(ad, tip, kaynak);
     if (bildikMi(ad) && !kaynak) return konumYap([kok, kendisi]);
@@ -45,7 +45,7 @@
   /* ---------- Klasörlerin içi ---------- */
   const ogeYap = (ad) => ({ ad, kaynak: ad, tip: ad === BILGISAYAR() ? 'bilgisayar' : ad === COP() ? 'copkutusu' : O.Simgeler.tipBul(ad) });
   const KL = () => O.Kalici;
-  const masaYolu = () => G.konum(YAN()[0][0], 'klasor').anahtar;
+  const masaYolu = G.masaYolu = () => G.konum(YAN()[0][0], 'klasor').anahtar;
   /* Bu klasör değişti: sayfa kapanınca da öyle kalsın */
   function degisti(anahtar) { if (klasorler[anahtar]) KL().veri.klasor[anahtar] = klasorler[anahtar]; KL().degisti(); }
   const altinda = (anahtar, yol) => anahtar === yol || anahtar.indexOf(yol + '/') === 0;
@@ -79,10 +79,10 @@
     return k;
   };
   /* Çöpe at: masaüstünden (sagtik.js) ya da klasörden */
-  G.copeAt = function (it, yer, yerAdi) {
+  G.copeAt = function (it, yer, yerAdi, simgesiz) {
     it.eskiYer = yer || masaYolu(); it.eskiAd = yerAdi || YAN()[0][0]; silinen.push(it);
     while (silinen.length > O.AYARLAR.kalici.copEnCok) yokEt(silinen.shift());
-    copSimgesi(true); KL().veri.cop = silinen; KL().degisti();
+    if (!simgesiz) copSimgesi(true); KL().veri.cop = silinen; KL().degisti();
   };
   function ogeler(o) {
     if (o.tip === 'copkutusu') {
@@ -381,7 +381,7 @@
     function geriYukle(it) {
       if (copKalan && copKalan.indexOf(it) >= 0) copKalan.splice(copKalan.indexOf(it), 1); else silinen.splice(silinen.indexOf(it), 1);
       const inen = G.konum(YAN()[1][0], 'klasor'), masa = masaYolu(); let adYer = it.eskiAd;
-      if (it.eskiYer === masa) O.SagTik.geriKoy(it);
+      if (it.eskiYer === masa) O.SagTik.masayaKoy(it);
       else {
         // eski klasörü de çöpteyse İndirilenler'e gelir
         const yetim = !klasorler[it.eskiYer] || silinen.some((x) => x.tip === 'klasor' && altinda(it.eskiYer, x.eskiYer + '/' + x.kaynak));
@@ -474,6 +474,9 @@
   /* Kalıcı kayıt yeniden okundu ya da silindi: buradaki listeler de ona uysun */
   G.yenidenOku = () => { klasorler = Object.assign(Object.create(null), KL().veri.klasor); silinen = KL().veri.cop; copKalan = null; sonAcilan = []; pano = null; };
   /* Menüye dönünce çöpün kendi eşyası tazelenir */
+  G.copSimgesi = copSimgesi;
+  /* Masaüstündeki klasörün ya da arşivin içi (Özellikler penceresi öğeleri sayar) */
+  G.icindekiler = (s) => { const it = s._oge || {}; return ogeler(G.konum(s.ad, s.tip, null, it.kaynak, it.bos)); };
   G.copTazele = () => { copKalan = null; };
   G.unut = () => { KL().sil(); sonAcilan = []; pano = null; Object.keys(gorunumler).forEach((k) => delete gorunumler[k]); siralama.anahtar = 'ad'; siralama.yon = 1; P.copBos = false; };
 })(window.Oyun);

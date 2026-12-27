@@ -214,7 +214,7 @@
      NOT DEFTERİ: gerçek yazı alanı. Yazılanlar sayfa açık kaldıkça hatırlanır.
      ===================================================================== */
   let notSekme = [], notEtkin = 0;
-  const taslak = {};                       // { dosya adı: yazı } — kaydetmesen de bu oturumda durur
+  const taslak = Object.create(null);                       // { dosya adı: yazı } — kaydetmesen de bu oturumda durur
   const notAyar = { yakin: 100, kaydir: true, durum: true };
   let pano = '';                           // tarayıcı panoya izin vermezse kendi panomuz
   const notMetni = (o) => ((o.baslik && o.baslik !== o.ad ? [o.baslik, ''] : []).concat(o.satirlar || [])).join('\n');
@@ -254,7 +254,15 @@
       if (kes) ekle('');
     };
     const yakinlas = (n) => { notAyar.yakin = n; bicim(); };
-    const kaydet = () => { s.kayitli = s.metin; if (s.kaynak) taslak[s.kaynak] = s.metin; s.kayitVar = true; noktala(); soyle(N.kaydedildi); };
+    const kaydet = () => {
+      const yeniMi = !s.kaynak; if (yeniMi && O.Kalici.veri.masa.length >= O.AYARLAR.kalici.masaEnCok) { soyle(N.kaydedilmedi); return; }
+      const k = s.kaynak || O.Kalici.kimlik();
+      if (!O.Kalici.notYaz(k, s.metin)) { soyle(N.kaydedilmedi); return; }
+      s.kayitli = s.metin; s.kaynak = k; taslak[k] = s.metin; noktala();
+      if (!yeniMi) { O.SagTik.sahiplen(s.ad); soyle(N.kaydedildi); return; }
+      s.ad = O.SagTik.masayaKoy({ ad: N.adsiz + '.txt', kaynak: k, tip: 'metin', bos: true, zaman: Date.now() });      // yeni sekme masaüstünde dosya olur
+      ciz(P._simdiki); soyle(O.Y.doldur(N.masayaKaydedildi, { ad: s.ad }));
+    };
     // bul satırı
     const bul = el('div', 'nd-bul'), kutu = el('input', 'nd-bul-yazi'), say = el('small'); bul.hidden = true;
     kutu.type = 'text'; kutu.maxLength = 40; kutu.placeholder = N.bulYer; kutu.setAttribute('aria-label', N.bulYer); say.setAttribute('role', 'status');
@@ -333,11 +341,11 @@
       g.append(arac, zemin, durumCubugu(U2.sayfa, O.Y.doldur(U2.sozcuk, { n: sozcuk }), U2.dil, el('span', 'dx-esnek'), yuzde));
     },
     yazi(o, g) {
-      const k = o.kaynak || o.ad;
+      const k = o.kimlik || o.kaynak || o.ad;
       let i = notSekme.findIndex((x) => x.kaynak === k);
       if (!o._eklendi || i < 0) {   // açılan dosya bir sekme olur; zaten açıksa ona geçilir
         if (i < 0) {
-          const m = notMetni(o); notSekme.push({ ad: o.ad, kaynak: k, metin: k in taslak ? taslak[k] : m, kayitli: k in taslak ? taslak[k] : m });
+          const n = O.Kalici.not(k), m = n === null ? notMetni(o) : n; notSekme.push({ ad: o.ad, kaynak: k, metin: k in taslak ? taslak[k] : m, kayitli: m });
           if (notSekme.length > A().sekmeEnCok) notSekme.shift();
           i = notSekme.length - 1;
         }
@@ -532,22 +540,22 @@
   P.icinde = function (ad) { P._ac(ad, O.Simgeler.tipBul(ad)); };
   /* Gezginin sol bölmesinden: "Bu bilgisayar"ın altındaki bildik klasör ya da çöp kutusu */
   P.yandan = function (ad, tip) { O.Gezgin.git(O.Gezgin.konum(ad, tip)); };
-  P._ac = function (ad, tip) {
+  P._ac = function (ad, tip, oge) {
     if (tip === 'copkutusubos') tip = 'copkutusu';
-    if (tip === 'klasor' || tip === 'arsiv' || tip === 'copkutusu' || tip === 'bilgisayar') { O.Gezgin.git(O.Gezgin.konum(ad, tip)); return; }
-    P.dosyaAc({ ad, kaynak: ad, tip });
+    if (tip === 'klasor' || tip === 'arsiv' || tip === 'copkutusu' || tip === 'bilgisayar') { O.Gezgin.git(oge ? O.Gezgin.konum(ad, tip, null, oge.kaynak, oge.bos) : O.Gezgin.konum(ad, tip)); return; }
+    P.dosyaAc(oge || { ad, kaynak: ad, tip });
   };
   /* Bir öğeyi kendi uygulamasında aç. kaynak: içeriğin geldiği asıl ad (dosya yeniden adlandırılmış olabilir) */
   P.dosyaAc = function (oge) {
     const o = oge.bos ? { tur: 'yazi', ad: oge.ad, satirlar: [] } : D().icerik(oge.kaynak || oge.ad, oge.tip);
-    o.ad = oge.ad; o.kaynak = oge.kaynak || oge.ad; o.tip = oge.tip;
+    o.ad = oge.ad; o.kaynak = oge.kaynak || oge.ad; o.tip = oge.tip; o.kimlik = oge.kimlik;
     if (gezgindeMi(o)) { O.Gezgin.git(O.Gezgin.konum(oge.ad, o.tur === 'arsiv' ? 'arsiv' : 'klasor')); return; }
     P.goster(o);
   };
   function sifirla() { notSekme = []; notEtkin = 0; if (O.Gezgin) O.Gezgin.sifirla(); P._simdiki = null; }
 
   /* Oyunu durdurup pencereyi aç */
-  P.ac = function (ad, tip) {
+  P.ac = function (ad, tip, oge) {
     const K = O.Cekirdek, U = O.Arayuz;
     if (!govde) P.hazirla();
     if (U.acikEkran === 'dosya') return;
@@ -559,7 +567,7 @@
       O.Masaustu.kutu.aktif = false; O.Masaustu.basili = null;
       if (O.Cop.tusGizle) O.Cop.tusGizle();
     }
-    P._ac(ad, tip);
+    P._ac(ad, tip, oge);
     U.ekranGoster('dosya', { odaksiz: true });
     // odak içeride başlar: dosya listesi ya da yazı alanı (telefonda klavye fırlamasın diye yazı alanı hariç)
     setTimeout(() => {

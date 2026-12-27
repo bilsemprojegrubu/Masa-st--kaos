@@ -1422,6 +1422,7 @@
       const f = O.SagTik.adTemizle, n = O.AYARLAR.sagTik.adEnCok;
       esit(f('  <b>ödev</b>  \u202e son. '), 'bödevb son');
       esit(f(' /:*? '), '');
+      esit(f('şiir.txt.txt'), 'şiir.txt'); esit(f('a.jpg.txt'), 'a.jpg.txt');
       if (Array.from(f('ç'.repeat(300))).length !== n) throw new Error('uzunluk sınırı');
       if (f('constructor') === 'constructor') throw new Error('nesne adı geçti');
     });
@@ -1434,6 +1435,32 @@
       const b = ST.sirala(l, 'boyut').slice(2).map(ST.boyut);
       if (b.some((x, i) => i && x < b[i - 1])) throw new Error('boyut sırası: ' + b);
       esit(l[0].ad, 'çay.png');
+    });
+    ekle('Kalıcı masaüstü: kayıt yazılıp okununca aynı kalıyor, kimlik tekrar etmiyor', () => {
+      const KL = O.Kalici; KL.sil();
+      try {
+        const k = KL.kimlik(), G = O.Gezgin, yol = G.masaYolu() + '/' + k;
+        KL.veri.masa.push({ ad: 'Ödevlerim', kaynak: k, tip: 'klasor', bos: true }); KL.veri.klasor[yol] = [{ ad: 'şiir.txt', kaynak: KL.kimlik(), tip: 'metin', bos: true }];
+        KL.notYaz('yeni#2', '<b>merhaba</b>');
+        const v = KL.coz(KL.metin());
+        esit(v.masa[0].ad, 'Ödevlerim'); esit(v.klasor[yol][0].ad, 'şiir.txt'); esit(v.not['yeni#2'], '<b>merhaba</b>'); esit(v.sayac, 2);
+      } finally { KL.sil(); }
+    });
+    ekle('Kalıcı masaüstü: bozuk ya da elle oynanmış kayıt oyunu bozmuyor', () => {
+      const f = O.Kalici.coz;
+      ['', 'null', '[]', '{', '{"masa":5,"klasor":[1],"not":"x","sayac":-9}', '{"masa":[null,3,{"ad":1},{"ad":"a","kaynak":"b","tip":"constructor"},{"ad":"a","kaynak":"b","tip":"copkutusu"}]}'].forEach((m) => { const v = f(m); esit(v.masa.length, 0); if (v.sayac < 0) throw new Error('sayaç'); });
+      esit(f(JSON.stringify({ masa: Array(500).fill({ ad: 'a', kaynak: 'b', tip: 'klasor' }) })).masa.length, O.AYARLAR.kalici.masaEnCok);
+      esit(f('{"sayac":1,"masa":[{"ad":"x","kaynak":"yeni#41","tip":"klasor"}]}').sayac, 41);
+    });
+    ekle('Kalıcı masaüstü: kopyalanan klasörün içi de kopyalanıyor, biri değişince öteki değişmiyor', () => {
+      const KL = O.Kalici, G = O.Gezgin; KL.sil();
+      try {
+        const m = G.masaYolu(), it = { ad: 'A', kaynak: KL.kimlik(), tip: 'klasor', bos: true };
+        const alt = { ad: 'not.txt', kaynak: KL.kimlik(), tip: 'metin', bos: true }; KL.veri.klasor[m + '/' + it.kaynak] = [alt]; KL.notYaz(alt.kaynak, 'bir'); G.yenidenOku();
+        const k = G.cogalt(it, m, m), ici = KL.veri.klasor[m + '/' + k.kaynak];
+        if (k.kaynak === it.kaynak || ici[0].kaynak === alt.kaynak) throw new Error('kimlik aynı');
+        esit(ici[0].ad, 'not.txt'); KL.notYaz(alt.kaynak, 'iki'); esit(KL.not(ici[0].kaynak), 'bir');
+      } finally { KL.sil(); }
     });
     ekle('Sağ tık: Görev Yöneticisi gerçek kaydı yazıyor, yeni oyuncuda da bozulmuyor', () => {
       const v = O.Kayit.varsayilan(), yaz = () => JSON.stringify(O.SagTik.sayilar(v));
