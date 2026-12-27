@@ -1001,7 +1001,7 @@
       return Promise.resolve().then(f).then((sonuc) => {
         if (sonuc !== undefined && sonuc !== true) throw new Error(typeof sonuc === 'string' ? sonuc : 'beklenen sonuç gelmedi');
         test(ad, () => true);
-      }, (e) => { test(ad, () => { throw e; }); });
+      }).catch((e) => { test(ad, () => { throw e; }); });
     }
 
     let zincir = Promise.resolve();
@@ -1501,6 +1501,25 @@
       v.kaos.rekorPuan = 18450; v.kaos.istatistik.patlatilanVirus = 37;
       if (!yaz().includes('18.450') || !yaz().includes('"37"')) throw new Error(yaz());
       O.SagTik.sayilar(v).forEach((x) => { if (!O.Ikon.var(x[0])) throw new Error('ikon yok: ' + x[0]); });
+    });
+    ekle('Pano ortak: masaüstünden kopyalanan ya da kesilen simge klasöre yapışıyor, klasörden kesilen masaüstüne geliyor', () => {
+      const KL = O.Kalici, G = O.Gezgin, M = O.Masaustu, eski = M.simgeler.slice(); KL.sil(); G.yenidenOku();
+      try {
+        const m = G.masaYolu(), kls = { ad: 'Kutu', kaynak: KL.kimlik(), tip: 'klasor', bos: true }, not = { ad: 'not.txt', kaynak: KL.kimlik(), tip: 'metin', bos: true };
+        KL.notYaz(not.kaynak, 'merhaba'); KL.veri.masa.push(kls, not); KL.veri.klasor[m + '/' + kls.kaynak] = []; G.yenidenOku();
+        const s = M.yeniSimge({ ad: not.ad, tip: not.tip }); s._oge = not; M.simgeler.push(s);
+        G.pano = { it: Object.assign({}, not), kes: true, nereden: m, simge: s };
+        esit(G.panoDolu(), true); esit(O.SagTik.masadanAl(s), true);
+        esit(M.simgeler.indexOf(s), -1); esit(KL.veri.masa.length, 1); esit(O.SagTik.masadanAl(s), false);
+        const ic = { ad: 'ic.txt', kaynak: KL.kimlik(), tip: 'metin', bos: true }; KL.veri.klasor[m + '/' + kls.kaynak] = [ic]; G.yenidenOku();
+        G.pano = { it: ic, kes: true, nereden: m + '/' + kls.kaynak }; esit(G.panoDolu(), true);
+        G.masayaTasi(); esit(KL.veri.klasor[m + '/' + kls.kaynak].length, 0); esit(G.pano, null); esit(G.panoDolu(), false);
+      } finally { G.pano = null; M.simgeler.length = 0; eski.forEach((x) => M.simgeler.push(x)); KL.sil(); G.yenidenOku(); }
+    });
+    ekle('Paylaşım kartı: süre rekor değilse kartta rekor yazmıyor', () => {
+      const P = O.Paylas, a = O.METIN.paylas; if (!a || !a.sureBaslik || a.sureBaslik === a.rekorBaslik) throw new Error('metin yok');
+      if (/rekor/i.test(a.sureBaslik)) throw new Error('hâlâ rekor yazıyor');
+      if (!P) throw new Error('paylaşım yok');
     });
     (window.DERT_TESTLERI || []).forEach((f) => f({ ekle, esit, O }));
 

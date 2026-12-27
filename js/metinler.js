@@ -508,7 +508,7 @@ Oyun.METIN = {
     teklif: 'Bunu arkadaşlarınla paylaşmak ister misin?',
     // Kart ve mesaj metinleri. {sira}/{toplam}/{ad}/{deger} kullanılabilir.
     siraSatiri: '{toplam} oyuncu arasından {sira}. kişi',
-    rekorBaslik: 'Yeni rekor!',
+    rekorBaslik: 'Yeni rekor!', sureBaslik: 'Masaüstü temizlendi!',
     rekorAlt: '{sayi} simgeyi {sure} içinde temizledim',
     bolumBaslik: '{deger}. bölümü bitirdim!',
     bolumAlt: 'Kaos Modu',
@@ -1106,7 +1106,7 @@ Object.assign(Oyun.METIN, {
       geriAl: 'Geri al', kes: 'Kes', kopyala: 'Kopyala', yapistir: 'Yapıştır', bul: 'Bul', hepsi: 'Tümünü seç', saat: 'Saat ve tarih',
       yakin: 'Yakınlaştır', uzak: 'Uzaklaştır', varsayilan: 'Varsayılan yakınlık', kaydir: 'Sözcük kaydır', durum: 'Durum çubuğu',
       yer: 'St {st}, Stn {stn}', harf: '{n} karakter', secili: '{s} / {n} karakter', yuzde: '%{n}', satirSonu: 'Satır sonu: Enter', kod: 'UTF-8',
-      kaydedildi: 'Kaydedildi.', masayaKaydedildi: 'Masaüstüne kaydedildi: {ad}', kaydedilmedi: 'Kaydedilemedi. Yazı bu sayfa açık kaldıkça durur.', yazici: 'Yazıcı bulunamadı. Bulunsa da kâğıdı bitmiştir.',
+      kaydedildi: 'Kaydedildi.', masayaKaydedildi: 'Masaüstüne kaydedildi: {ad}', kaydedilmedi: 'Kaydedilemedi. Yazı bu sayfa açık kaldıkça durur.', kapatSor: 'Bu yazı kaydedilmedi. Silinsin istiyorsan bir daha bas.', yazici: 'Yazıcı bulunamadı. Bulunsa da kâğıdı bitmiştir.',
       bulYer: 'Bul', onceki: 'Önceki', sonraki: 'Sonraki', bulKapat: 'Aramayı kapat', bulYok: 'Yok', panoYok: 'Pano boş. Yazmak hâlâ mümkün.',
     },
     // --- öteki uygulamalar ---

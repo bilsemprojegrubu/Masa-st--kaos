@@ -201,6 +201,7 @@
      NOT DEFTERİ: gerçek yazı alanı. Yazılanlar sayfa açık kaldıkça hatırlanır.
      ===================================================================== */
   let notSekme = [], notEtkin = 0;
+  let bekleyen = [];                       // pencere kapanınca kaydedilmemiş yeni yazılar burada bekler
   const taslak = Object.create(null);                       // { dosya adı: yazı } — kaydetmesen de bu oturumda durur
   const notAyar = { yakin: 100, kaydir: true, durum: true };
   let pano = '';                           // tarayıcı panoya izin vermezse kendi panomuz
@@ -209,7 +210,7 @@
     const N = NM(), s = notSekme[notEtkin];
     sekmeKoy(notSekme.map((x) => ({ ad: x.ad, ikon: 'sayfa', nokta: x.metin !== x.kayitli })), notEtkin, {
       sec: (i) => { notEtkin = i; ciz(P._simdiki); },
-      kapat: (i) => { notSekme.splice(i, 1); if (!notSekme.length) { if (gezginVar()) P.geri(); else P.kapat(); return; } if (notEtkin >= i && notEtkin > 0) notEtkin--; ciz(P._simdiki); },
+      kapat: (i) => { const x = notSekme[i]; if (kayitsiz(x) && !x.sordu) { x.sordu = true; soyle(N.kapatSor); return; } notSekme.splice(i, 1); if (!notSekme.length) { if (gezginVar()) P.geri(); else P.kapat(); return; } if (notEtkin >= i && notEtkin > 0) notEtkin--; ciz(P._simdiki); },
       yeni: notYeni,
     });
     const cubuk = el('div', 'nd-menuler'), alan = el('textarea', 'dosya-notdefteri nd-alan'), durum = el('div', 'nd-durum');
@@ -229,7 +230,7 @@
       alan.classList.toggle('kaymaz', !notAyar.kaydir); alan.wrap = notAyar.kaydir ? 'soft' : 'off';
       durum.hidden = !notAyar.durum; dYuzde.textContent = O.Y.doldur(N.yuzde, { n: notAyar.yakin });
     };
-    alan.addEventListener('input', () => { s.metin = alan.value; if (s.kaynak) taslak[s.kaynak] = s.metin; noktala(); yaz(); });
+    alan.addEventListener('input', () => { s.metin = alan.value; s.sordu = false; if (s.kaynak) taslak[s.kaynak] = s.metin; noktala(); yaz(); });
     ['keyup', 'click', 'select', 'focus'].forEach((x) => alan.addEventListener(x, yaz));
     const secimDinle = () => { if (document.activeElement === alan) yaz(); };
     document.addEventListener('selectionchange', secimDinle); temizlik.push(() => document.removeEventListener('selectionchange', secimDinle));
@@ -329,11 +330,12 @@
     },
     yazi(o, g) {
       const k = o.kimlik || o.kaynak || o.ad;
+      notSekme = bekleyen.filter((x) => notSekme.indexOf(x) < 0).concat(notSekme); bekleyen = [];
       let i = notSekme.findIndex((x) => x.kaynak === k);
       if (!o._eklendi || i < 0) {   // açılan dosya bir sekme olur; zaten açıksa ona geçilir
         if (i < 0) {
           const n = O.Kalici.not(k), m = n === null ? notMetni(o) : n; notSekme.push({ ad: o.ad, kaynak: k, metin: k in taslak ? taslak[k] : m, kayitli: m });
-          if (notSekme.length > A().sekmeEnCok) notSekme.shift();
+          if (notSekme.length > A().sekmeEnCok) { const e = notSekme.findIndex((x, n) => n < notSekme.length - 1 && !kayitsiz(x)); if (e >= 0) notSekme.splice(e, 1); }
           i = notSekme.length - 1;
         }
         notEtkin = i; o._eklendi = true;
@@ -560,10 +562,16 @@
     if (gezgindeMi(o)) { O.Gezgin.git(O.Gezgin.konum(oge.ad, o.tur === 'arsiv' ? 'arsiv' : 'klasor')); return; }
     P.goster(o);
   };
-  function sifirla() { notSekme = []; notEtkin = 0; if (O.Gezgin) O.Gezgin.sifirla(); P._simdiki = null; }
+  const kayitsiz = (s) => !s.kaynak && s.metin !== s.kayitli;       // hiç kaydedilmemiş yeni yazı
+  function sifirla() {
+    notSekme.forEach((s) => { if (kayitsiz(s) && bekleyen.indexOf(s) < 0) bekleyen.push(s); });   // Not Defteri yeniden açılınca yerinde olsun
+    notSekme = []; notEtkin = 0; if (O.Gezgin) O.Gezgin.sifirla(); P._simdiki = null;
+  }
+  /* Simge durumuna küçültürken: açık dosya, sekmeler ve gezinme geçmişi geri açılınca aynen gelsin (pencere.js) */
+  P.sakla = () => ({ simdiki: P._simdiki, notSekme, notEtkin, gezgin: O.Gezgin.sakla() });
 
   /* Oyunu durdurup pencereyi aç */
-  P.ac = function (ad, tip, oge) {
+  P.ac = function (ad, tip, oge, durum) {
     const K = O.Cekirdek, U = O.Arayuz;
     if (!govde) P.hazirla();
     if (U.acikEkran === 'dosya') return;
@@ -575,7 +583,7 @@
       O.Masaustu.kutu.aktif = false; O.Masaustu.basili = null;
       if (O.Cop.tusGizle) O.Cop.tusGizle();
     }
-    P._ac(ad, tip, oge);
+    if (durum && durum.simdiki) { notSekme = durum.notSekme; notEtkin = durum.notEtkin; O.Gezgin.sakla(durum.gezgin); P.goster(durum.simdiki); } else P._ac(ad, tip, oge);
     U.ekranGoster('dosya', { odaksiz: true });
     // odak içeride başlar: dosya listesi ya da yazı alanı (telefonda klavye fırlamasın diye yazı alanı hariç)
     setTimeout(() => {

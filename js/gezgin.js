@@ -19,7 +19,8 @@
   let sekmeler = [], etkin = 0;        // her sekme: { konum, geri: [], ileri: [] }
   let klasorler = Object.create(null); // görülen klasörlerin içi: { anahtar: [öğe] }; değişenler kalici.js'te de durur
   let copKalan = null, silinen = [];   // Geri Dönüşüm Kutusu: kendi eşyası + oyuncunun sildikleri
-  let sonAcilan = [], pano = null;
+  let sonAcilan = [];
+  G.pano = null;                       // tek pano: masaüstü (sagtik.js) ile pencere aynı şeyi kesip yapıştırır. { it, kes, nereden, simge }
   const siralama = { anahtar: 'ad', yon: 1 }, gorunumler = {};
 
   /* ---------- Konum: nerede olduğumuz ---------- */
@@ -54,6 +55,13 @@
     if (eski === yeni) return;
     [klasorler, KL().veri.klasor].forEach((t) => Object.keys(t).forEach((k) => { if (altinda(k, eski)) { t[yeni + k.slice(eski.length)] = t[k]; delete t[k]; } }));
   }
+  function klasordenAl(it, yer) { const e = klasorler[yer], i = e ? e.indexOf(it) : -1; if (i >= 0) e.splice(i, 1); return i >= 0; }
+  /* Pencerede kesilen öğe masaüstüne yapıştırıldı: eski yerinden çıksın, klasörse içi de gelsin */
+  G.masayaTasi = function () {
+    const p = G.pano; G.pano = null; if (!klasordenAl(p.it, p.nereden)) return;
+    yoluTasi(p.nereden + '/' + p.it.kaynak, masaYolu() + '/' + p.it.kaynak); degisti(p.nereden);
+  };
+  G.panoDolu = () => { const p = G.pano; return !!p && (!p.kes || !!p.simge || (klasorler[p.nereden] || []).indexOf(p.it) >= 0); };
   /* Tamamen silinen klasörün içi ve yazının metni de gitsin */
   function yokEt(it) {
     const yol = it.eskiYer && it.eskiYer + '/' + it.kaynak, n = KL().veri.not;
@@ -131,6 +139,7 @@
   G.acik = () => sekmeler.length > 0;
   G.simdiki = () => sekmeler[etkin] && sekmeler[etkin].konum;
   G.sifirla = () => { sekmeler = []; etkin = 0; };
+  G.sakla = (d) => { if (d) { sekmeler = d.sekmeler; etkin = d.etkin; } return { sekmeler, etkin }; };
   G.git = function (o) {
     const s = sekmeler[etkin];
     if (!s) { sekmeler = [{ konum: o, geri: [], ileri: [] }]; etkin = 0; }
@@ -219,8 +228,8 @@
     const secimle = (f, iste) => () => { if (iste !== false && !secili) { P.soyle(m.secYok); return; } const h = engel(o); if (h && iste !== 'okur') { P.soyle(h); return; } f(secili); };
     const isler = {
       yeniKlasor: secimle(() => ekle('klasor'), false), yeniMetin: secimle(() => ekle('metin'), false),
-      kes: secimle((it) => { pano = { it, kes: true, nereden: o.anahtar }; listele(); P.soyle(doldur(m.kesildi, { ad: it.ad })); }),
-      kopyala: secimle((it) => { if (it.disk || it.tip === 'bilgisayar' || it.tip === 'copkutusu') { P.soyle(m.korumali); return; } pano = { it, kes: false, nereden: o.anahtar }; listele(); P.soyle(doldur(m.kopyalandi, { ad: it.ad })); }, 'okur'),
+      kes: secimle((it) => { G.pano = { it, kes: true, nereden: o.anahtar }; listele(); P.soyle(doldur(m.kesildi, { ad: it.ad })); }),
+      kopyala: secimle((it) => { if (it.disk || it.tip === 'bilgisayar' || it.tip === 'copkutusu') { P.soyle(m.korumali); return; } G.pano = { it, kes: false, nereden: o.anahtar }; listele(); P.soyle(doldur(m.kopyalandi, { ad: it.ad })); }, 'okur'),
       yapistir: secimle(yapistir, false), adlandir: secimle((it) => adlandir(it)), sil: secimle(sil),
     };
     if (o.tip === 'copkutusu') {   // kutuyu gerçekten boşaltır, masaüstündeki simgesi de boşalır
@@ -287,7 +296,7 @@
         e.append(el('span', 'gez-s-tarih', b.tarih), el('span', 'gez-s-tur', it.konum ? it.konum.ad : b.tur), el('span', 'gez-s-boyut', boyutYaz(b.kb)));
         ad.appendChild(el('small', 'gez-alt', b.tarih + (b.kb == null ? '' : ' · ' + boyutYaz(b.kb))));
       }
-      if (pano && pano.kes && pano.it === it) e.classList.add('kesik');
+      if (G.pano && G.pano.kes && G.pano.it === it) e.classList.add('kesik');
       return e;
     }
     function listele(sessiz) {
@@ -340,25 +349,25 @@
       l.push(it); degisti(o.anahtar); kutu.value = aranan = ''; listele(); sec(it, true); adlandir(it);
     }
     function yapistir() {
-      if (!pano) { P.soyle(m.panoBos); return; }
-      const l = ogeler(o), it = pano.it;
+      if (!G.pano) { P.soyle(m.panoBos); return; }
+      const l = ogeler(o), it = G.pano.it;
       if (l.length >= O.AYARLAR.kalici.ogeEnCok) { P.soyle(m.klasorDolu); return; }
-      if (pano.kes) {
-        if (pano.nereden === o.anahtar) { pano = null; listele(); return; }
-        if (it.tip === 'klasor' && altinda(o.anahtar, pano.nereden + '/' + it.kaynak)) { P.soyle(m.kendineOlmaz); return; }
-        const e = klasorler[pano.nereden], i = e ? e.indexOf(it) : -1; if (i >= 0) e.splice(i, 1);
-        yoluTasi(pano.nereden + '/' + it.kaynak, o.anahtar + '/' + it.kaynak);
-        it.ad = benzersiz(it.ad, l); l.push(it); degisti(pano.nereden); degisti(o.anahtar); pano = null; listele(); sec(it, true);
+      if (G.pano.kes) {
+        if (G.pano.nereden === o.anahtar) { G.pano = null; listele(); return; }
+        if (it.tip === 'klasor' && altinda(o.anahtar, G.pano.nereden + '/' + it.kaynak)) { P.soyle(m.kendineOlmaz); return; }
+        if (G.pano.simge) { if (!O.SagTik.masadanAl(G.pano.simge)) { G.pano = null; P.soyle(m.panoBos); return; } } else if (!klasordenAl(it, G.pano.nereden)) { G.pano = null; P.soyle(m.panoBos); return; }
+        yoluTasi(G.pano.nereden + '/' + it.kaynak, o.anahtar + '/' + it.kaynak);
+        it.ad = benzersiz(it.ad, l); l.push(it); degisti(G.pano.nereden); degisti(o.anahtar); G.pano = null; listele(); sec(it, true);
       } else {
-        const ayni = pano.nereden === o.anahtar, p = /^(.*?)(\.[a-z0-9]{1,5})?$/i.exec(it.ad);
-        const k = G.cogalt(it, pano.nereden, o.anahtar); k.ad = benzersiz(ayni ? p[1] + m.kopyaEki + (p[2] || '') : it.ad, l);
+        const ayni = G.pano.nereden === o.anahtar, p = /^(.*?)(\.[a-z0-9]{1,5})?$/i.exec(it.ad);
+        const k = G.cogalt(it, G.pano.nereden, o.anahtar); k.ad = benzersiz(ayni ? p[1] + m.kopyaEki + (p[2] || '') : it.ad, l);
         l.push(k); degisti(o.anahtar); listele(); sec(k, true);
       }
       P.soyle(doldur(m.yapistirildi, { ad: secili ? secili.ad : it.ad }));
     }
     function sil(it) {
       const l = ogeler(o), i = l.indexOf(it), y = hepsi[hepsi.indexOf(it) + 1] || hepsi[hepsi.indexOf(it) - 1]; if (i < 0) return;
-      l.splice(i, 1); degisti(o.anahtar); G.copeAt(it, o.anahtar, o.ad); if (pano && pano.it === it) pano = null;
+      l.splice(i, 1); degisti(o.anahtar); G.copeAt(it, o.anahtar, o.ad); if (G.pano && G.pano.it === it) G.pano = null;
       if (O.Ses && O.Ses.arayuzTik) O.Ses.arayuzTik();
       listele(); if (y) sec(y, true); P.soyle(doldur(m.silindi, { ad: it.ad }));
     }
@@ -472,11 +481,11 @@
   }
   /* Testler: bu oturumda yapılan değişiklikleri unut */
   /* Kalıcı kayıt yeniden okundu ya da silindi: buradaki listeler de ona uysun */
-  G.yenidenOku = () => { klasorler = Object.assign(Object.create(null), KL().veri.klasor); silinen = KL().veri.cop; copKalan = null; sonAcilan = []; pano = null; };
+  G.yenidenOku = () => { klasorler = Object.assign(Object.create(null), KL().veri.klasor); silinen = KL().veri.cop; copKalan = null; sonAcilan = []; G.pano = null; };
   /* Menüye dönünce çöpün kendi eşyası tazelenir */
   G.copSimgesi = copSimgesi;
   /* Masaüstündeki klasörün ya da arşivin içi (Özellikler penceresi öğeleri sayar) */
   G.icindekiler = (s) => { const it = s._oge || {}; return ogeler(G.konum(s.ad, s.tip, null, it.kaynak, it.bos)); };
   G.copTazele = () => { copKalan = null; };
-  G.unut = () => { KL().sil(); sonAcilan = []; pano = null; Object.keys(gorunumler).forEach((k) => delete gorunumler[k]); siralama.anahtar = 'ad'; siralama.yon = 1; P.copBos = false; };
+  G.unut = () => { KL().sil(); sonAcilan = []; G.pano = null; Object.keys(gorunumler).forEach((k) => delete gorunumler[k]); siralama.anahtar = 'ad'; siralama.yon = 1; P.copBos = false; };
 })(window.Oyun);

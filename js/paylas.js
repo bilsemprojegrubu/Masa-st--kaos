@@ -88,7 +88,7 @@
       d.mesajSablon = d.sira ? M.mesajBasarimSira : M.mesajBasarim;
       d.v = { ad: t.ad, sira: olay.sira ? Y.sayi(olay.sira) : '' };
     } else if (olay.tip === 'r') {
-      d.nad = 'nadir'; d.ikon = 'SN'; d.baslik = M.rekorBaslik;
+      d.nad = 'nadir'; d.ikon = 'SN'; d.baslik = olay.rekorDegil ? M.sureBaslik : M.rekorBaslik;
       d.alt = Y.doldur(M.rekorAlt, { sayi: olay.sayi, sure: P.sureMetni(olay.deger) });
       d.mesajSablon = M.mesajRekor; d.v = { sayi: olay.sayi, sure: P.sureMetni(olay.deger) };
     } else if (olay.tip === 'k') {

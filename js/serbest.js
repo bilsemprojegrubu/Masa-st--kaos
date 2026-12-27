@@ -407,7 +407,7 @@
     if (s.yeniRekor) setTimeout(() => { if (SB.bitti && O.Ses) O.Ses.yeniRekor(); if (SB.bitti && O.Basarim) O.Basarim.rekor(true); }, (1.1 + 4 * 0.16) * 1000 + 450);
     const tus = el.querySelector('.bitis-tuslar');
     const eskiP = tus.querySelector('.paylas-tus'); if (eskiP) eskiP.remove();
-    if (O.Paylas) tus.appendChild(O.Paylas.tusYap({ tip: 'r', sayi: SB.ayar.sayi, deger: Math.round(SB.sure * 10) / 10 }, s.yeniRekor));
+    if (O.Paylas) tus.appendChild(O.Paylas.tusYap({ tip: 'r', sayi: SB.ayar.sayi, deger: Math.round(SB.sure * 10) / 10, rekorDegil: !s.yeniRekor }, s.yeniRekor));
     U.ekranGoster('bitis', { sessiz: true, odaksiz: true });
     setTimeout(() => { const t = U.$('bitisTekrar'); if (t && SB.bitti) try { t.focus({ preventScroll: true }); } catch (e) { /* */ } }, 2200);
     el.classList.toggle('tek-vurus', s.tekVurus);

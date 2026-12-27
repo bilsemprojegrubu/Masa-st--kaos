@@ -79,7 +79,7 @@
     if (O.Cekirdek.durum !== 'menu') { const x = document.querySelector('#ekran-' + ad + ' .pb-kapat'); if (x) x.click(); return; }
     let dosya = null;
     if (ad === 'magaza') O.Magaza.kapat();
-    else if (ad === 'dosya') { const s = O.DosyaPenceresi._simdiki; dosya = s && { ad: s.ad, tip: s.tip }; O.DosyaPenceresi.kapat(); }
+    else if (ad === 'dosya') { const s = O.DosyaPenceresi._simdiki; dosya = s && { ad: s.ad, tip: s.tip, durum: O.DosyaPenceresi.sakla() }; O.DosyaPenceresi.kapat(); }
     else U.ekranGizle(ad);
     PN.kucuk[ad] = true; PN._dosya = dosya || PN._dosya;
     if (O.Baslat) O.Baslat.guncelle();       // önce düğme yerini alsın, pencere ona doğru insin
@@ -90,7 +90,7 @@
   PN.geriAc = function (uyg) {
     if (uyg !== 'dosya' || !PN.kucuk.dosya || !PN._dosya) return false;
     const s = PN._dosya;
-    O.DosyaPenceresi.ac(s.ad, s.tip, s._oge);
+    O.DosyaPenceresi.ac(s.ad, s.tip, null, s.durum);
     return true;
   };
 

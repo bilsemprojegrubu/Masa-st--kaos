@@ -214,7 +214,7 @@ window.Oyun = window.Oyun || {};
   }
 
   /* =============== 3. Simge işleri =============== */
-  let sonNokta = { x: 0, y: 0 }, pano = null, kesik = null, olcut = null, tersi = false, boyAdi = 'orta', solda = false;
+  let sonNokta = { x: 0, y: 0 }, kesik = null, olcut = null, tersi = false, boyAdi = 'orta', solda = false;
   let toplaSayac = 0;
   const hareket = new Map();               // yerine kayan simgeler: { x0, y0, x1, y1, t, bek }
   let ucanlar = [];                        // çöpe uçan simgeler
@@ -286,26 +286,37 @@ window.Oyun = window.Oyun || {};
   }
   function kes(s) {
     if (sistemMi(s)) { olmaz(s); return; }
-    kesik = s; pano = { s }; s.secili = false;
+    kesik = s; O.Gezgin.pano = { it: Object.assign({}, ogesi(s)), kes: true, nereden: O.Gezgin.masaYolu(), simge: s }; s.secili = false;
   }
   function kopyala(s) {
     if (sistemMi(s)) { olmaz(s); return; }
-    kesik = null; pano = { it: Object.assign({}, ogesi(s)) };
+    kesik = null; O.Gezgin.pano = { it: Object.assign({}, ogesi(s)), kes: false, nereden: O.Gezgin.masaYolu() };
   }
-  const panoDolu = () => !!pano && (!pano.s || varMi(pano.s));
+  const panoDolu = () => O.Gezgin.panoDolu() && (!O.Gezgin.pano.simge || varMi(O.Gezgin.pano.simge));
+  const panoSil = () => { kesik = null; if (O.Gezgin.pano && O.Gezgin.pano.simge) O.Gezgin.pano = null; };
+  /* Masaüstünde kesilen simge bir klasöre yapıştırıldı: masaüstünden kalkar */
+  ST.masadanAl = function (s) {
+    const i = M.simgeler.indexOf(s), n = s._oge ? masadaNo(s._oge) : -1; if (i < 0) return false;
+    if (n >= 0) KL().veri.masa.splice(n, 1);
+    M.simgeler.splice(i, 1); hareket.delete(s); if (M.uzerindeki === s) M.uzerindeki = null; if (kesik === s) kesik = null; KL().degisti(); return true;
+  };
   function yapistir() {
     if (!panoDolu()) return;
     secimiBirak();
-    if (pano.s) {
-      const s = pano.s, g = bosGoz(sonNokta.x, sonNokta.y, s), x0 = s.x, y0 = s.y;
-      pano = kesik = null; if (!g) return;
+    const p = O.Gezgin.pano;
+    if (p.simge) {
+      const s = p.simge, g = bosGoz(sonNokta.x, sonNokta.y, s), x0 = s.x, y0 = s.y;
+      panoSil(); if (!g) return;
       s.dizili = { sut: g.sut, sat: g.sat, uyan: Infinity }; s.titreme = 0;
       if (sakin()) { s.x = g.x; s.y = g.y; } else hareket.set(s, { x0, y0, x1: g.x, y1: g.y, t: 0, bek: 0 });
       s.secili = true; dursun(); ses('slaytKay');
       return;
     }
-    const p = pano.it, masa = O.Gezgin.masaYolu();
-    const it = O.Gezgin.cogalt(p, masa, masa); it.ad = adlar().some((a) => kucult(a) === kucult(p.ad)) ? ST.kopyaAdi(p.ad, adlar()) : p.ad;
+    if (M.simgeler.length - ucanlar.length >= A.enCokSimge || !yerVar()) { haber(T.dolu, 'hata'); ses('yetmez'); return; }
+    const varOlan = adlar().some((a) => kucult(a) === kucult(p.it.ad)), ad = varOlan ? ST.kopyaAdi(p.it.ad, adlar()) : p.it.ad;
+    let it;
+    if (p.kes) { O.Gezgin.masayaTasi(); it = Object.assign({}, p.it, { _el: null }); } else it = O.Gezgin.cogalt(p.it, p.nereden, O.Gezgin.masaYolu());
+    it.ad = ad;
     const s = ekle(it);
     if (s) s.secili = true;
   }
@@ -317,7 +328,7 @@ window.Oyun = window.Oyun || {};
   function sil(s) {
     if (sistemMi(s)) { olmaz(s); return; }
     if (s._ucuyor) return;
-    if (kesik === s) pano = kesik = null;
+    if (kesik === s) panoSil();
     s.secili = false; s._ucuyor = true; hareket.delete(s);
     const it = Object.assign({}, ogesi(s)), n = s._oge ? masadaNo(s._oge) : -1;
     if (n >= 0) KL().veri.masa.splice(n, 1);
@@ -696,7 +707,7 @@ window.Oyun = window.Oyun || {};
     }
     // kesilen simge yapıştırılana kadar soluk durur
     if (kesikGorunen && kesikGorunen !== kesik) kesikGorunen.spSurum = -1;
-    kesikGorunen = kesik; if (kesik) { if (varMi(kesik)) ozelGoruntu(kesik, 'soluk'); else pano = kesik = null; }
+    kesikGorunen = kesik; if (kesik) { if (varMi(kesik)) ozelGoruntu(kesik, 'soluk'); else panoSil(); }
     if (ad) { if (!varMi(ad.s)) adBitir(false); else { ozelGoruntu(ad.s, 'adsiz'); adYerlestir(); } }
     if (ST.hizali && !M.kutu.aktif) {     // hizalı tut: dağılan simge bir süre sonra yerine döner
       if (M.simgeler.every((s) => s.dizili)) toplaSayac = A.toplaBekle; else if ((toplaSayac -= dt) <= 0) topla();
@@ -739,7 +750,7 @@ window.Oyun = window.Oyun || {};
   ST.sifirla = function () {
     if (!K) return;
     ST.temizle();
-    hareket.clear(); ucanlar = []; pano = kesik = kesikGorunen = null; olcut = null; tersi = false; boyAdi = 'orta'; ST.hizali = false;
+    hareket.clear(); ucanlar = []; panoSil(); kesikGorunen = null; olcut = null; tersi = false; boyAdi = 'orta'; ST.hizali = false;
     O.Gezgin.copTazele();
     solda = false; document.body.classList.remove('gc-solda');
     if (ST.simgeCarpani !== 1) { ST.simgeCarpani = 1; K.boyutla(); }
