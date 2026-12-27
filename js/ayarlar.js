@@ -213,6 +213,7 @@ Oyun.AYARLAR = {
     bosaltmaSuresi: 1.5,       // çöpü boşaltma animasyonu süresi
     gelisHiziMin: 40,          // sonsuz modda saniyede en az kaç yeni klasör gelir (parti başına hız sabit kalır: kuyruk uzayıp masaüstü boş kalmasın)
     gelisSuresi: 3,            // yeni partinin gelme süresi
+    ozetEnAz: 20,              // sonsuz modda en az bu kadar klasör atıldıysa menüye dönerken el özeti çıkar
     temizMola: 1.2,            // sonsuz modda masaüstü boşalınca yeni parti gelmeden önceki bekleme (saniye)
     donumNoktalari: [100, 500, 1000, 5000, 10000, 50000, 100000, 500000, 1000000], // sonsuz modda kutlanan toplamlar
     menuSimgeSayisi: 36,       // ana menünün arkasında yüzen simge sayısı

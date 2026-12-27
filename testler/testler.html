@@ -1564,6 +1564,10 @@
       O.METIN.parmagaCevir(kopya);
       Object.keys(s).forEach((a) => esit(oku(kopya, a), s[a]));
     });
+    ekle('Serbest sonsuz: en iyi el kayıtta sıfırdan başlıyor ve el özeti eşiği ayarlı', () => {
+      esit(O.Kayit.varsayilan().serbest.sonsuzRekor, 0);
+      if (!(O.AYARLAR.serbest.ozetEnAz > 0)) throw new Error('ozetEnAz yok');
+    });
     ekle('Çöp Fırtınası başarımları: bomba, zincir, seviye ve madalya doğru yerde veriliyor', () => {
       const K = O.Kayit, B = O.Basarim, eski = K.veri, v = (id) => B.kazanildi(id);
       const kaydet = K.kaydet; K.kaydet = () => {};

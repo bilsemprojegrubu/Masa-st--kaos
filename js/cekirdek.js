@@ -484,7 +484,12 @@
         if (O.Kaos.sinavmi) O.Kaos.sinavBaslat(); else O.Kaos.baslat(O.Kaos.bolum);
       }
     });
-    U.$('duraklatMenu').addEventListener('click', () => K.menuyeDon());
+    U.$('duraklatMenu').addEventListener('click', () => {
+      if (K.mod !== O.Serbest || !O.Serbest.ozetGoster()) { K.menuyeDon(); return; }
+      K.duraklatildi = false; document.body.classList.remove('duraklatildi');   // sonsuz el: önce özet, menüye oradan
+      O.Arayuz.ekranGizle('duraklat', { sessiz: true });
+      if (O.Ses) O.Ses.devam();
+    });
     U.$('bitisTekrar').addEventListener('click', () => O.Serbest.tekrar());
     U.$('bitisMenu').addEventListener('click', () => K.menuyeDon());
   };

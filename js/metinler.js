@@ -417,6 +417,8 @@ Oyun.METIN = {
   bitisKlasor: 'Atılan klasör',
   bitisRekor: 'En iyi süre',
   bitisYeniRekor: 'YENİ REKOR!',
+  ozetBaslik: 'Bu eli topladık',   // Sonsuz ayarda menüye dönerken
+  ozetRekor: 'Tek elde en çok',
   tekrar: 'Tekrar',
 
   /* ---- Sonsuz mod dönüm noktaları ---- */

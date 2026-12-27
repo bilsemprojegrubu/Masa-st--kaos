@@ -353,6 +353,20 @@
     }
   }
 
+  /* Sonsuz ayarda biten bir an yok: oyuncu menüye dönerken eli özetlenir. Özet açıldıysa true (menüye özetten dönülür). */
+  SB.ozetGoster = function () {
+    if (!SB.aktif || SB.bitti || !SB.ayar.sonsuz || SB.toplam < A.serbest.ozetEnAz) return false;
+    SB.bitti = true;
+    O.Seri.bitir();
+    if (O.MiniOyun) O.MiniOyun.kapat(true);
+    O.Masaustu.girisKilit = true;
+    const k = O.Kayit.veri.serbest, yeniRekor = SB.toplam > (k.sonsuzRekor || 0), ilk = !k.sonsuzRekor;
+    if (yeniRekor) { k.sonsuzRekor = SB.toplam; O.Kayit.kaydet(); }
+    if (O.Basarim) { O.Basarim.oturum.klasor = 0; O.Basarim.oturum.kazanilan = 0; }   // aynı sayılar menüde bir de afişle söylenmesin
+    bitisEkraniGoster({ sonsuz: true, tekVurus: false, yeniRekor: yeniRekor && !ilk });
+    return true;
+  };
+
   function bitisEkraniGoster(s) {
     const U = O.Arayuz;
     const el = U.$('ekran-bitis');
@@ -361,7 +375,7 @@
     baslik.textContent = '';
     // kelimeler bölünmesin: her kelime kendi kutusunda, satır yalnız kelime arasında kırılır
     let sira = 0;
-    MT.bitisBaslik.split(' ').forEach((kelime, k) => {
+    (s.sonsuz ? MT.ozetBaslik : MT.bitisBaslik).split(' ').forEach((kelime, k) => {
       if (k > 0) baslik.appendChild(document.createTextNode(' '));
       const kk = document.createElement('span');
       kk.className = 'kelime';
@@ -385,7 +399,7 @@
       [MT.bitisKlasor, Y.sayi(SB.toplam)],
       [MT.bitisEnBuyukKombo, 'x' + Y.sayi(SB.enBuyukKombo)],
       [MT.bitisKutuSayisi, Y.sayi(SB.kutuSayisi)],
-      [MT.bitisRekor, Y.sure(O.Kayit.veri.serbest.rekorlar[String(SB.ayar.sayi)])],
+      s.sonsuz ? [MT.ozetRekor, Y.sayi(O.Kayit.veri.serbest.sonsuzRekor)] : [MT.bitisRekor, Y.sure(O.Kayit.veri.serbest.rekorlar[String(SB.ayar.sayi)])],
     ];
     const tablo = U.$('bitisIstatistik');
     tablo.textContent = '';
@@ -407,7 +421,7 @@
     if (s.yeniRekor) setTimeout(() => { if (SB.bitti && O.Ses) O.Ses.yeniRekor(); if (SB.bitti && O.Basarim) O.Basarim.rekor(true); }, (1.1 + 4 * 0.16) * 1000 + 450);
     const tus = el.querySelector('.bitis-tuslar');
     const eskiP = tus.querySelector('.paylas-tus'); if (eskiP) eskiP.remove();
-    if (O.Paylas) tus.appendChild(O.Paylas.tusYap({ tip: 'r', sayi: SB.ayar.sayi, deger: Math.round(SB.sure * 10) / 10, rekorDegil: !s.yeniRekor }, s.yeniRekor));
+    if (O.Paylas && !s.sonsuz) tus.appendChild(O.Paylas.tusYap({ tip: 'r', sayi: SB.ayar.sayi, deger: Math.round(SB.sure * 10) / 10, rekorDegil: !s.yeniRekor }, s.yeniRekor));
     U.ekranGoster('bitis', { sessiz: true, odaksiz: true });
     setTimeout(() => { const t = U.$('bitisTekrar'); if (t && SB.bitti) try { t.focus({ preventScroll: true }); } catch (e) { /* */ } }, 2200);
     el.classList.toggle('tek-vurus', s.tekVurus);
