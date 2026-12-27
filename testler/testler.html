@@ -1552,6 +1552,19 @@
         G.masayaTasi(); esit(KL.veri.klasor[m + '/' + kls.kaynak].length, 0); esit(G.pano, null); esit(G.panoDolu(), false);
       } finally { G.pano = null; M.simgeler.length = 0; eski.forEach((x) => M.simgeler.push(x)); KL.sil(); G.yenidenOku(); }
     });
+    ekle('Sürükleme: simge klasörün içine giriyor, aynı ad çakışmıyor, klasör içindekilerle taşınıyor', () => {
+      const KL = O.Kalici, G = O.Gezgin, M = O.Masaustu, eski = M.simgeler.slice(); KL.sil(); G.yenidenOku();
+      try {
+        const m = G.masaYolu(), oge = (ad, tip) => ({ ad, kaynak: KL.kimlik(), tip, bos: true });
+        const koy = (it) => { const s = M.yeniSimge({ ad: it.ad, tip: it.tip }); s._oge = it; M.simgeler.push(s); KL.veri.masa.push(it); return s; };
+        const a = koy(oge('Kutu', 'klasor')), b = koy(oge('Alt', 'klasor')), n1 = koy(oge('not.txt', 'metin')), n2 = koy(oge('not.txt', 'metin'));
+        const tasi = (hedef, s) => G.klasoreKoy(hedef, s, Object.assign({}, s._oge));
+        esit(tasi(b, n1), true); esit(tasi(b, n2), true); esit(tasi(b, n2), false);
+        const l = KL.veri.klasor[m + '/' + b._oge.kaynak]; esit(l.length, 2); if (l[0].ad === l[1].ad) throw new Error('aynı ad');
+        esit(tasi(a, b), true); esit(KL.veri.masa.length, 1);
+        esit(KL.veri.klasor[m + '/' + a._oge.kaynak + '/' + b._oge.kaynak].length, 2);
+      } finally { M.simgeler.length = 0; eski.forEach((x) => M.simgeler.push(x)); KL.sil(); G.yenidenOku(); }
+    });
     ekle('Paylaşım kartı: süre rekor değilse kartta rekor yazmıyor', () => {
       const P = O.Paylas, a = O.METIN.paylas; if (!a || !a.sureBaslik || a.sureBaslik === a.rekorBaslik) throw new Error('metin yok');
       if (/rekor/i.test(a.sureBaslik)) throw new Error('hâlâ rekor yazıyor');

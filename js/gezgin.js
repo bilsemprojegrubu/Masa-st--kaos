@@ -61,6 +61,14 @@
     const p = G.pano; G.pano = null; if (!klasordenAl(p.it, p.nereden)) return;
     yoluTasi(p.nereden + '/' + p.it.kaynak, masaYolu() + '/' + p.it.kaynak); degisti(p.nereden);
   };
+  /* Masaüstündeki simge bir klasörün üstüne bırakıldı: klasörün içine taşınır (klasörse içindekilerle birlikte) */
+  G.klasoreKoy = function (hedef, simge, it) {
+    const h = hedef._oge || { kaynak: hedef.ad }, o = G.konum(hedef.ad, hedef.tip, null, h.kaynak, h.bos), l = ogeler(o);
+    if (l.length >= O.AYARLAR.kalici.ogeEnCok || !O.SagTik.masadanAl(simge)) return false;
+    yoluTasi(masaYolu() + '/' + it.kaynak, o.anahtar + '/' + it.kaynak);
+    it.ad = O.SagTik.bosAd(it.ad, l.map((x) => x.ad)); l.push(it); degisti(o.anahtar);
+    return true;
+  };
   G.panoDolu = () => { const p = G.pano; return !!p && (!p.kes || !!p.simge || (klasorler[p.nereden] || []).indexOf(p.it) >= 0); };
   /* Tamamen silinen klasörün içi ve yazının metni de gitsin */
   function yokEt(it) {

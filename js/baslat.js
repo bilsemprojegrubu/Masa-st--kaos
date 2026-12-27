@@ -271,15 +271,18 @@
     const p = K.konum(e);
     if (!bas.kutu) {
       if (Math.hypot(p.x - bas.x, p.y - bas.y) <= A.secim.tiklamaEsigi) return;
+      if (bas.s && O.SagTik && O.SagTik.tut(bas.s, bas.x, bas.y)) bas.tasi = true;   // basış simgenin üstündeydi: simge taşınır
+      if (bas.tasi) { bas.kutu = true; O.SagTik.surukle(p.x, p.y); return; }
       if (bas.s) bas.s.secili = false;
       bas.kutu = true;
       M.kutuBaslat(bas.x, bas.y);
     }
-    M.surukle(p.x, p.y);
+    if (bas.tasi) O.SagTik.surukle(p.x, p.y); else M.surukle(p.x, p.y);
   };
   B.masaBirak = function (e) {
     if (!bas || e.pointerId !== bas.id) return;
     const b = bas; bas = null;
+    if (b.tasi) { O.SagTik.birak(); return; }
     if (b.kutu) {
       // kutudakiler ürker: ortadan dışarı doğru dağılır
       const k = M.kutu, cx = (k.x0 + k.x1) / 2, cy = (k.y0 + k.y1) / 2;
@@ -299,7 +302,8 @@
   };
   B.masaIptal = function () {
     if (!bas) return;
-    bas = null; M.kutu.aktif = false; secimiBirak();
+    bas = null; if (O.SagTik) O.SagTik.birak(true);
+    M.kutu.aktif = false; secimiBirak();
   };
 
   /* Sağ tık menüleri, Yeni/Yapıştır/Sil gibi işler: sagtik.js. Düzenlemeden sonra simgeler bir süre kopmasın */

@@ -456,12 +456,12 @@
   }
 
   /* ---------- Seçim kutusu ---------- */
-  M.uzerindeBul = function (x, y) {
+  M.uzerindeBul = function (x, y, haric) {
     const { ik } = SG.olculer();
     const etiket = A.simge.etiketSatirYuk * SG.olcek * A.simge.etiketSatir;
     for (let i = M.simgeler.length - 1; i >= 0; i--) {
       const s = M.simgeler[i];
-      if (s.gelisGecikme > 0) continue;
+      if (s.gelisGecikme > 0 || s === haric) continue;
       const sp = spriteAl(s);
       const yari = sp.cw * 0.4;
       if (x >= s.x - yari && x <= s.x + yari && y >= s.y - ik / 2 - 3 && y <= s.y + ik / 2 + etiket * 0.75) return s;

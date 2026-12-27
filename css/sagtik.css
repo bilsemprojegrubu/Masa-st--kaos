@@ -71,6 +71,12 @@ body.buyuk-yazi .st-menu { max-width: calc((100vw - 12px) / 1.15); }
 .st-adkutu::selection { background: #1b62b8; color: #fff; }
 @media (pointer: coarse) { .st-adkutu { height: 40px; font-size: 16px; } }
 
+/* Simge bir klasörün ya da kutunun üstüne sürüklenince çıkan küçük yazı */
+.st-tasi {
+  position: fixed; z-index: 9; max-width: calc(100vw - 12px); padding: 4px 9px; border: 1px solid var(--st-kenar); border-radius: 5px; background: var(--st-dip); color: var(--st-yazi);
+  font-size: 13px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22); pointer-events: none;
+}
+
 /* ---------- 3. Küçük pencereler ---------- */
 .st-pen {
   position: fixed; left: 0; top: 0; z-index: 9; width: 344px; max-width: calc(100vw - 16px); max-height: calc(100vh - var(--gc-yuk) - 12px); display: flex; flex-direction: column; overflow: hidden;

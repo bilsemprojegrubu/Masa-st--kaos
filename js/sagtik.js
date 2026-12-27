@@ -351,6 +351,64 @@ window.Oyun = window.Oyun || {};
     cop.spSurum = -1;
     if (!sakin()) { cop.ol.h += 6; cop.ezY.h += 3; }
   }
+  /* --- Simgeyi sürükleyip taşıma (yalnızca menüdeki masaüstü; baslat.js çağırır) ---
+     Klasörün üstüne bırakılınca içine girer, kutunun üstüne bırakılınca çöpe gider, boşluğa bırakılınca en yakın göze oturur. */
+  let tutulan = null;                      // { s, ofx, ofy, x0, y0, dizili, hedef, etiket }
+  ST.tut = function (s, x, y) {
+    if (!K || ad || tutulan || s._ucuyor || !varMi(s)) return false;
+    const h = hareket.get(s); hareket.delete(s);
+    tutulan = { s, ofx: s.x - x, ofy: s.y - y, x0: h ? h.x1 : s.x, y0: h ? h.y1 : s.y, dizili: s.dizili, hedef: null, etiket: null };
+    s.titreme = 0; s.gelis = 1; s.secili = true;
+    s.dizili = { sut: 0, sat: 0, uyan: 1e9 };                             // fizik karışmasın
+    M.simgeler.splice(M.simgeler.indexOf(s), 1); M.simgeler.push(s);      // en üstte çizilsin
+    return true;
+  };
+  ST.surukle = function (x, y) {
+    if (!tutulan) return;
+    const t = tutulan, s = t.s;
+    s.x = Y.sinirla(x + t.ofx, 0, M.W); s.y = Y.sinirla(y + t.ofy, 0, M.H);
+    const u = M.uzerindeBul(x, y, s), hedef = u && !u._ucuyor && (u.tip === 'klasor' || u === copBul()) ? u : null;
+    if (hedef !== t.hedef) {
+      if (t.hedef) t.hedef.secili = false;
+      t.hedef = hedef;
+      if (hedef) { hedef.secili = true; if (!sakin()) hedef.ol.h += 3; ses('secim', 0, O.Efekt.pan(hedef.x)); }
+      if (t.etiket) { t.etiket.remove(); t.etiket = null; }
+      if (hedef && !sistemMi(s)) {
+        t.etiket = el('div', 'st-tasi'); t.etiket.textContent = hedef.tip === 'klasor' ? T.klasoreKoy.replace('{ad}', () => hedef.ad) : T.copeKoy;
+        document.body.appendChild(t.etiket);
+      }
+    }
+    if (t.etiket) {
+      const g = t.etiket.offsetWidth, ust = y - t.etiket.offsetHeight - 26;
+      t.etiket.style.left = Y.sinirla(x - g / 2, 6, Math.max(6, M.W - g - 6)) + 'px'; t.etiket.style.top = (ust < 6 ? y + 34 : ust) + 'px';
+    }
+  };
+  ST.birak = function (iptal) {
+    if (!tutulan) return;
+    const t = tutulan, s = t.s; tutulan = null;
+    if (t.etiket) t.etiket.remove();
+    if (t.hedef) t.hedef.secili = false;
+    s.secili = false; s.dizili = t.dizili;
+    if (!varMi(s)) return;
+    const yerine = () => { if (t.dizili && !sakin()) hareket.set(s, { x0: s.x, y0: s.y, x1: t.x0, y1: t.y0, t: 0, bek: 0 }); else { s.x = t.x0; s.y = t.y0; } };
+    if (iptal) { yerine(); return; }
+    dursun();
+    if (t.hedef && varMi(t.hedef)) {
+      if (sistemMi(s)) { yerine(); olmaz(s); return; }
+      if (t.hedef.tip !== 'klasor') { sil(s); return; }
+      if (!t.hedef._oge && !s._oge && !yerVar()) { yerine(); haber(T.dolu, 'hata'); ses('yetmez'); return; }
+      if (!O.Gezgin.klasoreKoy(t.hedef, s, Object.assign({}, ogesi(s)))) { yerine(); haber(T.klasorDolu, 'hata'); ses('yetmez'); return; }
+      benim(t.hedef);                                                     // içine bir şey konan hazır klasör artık oyuncunundur, kaybolmaz
+      if (!sakin()) { t.hedef.ol.h += 5; t.hedef.ezY.h += 2; }
+      ses('copGiris', 1, O.Efekt.pan(t.hedef.x));
+      return;
+    }
+    const g = bosGoz(s.x, s.y, s);
+    if (!g) { yerine(); return; }
+    s.dizili = { sut: g.sut, sat: g.sat, uyan: Infinity }; s.secili = true;
+    if (sakin()) { s.x = g.x; s.y = g.y; } else hareket.set(s, { x0: s.x, y0: s.y, x1: g.x, y1: g.y, t: 0, bek: 0 });
+    ses('slaytKay');
+  };
   function copuBosalt(s) {
     if (s.tip === 'copkutusubos') { haber(T.copBos); return; }
     ac(s);
@@ -710,16 +768,16 @@ window.Oyun = window.Oyun || {};
     if (kesikGorunen && kesikGorunen !== kesik) kesikGorunen.spSurum = -1;
     kesikGorunen = kesik; if (kesik) { if (varMi(kesik)) ozelGoruntu(kesik, 'soluk'); else panoSil(); }
     if (ad) { if (!varMi(ad.s)) adBitir(false); else { ozelGoruntu(ad.s, 'adsiz'); adYerlestir(); } }
-    if (ST.hizali && !M.kutu.aktif) {     // hizalı tut: dağılan simge bir süre sonra yerine döner
+    if (ST.hizali && !M.kutu.aktif && !tutulan) {     // hizalı tut: dağılan simge bir süre sonra yerine döner
       if (M.simgeler.every((s) => s.dizili)) toplaSayac = A.toplaBekle; else if ((toplaSayac -= dt) <= 0) topla();
     }
     for (const p in pencereler) { if (U.acikEkran) { pencereHepsi(); break; } if (pencereler[p].adim) pencereler[p].adim(dt); }
   };
   /* Menü ya da ad kutusu açıkken simgeler kopmaz */
-  ST.beklesin = () => ST.hizali || panolar.length > 0 || !!ad;
+  ST.beklesin = () => ST.hizali || panolar.length > 0 || !!ad || !!tutulan;
 
   /* Oyuna geçerken: açık menü ve pencereler kapanır */
-  ST.temizle = function () { if (!K) return; kapat(); uzunIptal(); if (ad) { const a = ad; ad = null; a.kutu.remove(); } pencereHepsi(); };
+  ST.temizle = function () { if (!K) return; ST.birak(true); kapat(); uzunIptal(); if (ad) { const a = ad; ad = null; a.kutu.remove(); } pencereHepsi(); };
   /* Oyuncunun kayıtlı simgelerini masaüstüne diz: sistem simgelerinden hemen sonra dururlar */
   function kayitlilariKoy() {
     const l = KL().veri.masa; if (!l.length) return;

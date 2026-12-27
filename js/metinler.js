@@ -1031,6 +1031,8 @@ Object.assign(Oyun.METIN, {
     // --- bildirimler: [başlık, açıklama] ---
     sistemDosyasi: ['Bu simge yerinde kalıyor', 'Çöp kutusu çöpe atılamaz. Denendi.'],
     sistemBilgisayar: ['Bu simge yerinde kalıyor', 'Şu an onun içindesin.'],
+    klasoreKoy: '“{ad}” içine taşı', copeKoy: 'Geri Dönüşüm Kutusu’na at',   // simge sürüklenirken parmağın üstünde çıkan yazı
+    klasorDolu: ['Klasör doldu', 'Bu klasöre daha fazla dosya sığmıyor.'],
     dolu: ['Masaüstü doldu', 'Önce birkaç şey sil.'],
     copBos: ['Kutu zaten boş', 'Boşu da boşaltamıyoruz.'],
     adYasak: ['Bu ad olmadı', 'Dosyanın bir adı olmalı. Eskisi kaldı.'],
