@@ -95,7 +95,17 @@
         yeniTus();
       }
 
-      kap.querySelectorAll('.sistem-tuslar button').forEach((b) => b.addEventListener('click', () => { b.blur(); bas(b.dataset.t); }));
+      // Refleks oyunu: parmak değdiği anda sayılır. Klavye ve ekran okuyucu yalnızca "click" yollar, o da çalışır.
+      kap.querySelectorAll('.sistem-tuslar button').forEach((b) => {
+        let deydi = false;
+        b.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; deydi = true; bas(b.dataset.t); });
+        b.addEventListener('click', (e) => {
+          b.blur();
+          const say = !deydi || e.detail === 0;   // dokunuşun ardından gelen click ikinci kez sayılmasın
+          deydi = false;
+          if (say) bas(b.dataset.t);
+        });
+      });
       onarimYaz();
       $('.sistem-tus span').textContent = '?';
 

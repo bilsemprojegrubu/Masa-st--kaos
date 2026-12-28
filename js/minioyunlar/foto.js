@@ -114,7 +114,7 @@
         hesapla();
         if (benzerlik >= AY.hedef && !bitti && api.oynaniyor()) {
           bitti = true;
-          setTimeout(() => api.bitir(true), 450);
+          setTimeout(() => api.bitir(true), AY.seyir);   // renkler dolsun, bitmiş resim görünsün
         }
       }
 
@@ -236,6 +236,7 @@
       return {
         basla() { basladi = true; t0 = performance.now(); },
         ciz,
+        sureDursun: () => bitti,
         sureBitti: () => benzerlik >= AY.hedef,
         // başarım için: çizginin isabeti ve çizilen nokta sayısı
         rapor: () => ({ isabet: murekkep ? isabetli / murekkep : 1, murekkep, sure: t0 ? (performance.now() - t0) / 1000 : 999 }),

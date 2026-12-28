@@ -563,7 +563,7 @@
     {
       ad: 'Mini oyun penceresi', aciklama: 'Önemli dosya çöpe gidince ortada açılan pencere: süre çubuğu, yaklaşan karakter, giriş kartı, "KURTARILDI!" damgası ya da komik "yakalandın" sahnesi.',
       tuslar: [['Açılış', () => S().miniAc()], ['Başla', () => S().miniBasla()], ['Saat tik', () => S().saatTik(false)], ['Son saniye', () => S().saatTik(true)], ['Başarı', () => S().miniBasari()], ['Başarısız', () => S().miniBasarisiz()]],
-      kay: [['Masaüstü dolma hızı', 'mini.dolulukHizi', 0, 1, 0.05], ['Sonuç ekranı süresi', 'mini.sonucSure', 1, 6, 0.1]],
+      kay: [['Masaüstü dolma hızı', 'mini.dolulukHizi', 0, 1, 0.05], ['Kurtarıldı sahnesi', 'mini.basariSure', 1, 6, 0.1], ['Yakalandın sahnesi', 'mini.sonucSure', 1, 6, 0.1]],
       ses: ['miniAc', 'miniBasla', 'saatTik', 'miniBasari', 'miniBasarisiz', 'bagir', 'dosyaDondu'],
     },
     {

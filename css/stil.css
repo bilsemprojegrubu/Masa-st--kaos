@@ -548,6 +548,7 @@ body.az-hareket *, body.az-hareket *::before, body.az-hareket *::after {
 .kayit-tahta { position: absolute; border-radius: 8px; background: rgba(0,0,0,0.25); box-shadow: inset 0 0 0 2px rgba(255,255,255,0.15), 0 0 0 4px rgba(0,0,0,0.15); transition: box-shadow 0.4s; }
 .kayit-golge { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 8px; opacity: 0.14; filter: grayscale(0.6); }
 .kayit-tahta i { position: absolute; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14); }
+.kayit-tahta i.yakin { box-shadow: inset 0 0 0 3px #8dffb8; background: rgba(141, 255, 184, 0.22); }
 .kayit-tahta.tamam { box-shadow: 0 0 0 4px #ffd166, 0 0 34px rgba(255,209,102,0.6); }
 .kayit-parca {
   position: absolute; left: 0; top: 0; border-radius: 4px; cursor: grab; touch-action: none;
@@ -558,6 +559,7 @@ body.az-hareket *, body.az-hareket *::before, body.az-hareket *::after {
 .kayit-kap.basladi .kayit-parca { opacity: 1; animation: parcaGel 0.45s var(--zipla) var(--gecikme) backwards; }
 @keyframes parcaGel { from { scale: 0.3; } to { scale: 1; } }
 .kayit-parca.tutuldu { cursor: grabbing; transition: box-shadow 0.15s; box-shadow: 0 16px 28px rgba(0,0,0,0.5), 0 0 0 3px #ffd166; scale: 1.06; }
+.kayit-parca.tutuldu.yakin { box-shadow: 0 10px 20px rgba(0,0,0,0.4), 0 0 0 4px #8dffb8; }
 .kayit-parca.yerinde { cursor: default; border-radius: 0; box-shadow: none; animation: parcaOtur 0.35s var(--zipla); }
 @keyframes parcaOtur { 0% { scale: 1.12; filter: brightness(1.6); } 100% { scale: 1; filter: none; } }
 .kayit-kap.tamam .kayit-parca { animation: kayitParla 0.6s ease-out; }

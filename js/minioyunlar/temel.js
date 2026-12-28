@@ -262,7 +262,7 @@
     }
     if (a.durum === 'sonuc') {
       a.sonucT += dt;
-      if (a.sonucT >= A.mini.sonucSure) MO.kapat(false);
+      if (a.sonucT >= (a.sonuc ? A.mini.basariSure : A.mini.sonucSure)) MO.kapat(false);
       return;
     }
     // Oyun "açıklama okunuyor" gibi bir anda süreyi durdurabilir (sureDursun)
@@ -331,7 +331,7 @@
       return;
     }
     if (a.durum === 'sonuc') {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (a.sonucT > 0.5) MO.kapat(false); }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (a.sonucT > A.mini.gecEnAz) MO.kapat(false); }
       return;
     }
     if (!yazi && (e.key === ' ' || (e.ctrlKey && (e.key === 'a' || e.key === 'A')))) e.preventDefault();
@@ -447,7 +447,7 @@
     sy.setAttribute('role', 'timer'); sy.setAttribute('aria-live', 'off'); sy.setAttribute('aria-label', MT.sure);
     $('miniPencere').setAttribute('tabindex', '-1');
     $('miniGirisTus').addEventListener('click', () => MO.basla());
-    $('miniSonuc').addEventListener('click', () => { const a = MO.aktif; if (a && a.durum === 'sonuc' && a.sonucT > 0.5) MO.kapat(false); });
+    $('miniSonuc').addEventListener('click', () => { const a = MO.aktif; if (a && a.durum === 'sonuc' && a.sonucT > A.mini.gecEnAz) MO.kapat(false); });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', MO.tuslariBagla);
   else MO.tuslariBagla();

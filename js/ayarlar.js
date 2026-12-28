@@ -764,7 +764,9 @@ Oyun.AYARLAR = {
     kilPayi: 4,                // bu kadar saniye ya da daha az kala kurtarınca "son anda" yazar
     damgaAni: 0.42,            // KURTARILDI damgası kaç saniye sonra dosyanın üstüne insin
     titresim: { iyi: 14, kotu: [25, 40, 25], tak: 35, tik: 8 },   // dokunarak oynarken titreşim (milisaniye)
-    sonucSure: 3.1,            // başarı / yakalandın sahnesi kaç saniye kalsın (tıklayınca geçer)
+    basariSure: 2.2,           // KURTARILDI sahnesi kaç saniye kalsın (tıklayınca geçer)
+    sonucSure: 3.1,            // yakalandın sahnesi kaç saniye kalsın: teselli yazısı okunabilsin (tıklayınca geçer)
+    gecEnAz: 0.3,              // sahne en erken bu kadar saniye sonra tıklayınca geçilir
     otomatikBasla: 1.8,        // ilk kez değilse giriş ekranı kaç saniye sonra kendiliğinden başlasın
     sureler: {                 // her mini oyunun süresi (saniye, 30–45 arası)
       foto: 35, odev: 45, ritim: 32, kayit: 40, sifre: 40, sunum: 40, sistem: 30,
@@ -775,6 +777,7 @@ Oyun.AYARLAR = {
       isabetPayi: 22,          // bundan uzaktaki mürekkep "çizgi dışı" sayılır
       isabetEsik: 0.8,         // mürekkebin bu oranı çizgiye yakınsa ceza yok; altındaysa benzerlik (isabet/eşik)^1,5 kadar düşer (karalamayı engeller)
       ornekAralik: 6,          // çizgiler kaç pikselde bir örneklensin
+      seyir: 1100,             // tamamlanan resim bu kadar milisaniye görünür, sonra sonuç sahnesi gelir
     },
     odev: { soruSayisi: 3, gereken: 2, aciklamaSure: 7 }   /* açıklamayı rahat okumak için 7 sn; tıklayınca hemen geçilir */,
     ritim: {

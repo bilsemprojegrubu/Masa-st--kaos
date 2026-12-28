@@ -166,6 +166,7 @@
         h.style.width = h.style.height = P + 'px';
         tahta.appendChild(h);
       }
+      const yerler = tahta.querySelectorAll('i');
       kap.appendChild(tahta);
       const tepsiSol = TAHTA + 40;
       const tepsiGen = Math.max(P * 2, W - tepsiSol - 8);
@@ -227,12 +228,25 @@
         p.x = Y.sinirla((e.clientX - kr.left) / g - surukle.dx, -P * 0.3, kr.width / g - P * 0.7);
         p.y = Y.sinirla((e.clientY - kr.top) / g - surukle.dy, -P * 0.3, YUK - P * 0.7);   // en çok 0,3·P dışarı taşar; geri alınabilir
         konumla(p);
+        yakinMi(p);
       }
+      /* Parça bırakılınca oturacak kadar yaklaştıysa yeri yumuşakça aydınlanır. Sesi parça başına bir kez. */
+      function yakinMi(p) {
+        const hx = BX + (p.dogruYer % N) * P, hy = BY + Math.floor(p.dogruYer / N) * P;
+        const y = Math.hypot(p.x - hx, p.y - hy) <= AY.yapisma;
+        if (y === !!p.yakin) return;
+        p.yakin = y;
+        p.c.classList.toggle('yakin', y);
+        yerler[p.dogruYer].classList.toggle('yakin', y);
+        if (y && !p.yakinSes) { p.yakinSes = true; if (O.Ses) O.Ses.kartUzeri(); }
+      }
+      function yakinSil(p) { p.yakin = p.yakinSes = false; p.c.classList.remove('yakin'); yerler[p.dogruYer].classList.remove('yakin'); }
       function birak(e) {
         if (!surukle || (e && e.pointerId !== surukle.pid)) return;
         const p = surukle.p;
         surukle = null;
         p.c.classList.remove('tutuldu');
+        yakinSil(p);
         const hx = BX + (p.dogruYer % N) * P, hy = BY + Math.floor(p.dogruYer / N) * P;
         if (Math.hypot(p.x - hx, p.y - hy) <= AY.yapisma && api.oynaniyor()) yerlestir(p, hx, hy);
         else { p.aci = Y.rast(-5, 5); konumla(p); if (O.Ses) O.Ses.parcaBirak(); }
