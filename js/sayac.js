@@ -32,8 +32,8 @@
 
   /* Gerçek oyuncu mu? Yayındaki site dışında (dosyadan açma, test sayfası) ve otomatik tarayıcılarda sayılmaz. */
   S.yerUygun = (a, konum, otomatik) => !a.yalnizSite || (konum === a.yalnizSite && !otomatik);
-  /* Sayaç bu oturumda çalışabilir mi? (ayar dolu + doğru site + geliştirici modu kapalı) */
-  S.ayarli = () => { const a = ayar(); return !!(a.url && a.anahtar && getir() && S.yerUygun(a, location.hostname, !!navigator.webdriver)); };
+  /* Sayaç bu oturumda çalışabilir mi? (açık + ayar dolu + doğru site + geliştirici modu kapalı) */
+  S.ayarli = () => { const a = ayar(); return !!(a.acik !== false && a.url && a.anahtar && getir() && S.yerUygun(a, location.hostname, !!navigator.webdriver)); };
   S.acik = () => S.ayarli() && !(O.Gelistirici && O.Gelistirici.aktif);
 
   /* ---------- Rastgele isimsiz kimlik ---------- */

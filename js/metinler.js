@@ -479,7 +479,7 @@ Oyun.METIN = {
     ['Adın sende', 'Yazdığın ad yalnızca bu tarayıcıda saklanır. Çevrimiçi hiçbir yere gönderilmez.'],
     ['Dosyaların sende', 'Oyundaki masaüstüne eklediğin klasörler ve Not Defteri yazıların yalnızca bu tarayıcıda durur. Bilgisayarındaki gerçek dosyalara dokunulmaz.'],
     ['Paylaşmak senin elinde', 'Oyun kendiliğinden hiçbir şey paylaşmaz. Kart ya da bağlantı ancak sen "Paylaş"a basınca oluşur. Adın kartta yalnızca "Adım kartta görünsün" açıksa yer alır.'],
-    ['Başarım sırası', '"Bu başarımı alan kaçıncı kişisin?" diyebilmek için çevrimiçi sayaca iki şey gider: tarayıcına verilen rastgele, isimsiz bir numara ve hangi başarımı kazandığın. Sayaç bunların geldiği saati de tutar. Ad, e-posta, puan ya da yazdıkların gitmez.'],
+    ['Başarım sırası', 'Bu özellik şu an kapalı, hiçbir şey gönderilmiyor. Açılınca "Bu başarımı alan kaçıncı kişisin?" diyebilmek için çevrimiçi sayaca iki şey gidecek: tarayıcına verilen rastgele, isimsiz bir numara ve hangi başarımı kazandığın. Sayaç bunların geldiği saati de tutacak. Ad, e-posta, puan ya da yazdıkların gitmeyecek.'],
     ['Bulut servisi', 'Sayaç Supabase adlı bulut servisinde durur. Bu servis bağlantıların teknik kaydını (örneğin IP adresi) kendi kurallarıyla tutabilir. Oyun bunları görmez ve kullanmaz.'],
     ['Reklam ve takip yok', 'Reklam, çerez ile izleme ya da analiz aracı yok. Gerçek para harcanmaz.'],
     ['Geliştirici modu', 'Oyunu denemek için olan bu mod çevrimiçi sayaca hiçbir şey göndermez.'],

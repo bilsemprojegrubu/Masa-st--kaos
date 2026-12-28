@@ -289,7 +289,7 @@ hepsi yeşilse her şey yolunda.
 
 Oyun adını, puanını ya da başka bir kişisel bilgini göndermez. İlerlemen sadece **senin tarayıcında** saklanır.
 Reklam, takip ya da gerçek parayla satın alma yoktur.
-Çevrimiçi sayaca yalnızca **isimsiz** bir numara ve "hangi başarım" gider (ayrıntı: Aşama 11).
+Çevrimiçi sayaç şu an kapalıdır; açılınca sayaca yalnızca **isimsiz** bir numara ve "hangi başarım" gider (ayrıntı: Aşama 11).
 
 ## Aşama 7 – Yeniden Doğuş
 
@@ -333,8 +333,10 @@ Reklam, takip ya da gerçek parayla satın alma yoktur.
 
 ## Aşama 11 – Çevrimiçi sayaç ("bu başarımı alan kaçıncı kişisin?")
 
-**Durum: kurulu ve açık.** Sayaç yalnızca yayındaki sitede çalışır (`yalnizSite` ayarı). Dosyaya çift tıklayınca, test sayfasında ve otomatik denemelerde kimse sayılmaz.
-Kapatmak istersen `js/ayarlar.js` içindeki `sayac.url` ve `sayac.anahtar` değerlerini boşalt (`''`); oyun aynen çalışır, sadece kartlarda sıra görünmez. Aşağıdaki kurulum adımları baştan kurmak isteyenler için duruyor.
+**Durum: kurulu ama şimdilik kapalı** (arkadaşlarla deneme dönemi sayılmasın diye). Açmak için `js/ayarlar.js` içinde `sayac.acik` değerini `true` yap, `gizlilik.html` ve `js/metinler.js` içindeki "şu an kapalı" cümlelerini kaldır. Açılınca, deneme döneminde kazanılmış başarımlar da gönderilir; istenmiyorsa önce bunu ayarla.
+
+Sayaç yalnızca yayındaki sitede çalışır (`yalnizSite` ayarı). Dosyaya çift tıklayınca, test sayfasında ve otomatik denemelerde kimse sayılmaz.
+Kapalıyken oyun aynen çalışır, sadece kartlarda sıra görünmez. Aşağıdaki kurulum adımları baştan kurmak isteyenler için duruyor.
 
 Başarım kartında şunlar çıkar: "Bu başarımı alan **7.** kişisin! (Oran: %1,7)", ilk 10 için **Öncü**, ilk kişi için **DÜNYADA İLK**.
 
@@ -422,7 +424,7 @@ Bütün sayılar `js/ayarlar.js` içindedir, her satırın yanında açıklama v
 ### Yayından önce
 - **Ad ve telif:** "Masaüstü Kaosu" adının başka bir oyun ya da ürünle karışıp karışmadığını internette ve marka sorgulama sitelerinde sen kontrol et. Oyundaki bütün çizimler ve sesler kodla üretilmiştir; dışarıdan resim, ses ya da yazı tipi kullanılmamıştır.
 - **Gizlilik sayfasını bir öğretmen ya da ailenle birlikte oku.** Oyunu geniş kitleye yaymadan önce metnin doğru ve anlaşılır olduğundan emin olun.
-- **Çevrimiçi sayaç:** kurulu ve açık (Aşama 11). Arada bir Supabase sayfasına bak; ücretsiz proje uzun süre kullanılmazsa uyuyabilir.
+- **Çevrimiçi sayaç:** kurulu, şimdilik kapalı (Aşama 11, `sayac.acik`). Arada bir Supabase sayfasına bak; ücretsiz proje uzun süre kullanılmazsa uyuyabilir.
 - **Sesleri** farklı cihazlarda dinle: çok yüksek ya da rahatsız edici gelen bir ses varsa `js/ses.js` içinde düzeyini düşür.
 
 ## Dosya içerikleri (simgeye çift tıkla)

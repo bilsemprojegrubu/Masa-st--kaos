@@ -951,6 +951,7 @@
       const a = O.AYARLAR.sayac;
       if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(a.url)) return 'adres biçimi yanlış: ' + a.url;
       if (!/^sb_publishable_/.test(a.anahtar)) return 'yalnızca herkese açık anahtar yazılabilir';
+      esit(typeof a.acik, 'boolean', 'aç/kapa ayarı');
       esit(SY.yerUygun(a, a.yalnizSite, false), true, 'yayındaki site');
       esit(SY.yerUygun(a, a.yalnizSite, true), false, 'otomatik tarayıcı');
       esit(SY.yerUygun(a, 'localhost', false), false, 'başka adres');

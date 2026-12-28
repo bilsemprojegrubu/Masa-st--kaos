@@ -694,6 +694,7 @@ Oyun.AYARLAR = {
   // Buraya yazılacak "anahtar", Supabase'in HERKESE AÇIK (anon / publishable) anahtarıdır. Gizli değildir.
   // ASLA "service_role" / "secret" anahtarını buraya yazma!
   sayac: {
+    acik: false,               // false = sayaç kapalı, hiçbir şey gönderilmez (deneme dönemi). Oyun duyurulunca true yap; gizlilik.html ve metinler.js'teki "şu an kapalı" cümlelerini de kaldır
     url: 'https://gitnyrzsuigtxvteufen.supabase.co',                   // Supabase'deki Project URL (değişirse index.html'deki connect-src de değişmeli)
     anahtar: 'sb_publishable_8iF7y1gJWAsnF8iq7YbxmQ_FOSNrZlL', // herkese açık (publishable) anahtar
     yalnizSite: 'bilsemprojegrubu.github.io', // sayaç yalnızca bu sitede çalışır; dosyaya çift tıklayınca, testlerde ve otomatik denemelerde kimse sayılmaz ('' = her yerde)
