@@ -304,9 +304,10 @@
       const v = K.varsayilan();
       esit(v.kaos.bolum, 1); esit(v.kaos.gelisimPuani, 0); esit(v.kaos.ogreticiBitti, false); esit(v.kaos.yukseltmeler.kutu, 0);
     });
-    test('Kaos: kutu kademeleri büyüyerek gidiyor (2 cm\'den başlıyor)', () => {
+    test('Kaos: kutu kademeleri büyüyerek gidiyor (ilk kutu üç simge alacak kadar, mağazayla aynı)', () => {
       const k = KA.kutuKademeleriCm;
-      esit(k[0], 2);
+      if (k[0] < 2.5 || k[0] >= 3) return 'ilk kutu ' + k[0] + ' cm';
+      esit(k.slice(1, -1).join(), window.Oyun.AYARLAR.gelisim.yukseltmeler.kutu.cm.join());
       esit(k[k.length - 1], 0); // son kademe 0 = Sınırsız
       for (let i = 1; i < k.length - 1; i++) if (k[i] <= k[i - 1]) return i + '. kademe küçük';
     });
@@ -438,9 +439,9 @@
         for (let i = 1; i < t.fiyat.length; i++) if (t.fiyat[i] <= t.fiyat[i - 1]) return id + ': fiyat artmıyor';
       }
     });
-    test('Mağaza: kutu 3 → 20 cm, kapasite 20\'den büyüyor, boşaltma kısalıyor, çöp kutusu 2-4, yuva 2-3', () => {
+    test('Mağaza: kutu 3,3 → 20 cm, kapasite 20\'den büyüyor, boşaltma kısalıyor, çöp kutusu 2-4, yuva 2-3', () => {
       const y = GA.yukseltmeler;
-      esit(y.kutu.cm.join(','), '3,4,6,8,10,13,16,20');
+      esit(y.kutu.cm.join(','), '3.3,4,6,8,10,13,16,20');
       esit(y.copSayisi.adet.join(','), '2,3,4'); esit(y.yuva.adet.join(','), '2,3');
       if (y.kapasite.deger[0] <= O.AYARLAR.kaos.copKapasite) return 'kapasite artmıyor';
       if (y.bosaltma.sure[0] >= O.AYARLAR.kaos.bosaltmaSuresi) return 'boşaltma kısalmıyor';
@@ -454,7 +455,7 @@
     test('Mağaza: satın alma puanı düşürür, basamağı artırır; yetmezse reddeder', () => {
       let k = temizKayit(); k.gelisimPuani = 60;
       let r = G.satinAl('kutu');
-      esit(r.ok, true); esit(k.gelisimPuani, 10); esit(G.seviye('kutu'), 1); esit(G.kutuCm(), 3);
+      esit(r.ok, true); esit(k.gelisimPuani, 10); esit(G.seviye('kutu'), 1); esit(G.kutuCm(), 3.3);
       r = G.satinAl('kutu');
       esit(r.ok, false); esit(r.neden, 'puan'); esit(G.seviye('kutu'), 1); esit(k.gelisimPuani, 10);
     });
@@ -1706,7 +1707,21 @@
       } finally { O.Cop = eskiCop; M.gosterge = eskiG; M.kazanc = null; }
     });
 
-    (window.DERT_TESTLERI || []).forEach((f) => f({ ekle, esit, O }));
+    ekle('Kaos: her dalga öncekinden kalabalık, dalga sakin başlayıp nefesle bitiyor', () => {
+    const O = window.Oyun, KA = O.AYARLAR.kaos, KS = O.Kaos, p = KS.parametre(4);
+    const orta = p.dalgaSure * 0.35;
+    if (!(KS.gelisCarpan(p, 1, orta) < KS.gelisCarpan(p, 2, orta) && KS.gelisCarpan(p, 2, orta) < KS.gelisCarpan(p, 3, orta))) return 'dalgalar kabarmıyor';
+    const a = KS.gelisCarpan(p, 1, 1), tepe = KS.gelisCarpan(p, 1, p.dalgaSure * 0.7), son = KS.gelisCarpan(p, 1, p.dalgaSure - 1);
+    if (!(a < tepe && son < a)) return 'dalganın içinde nefes yok';
+    if (KS.gelisCarpan(p, 3, p.dalgaSure + 5) !== KS.gelisCarpan(p, 3, p.dalgaSure - 0.1)) return 'süre uzayınca hız sıçrıyor';
+    esit(KA.dalgaAkis[KA.dalgaAkis.length - 1][0], 1);
+    // toplam geliş = eğrinin altındaki alan
+    let t = 0;
+    for (let d = 1; d <= p.dalgaSayisi; d++) for (let s = 0; s < 3000; s++) t += p.gelisHizi * KS.gelisCarpan(p, d, (s + 0.5) / 3000 * p.dalgaSure) * p.dalgaSure / 3000;
+    if (Math.abs(t - KS.toplamGelis(p)) > 0.5) return 'toplam tutmuyor: ' + t + ' / ' + KS.toplamGelis(p);
+    KA.dalgaCarpanRahat.forEach((c, i) => { if (c > KA.dalgaCarpan[i]) throw new Error('Rahat mod daha zor'); });
+  });
+  (window.DERT_TESTLERI || []).forEach((f) => f({ ekle, esit, O }));
 
     zincir.then(() => {
       Y.Depo = gercekDepo;

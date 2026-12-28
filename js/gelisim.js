@@ -132,7 +132,7 @@
   /* bolum: kaçıncı bölüm, kutuCm: seçim kutusunun kenarı (cm, 0 = sınırsız), oy: oyuncu tipi → { gp, sure } */
   G.bolumTahmin = (bolum, kutuCm, oy, ekOnemli) => {
     const p = O.Kaos.parametre(bolum);
-    const gelen = [0, 1, 2].reduce((t, w) => t + (p.gelisHizi + KA.dalgaHizArtis * w) * KA.dalgaSure, 0);
+    const gelen = O.Kaos.toplamGelis(p);
     const simge = p.baslangic + gelen;
     const ekranOrt = Math.min(KA.dolulukSiniri * 0.5, p.baslangic * 0.7 + 25);
     const alan = 1366 * 768;

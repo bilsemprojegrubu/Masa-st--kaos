@@ -354,8 +354,8 @@ Oyun.AYARLAR = {
     copKapasite: 20,           // çöp kutusu kapasitesi (dolunca simgeler geri seker)
     bosaltmaSuresi: 3.0,       // çöpü boşaltma süresi (bu sırada çöp simge almaz)
     // Seçim kutusu boyut sınırı. Kademeler santimetre; 1 cm ≈ 38 piksel (96 DPI), ekran ölçeğiyle büyür/küçülür.
-    // 0. kademe başlangıç (2×2 cm). Kademeler Gelişim Mağazası'nda (Aşama 6) alınacak.
-    kutuKademeleriCm: [2, 3, 4, 6, 8, 10, 13, 16, 20, 0], // son kademe 0 = SINIRSIZ (Sınırsız Kutu satın alınınca)
+    // 0. kademe başlangıç (2,7×2,7 cm: komşu iki üç simge rahat sığar). Kademeler Gelişim Mağazası'nda (Aşama 6) alınacak.
+    kutuKademeleriCm: [2.7, 3.3, 4, 6, 8, 10, 13, 16, 20, 0], // son kademe 0 = SINIRSIZ (Sınırsız Kutu satın alınınca)
     cmPiksel: 38,
 
     // ---- Puan ----
@@ -382,16 +382,22 @@ Oyun.AYARLAR = {
     dalgaSayisi: 3,            // her bölümde kaç dalga
     dalgaSure: 30,             // bir dalganın süresi (saniye)
     dalgaArasi: 4,             // dalgalar arasındaki nefes molası (yeni simge gelmez)
-    baslangicSimge: [10, 7, 110],     // bölüm başında masaüstündeki simge sayısı
+    baslangicSimge: [10, 5, 80],      // bölüm başında masaüstündeki simge sayısı (gerisi dalgalarla gelir)
     gelisHizi: [0.3, 0.09, 2.6],      // dalgada saniyede gelen yeni simge (ilk dalga)
-    ilkBolumSimge: [18, 21],          // 1. ve 2. bölüm en az bu kadar simgeyle başlar (açılış boş durmasın)
+    ilkBolumSimge: [18, 21, 23],      // 1., 2. ve 3. bölüm en az bu kadar simgeyle başlar (açılış boş durmasın)
     ilkBolumHiz: [0.45, 0.47],        // ... ve ilk dalgada saniyede en az bu kadar yeni simge gelir
     tertemizAra: 22,                  // "Tertemiz!" kutlaması en sık bu kadar saniyede bir
     tertemizMola: 8,                  // molada son çöp de atılırsa bu kadar saniye geçmişse yine kutlanır
     gucDoluPuan: 25,                  // güç yuvaları doluyken kazanılan güç bu kadar puana döner
-    bosEkranEsik: 2,                  // masaüstünde bu kadar ya da daha az simge kalırsa ekran "boş" sayılır
-    bosEkranHiz: 4,                   // ... ve yeni simgeler bu kat hızlı gelir (boş ekranda bekleme olmasın)
-    dalgaHizArtis: 0.08,              // sonraki her dalgada gelişHizi'na eklenen
+    bosEkranEsik: 2,                  // masaüstünde bu kadar ya da daha az simge varken Seri'nin süresi durur (atacak bir şey yok)
+    azEkranEsik: 4,                   // masaüstünde bu kadar ya da daha az simge kalırsa ...
+    bosEkranHiz: 4,                   // ... yeni simgeler bu kat hızlı gelir (boş ekranda bekleme olmasın)
+    dalgaCarpan: [1, 1.5, 2],         // 1., 2. ve 3. dalgada gelisHizi'nın çarpanı: her dalga öncekinden kalabalık
+    dalgaCarpanRahat: [1, 1.2, 1.4],  // ... Rahat modda daha yumuşak
+    // Dalganın nefesi: [dalganın hangi oranına kadar, geliş hızı çarpanı]. Sakin başlar, kabarır, sonunda nefes verir.
+    dalgaAkis: [[0.2, 0.55], [0.47, 1], [0.8, 1.7], [1, 0.35]],
+    gucDalgaSimge: 10,                // dalga sonu gücü sonraki dalgada verilir: masaüstünde bu kadar simge birikince ...
+    gucDalgaEnGec: 11,                // ... ya da dalganın bu saniyesinde (hangisi önce gelirse)
     yuzmeHizi: [9, 2.4, 46],          // simgelerin yüzme hızı (piksel/saniye) – yavaş başlar
     simgeBoyut: [1.24, -0.04, 0.8],   // simge büyüklüğü çarpanı – 1. bölümde büyük, sonra küçülür
     kacanOran: [0.07, 0.02, 0.2],     // yeni simgenin kaçan çöp olma olasılığı (kacanBaslar'dan itibaren)
@@ -402,7 +408,8 @@ Oyun.AYARLAR = {
     bolunenBaslar: 3,          // bölünen çöpler
     virusBaslar: 4,            // virüsler
     ogreticiOnemliDalga: 2,    // 1. bölümde önemli dosya ilk kez bu dalgada gelir
-    gelisGrup: [1, 4],         // yeni simgeler tek tek değil, 1–4'lük gruplar hâlinde düşer
+    gelisGrup: [2, 5],                // simgeler bu kadarlık kümeler hâlinde düşer (1. bölümde en çok 2)
+    grupYayilma: [0.5, 0.42],         // kümenin yayılması: seçim kutusunun kenarının bu katı (x, y)
 
     // ---- Özel simgeler ----
     kacanMenzil: 125,          // imleç bu kadar yaklaşınca kaçan çöp kaçar (piksel, ekran ölçeğiyle)
@@ -599,7 +606,7 @@ Oyun.AYARLAR = {
     // 1. bölümü bitiren oyuncu yaklaşık 150–250 GP kazanır; bu yüzden ilk basamakların hepsi
     // "bir bölümün kazancı" kadardır. Her bölümden sonra bir şey alınabilir.
     yukseltmeler: {
-      kutu:      { fiyat: [50, 140, 350, 800, 1800, 4000, 9000, 20000], cm: [3, 4, 6, 8, 10, 13, 16, 20] }, // seçim kutusu (cm)
+      kutu:      { fiyat: [50, 140, 350, 800, 1800, 4000, 9000, 20000], cm: [3.3, 4, 6, 8, 10, 13, 16, 20] }, // seçim kutusu (cm)
       kapasite:  { fiyat: [80, 220, 600, 1500, 3500, 8000, 18000], deger: [25, 30, 40, 50, 65, 80, 100] }, // çöp kutusu kapasitesi
       bosaltma:  { fiyat: [90, 250, 700, 1800, 4500, 11000], sure: [2.6, 2.2, 1.8, 1.4, 1.0, 0.7] },       // boşaltma süresi (sn)
       hiz:       { fiyat: [100, 300, 800, 2200, 6000], ucus: [0.9, 0.8, 0.7, 0.62, 0.55], yavas: [0.85, 0.7, 0.55, 0.42, 0.3] }, // uçuş süresi çarpanı, kutu çizerken yakındaki simgelerin hız çarpanı
@@ -614,7 +621,7 @@ Oyun.AYARLAR = {
     sinirsizFiyat: 900000,     // Sınırsız Kutu: GP bedeli (denge hesabı: araclar/denge.html)
     // Son Sınav: 20×20 basamağı alınınca açılır. Çok kalabalık, çok hızlı; önemli dosya atılırsa kaybedilir.
     sinav: {
-      parametre: { baslangic: 110, gelisHizi: 2.6, hiz: 46, boyut: 0.8, kacan: 0.2, bolunen: 0.18, virus: 0.12, onemli: 7, dalgaSayisi: 3, dalgaSure: 32 },
+      parametre: { baslangic: 110, gelisHizi: 2.6, hiz: 46, boyut: 0.8, kacan: 0.2, bolunen: 0.18, virus: 0.12, onemli: 7, dalgaSayisi: 3, dalgaSure: 32, dalgaCarpan: [1, 1.03, 1.06] },
     },
     // BALANS NOTU (araclar/denge.html aynı hesabı yapar ve bu sayıları kendisi üretir):
     //  • Bir bölüm ≈ 100 sn oynanır; mini oyunlar ve ekranlarla ≈ 2,5–3,5 dk sürer.
@@ -651,7 +658,7 @@ Oyun.AYARLAR = {
     // avantajlar oyuncuya yardım eder ama oyunu onun yerine oynamaz; önemli dosya gerilimi hep kalır.
     kalici: {
       altinPuan:   { fiyat: [2, 3, 5, 8], artis: 0.25 },                 // bölüm sonu puanı her kademede +%25 (en çok +%100)
-      hizliBasla:  { fiyat: [2, 4, 6, 10], cm: [3, 4, 6, 8] },           // yeni turda kutu bu boyutta başlar (en çok 8×8 cm)
+      hizliBasla:  { fiyat: [2, 4, 6, 10], cm: [3.3, 4, 6, 8] },           // yeni turda kutu bu boyutta başlar (en çok 8×8 cm)
       geriYukle:   { fiyat: [3, 6], hak: [1, 2] },                       // bölüm başına geri yükleme hakkı (en çok 2)
       uyariIsigi:  { fiyat: [3] },                                       // kutu önemli dosyayı içine alınca kenar kırmızı yanar
       otoBosalt:   { fiyat: [4, 8], sure: [1, 0.5] },                    // 1: kendiliğinden boşalır; 2: iki kat hızlı

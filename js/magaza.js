@@ -45,8 +45,7 @@
     const d = G.deger(id, seviye);
     const t = MT.magaza.yukseltmeler[id].deger;
     if (id === 'hiz') return Y.doldur(t, { x: Math.round((1 / d - 1) * 100) });
-    if (id === 'bosaltma') return Y.doldur(t, { x: String(d).replace('.', ',') });
-    return Y.doldur(t, { x: d });
+    return Y.doldur(t, { x: String(d).replace('.', ',') });
   }
 
   /* ---------- Önizlemeler ---------- */

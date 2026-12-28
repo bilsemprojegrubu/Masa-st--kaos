@@ -110,7 +110,7 @@
     let v;
     switch (id) {
       case 'altinPuan': v = Math.round(d.artis * (bak + 1) * 100); break;
-      case 'hizliBasla': v = d.cm[bak]; break;
+      case 'hizliBasla': v = String(d.cm[bak]).replace('.', ','); break;
       case 'geriYukle': v = d.hak[bak]; break;
       case 'otoBosalt': v = d.sure[bak]; break;
       case 'supurge': v = d.aralik[bak]; break;

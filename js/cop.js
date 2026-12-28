@@ -326,17 +326,19 @@
     }
   };
 
-  /* Dokunmatikte fare üstüne gelme olmadığı için: çöpe dokununca "Boşalt" tuşu çıkar, 3 sn sonra kapanır */
-  C.tusGoster = function (b) {
+  /* Dokunmatikte fare üstüne gelme olmadığı için: çöpe dokununca "Boşalt" tuşu çıkar, 3 sn sonra kapanır.
+     Dalga molasında da kendiliğinden çıkar (sure ile). */
+  C.tusGoster = function (b, sure) {
+    sure = sure || 3;
     const tus = document.getElementById('bosaltTusu');
     if (!tus || !b || !(b.sayi > 0) || b.bosaltiliyor) return;
     C._tusAcik = true;
     C._tusKutu = b;
-    C._tusZaman = performance.now() / 1000;
+    C._tusZaman = performance.now() / 1000 + sure - A.cop.bosaltTusuGecikme;   // bu süre dolmadan fare oynadı diye kapanmaz
     C.tusYerlestir();
     tus.classList.add('acik');
     clearTimeout(C._tusZamanlayici);
-    C._tusZamanlayici = setTimeout(() => { if (C._tusAcik) C.tusGizle(); }, 3000);
+    C._tusZamanlayici = setTimeout(() => { if (C._tusAcik) C.tusGizle(); }, sure * 1000);
   };
 
   C.tusYerlestir = function () {

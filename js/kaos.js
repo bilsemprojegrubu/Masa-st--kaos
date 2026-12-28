@@ -62,6 +62,7 @@
       dalgaSure: KA.dalgaSure,
       baslangic: Math.max(Math.round(egri(KA.baslangicSimge, n)), KA.ilkBolumSimge[n - 1] || 0),
       gelisHizi: Math.max(egri(KA.gelisHizi, n), KA.ilkBolumHiz[n - 1] || 0),
+      dalgaCarpan: KA.dalgaCarpan,
       hiz: egri(KA.yuzmeHizi, n),
       boyut: egri(KA.simgeBoyut, n),
       kacan: tur(KA.kacanOran, KA.kacanBaslar),
@@ -115,6 +116,19 @@
     }
     return { kalemler: k, toplam };
   };
+  /* Dalganın t. saniyesinde geliş hızı kaç katına çıkar? (dalga sırası × dalganın kendi içindeki nefesi) */
+  KS.gelisCarpan = function (p, dalga, t) {
+    const oran = t / p.dalgaSure, a = KA.dalgaAkis;
+    return p.dalgaCarpan[Math.min(dalga, p.dalgaCarpan.length) - 1] * (a.find((x) => oran < x[0]) || a[a.length - 1])[1];
+  };
+  /* Bütün dalgalarda toplam kaç simge gelir (boş ekran hızlanması hariç); denge tahmini de bunu kullanır */
+  KS.toplamGelis = function (p) {
+    let bas = 0, ort = 0;
+    for (const [son, carpan] of KA.dalgaAkis) { ort += (son - bas) * carpan; bas = son; }
+    let t = 0;
+    for (let d = 0; d < p.dalgaSayisi; d++) t += p.dalgaCarpan[Math.min(d, p.dalgaCarpan.length - 1)];
+    return p.gelisHizi * p.dalgaSure * ort * t;
+  };
   KS.teselliHesapla = function (v) {
     return Math.max(5, Math.round((Math.floor(v.puan / KA.gpPuanBolen) + v.enBuyukKombo * KA.gpKombo) * KA.gpKayipOran));
   };
@@ -143,6 +157,8 @@
   };
 
   /* ---------- Başlat ---------- */
+  const kayitRahat = () => !!O.Kayit.veri.ayarlar.rahatMod;
+
   KS.baslat = function (bolum, secenek) {
     const M = O.Masaustu, U = O.Arayuz, E = O.Efekt;
     const kayit = O.Kayit.veri.kaos;
@@ -151,13 +167,14 @@
     KS.sinavmi = sinav;
     // Son Sınav: çok kalabalık, çok hızlı, çok sayıda önemli dosya; önemli dosya atılırsa sınav biter
     const p = KS.p = sinav ? Object.assign(KS.parametre(20), A.gelisim.sinav.parametre, { ogretici: false, sinav: true, bomba: 0, miknatis: 0 }) : KS.parametre(bolum);
+    if (!sinav && kayitRahat()) p.dalgaCarpan = KA.dalgaCarpanRahat;
     if (!sinav && O.Dogus && O.Dogus.kaosPlusAktif()) {
       const kp = A.dogus.kaosPlus;
       p.baslangic = Math.round(p.baslangic * kp.baslangic); p.gelisHizi *= kp.gelisHizi; p.hiz *= kp.hiz; p.onemli += kp.onemliEk;
     }
     Object.assign(KS, {
       aktif: true, bitti: false, bolum, durum: 'giris', dalga: 0, dalgaT: 0, molaT: 0, girisT: 0,
-      gelisBirikim: 0, sonrakiGrup: 1, onemliZamanlari: [],
+      gelisBirikim: 0, bekleyenGuc: false, sonrakiGrup: 1, onemliZamanlari: [],
       puan: 0, atilan: 0, enBuyukKombo: 0, kaybedilen: 0, patlatilan: 0, kurtarilan: 0, miniKuyruk: [],
       guclar: [], geriYuklenen: 0, geriBekliyor: 0, supurge: null, supurgeT: 0, yavasT: 0, buyukT: 0, nabiz: 0, kalpT: 0, zamanlayicilar: [],
       dalgaBas: 0, kirli: false, tertemizT: 0, tehlike: false, ferahT: 0, gucT: 0,
@@ -273,8 +290,11 @@
     const sn = M.sinirlar();
     const cx = Y.rast(sn.minX + 60, sn.maxX - 140), cy = Y.rast(sn.minY + 40, sn.maxY - 40);
     const stil = Math.random() < 0.65 ? 'yagmur' : 'kenar';
+    // grup, oyuncunun kutusuna sığacak kadar yakın düşer: iyi nişan alan hepsini tek kutuda toplar
+    const kutu = M.kutuSinir > 0 ? M.kutuSinir / M.olcek : Infinity;
+    const yx = Y.sinirla(kutu * KA.grupYayilma[0], 45, 110) * M.olcek, yy = Y.sinirla(kutu * KA.grupYayilma[1], 38, 80) * M.olcek;
     for (let i = 0; i < adet; i++) {
-      const s = M.kenardanEkle(stil, { tur: KS.turSec(KS.p), hx: cx + Y.rast(-90, 90) * M.olcek, hy: cy + Y.rast(-60, 60) * M.olcek });
+      const s = M.kenardanEkle(stil, { tur: KS.turSec(KS.p), hx: cx + Y.rast(-yx, yx), hy: cy + Y.rast(-yy, yy) });
       hazirla(s);
     }
     if (O.Ses) O.Ses.gelis(O.Efekt.pan(cx));
@@ -373,9 +393,12 @@
       if (KS.girisT >= 2.3) { yeniTurTanit(); dalgaBaslat(1); }
     } else if (KS.durum === 'dalga') {
       KS.dalgaT += sd;
-      const hiz = p.gelisHizi + KA.dalgaHizArtis * (KS.dalga - 1);
+      const hiz = p.gelisHizi * KS.gelisCarpan(p, KS.dalga, KS.dalgaT);
+      // dalganın son saniyeleri nefes payı: hızlandırma yok, erken temizleyen ekranı toparlanmış görür
+      const nefes = KS.dalgaT >= p.dalgaSure * KA.dalgaAkis[KA.dalgaAkis.length - 2][0];
+      if (KS.bekleyenGuc && KS.dalgaT > 2 && (M.simgeler.length >= KA.gucDalgaSimge || KS.dalgaT >= KA.gucDalgaEnGec)) { KS.bekleyenGuc = false; KS.gucVer(null, null); }
       // ekran neredeyse boşsa yeni simgeler 4 kat hızlı gelir: oyuncu boş ekranda beklemesin (dalga süresi aynı kalır)
-      const bosCarpan = (!KS.galeri && M.simgeler.length <= KA.bosEkranEsik) ? KA.bosEkranHiz : 1;
+      const bosCarpan = (!KS.galeri && !nefes && M.simgeler.length <= KA.azEkranEsik) ? KA.bosEkranHiz : 1;
       KS.gelisBirikim += hiz * sd * bosCarpan * O.Dertler.gelis();
       while (KS.gelisBirikim >= KS.sonrakiGrup) {
         KS.gelisBirikim -= KS.sonrakiGrup;
@@ -429,11 +452,18 @@
     KS.molaT = KA.dalgaArasi;
     dalgaKutla(KS.dalga, KS.atilan - (KS.dalgaBas || 0));
     // dalga sonu ödülü
-    if (Math.random() < KA.gucDalgaSans || (KS.ogretici && KS.dalga === 1)) {
-      const zorla = KS.ogretici && KS.dalga === 1 ? 'buyukKutu' : null;
-      zamanla(1.9, () => KS.gucVer(zorla, null));   // önce "Dalga tamam" yazısı okunsun
-    }
+    if (KS.ogretici && KS.dalga === 1) zamanla(1.9, () => KS.gucVer('buyukKutu', null));   // önce "Dalga tamam" yazısı okunsun
+    else if (Math.random() < KA.gucDalgaSans) KS.bekleyenGuc = true;                       // sonraki dalgada, işe yarayacağı an gelir
+    zamanla(1.4, bosaltmaDaveti);
     yedekBak();
+  }
+
+  /* Molada çöp yarıdan doluysa "Boşalt" tuşu kendiliğinden çıkar: yeni simge gelmezken boşaltmanın tam zamanı */
+  function bosaltmaDaveti() {
+    if (KS.durum !== 'mola' || KS.molaT < 1 || O.Masaustu.kutu.aktif) return;
+    const b = O.Cop.kutular.filter((k) => !k.bosaltiliyor && k.bozukT <= 0 && isFinite(k.kapasite) && k.sayi >= k.kapasite * 0.5)
+      .sort((x, y) => y.sayi / y.kapasite - x.sayi / x.kapasite)[0];
+    if (b) O.Cop.tusGoster(b, KS.molaT);
   }
 
   /* Dalga atlatıldı: oyuncu bir şey başardığını o an görsün */
