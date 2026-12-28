@@ -90,7 +90,7 @@
     document.body.dataset.dert = ad;
     $('dertSerit').hidden = false;
     $('dertAd').textContent = d.metin.baslik;
-    if (d.tanit > 0) { tanitimda(true); seritYaz(d); } else sahneyeCik(d);
+    if (d.tanit > 0) { tanitimda(true); seritYaz(d); afisPayi(); } else sahneyeCik(d);
     if (O.Ses) O.Ses.dertBasla(ad);
     O.Efekt.sars(0.18);
     O.Efekt.titre([30, 40, 30]);
@@ -112,6 +112,12 @@
   function tanitimda(evet) {
     $('dertSerit').classList.toggle('buyuk', evet);
     document.body.classList.toggle('dert-tanit', evet);
+  }
+
+  /* Afişler büyük şeridin hemen altından başlasın (şeridin boyu yazıya ve ekrana göre değişir) */
+  function afisPayi() {
+    const s = $('dertSerit');
+    document.body.style.setProperty('--dert-alt', (s.offsetTop + s.offsetHeight) + 'px');
   }
 
   let sonYazi = '';

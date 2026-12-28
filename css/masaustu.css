@@ -168,6 +168,7 @@ body.oyunda .ekran.pencereli.acik, body.oyunda .bitis-ekran.acik { background: r
 .pencere.buyuk > .pencere-icerik:not(.ayar-kap) { width: min(980px, 100%); margin: 0 auto; }
 .pencere.pencere-dosya.buyuk > .pencere-icerik { width: 100%; } .pencere.buyuk .magaza-ust, .pencere.buyuk .magaza-kartlar { padding-left: max(22px, calc(50% - 600px)); padding-right: max(22px, calc(50% - 600px)); }
 /* İçerik kayar, başlık yerinde kalır */
+#ekran-serbest .pencere-icerik > * { flex-shrink: 0; }
 .ekran.pencereli .pencere > .pencere-icerik { flex: 1 1 auto; min-height: 0; max-height: none !important; overflow-y: auto !important; padding: 8px 22px 20px; }
 .nasil-liste, .gizlilik-liste, body.buyuk-yazi .nasil-liste, body.buyuk-yazi .gizlilik-liste { max-height: none; overflow: visible; }
 .ekran .magaza-kartlar { min-height: 130px; } .zincir-pencere { overflow-y: auto !important; }

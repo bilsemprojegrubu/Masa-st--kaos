@@ -88,7 +88,6 @@ body.buyuk-yazi .ekran.pencereli .pencere { max-height: calc((100vh - 16px) / 1.
 
 /* Pencere zaten kendi içinde kayıyor: içerik ayrıca kaymasın (çift kaydırma çubuğu olmasın) */
 .ekran.pencereli .pencere .pencere-icerik,
-body.buyuk-yazi .ekran.pencereli .pencere .pencere-icerik,
 #ekran-ayarlar .pencere-icerik,
 body.buyuk-yazi #ekran-ayarlar .pencere-icerik { max-height: none !important; overflow-y: visible !important; }
 /* Uzun listelerin kendi kaydırması kalsın (nasıl oynanır, gizlilik) */

@@ -771,7 +771,7 @@ Oyun.AYARLAR = {
     titresim: { iyi: 14, kotu: [25, 40, 25], tak: 35, tik: 8 },   // dokunarak oynarken titreşim (milisaniye)
     basariSure: 2.2,           // KURTARILDI sahnesi kaç saniye kalsın (tıklayınca geçer)
     sonucSure: 3.1,            // yakalandın sahnesi kaç saniye kalsın: teselli yazısı okunabilsin (tıklayınca geçer)
-    gecEnAz: 0.3,              // sahne en erken bu kadar saniye sonra tıklayınca geçilir
+    gecEnAz: 0.5,              // sahne en erken bu kadar saniye sonra tıklayınca geçilir (damgaAni'nden büyük olmalı)
     otomatikBasla: 1.8,        // ilk kez değilse giriş ekranı kaç saniye sonra kendiliğinden başlasın
     sureler: {                 // her mini oyunun süresi (saniye, 30–45 arası)
       foto: 35, odev: 45, ritim: 32, kayit: 40, sifre: 40, sunum: 40, sistem: 30,

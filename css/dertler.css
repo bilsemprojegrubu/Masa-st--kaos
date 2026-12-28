@@ -18,7 +18,7 @@ body.mod-egitim #dertSerit { top: 66px; }   /* eğitimde üstte anlatım pencere
 #dertSerit.buyuk #dertGorev { font-size: 17px; font-weight: 600; margin-top: 4px; }
 @keyframes dertSeritKucul { from { scale: 1.18; } }
 body.dert-var #afisler { top: 78px; }
-body.dert-tanit #afisler { top: 128px; }
+body.dert-tanit #afisler { top: calc(var(--dert-alt, 120px) + 8px); }
 body.az-hareket #dertSerit, body.az-hareket #dertSerit.buyuk { animation: none; }
 body.buyuk-yazi #dertGorev { font-size: 20px; }
 body.buyuk-yazi #dertAd { font-size: 16px; }

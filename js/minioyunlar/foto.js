@@ -82,7 +82,7 @@
       const hedef = ornekle(cizgiler, AY.ornekAralik);
       const mur = [];             // mürekkep çizgileri: [[x,y],...]
       let simdiki = null;
-      let murekkep = 0, isabetli = 0, kaplanan = 0, t0 = 0;
+      let murekkep = 0, isabetli = 0, kaplanan = 0, t0 = 0, t1 = 0;
       let benzerlik = 0, gosterilen = 0;
       let basladi = false, bitti = false, basariT = 0, sonParilti = 0;
       const yak2 = AY.yakinlik * AY.yakinlik, isa2 = AY.isabetPayi * AY.isabetPayi;
@@ -113,7 +113,7 @@
         }
         hesapla();
         if (benzerlik >= AY.hedef && !bitti && api.oynaniyor()) {
-          bitti = true;
+          bitti = true; t1 = performance.now();
           setTimeout(() => api.bitir(true), AY.seyir);   // renkler dolsun, bitmiş resim görünsün
         }
       }
@@ -239,7 +239,7 @@
         sureDursun: () => bitti,
         sureBitti: () => benzerlik >= AY.hedef,
         // başarım için: çizginin isabeti ve çizilen nokta sayısı
-        rapor: () => ({ isabet: murekkep ? isabetli / murekkep : 1, murekkep, sure: t0 ? (performance.now() - t0) / 1000 : 999 }),
+        rapor: () => ({ isabet: murekkep ? isabetli / murekkep : 1, murekkep, sure: t0 ? ((t1 || performance.now()) - t0) / 1000 : 999 }),
         benzerlik: () => benzerlik,
         // galeri / test için: çizgilerin üstünden otomatik geç
         otomatikCiz(oran) {
