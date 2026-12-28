@@ -152,7 +152,7 @@
       atilan: 0, enKutu: 0, enZincir: 0, temizT: 0, kalkan: 0, yedekVar: false,
       patlamalar: [], bekleyen: [], gelisB: 0, robotT: 0, yagmurT: 9, uyariT: 0, riskli: false,
       rekorGecildi: false, bitenGorev: [], kurtarmaT: 0,
-      zincirNo: 0, zincirT: 0, kartGecikme: 0, kartSecenek: null, _sn: -1,
+      zincirNo: 0, zincirT: 0, kartGecikme: 0, kartSecenek: null, kartSonT: -99, yumusakT: 0, _sn: -1,
       yeniBasarim: [], eskiRekor: kk.rekor, kayitRef: kk,      // elin başındaki rekor; kayıt sıfırlanırsa bu el yeni kayda yazılmaz
       acilanKart: FR.acilanKart || [],         // yarıda bırakılan elde açılan kartlar sonraki el sonunda duyurulsun
       ipucuNo: kayit().oyun < 3 ? 0 : -1, ipucuT: 0,
@@ -163,6 +163,7 @@
     M.girisKilit = false; M.komboCarpan = 1; M.zamanOlcek = 1;
     M.komboKademeleri = FA.komboKademeler;
     M.carpismaIzinli = true; M.ucusCarpani = 0.84;
+    M.sakinKademe = FA.sakinKademe; E.yaziSinir = FA.yaziEnCok;
     M.bombaBekler = true; M.tekTikHemen = true; M.kacisAcik = false; M.kutuSinirRenk = null;
     O.Cekirdek.yavasT = 0;
     const kutu = O.Cop.olustur({ kose: 'sagAlt', kapasite: Infinity, bosaltirkenKabul: true });
@@ -197,6 +198,7 @@
     if (FR.aktif && FR.durum !== 'son' && FR.basladi) kaydetEl();   // yarıda bırakılan elde de rekor ve görevler sayılsın
     if (FR._sonSayac) { clearTimeout(FR._sonSayac); FR._sonSayac = null; }
     FR.aktif = false; FR.durum = 'yok'; O.Seri.bitir();
+    M.sakinKademe = 0; O.Efekt.yaziSinir = 0;
     M.kutuSinir = 0; M.komboKademeleri = null; M.zamanOlcek = 1; M.bombaBekler = false; M.tekTikHemen = false; M.girisKilit = false;
     if (O.Ses) { O.Ses.tempo = 1; O.Ses.davul = 0; }
     document.body.classList.remove('mod-firtina', 'firtina-cilgin', 'firtina-kritik');
@@ -309,7 +311,7 @@
       E.halka(zincir.x, zincir.y, { r1: (60 + n * 10) * M.olcek, sure: 0.45, renk: '#8dffb8', kalinlik: 5 });
       E.patlat(zincir.x, zincir.y, 10 + n * 2, { tip: E.TIP.YILDIZ, hizMin: 80, hizMax: 260, omurMin: 0.4, omurMax: 0.8, boyutMin: 4, boyutMax: 8, renkler: ['#8dffb8', '#ffffff'], yercekim: 80 });
     }
-    if (n >= 6) { E.sars(Math.min(0.3, 0.05 + n * 0.012)); E.don(Math.min(45, 12 + n * 2)); }
+    if (n >= FA.sarsintiEnAz) { E.sars(Math.min(0.3, 0.05 + n * 0.012)); E.don(Math.min(45, 12 + n * 2)); }
     const dogan = takim && n >= FA.simsekIcin ? 'simsek' : (takim && n >= FA.bombaIcin) || (FR.cilginT <= 0 && n >= FA.karisikBomba) ? 'bomba' : null;
     if (dogan) {
       const kac = takim && kart('ikiz') ? 2 : 1;
@@ -395,7 +397,7 @@
       // çevrede kalanlar sarsılıp savrulsun
       M.simgeler.forEach((s) => { const d = Math.hypot(s.x - p.x, s.y - p.y); if (d > R && d < R * 2.1) { const k = 150 * (1 - (d - R) / (R * 1.1)); s.vx += (s.x - p.x) / d * k; s.vy += (s.y - p.y) / d * k; s.ezX.h += 2; } });
     }
-    E.sars(Math.min(0.55, 0.24 + z * 0.06)); E.don(Math.min(70, 30 + z * 8));
+    E.sars(Math.min(0.55, 0.24 + z * 0.06)); E.don(Math.min(FA.bombaDonma, 30 + z * 8));
     const n = liste.length;
     if (n) puanEkle(FR.puanHesapla(n, 1, z + seriCarpan() - 1, FR.cilginT > 0));
     gorev('patlat', 1);
@@ -462,7 +464,6 @@
     E.yazi('+' + Y.sayi(puan), x, y, { boyut: 38 + 20 * k, renk: '#ffd166', sure: 1.7, vy: -14, alt: Y.doldur(MT.cilginBitti, { n: Y.sayi(n) }), altRenk: '#ffffff' });
     E.halka(x, y, { r1: 170 + 120 * k, sure: 0.6, renk: '#ffd166', kalinlik: 7 });
     E.patlat(x, y, 30, { tip: E.TIP.YILDIZ, hizMin: 120, hizMax: 380, omurMin: 0.5, omurMax: 1, boyutMin: 5, boyutMax: 10, renkler: ['#ffd166', '#ffffff'], yercekim: 120 });
-    E.sars(0.25);
   };
 
   /* ---------- Seviye ve kartlar ---------- */
@@ -533,8 +534,14 @@
     if (id === 'yedek') FR.yedekVar = true;
     FR.durum = 'oyun'; FR.kartSecenek = null;
     FR.pil = Math.min(100, FR.pil + 8);
-    M.girisKilit = false; M.zamanOlcek = 1;
     kurallariUygula();
+    if (FR.kartBekliyor > 0) {   // birikmiş seviye varsa ekran kapanıp açılmaz, sıradaki kartlar aynı ekranda gelir
+      if (O.Ses) O.Ses.kartSec();
+      hudYaz(true); kartAc();
+      return true;
+    }
+    FR.kartSonT = FR.t; FR.yumusakT = FA.kartYumusak;
+    M.girisKilit = false; M.zamanOlcek = 0.1;   // zaman yumuşakça normale döner (guncelle)
     O.Arayuz.ekranGizle('kart', { sessiz: true });
     if (O.Ses) O.Ses.kartSec();
     E.yazi(MT.kart[id][0], M.W / 2, M.H * 0.34, { boyut: 28, renk: '#ffffff', sure: 1, vy: -24 });
@@ -582,13 +589,18 @@
     if (!FR.aktif) return;
     const M = O.Masaustu, E = O.Efekt;
     if (FR.durum !== 'oyun') { hudYaz(); return; }
+    if (FR.yumusakT > 0) {   // karttan dönüş: simgeler de pil de aynı yavaşlıktan başlar
+      FR.yumusakT = Math.max(0, FR.yumusakT - dt);
+      M.zamanOlcek = 1 - 0.9 * FR.yumusakT / FA.kartYumusak;
+      dt *= M.zamanOlcek;
+    }
     // zamanlanmış işler ve patlamalar
     for (let i = FR.bekleyen.length - 1; i >= 0; i--) { const b = FR.bekleyen[i]; b.t -= dt; if (b.t <= 0) { FR.bekleyen.splice(i, 1); b.f(); } }
     patlamaGuncelle(dt);
     if (FR.zincirT > 0) { FR.zincirT -= dt; if (FR.zincirT <= 0) FR.zincirNo = 0; }
     if (FR.kurtarmaT > 0) FR.kurtarmaT -= dt;
     // seviye kartı: oyuncu kutu çizmiyorken ve ortalık durulunca
-    if (FR.kartBekliyor > 0 && !M.kutu.aktif && !FR.patlamalar.length && FR.cilginT <= 0 && (FR.kartGecikme = (FR.kartGecikme || 0) + dt) > 0.35) { FR.kartGecikme = 0; kartAc(); return; }
+    if (FR.kartBekliyor > 0 && !M.kutu.aktif && !FR.patlamalar.length && FR.cilginT <= 0 && FR.t - FR.kartSonT >= FA.kartAra && (FR.kartGecikme = (FR.kartGecikme || 0) + dt) > 0.35) { FR.kartGecikme = 0; kartAc(); return; }
 
     const n = M.simgeler.length;
     // çılgınlık

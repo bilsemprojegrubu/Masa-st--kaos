@@ -111,9 +111,14 @@
   }
 
   /* Uçan yazı */
+  E.yaziSinir = 0;   // 0: sınır yok. Çöp Fırtınası kendi sınırını koyar
   E.yazi = function (metin, x, y, o) {
     o = o || {};
     if (E.yazilar.length >= A.efekt.yaziMaks) E.yazilar.shift();
+    if (E.yaziSinir) {   // mod daha az yazı istiyorsa en eskisi pat diye silinmez, sönmeye başlar
+      const canli = E.yazilar.filter((q) => q.t < q.sure * 0.75);
+      for (let i = 0; i <= canli.length - E.yaziSinir; i++) canli[i].t = canli[i].sure * 0.75;
+    }
     y = bosYer(String(metin), x, y, o.boyut || 26, o.alt, o.yukari);
     E.yazilar.push({
       metin, x, y, t: 0, sure: o.sure || 1.1, boyut: o.boyut || 26, renk: o.renk || '#fff',

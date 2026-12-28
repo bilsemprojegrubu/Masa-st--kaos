@@ -296,6 +296,14 @@ Oyun.AYARLAR = {
     bombaYaricap: 138,         // patlama yarıçapı (piksel, ekran ölçeğiyle)
     hediyeBomba: 0.045,        // 2. seviyeden sonra gelen grupla birlikte bedava bomba gelme olasılığı
     patlamaAra: 0.17,          // zincirdeki iki patlama arası (saniye)
+    // Kart ekranı oyunu sık sık kesmesin
+    kartAra: 8,                // iki kart ekranı arasında en az bu kadar saniye oynanır; biriken seviyeler tek ekranda seçilir
+    kartYumusak: 0.3,          // karttan sonra zaman bu kadar saniyede yavaştan normale döner
+    // Sarsıntı ve donma yalnızca büyük anlarda
+    sarsintiEnAz: 10,          // tek kutuda en az bu kadar çöp varsa ekran sarsılır
+    sakinKademe: 2,            // ortak kombo kademelerinden bundan küçükleri bu modda sarsmaz ve dondurmaz (0-3)
+    bombaDonma: 60,            // patlamada görüntü en çok bu kadar donar (milisaniye)
+    yaziEnCok: 3,              // ekranda aynı anda en fazla uçan yazı
     // Çılgınlık anı
     cilginDolum: [55, 18],     // dolması için gereken çöp: [ilk, her çılgınlıktan sonra eklenen]
     cilginSure: 6,             // saniye: kutu sınırsız, pil azalmaz, puan iki kat

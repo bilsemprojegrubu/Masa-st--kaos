@@ -37,6 +37,7 @@
     ucusCarpani: 1,         // Seçim hızı yükseltmesi: uçuş süresi çarpanı (< 1 = daha hızlı)
     secimYavas: 1,          // Seçim hızı yükseltmesi: kutu çizerken kutunun yakınındaki simgelerin hız çarpanı
     kutuSinir: 0,           // seçim kutusunun en büyük kenarı (piksel); 0 = sınırsız (Serbest)
+    sakinKademe: 0,         // kombo kademesi bundan küçükse sarsıntı ve donma yok (Çöp Fırtınası: sık atışta ekran sürekli titremesin)
     zamanOlcek: 1,          // simgelerin zaman akışı (Yavaşlat gücü: < 1). Uçuşlar etkilenmez.
     bombaBekler: false,     // Çöp Fırtınası: bomba komşuları seçmez, atılınca patlar
     tekTikHemen: false,     // Çöp Fırtınası: tek tık beklemeden atar (çift tıkla dosya açma kapalı)
@@ -676,7 +677,7 @@
     x /= n; y /= n;
     if (O.Ses) O.Ses.kopus(n, E.pan(x));
     const D = A.secim.kopusDonma, ms = D[Math.min(n, D.length - 1)];
-    if (ms) E.don(ms);
+    if (ms && komboKademe(n) >= M.sakinKademe - 1) E.don(ms);
     if (M.dokunma) E.titre(Math.round(Y.lerp(A.secim.titresimAt[0], A.secim.titresimAt[1], Math.min(1, (n - 1) / 9))));
     for (let i = 0; i < Math.min(n, 14); i++) {
       const s = liste[Math.floor(i * n / Math.min(n, 14))];
@@ -856,7 +857,7 @@
     const E = O.Efekt;
     E.halka(a.x, a.y, { r1: 60 + kademe * 22, sure: 0.35, renk: A.tema.kombo[kademe], kalinlik: 3 });
     const ms = (A.kombo.ortaDonmaMs || [])[kademe];
-    if (ms) E.don(ms);
+    if (ms && kademe >= M.sakinKademe) E.don(ms);
     if (O.Ses && O.Ses.kademeAtla) O.Ses.kademeAtla(kademe, E.pan(a.x));
   };
 
@@ -910,8 +911,10 @@
     E.halka(tx, ty, { r1: 90 + kademe * 50, sure: 0.5 + kademe * 0.08, renk: A.tema.kombo[kademe], kalinlik: 3 + kademe });
     if (kademe >= 2) E.konfeti(a.x, a.y, Math.round((40 + kademe * 30) * M.komboCarpan), { yayilma: 1.2 });
     if (kademe >= 3) E.halka(tx, ty, { r1: 260, sure: 0.8, renk: '#ffffff', kalinlik: 6 });
-    E.sars(K.sarsinti[kademe] * (M.komboCarpan > 1 ? 1.1 : 1));
-    if (K.donmaMs[kademe]) E.don(K.donmaMs[kademe]);
+    if (kademe >= M.sakinKademe) {
+      E.sars(K.sarsinti[kademe] * (M.komboCarpan > 1 ? 1.1 : 1));
+      if (K.donmaMs[kademe]) E.don(K.donmaMs[kademe]);
+    }
     // çöp kutusu da sevinsin
     if (cop) {
       cop.mutlu = Math.max(cop.mutlu, 0.5 + kademe * 0.35);
