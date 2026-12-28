@@ -53,7 +53,7 @@ Kod `js/firtina.js`, sayılar `ayarlar.js` → `firtina`, yazılar `metinler.js`
 Başlat'taki **Nasıl oynanır** uygulaması kuralları kısaca gösterir.
 
 ### Kaos Modu
-- Masaüstü **dalga dalga** yeni simgelerle dolar. Her bölüm **3 dalga**dır; son dalgayı atlatınca bölüm biter.
+- Masaüstü **dalga dalga** yeni simgelerle dolar. Her bölüm **3 dalga**dır; son dalgayı atlatınca bölüm biter. Her dalga öncekinden kalabalıktır; dalga sakin başlar, ortasında yoğunlaşır, sonunda kısa bir nefes verir.
 - Alttaki **Doluluk** çubuğu masaüstündeki simge sayısını gösterir. **250**'ye ulaşırsa masaüstü taşar
   ve bölüm kaybedilir (dert değil, "Tekrar dene"!). %80'i geçince kalp atışı duyulur, ekran kenarları kırmızı atar.
 - Kutunun bir **sınırı** var: başta 2,7×2,7 cm. Sınıra gelince kutunun dayandığı kenar parlar.
@@ -79,6 +79,7 @@ Başlat'taki **Nasıl oynanır** uygulaması kuralları kısaca gösterir.
 - **Seri (üç modda da var):** ara vermeden attığın çöpler çöp kutusunun yanında sayılır, basamaklarda kutlanır (Kaos'ta 10, 25, 50, 100…). Aynı atışta kombo yazısı da çıktıysa ikinci bir yazı gelmez, yalnız sayaç zıplar.
   Yaklaşık 3 saniye atış yapmazsan ya da önemli dosya atarsan sıfırlanır. Puan vermez, yalnızca ritim hissidir. Çöp Fırtınası'nda
   puan çarpanının süresini izler. Kod `js/seri.js`, sayılar `ayarlar.js` → `seri`.
+- **Molada boşalt:** dalga arasında çöp yarıdan doluysa Boşalt tuşu kendiliğinden çıkar.
 - **Dalga tamam / Tertemiz:** dalga bitince kaç çöp attığın yazar; masaüstünde hiç çöp kalmazsa kısa bir "Tertemiz!" anı gelir (puan vermez, en sık 22 saniyede bir).
 - **Tek söz:** bir atışta tek yazı çıkar. Çöpün üstündeki sayaç (x5) zincir bitince kazanılan puana döner. Yuvalar doluyken kazanılan güç 25 puan olur.
 - **Oh be! / Bölüm sonu:** masaüstü taşmak üzereyken toparlarsan kenarlar yeşile döner; bölüm bitince kalan çöpler sırayla patlar (ikisi de puan vermez).

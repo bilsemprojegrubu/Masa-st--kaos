@@ -62,7 +62,7 @@
       dalgaSure: KA.dalgaSure,
       baslangic: Math.max(Math.round(egri(KA.baslangicSimge, n)), KA.ilkBolumSimge[n - 1] || 0),
       gelisHizi: Math.max(egri(KA.gelisHizi, n), KA.ilkBolumHiz[n - 1] || 0),
-      dalgaCarpan: KA.dalgaCarpan,
+      dalgaCarpan: KA.dalgaCarpan.map((c, i) => Y.lerp(c, KA.dalgaCarpanGec[i], Y.sinirla((n - KA.dalgaCarpanGecis[0]) / (KA.dalgaCarpanGecis[1] - KA.dalgaCarpanGecis[0]), 0, 1))),
       hiz: egri(KA.yuzmeHizi, n),
       boyut: egri(KA.simgeBoyut, n),
       kacan: tur(KA.kacanOran, KA.kacanBaslar),

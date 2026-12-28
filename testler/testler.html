@@ -1719,7 +1719,7 @@
     let t = 0;
     for (let d = 1; d <= p.dalgaSayisi; d++) for (let s = 0; s < 3000; s++) t += p.gelisHizi * KS.gelisCarpan(p, d, (s + 0.5) / 3000 * p.dalgaSure) * p.dalgaSure / 3000;
     if (Math.abs(t - KS.toplamGelis(p)) > 0.5) return 'toplam tutmuyor: ' + t + ' / ' + KS.toplamGelis(p);
-    KA.dalgaCarpanRahat.forEach((c, i) => { if (c > KA.dalgaCarpan[i]) throw new Error('Rahat mod daha zor'); });
+    KA.dalgaCarpanRahat.forEach((c, i) => { if (c > KA.dalgaCarpan[i] || c > KA.dalgaCarpanGec[i]) throw new Error('Rahat mod daha zor'); });
   });
   (window.DERT_TESTLERI || []).forEach((f) => f({ ekle, esit, O }));
 

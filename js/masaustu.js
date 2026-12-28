@@ -51,7 +51,7 @@
   }
 
   function spriteAl(s) {
-    if (s.spSurum !== SG.surum) { s.sp = SG.al(s.tip, s.ad, s.tur); s.spSurum = SG.surum; }
+    if (!s.sp || s.spSurum !== SG.surum) { s.sp = SG.al(s.tip, s.ad, s.tur); s.spSurum = SG.surum; }
     return s.sp;
   }
 
