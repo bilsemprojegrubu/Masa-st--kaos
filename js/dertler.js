@@ -79,32 +79,46 @@
   };
 
   DR.basla = function (ad, secenek) {
-    const t = DR.tanimlar[ad], M = O.Masaustu;
+    const t = DR.tanimlar[ad];
     if (!t) return null;
     DR.bitir('iptal');
     DR.bekleyen = null;
     const ay = A[ad] || {};
-    const d = DR.aktif = { ad, tanim: t, ayar: ay, metin: MT[ad], t: 0, sure: ay.sure || 18, veri: {}, kacinci: (secenek && secenek.kacinci) || 1, galeri: !!(secenek && secenek.galeri) };
+    const d = DR.aktif = { ad, tanim: t, ayar: ay, metin: MT[ad], t: 0, tanit: A.tanitim, basladi: false, sure: ay.sure || 18, veri: {}, kacinci: (secenek && secenek.kacinci) || 1, galeri: !!(secenek && secenek.galeri) };
     DR.sayac[ad] = (DR.sayac[ad] || 0) + 1;
     document.body.classList.add('dert-var');
     document.body.dataset.dert = ad;
     $('dertSerit').hidden = false;
     $('dertAd').textContent = d.metin.baslik;
-    if (t.basla) t.basla(d);
-    seritYaz(d);
-    if (O.Arayuz) O.Arayuz.afis(d.metin.baslik, d.metin.alt, { sinif: 'afis-dert', ikon: 'uyari', sure: 3400 });
+    if (d.tanit > 0) { tanitimda(true); seritYaz(d); } else sahneyeCik(d);
     if (O.Ses) O.Ses.dertBasla(ad);
     O.Efekt.sars(0.18);
     O.Efekt.titre([30, 40, 30]);
-    M.kutu.aktif = M.kutu.aktif && !d.metin.kutuBirak;
     return d;
   };
+  /* Tanıtım bitti: dert asıl şimdi sahneye çıkar */
+  function sahneyeCik(d) {
+    const M = O.Masaustu;
+    d.basladi = true;
+    if (d.tanim.basla) d.tanim.basla(d);
+    M.kutu.aktif = M.kutu.aktif && !d.metin.kutuBirak;
+    tanitimda(false);
+    seritYaz(d);
+  }
+  /* Tanıtım sürerken dert henüz sahnede değildir: çizilmez, dokunuşa ve atışa karışmaz */
+  const sahnede = () => { const d = DR.aktif; return d && !(d.tanit > 0) ? d : null; };
+
+  /* Şerit önce büyük açılıp derdi anlatır, sonra küçülüp görevi ve kalan süreyi gösterir (ayrı bir kart çıkmaz) */
+  function tanitimda(evet) {
+    $('dertSerit').classList.toggle('buyuk', evet);
+    document.body.classList.toggle('dert-tanit', evet);
+  }
 
   let sonYazi = '';
   function seritYaz(d) {
-    const t = d.tanim, yazi = t.serit ? t.serit(d) : d.metin.gorev;
+    const t = d.tanim, tanit = d.tanit > 0, yazi = tanit ? d.metin.alt : t.serit ? t.serit(d) : d.metin.gorev;
     if (yazi !== sonYazi) { sonYazi = yazi; $('dertGorev').textContent = yazi; }
-    const oran = t.ilerleme ? t.ilerleme(d) : 1 - d.t / d.sure;
+    const oran = tanit ? 1 : t.ilerleme ? t.ilerleme(d) : 1 - d.t / d.sure;
     $('dertBar').style.transform = 'scaleX(' + Y.sinirla(oran, 0, 1).toFixed(3) + ')';
     $('dertSerit').classList.toggle('az-kaldi', d.sure - d.t < 4);
   }
@@ -122,6 +136,11 @@
       return;
     }
     if (mini || mesgul) return;   // mini oyun oynanırken ya da "Geri yükle?" sorusu açıkken dert bekler
+    if (d.tanit > 0) {                          // önce okusun: tanıtım bitmeden dert de süresi de ilerlemez
+      d.tanit -= sd;
+      if (d.tanit <= 0) sahneyeCik(d);
+      return;
+    }
     d.t += sd;
     if (d.tanim.guncelle) d.tanim.guncelle(d, sd);
     if (DR.aktif !== d) return;                 // dert kendini bitirdi
@@ -134,9 +153,12 @@
     const d = DR.aktif;
     if (!d) return;
     DR.aktif = null;
-    if (d.tanim.bitir) d.tanim.bitir(d, sonuc);
-    if (d.tanim.temizle) d.tanim.temizle(d);
+    if (d.basladi !== false) {                  // tanıtım sırasında bittiyse toplanacak bir şey yok
+      if (d.tanim.bitir) d.tanim.bitir(d, sonuc);
+      if (d.tanim.temizle) d.tanim.temizle(d);
+    }
     document.body.classList.remove('dert-var', 'dert-dursun');
+    tanitimda(false);
     delete document.body.dataset.dert;
     $('dertSerit').hidden = true; sonYazi = '';
     $('dertKatman').textContent = '';
@@ -159,9 +181,9 @@
   };
 
   /* ---------- Bağlantılar (KS ve çekirdek çağırır) ---------- */
-  DR.olay = function (ad, a, b, c) { const d = DR.aktif; if (d && d.tanim.olay) d.tanim.olay(d, ad, a, b, c); };
-  DR.dokun = function (x, y) { const d = DR.aktif; return !!(d && !miniAcik() && d.tanim.dokun && d.tanim.dokun(d, x, y)); };
-  DR.gelis = function () { const d = DR.aktif; return d && d.tanim.gelis !== undefined ? d.tanim.gelis : 1; };
-  DR.cizAlt = function (c) { const d = DR.aktif; if (d && d.tanim.cizAlt) { c.save(); d.tanim.cizAlt(d, c); c.restore(); } };
-  DR.cizUst = function (c, W, H) { const d = DR.aktif; if (d && !miniAcik() && d.tanim.cizUst) { c.save(); d.tanim.cizUst(d, c, W, H); c.restore(); } };
+  DR.olay = function (ad, a, b, c) { const d = sahnede(); if (d && d.tanim.olay) d.tanim.olay(d, ad, a, b, c); };
+  DR.dokun = function (x, y) { const d = sahnede(); return !!(d && !miniAcik() && d.tanim.dokun && d.tanim.dokun(d, x, y)); };
+  DR.gelis = function () { const d = sahnede(); return d && d.tanim.gelis !== undefined ? d.tanim.gelis : 1; };
+  DR.cizAlt = function (c) { const d = sahnede(); if (d && d.tanim.cizAlt) { c.save(); d.tanim.cizAlt(d, c); c.restore(); } };
+  DR.cizUst = function (c, W, H) { const d = sahnede(); if (d && !miniAcik() && d.tanim.cizUst) { c.save(); d.tanim.cizUst(d, c, W, H); c.restore(); } };
 })();

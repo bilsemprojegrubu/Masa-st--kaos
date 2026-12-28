@@ -12,10 +12,18 @@ body.mod-egitim #dertSerit { top: 66px; }   /* eğitimde üstte anlatım pencere
 #dertBar { position: absolute; left: 0; bottom: 0; width: 100%; height: 4px; background: #0067c0; transform-origin: left; }
 #dertSerit.az-kaldi #dertBar { background: #c42b1c; }
 @keyframes dertSeritGel { from { transform: translate(-50%, -120%); } }
+#dertSerit { animation: dertSeritKucul 0.3s var(--yumusak); }
+#dertSerit.buyuk { animation: dertSeritGel 0.35s var(--zipla); padding: 14px 24px 18px; }
+#dertSerit.buyuk #dertAd { font-size: 26px; font-weight: 700; opacity: 1; line-height: 1.2; }
+#dertSerit.buyuk #dertGorev { font-size: 17px; font-weight: 600; margin-top: 4px; }
+@keyframes dertSeritKucul { from { scale: 1.18; } }
 body.dert-var #afisler { top: 78px; }
-body.az-hareket #dertSerit { animation: none; }
+body.dert-tanit #afisler { top: 128px; }
+body.az-hareket #dertSerit, body.az-hareket #dertSerit.buyuk { animation: none; }
 body.buyuk-yazi #dertGorev { font-size: 20px; }
 body.buyuk-yazi #dertAd { font-size: 16px; }
+body.buyuk-yazi #dertSerit.buyuk #dertAd { font-size: 30px; }
+body.buyuk-yazi #dertSerit.buyuk #dertGorev { font-size: 21px; }
 
 /* ---- kardes ---- */
 

@@ -463,6 +463,7 @@ Oyun.AYARLAR = {
       sira: ['kardes', 'kopyala', 'elektrik', 'paylasim', 'pencereler', 'patron'], // 5, 6, 7, 8, 9, 10. bölüm; sonrası karışık, her 5 bölümde bir patron
       dalga: 2,                // dert kaçıncı dalgada gelir (patron hep son dalgada)
       an: 5,                   // dalga başladıktan kaç saniye sonra
+      tanitim: 2.4,            // üstteki şerit bu kadar saniye büyük durup ne yapacağını anlatır; dert ve süresi ondan sonra başlar
       puan: 150,               // derdi atlatınca verilen puan (dertte ayrıca yazmıyorsa)
       kardes: {
         sure: 27,              // kardeş en çok kaç saniye kalır (Rahat mod: sureRahat)

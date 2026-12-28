@@ -1755,7 +1755,28 @@
     S.muzikGerilim(false, true); const b = S.tempo;
     esit(a, O.AYARLAR.ses.gerilimTempo); esit(b, 1);
   });
-  (window.DERT_TESTLERI || []).forEach((f) => f({ ekle, esit, O }));
+  ekle('Dertler: önce büyük şerit anlatır; dert ve süresi o küçülünce başlar, o sırada biterse iz kalmaz', () => {
+    const D = O.Dertler, DA = O.AYARLAR.kaos.dert, eski = DA.tanitim;
+    const say = { basla: 0, guncelle: 0, bitir: 0, temizle: 0, dokun: 0 }, t = {}, yedek = D.tanimlar.kopyala;
+    Object.keys(say).forEach((k) => { t[k] = () => { say[k]++; }; });
+    try {
+      DA.tanitim = 1; D.tanimlar.kopyala = t;
+      const d = D.basla('kopyala'), serit = document.getElementById('dertSerit'), gorev = document.getElementById('dertGorev');
+      esit(serit.classList.contains('buyuk'), true); esit(gorev.textContent, d.metin.alt);
+      for (let i = 0; i < 9; i++) D.guncelle(0.1, 'dalga', 2, 0, false);
+      D.dokun(5, 5);
+      esit([say.basla, say.guncelle, say.dokun, d.t].join(), '0,0,0,0');
+      for (let i = 0; i < 4; i++) D.guncelle(0.1, 'dalga', 2, 0, false);
+      esit(say.basla, 1); esit(serit.classList.contains('buyuk'), false); esit(gorev.textContent !== d.metin.alt, true);
+      if (!(say.guncelle > 0 && d.t > 0)) throw new Error('tanıtım bitti ama dert ilerlemiyor');
+      D.bitir('iptal'); esit(say.temizle, 1);
+      D.basla('kopyala'); D.bitir('iptal');
+      esit([say.basla, say.temizle].join(), '1,1'); esit(serit.classList.contains('buyuk') || document.body.classList.contains('dert-tanit'), false);
+    } finally { D.bitir('iptal'); D.tanimlar.kopyala = yedek; DA.tanitim = eski; }
+  });
+  // Dertlerin kendi testleri tanıtımı beklemeden başlasın
+  const tanitimsiz = (ad, is) => ekle(ad, () => { const DA = O.AYARLAR.kaos.dert, eski = DA.tanitim; DA.tanitim = 0; try { return is(); } finally { DA.tanitim = eski; } });
+  (window.DERT_TESTLERI || []).forEach((f) => f({ ekle: tanitimsiz, esit, O }));
 
     zincir.then(() => {
       Y.Depo = gercekDepo;
