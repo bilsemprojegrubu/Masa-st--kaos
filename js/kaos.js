@@ -440,7 +440,8 @@
     // doluluk
     if (KS.durum === 'dalga' || KS.durum === 'mola') {
       const n = M.simgeler.length;
-      if (kayitRahat()) KS.sinir = KA.dolulukSiniri;   // Rahat mod bölüm ortasında açılırsa masaüstü hemen genişler
+      // Rahat mod bölüm ortasında açılırsa masaüstü hemen genişler, gösterge de yenilenir
+      if (KS.sinir !== KA.dolulukSiniri && kayitRahat()) { KS.sinir = KA.dolulukSiniri; KS._sonDoluluk = -1; }
       const oran = n / KS.sinir;
       if (n >= KS.sinir) { kaybet(); return; }
       // kritik: kalp atışı ve kenarlarda kırmızı nabız
@@ -1114,11 +1115,11 @@
     KS.yavasT = 0; KS.buyukT = 0; M.kutuSinirRenk = null;
     ipucuGizle(true);
     O.Cop.tusGizle();
+    if (O.Ses) O.Ses.muzikGerilim(false);   // sınavda da kapanır: aşağıdaki satır erken döner
     if (KS.sinavmi) { sinavGecildi(); return; }
     const korunanlar = M.simgeler.filter((s) => s.tur === 'onemli');
     const doluluk = M.simgeler.length / KS.sinir;
     KS.kayip.n = 0;
-    if (O.Ses) O.Ses.muzikGerilim(false);
     const gp = KS.gp = KS.gpHesapla({ kalanGuc: KS.guclar.length, bolum: KS.bolum, puan: KS.puan, enBuyukKombo: KS.enBuyukKombo, korunan: korunanlar.length, doluluk, kaybedilen: KS.kaybedilen, kurtarilan: KS.kurtarilan });
 
     // kayıt

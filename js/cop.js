@@ -188,7 +188,8 @@
       // kapak: seçim yapılırken hazırlanır, simge gelirken açılır
       let kapakHedef = 0;
       // almayacak kutu (dolu ya da bozuk) kapağını açmaz: simge kapağa çarpıp seker
-      if (b.bozukT > 0 || b.sayi >= b.kapasite) kapakHedef = 0;
+      // (bölüm sonu süpürmesinde her kutu alır)
+      if (C.gelen !== 'topla' && (b.bozukT > 0 || b.sayi >= b.kapasite)) kapakHedef = 0;
       else if (C.gelen) kapakHedef = A.cop.kapakAcikAci;
       else if (C.secimVar) kapakHedef = A.cop.kapakAcikAci * 0.35;
       if (b.bosaltiliyor) kapakHedef = A.cop.kapakAcikAci * 1.3;

@@ -804,7 +804,7 @@
       f.iz[f.izI * 2] = f.x; f.iz[f.izI * 2 + 1] = f.y;
       f.izI = (f.izI + 1) % L; if (f.izN < L) f.izN++;
     }
-    if (M.ucanlar.length === 0) O.Cop.gelenVar(M.simgeler.some((s) => s.yol && s.yol.stil === 'topla'));   // bölüm sonu süpürmesinde kapak açık kalsın
+    if (M.ucanlar.length === 0) O.Cop.gelenVar(M.simgeler.some((s) => s.yol && s.yol.stil === 'topla') && 'topla');   // bölüm sonu süpürmesinde kapak açık kalsın
   }
 
   /* Simge çöp kutusuna vardı */
