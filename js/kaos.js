@@ -200,7 +200,7 @@
     gorevCubuguKur();
     // Kalıcı avantaj: Güçle Başla (Son Sınav'da yok)
     if (!sinav && O.Dogus && O.Dogus.gucleBasla() > 0) {
-      for (let i = 0; i < O.Dogus.gucleBasla(); i++) zamanla(0.8 + i * 0.5, () => KS.gucVer(gucSec(), { x: M.W * 0.5, y: M.H * 0.5 }));
+      for (let i = 0; i < Math.min(O.Dogus.gucleBasla(), KS.yuvaSayisi()); i++) zamanla(0.8 + i * 0.5, () => KS.gucVer(gucSec(), { x: M.W * 0.5, y: M.H * 0.5 }));
     }
     // bölüm adı afişi
     U.afis(Y.doldur(MT.bolumBaslik, { bolum }), dert ? Y.doldur(O.METIN.dert.haber, { dert: O.METIN.dert[dert].baslik }) : Y.doldur(MT.bolumAlt, { dalga: p.dalgaSayisi }), { sinif: 'afis-bolum', sure: dert ? 2200 : 1400 });
@@ -590,19 +590,20 @@
       if (n > 0 && O.Basarim) O.Basarim.olay('zincir', { inen: n });
       if (n > 0) O.Seri.ekle(n, kademe >= 0);
       if (n > 0 && z.puanTaban) {
-        const kazanc = KS.zincirPuani(z.puanTaban, n);
+        let kazanc = KS.zincirPuani(z.puanTaban, n);
+        // büyük kombo güç verir; yuvalar doluysa karşılığı aynı puanın içinde gelir, ikinci yazı çıkmaz
+        if (kademe >= KA.gucKomboKademe && yuvalarDolu()) kazanc += KA.gucDoluPuan;
         puanEkle(kazanc);
         // çoklu atışta çöpün üstündeki sayaç (x5) puana döner; ayrı yazı yalnız tekli atışta
-        const g = O.Masaustu.gosterge;
         const cop = O.Cop.hedefSec(z.x, z.y);
         const ag = O.Cop.agiz(cop);
-        if (g && g.zincir === z && z.inen >= 2) g.kazanc = kazanc;
+        if (z.inen >= 2) M.kazancGoster(kazanc, z);
         else E.yazi('+' + Y.sayi(kazanc), ag.x - 26 * M.olcek, ag.y - cop.h * 0.75, { boyut: 19 + Math.min(16, n * 1.2), renk: '#ffe08a', sure: 0.9, vy: -70 });
         if (O.Ses && n >= 5) O.Ses.puan(true);   // küçük atışta notaların altında zaten duyulmuyor
         if (n > KS.enBuyukKombo) KS.enBuyukKombo = n;
         if (KS.ogretici) ogreticiOlay('ilkAtis');
       }
-      if (kademe >= KA.gucKomboKademe) KS.gucVer(null, { x: z.x, y: z.y });
+      if (kademe >= KA.gucKomboKademe && !yuvalarDolu()) KS.gucVer(null, { x: z.x, y: z.y });
     } else if (ad === 'geriSekti') {
       const cop = b;
       if (cop.sayi >= cop.kapasite && uyariZamani('dolu', 2.5)) {
@@ -844,12 +845,15 @@
   }
   KS.yuvaSayisi = function () { return O.Gelisim.yuvaSayisi(); };
 
+  function yuvalarDolu() { return KS.guclar.length >= KS.yuvaSayisi(); }
+
   /* Güç kazan: simge kaynaktan uçup görev çubuğundaki yuvaya girer */
   KS.gucVer = function (tur, kaynak) {
     if ((!KS.aktif && !KS.galeri) || KS.durum === 'bitti' || KS.durum === 'kaybedildi') return false;
-    if (KS.guclar.length >= KS.yuvaSayisi()) {
+    if (yuvalarDolu()) {
+      if (KS.durum !== 'dalga' && KS.durum !== 'mola') return false;
       // yer yoksa güç boşa gitmesin: küçük bir puan olur
-      if (KS.aktif) puanEkle(KA.gucDoluPuan);
+      puanEkle(KA.gucDoluPuan);
       if (uyariZamani('yuva', 4)) O.Efekt.yazi(Y.doldur(MT.gucYuvaDolu, { puan: KA.gucDoluPuan }), O.Masaustu.W / 2, O.Masaustu.H - 40, { boyut: 18, renk: '#c9c2ff', sure: 1.1, vy: -24 });
       return false;
     }

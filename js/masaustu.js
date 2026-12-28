@@ -105,7 +105,7 @@
     for (const f of M.ucanlar) M._ucanHavuz.push(f);
     M.ucanlar.length = 0;
     M.zincirler.length = 0;
-    M.gosterge = null;
+    M.gosterge = M.kazanc = null;
     M.kutu.aktif = false; M.kutu.solma = 0;
     M.basili = null;
     M.uzerindeki = null;
@@ -421,7 +421,12 @@
     if (M.gosterge) {
       Y.yay(M.gosterge.ol, 1, 600, 16, dtGercek);
       M.gosterge.t += dtGercek;
-      if (M.gosterge.bitti) { M.gosterge.solma += dtGercek; if (M.gosterge.solma > solmaSure(M.gosterge)) M.gosterge = null; }
+      if (M.gosterge.bitti) { M.gosterge.solma += dtGercek; if (M.gosterge.solma > 0.5) M.gosterge = null; }
+    }
+    if (M.kazanc) {
+      Y.yay(M.kazanc.ol, 1, 600, 16, dtGercek);
+      M.kazanc.t += dtGercek;
+      if (M.kazanc.t > KAZANC_SURE) M.kazanc = null;
     }
   };
 
@@ -849,6 +854,8 @@
     const cop = O.Cop.kutular[0];
     if (!cop) return { x: z.x, y: z.y };
     const a = O.Cop.agiz(cop), o = Math.min(1.25, M.olcek);
+    // yatay tutulan telefonda çöpün üstü bildirimlere değer: yazı çöpün soluna, ekranın ortasına
+    if (M.H < 420) return { x: a.x - 230, y: M.H * 0.56 };
     return { x: a.x, y: a.y - cop.h * 0.62 - (62 + Math.max(0, komboKademe(z.inenCop)) * 14) * o };
   }
 
@@ -885,7 +892,7 @@
     const yari = Math.min(M.W / 2 - 4, Math.max(140, komboYazi.length * boyut * 0.58 / 2 + 10));
     const tx = Y.sinirla(x, yari, M.W - yari), ty = Y.sinirla(y, 90, M.H - 60);
     E.yazi(komboYazi, tx, ty, {
-      boyut, renk: A.tema.kombo[kademe], sure: 1.1 + kademe * 0.25, vy: -36, egim: Y.rast(-0.06, 0.06), alt: soz,
+      boyut, renk: A.tema.kombo[kademe], sure: 1.1 + kademe * 0.25, vy: -36, egim: Y.rast(-0.06, 0.06), alt: soz, yukari: true,
     });
     const adet = Math.round(K.parcacik[kademe] * M.komboCarpan);
     E.patlat(tx, ty, adet, { tip: E.TIP.KIVILCIM, hizMin: 120, hizMax: 380 + kademe * 90, omurMin: 0.5, omurMax: 1.1, boyutMin: 2, boyutMax: 4.5, yercekim: 200 });
@@ -1156,32 +1163,46 @@
     c.restore();
   }
 
-  /* Zincir bitince sayaç ne kadar sürede solar: kazanılan puanı gösteriyorsa okunacak kadar uzun */
-  function solmaSure(g) { return g.kazanc ? 0.9 : 0.5; }
+  /* Zincir bitince sayacın yerinde kazanılan puan görünür. Sıradaki atış onu silmez:
+     yeni sayaç, puan okunana kadar bekler. */
+  const KAZANC_SURE = 0.9, KAZANC_OKUMA = 0.55;
+  M.kazancGoster = function (puan, zincir) {
+    if (M.gosterge && M.gosterge.zincir === zincir) M.gosterge = null;
+    M.kazanc = { puan, adet: zincir.inen, t: 0, ol: { d: 0.8, h: 6 } };
+  };
+  /* Sayacın kapladığı yer (uçan yazılar üstüne binmesin); boşsa null */
+  M.sayacYeri = function () {
+    const cop = O.Cop && O.Cop.kutular && O.Cop.kutular[0];
+    if (!cop || !(M.kazanc || (M.gosterge && M.gosterge.zincir.inen >= 2))) return null;
+    const a = O.Cop.agiz(cop), y = a.y - cop.h * 0.62, o = Math.min(1.3, M.olcek);
+    return { x0: a.x - 52 * o, x1: a.x + 52 * o, y0: y - 20 * o, y1: y + 16 * o };
+  };
 
-  /* Çöpün üstünde yükselen kombo sayacı: x2, x3… Zincir bitince aynı yerde kazanılan puana döner (g.kazanc) */
+  /* Çöpün üstünde yükselen kombo sayacı: x2, x3… */
   M.gostergeCiz = function (c) {
-    const g = M.gosterge;
-    if (!g || g.zincir.inen < 2) return;
+    let g = M.gosterge;
+    const p = M.kazanc, sirada = !!g && g.zincir.inen >= 2;
+    if (p && (!sirada || p.t < KAZANC_OKUMA)) g = null;
+    else if (!sirada) return;
     const cop = O.Cop.kutular[0];
     if (!cop) return;
     const a = O.Cop.agiz(cop);
-    const alfa = g.bitti ? Math.min(1, Math.max(0, 1 - g.solma / solmaSure(g)) * (g.kazanc ? 2 : 1)) : 1;
-    const kademe = komboKademe(g.zincir.inen);
+    const alfa = !g ? Math.min(1, (1 - p.t / KAZANC_SURE) * 2.5) : g.bitti ? Math.max(0, 1 - g.solma / 0.5) : 1;
+    const kademe = komboKademe(g ? g.zincir.inen : p.adet), ol = (g || p).ol.d;
     const boyut = (20 + Math.max(0, kademe) * 4) * Math.min(1.3, M.olcek);
     c.save();
     c.globalAlpha = alfa;
     // sayaç çöpün ve ekran kenarının dışına taşmasın
     const sayacX = Y.sinirla(a.x, 70 * M.olcek, M.W - 70 * M.olcek);
-    c.translate(sayacX, a.y - cop.h * 0.62 - (g.bitti ? g.solma * 30 : 0));
-    c.scale(g.ol.d, g.ol.d);
+    c.translate(sayacX, a.y - cop.h * 0.62 - (!g ? p.t * 12 : g.bitti ? g.solma * 30 : 0));
+    c.scale(ol, ol);
     c.font = '900 ' + boyut + 'px ' + A.tema.yaziTipi;
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.lineJoin = 'round'; c.lineWidth = 5;
     c.strokeStyle = 'rgba(20,10,50,0.85)';
-    const m = g.kazanc ? '+' + Y.sayi(g.kazanc) : 'x' + Y.sayi(g.zincir.inen);
+    const m = !g ? '+' + Y.sayi(p.puan) : 'x' + Y.sayi(g.zincir.inen);
     c.strokeText(m, 0, 0);
-    c.fillStyle = g.kazanc ? '#ffe08a' : kademe >= 0 ? A.tema.kombo[kademe] : '#ffffff';
+    c.fillStyle = !g ? '#ffe08a' : kademe >= 0 ? A.tema.kombo[kademe] : '#ffffff';
     c.fillText(m, 0, 0);
     c.restore();
   };

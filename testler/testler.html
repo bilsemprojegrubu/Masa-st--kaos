@@ -1689,6 +1689,23 @@
       } finally { E.yazi = yazi; O.Cop = cop; SR.bitir(); }
       return true;
     });
+    ekle('Kazanılan puan sıradaki atışta silinmiyor, yeni sayaç onu bekliyor', () => {
+      const M = O.Masaustu, eskiCop = O.Cop, eskiG = M.gosterge, yazilan = [];
+      O.Cop = { kutular: [{ h: 100, sayi: 0, kapasite: 50 }], agiz: () => ({ x: 400, y: 400 }) };
+      const c = new Proxy({}, { get: (t, k) => k === 'fillText' ? (m) => yazilan.push(m) : t[k] || (() => {}), set: (t, k, v) => { t[k] = v; return true; } });
+      try {
+        const z1 = { inen: 5 }, z2 = { inen: 3 };
+        M.gosterge = { zincir: z1, ol: { d: 1, h: 0 }, t: 0, bitti: true, solma: 0 };
+        M.kazancGoster(120, z1);
+        M.gosterge = { zincir: z2, ol: { d: 1, h: 0 }, t: 0, bitti: false, solma: 0 };
+        M.gostergeCiz(c);
+        M.kazanc.t = 0.6;
+        M.gostergeCiz(c);
+        esit(yazilan.join(' '), '+120 x3');
+        if (!M.sayacYeri()) throw new Error('sayacın yeri uçan yazılara dolu görünmeli');
+      } finally { O.Cop = eskiCop; M.gosterge = eskiG; M.kazanc = null; }
+    });
+
     (window.DERT_TESTLERI || []).forEach((f) => f({ ekle, esit, O }));
 
     zincir.then(() => {
