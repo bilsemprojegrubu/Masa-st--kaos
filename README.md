@@ -56,7 +56,7 @@ Başlat'taki **Nasıl oynanır** uygulaması kuralları kısaca gösterir.
 - Masaüstü **dalga dalga** yeni simgelerle dolar. Her bölüm **3 dalga**dır; son dalgayı atlatınca bölüm biter.
 - Alttaki **Doluluk** çubuğu masaüstündeki simge sayısını gösterir. **250**'ye ulaşırsa masaüstü taşar
   ve bölüm kaybedilir (dert değil, "Tekrar dene"!). %80'i geçince kalp atışı duyulur, ekran kenarları kırmızı atar.
-- Kutunun bir **sınırı** var: başta 2×2 cm. Sınıra gelince kesikli çerçeve düz ve parlak olur.
+- Kutunun bir **sınırı** var: başta 2×2 cm. Sınıra gelince kutunun dayandığı kenar parlar.
   Kutu, Gelişim Mağazası'ndan büyütülür.
 - **Bölüm dertleri:** 5. bölümden itibaren her bölümün ortasında ayrı bir dert gelir: 5 Kardeşin bilgisayarda, 6 Kopyala-yapıştır,
   7 Elektrik kesintisi, 8 Ekran paylaşımı, 9 Açılır pencereler, 10 Dev Virüs. Sonra karışık gelir, aynısı üst üste çıkmaz,

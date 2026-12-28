@@ -516,12 +516,14 @@
     if (M.kutu.aktif) {
       const k = M.kutu;
       // Kaos Modu: kutu sınırı. Sınırdan büyük çizilmeye çalışılırsa kutu o yönde büyümeyi bırakır ve
-      // sınır çerçevesi belirginleşir. Bu bir hata değil: ceza gibi duran kırmızı ve ses yok.
+      // dayandığı kenar parlar. Bu bir hata değil: ceza gibi duran kırmızı ve ses yok.
       if (M.kutuSinir > 0) {
         const L = M.kutuSinir;
         const cx = Y.sinirla(x, k.x0 - L, k.x0 + L), cy = Y.sinirla(y, k.y0 - L, k.y0 + L);
         const sx = cx !== x, sy = cy !== y;
         if ((sx || sy) && !k.sinirTik) { k.sinirTik = true; if (M.dokunma) O.Efekt.tikTitre(); }
+        if (sx && !k.sinirX) k.sinirXt = k.t;
+        if (sy && !k.sinirY) k.sinirYt = k.t;
         k.sinirX = sx; k.sinirY = sy;
         x = cx; y = cy;
       }
@@ -776,7 +778,7 @@
       }
       const hx = nx + ox - f.x, hy = ny + oy - f.y;
       f.x = nx + ox; f.y = ny + oy;
-      if (hx * hx + hy * hy > 0.01) f.yon = Math.atan2(hy, hx);
+      if (v < 1 && hx * hx + hy * hy > 0.01) f.yon = Math.atan2(hy, hx);
       f.aci = f.donus * Math.sin(Math.PI * e);   // salınıp yine dikleşir
       f.olcek = Y.lerp(f.o0, U.sonOlcek, Math.pow(e, 1.5));
       // çöpe girerken uzayıp incelme
@@ -1126,14 +1128,19 @@
     const yx = k.x1 >= k.x0 ? 1 : -1, yy = k.y1 >= k.y0 ? 1 : -1;
     const ax = yx > 0 ? k.x0 : k.x0 - L, ay = yy > 0 ? k.y0 : k.y0 - L;
     c.save();
-    const acilis = Math.min(1, k.t / 0.18), dolu = k.sinirX || k.sinirY;
-    c.globalAlpha = (dolu ? 1 : 0.55) * acilis;
-    if (!dolu) c.setLineDash([5, 6]);
+    const acilis = Math.min(1, k.t / 0.18);
+    c.globalAlpha = 0.55 * acilis;
+    c.setLineDash([5, 6]);
     c.lineDashOffset = M.zaman * 12;
     c.strokeStyle = M.kutuSinirRenk || 'rgba(255, 255, 255, 0.55)';
-    c.lineWidth = dolu ? 2.2 : 1.3;
+    c.lineWidth = 1.3;
     c.strokeRect(ax + 0.5, ay + 0.5, L - 1, L - 1);
     c.setLineDash([]);
+    // yalnız dayanılan kenar düz ve parlak olur: "buradan öteye gitmiyor"
+    c.lineWidth = 2.2;
+    const y0 = Math.min(k.y0, k.y1), y1 = Math.max(k.y0, k.y1), x0 = Math.min(k.x0, k.x1), x1 = Math.max(k.x0, k.x1);
+    if (k.sinirX) { c.globalAlpha = acilis * Math.min(1, (k.t - k.sinirXt) / 0.1); c.beginPath(); c.moveTo(k.x1, y0); c.lineTo(k.x1, y1); c.stroke(); }
+    if (k.sinirY) { c.globalAlpha = acilis * Math.min(1, (k.t - k.sinirYt) / 0.1); c.beginPath(); c.moveTo(x0, k.y1); c.lineTo(x1, k.y1); c.stroke(); }
     c.globalAlpha = 0.06 * acilis;
     c.fillStyle = M.kutuSinirRenk || '#ffffff';
     c.fillRect(ax, ay, L, L);

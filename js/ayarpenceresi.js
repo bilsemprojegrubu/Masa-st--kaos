@@ -28,6 +28,7 @@
       if (duz(sayfaAd).indexOf(q) >= 0) sonuc.push({ ad: sayfaAd, sayfa, sayfaAd: '', satir: null, puan: 0, ikon: dugme.querySelector('svg') });
       if (sayfa === 'sistem') return;   // oradaki satırlar yalnızca öteki sayfalara götürür
       s.querySelectorAll(SATIR).forEach((r) => {
+        if (r.hidden) return;   // bu cihazda işe yaramayan satır (ör. bilgisayarda Titreşim)
         const ad = r.querySelector('b, label, legend, h3'); if (!ad) return;
         const yer = duz(ad.textContent).indexOf(q);
         if (yer < 0 && duz(r.textContent).indexOf(q) < 0) return;

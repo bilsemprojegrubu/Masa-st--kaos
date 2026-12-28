@@ -179,7 +179,7 @@ Oyun.AYARLAR = {
     sureMaks: 0.685,           // en uzun uçuş süresi
     sureMesafe: 0.00038,       // her piksel mesafe için eklenen süre
     hizlanma: 0.5,             // çöpe yaklaşırken hızlanma: 0 = hep aynı hız, 1 = duruştan fırlar
-    agizdaBekle: 0.016,        // çöpün ağzında bir an görünür, sonra yutulur (saniye)
+    agizdaBekle: 0.034,        // çöpün ağzında bir an görünür, sonra yutulur (saniye; yavaş telefonda da en az bir kare çizilsin)
     zincirAralikMaks: 0.034,   // art arda uçan simgeler arasındaki en uzun bekleme
     zincirToplamMaks: 2.3,     // 1000 simge atılsa bile akış en fazla bu kadar sürer
     yayYukseklik: 0.34,        // uçuş yayının yüksekliği (mesafeye oranı)

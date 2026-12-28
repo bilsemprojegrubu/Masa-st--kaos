@@ -632,6 +632,7 @@
   KS.dokun = (x, y) => O.Dertler.dokun(x, y);
 
   /* Önemli dosya çöpe gitti: kısa panik anı, ardından o dosyanın mini oyunu açılır */
+  let sonOnemliTitre = -9;
   function onemliGitti(s, cop, miniYok) {
     O.Seri.bitir();
     const M = O.Masaustu, E = O.Efekt;
@@ -642,7 +643,7 @@
     });
     E.patlat(ag.x, ag.y, 30, { tip: E.TIP.KIVILCIM, hizMin: 100, hizMax: 320, renkler: ['#ff6b6b', '#ffd166', '#ffffff'] });
     E.halka(ag.x, ag.y, { r1: 110 * M.olcek, sure: 0.55, renk: '#ff5a5a', kalinlik: 5 });
-    E.titre([50, 40, 80]);
+    if (Math.abs(M.zaman - sonOnemliTitre) > 1) { sonOnemliTitre = M.zaman; E.titre([50, 40, 80]); }   // aynı atışta kaç dosya giderse gitsin bir kez
     E.sars(0.6);   // kayıp anı hissedilsin (hareketi azaltma açıksa E.sars zaten kısılır)
     cop.egim.h += 5; cop.zipla.h -= 160 * M.olcek; cop.mutlu = 0;
     if (O.Ses) O.Ses.onemliAtildi(E.pan(ag.x));
@@ -896,7 +897,7 @@
       zamanla(0.32, () => {
         M.girisKilit = KS.durum === 'bitti' || KS.durum === 'kaybedildi' || !!(O.MiniOyun && O.MiniOyun.aktif);
         const kalan = liste.filter((s) => M.simgeler.indexOf(s) >= 0);
-        if (kalan.length) { M.kopus(kalan); M.firlat(kalan); }
+        if (kalan.length) { M.kopus(kalan); M.firlat(kalan, true); }   // güç de oyuncunun atışı
       });
     } else if (tur === 'yavaslat') {
       KS.yavasT = KA.yavaslatSure;
@@ -1246,7 +1247,8 @@
     if (!kap) return;
     const n = KS.yuvaSayisi();
     kap.textContent = ''; kap.dataset.yuva = n;
-    document.getElementById('gorevCubugu').classList.toggle('cok-yuva', n >= 3);
+    const cubuk = document.getElementById('gorevCubugu');
+    if (cubuk) cubuk.classList.toggle('cok-yuva', n >= 3);   // efekt galerisinde görev çubuğu yok
     for (let i = 0; i < n; i++) {
       const tur = KS.guclar[i];
       const b = document.createElement('button');

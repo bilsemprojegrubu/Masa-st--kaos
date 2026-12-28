@@ -458,7 +458,7 @@ Oyun.METIN = {
   ayarSarsinti: 'Ekran sarsıntısı',
   ayarSarsintiAciklama: 'Büyük kombolarda ekran hafifçe sallanır.',
   ayarTitresim: 'Titreşim',
-  ayarTitresimAciklama: 'Attığında ve çöp dolunca telefonun hafifçe titrer.',
+  ayarTitresimAciklama: 'Attığında ve attıkların çöpe girince telefonun hafifçe titrer.',
   ayarAzHareket: 'Azaltılmış hareket ve parlama',
   ayarAzHareketAciklama: 'Daha az parçacık, sarsıntı ve parıltı. Gözü yoranlar için.',
   menuBasarim: 'Başarımlar',

@@ -270,7 +270,7 @@
     if (!bas || e.pointerId !== bas.id) return;
     const p = K.konum(e);
     if (!bas.kutu) {
-      if (Math.hypot(p.x - bas.x, p.y - bas.y) <= A.secim.tiklamaEsigi) return;
+      if (Math.hypot(p.x - bas.x, p.y - bas.y) <= (e.pointerType === 'touch' ? A.secim.dokunmaEsigi : A.secim.tiklamaEsigi)) return;
       if (bas.s && O.SagTik && O.SagTik.tut(bas.s, bas.x, bas.y)) bas.tasi = true;   // basış simgenin üstündeydi: simge taşınır
       if (bas.tasi) { bas.kutu = true; O.SagTik.surukle(p.x, p.y); return; }
       if (bas.s) bas.s.secili = false;
