@@ -945,10 +945,16 @@
       return { istekler, geri };
     }
 
-    test('Sayaç: ayar boşken kapalı ve hiç istek yapmaz', () => {
+    test('Sayaç: test sayfasında kapalı, yalnızca yayındaki sitede ve gerçek oyuncuda açık', () => {
       if (SY._ayar || SY._fetch) return 'sahte ayar açık kalmış';
       esit(SY.acik(), false);
-      esit(O.AYARLAR.sayac.url, '', 'varsayılan adres boş olmalı (kurulum yapılana kadar)');
+      const a = O.AYARLAR.sayac;
+      if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(a.url)) return 'adres biçimi yanlış: ' + a.url;
+      if (!/^sb_publishable_/.test(a.anahtar)) return 'yalnızca herkese açık anahtar yazılabilir';
+      esit(SY.yerUygun(a, a.yalnizSite, false), true, 'yayındaki site');
+      esit(SY.yerUygun(a, a.yalnizSite, true), false, 'otomatik tarayıcı');
+      esit(SY.yerUygun(a, 'localhost', false), false, 'başka adres');
+      esit(SY.yerUygun(a, '', false), false, 'dosyadan açma');
     });
     test('Sayaç: kimlik geçerli UUID ve kalıcı, isim içermez', () => {
       sayacHazir();

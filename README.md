@@ -287,9 +287,9 @@ hepsi yeşilse her şey yolunda.
 
 ## 7. Gizlilik (kısaca)
 
-Oyun hiçbir kişisel bilgi toplamaz. İlerlemen sadece **senin tarayıcında** saklanır.
+Oyun adını, puanını ya da başka bir kişisel bilgini göndermez. İlerlemen sadece **senin tarayıcında** saklanır.
 Reklam, takip ya da gerçek parayla satın alma yoktur.
-Çevrimiçi sayaç açıksa yalnızca **isimsiz** bir numara ve "hangi başarım" gider (ayrıntı: Aşama 11).
+Çevrimiçi sayaca yalnızca **isimsiz** bir numara ve "hangi başarım" gider (ayrıntı: Aşama 11).
 
 ## Aşama 7 – Yeniden Doğuş
 
@@ -333,8 +333,10 @@ Reklam, takip ya da gerçek parayla satın alma yoktur.
 
 ## Aşama 11 – Çevrimiçi sayaç ("bu başarımı alan kaçıncı kişisin?")
 
-Bu özellik **isteğe bağlıdır**. Kurmazsan oyun aynen çalışır, sadece kartlarda sıra bilgisi görünmez.
-Kurarsan başarım kartında şunlar çıkar: "Bu başarımı alan **7.** kişisin! (Oran: %1,7)", ilk 10 için **Öncü**, ilk kişi için **DÜNYADA İLK**.
+**Durum: kurulu ve açık.** Sayaç yalnızca yayındaki sitede çalışır (`yalnizSite` ayarı). Dosyaya çift tıklayınca, test sayfasında ve otomatik denemelerde kimse sayılmaz.
+Kapatmak istersen `js/ayarlar.js` içindeki `sayac.url` ve `sayac.anahtar` değerlerini boşalt (`''`); oyun aynen çalışır, sadece kartlarda sıra görünmez. Aşağıdaki kurulum adımları baştan kurmak isteyenler için duruyor.
+
+Başarım kartında şunlar çıkar: "Bu başarımı alan **7.** kişisin! (Oran: %1,7)", ilk 10 için **Öncü**, ilk kişi için **DÜNYADA İLK**.
 
 ### Ne gönderilir, ne gönderilmez?
 - Gönderilen: **rastgele, isimsiz bir numara** (oyunu ilk açtığında tarayıcında üretilir) ve **hangi başarımı kazandığın** (örneğin `ilkTemizlik`).
@@ -377,7 +379,8 @@ sayac: {
 ```
 
 Sonra `index.html` dosyasında `connect-src 'self';` yazan yeri bul ve kendi adresini ekle: `connect-src 'self' https://abcdefgh.supabase.co;`
-Bunu yapmazsan tarayıcı sayaca bağlanmayı engeller (güvenlik için böyle: oyun izin vermediğin hiçbir adrese bağlanamaz).
+Oyunu başka bir adreste yayınlıyorsan `yalnizSite` değerini de o sitenin adıyla değiştir.
+Bunları yapmazsan tarayıcı sayaca bağlanmayı engeller (güvenlik için böyle: oyun izin vermediğin hiçbir adrese bağlanamaz).
 
 Dosyayı kaydet. Siteyi GitHub'a yüklediysen yeni sürümü gönder (push); 1–2 dakika sonra siteyi **Ctrl + Shift + R** ile yenile.
 
@@ -419,7 +422,7 @@ Bütün sayılar `js/ayarlar.js` içindedir, her satırın yanında açıklama v
 ### Yayından önce
 - **Ad ve telif:** "Masaüstü Kaosu" adının başka bir oyun ya da ürünle karışıp karışmadığını internette ve marka sorgulama sitelerinde sen kontrol et. Oyundaki bütün çizimler ve sesler kodla üretilmiştir; dışarıdan resim, ses ya da yazı tipi kullanılmamıştır.
 - **Gizlilik sayfasını bir öğretmen ya da ailenle birlikte oku.** Oyunu geniş kitleye yaymadan önce metnin doğru ve anlaşılır olduğundan emin olun.
-- **Çevrimiçi sayaç:** kurulumu yapmadıysan oyun yine eskisi gibi çalışır; sayaç sadece isteğe bağlıdır (Aşama 11).
+- **Çevrimiçi sayaç:** kurulu ve açık (Aşama 11). Arada bir Supabase sayfasına bak; ücretsiz proje uzun süre kullanılmazsa uyuyabilir.
 - **Sesleri** farklı cihazlarda dinle: çok yüksek ya da rahatsız edici gelen bir ses varsa `js/ses.js` içinde düzeyini düşür.
 
 ## Dosya içerikleri (simgeye çift tıkla)

@@ -15,7 +15,7 @@
     <nav aria-label="Sayfalar"><a href="./">Oyuna dön</a><a href="nasil-oynanir.html">Nasıl oynanır?</a><a href="gizlilik.html">Gizlilik ve KVKK</a></nav>
     <article>
       <h1>Gizlilik ve KVKK bilgilendirmesi</h1>
-      <p>Kısacası: Masaüstü Kaosu'nda üyelik, reklam ve takip yok. İlerlemen yalnızca kendi cihazında durur, bize gelmez.</p>
+      <p>Kısacası: Masaüstü Kaosu'nda üyelik, reklam ve takip yok. Adın, puanın ve ilerlemen yalnızca kendi cihazında durur. Dışarıya giden tek şey, isimsiz başarım sayacıdır.</p>
       <h2>Cihazında neler saklanır?</h2>
       <p>Oyun kaldığın yeri hatırlasın diye şunlar tarayıcının kendi hafızasında (yerel depolama) tutulur:</p>
       <ul>
@@ -24,7 +24,15 @@
         <li>Ses, yazı boyutu ve ekran gibi ayarların.</li>
         <li>Oyundaki masaüstüne eklediğin klasör ve dosyaların adları, Not Defteri'nde kaydettiğin yazılar.</li>
       </ul>
-      <p>Bu bilgiler oyunun yapımcılarına ya da başka bir sunucuya gönderilmez.</p>
+      <p>Bu bilgiler oyunun yapımcılarına ya da başka bir sunucuya gönderilmez. Tek istisna, hangi başarımları kazandığındır. Onu hemen aşağıda anlatıyoruz.</p>
+      <h2>Başarım sayacı</h2>
+      <p>Oyun bir başarım kazandığında "Bu başarımı alan kaçıncı kişisin?" sorusunu cevaplar. Bunun için çevrimiçi bir sayaç kullanır. Sayaca şunlar gider:</p>
+      <ul>
+        <li>Tarayıcına verilen rastgele, isimsiz bir numara. Oyunu ilk açtığında üretilir ve toplam oyuncu sayısı için bir kez sayılır.</li>
+        <li>Hangi başarımı kazandığın.</li>
+      </ul>
+      <p>Sayaç bunların geldiği saati ve kaçıncı sırada olduğunu da kaydeder. Takma adın, puanın, dosyaların ve yazdıkların gitmez. Bu numaraya bakarak kim olduğunu bilemeyiz.</p>
+      <p>Sayaç, Supabase adlı bulut hizmetinde duruyor. Supabase de her çevrimiçi hizmet gibi IP adresi benzeri bağlantı kayıtları tutabilir ve bunlar yurt dışında işlenebilir. Oyun bu kayıtları kullanmaz.</p>
       <h2>Neler toplanmaz?</h2>
       <p>Oyun senden e-posta, telefon, konum, fotoğraf ya da okul bilgisi istemez. Reklam, ziyaretçi ölçüm aracı ve takip çerezi kullanmaz.</p>
       <h2>Siteyi barındıran hizmet</h2>
@@ -32,14 +40,14 @@
       <h2>Paylaş düğmesi</h2>
       <p>Oyun kendiliğinden hiçbir şey paylaşmaz. Paylaş düğmesini kullanırsan oluşan kartta ya da bağlantıda takma adın ve sonucun yer alabilir. Kime göndereceğine sen karar verirsin.</p>
       <h2>Bilgilerini görmek ve silmek</h2>
-      <p>Kaydını oyundaki Ayarlar bölümünden dışa aktarabilir ya da sıfırlayabilirsin. Tarayıcının ayarlarından bu sitenin verilerini silmek de her şeyi temizler. Bizde bir kopyası olmadığı için silinen kaydı geri getiremeyiz.</p>
+      <p>Kaydını oyundaki Ayarlar bölümünden dışa aktarabilir ya da sıfırlayabilirsin. Tarayıcının ayarlarından bu sitenin verilerini silmek de her şeyi temizler. Bizde bir kopyası olmadığı için silinen kaydı geri getiremeyiz. Başarım sayacındaki isimsiz numara ise silinmez, ama kime ait olduğu bilinmez.</p>
       <h2>KVKK hakkında</h2>
-      <p>6698 sayılı Kişisel Verilerin Korunması Kanunu, kişisel verilerinin işlenip işlenmediğini öğrenme, düzeltilmesini ve silinmesini isteme gibi haklar tanır. Oyunun kaydı yalnızca senin cihazında olduğu için bu kayıt üzerinde bu işlemleri doğrudan kendin yapabilirsin.</p>
+      <p>6698 sayılı Kişisel Verilerin Korunması Kanunu, kişisel verilerinin işlenip işlenmediğini öğrenme, düzeltilmesini ve silinmesini isteme gibi haklar tanır. Oyunun kaydı senin cihazında olduğu için bu kayıt üzerinde bu işlemleri doğrudan kendin yapabilirsin. Başarım sayacındaki kayıtlar isimsiz olduğu için hangisinin sana ait olduğunu biz bulamayız.</p>
       <h2>Çocuklar ve veliler</h2>
       <p>Oyunda sohbet, gerçek parayla alışveriş ve yabancılarla iletişim yoktur. Çocuklara takma ad kullanmalarını öneririz.</p>
       <h2>Soru ve değişiklikler</h2>
       <p>Oyunu Bilsem Proje Grubu yapıyor. Sorularını <a href="https://github.com/bilsemprojegrubu/Masa-st--kaos" rel="noopener">projenin GitHub sayfasından</a> iletebilirsin. Orası herkese açık olduğu için kişisel bilgi yazma. Oyunun çalışma şekli değişirse bu sayfa da güncellenir.</p>
-      <p class="kucuk">Son güncelleme: 25 Aralık 2026</p>
+      <p class="kucuk">Son güncelleme: 28 Aralık 2026</p>
     </article>
   </main>
 </body>

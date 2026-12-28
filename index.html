@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <!-- CSP: oyun kendi adresinden başka hiçbir yere bağlanamaz. Çevrimiçi sayaç açılırsa (README, Adım 5) connect-src'ye
-       yalnızca kendi Supabase projenin tam adresi eklenir. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <!-- CSP: oyun kendi adresinden başka hiçbir yere bağlanamaz. Tek istisna çevrimiçi sayaç (README, Aşama 11):
+       connect-src'de yalnızca kendi Supabase projemizin tam adresi var. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://gitnyrzsuigtxvteufen.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Masaüstü Kaosu - Ücretsiz Tarayıcı Oyunu</title>
   <meta name="description" content="Dağınık masaüstünü topla: dosyaları seçim kutusuyla yakala, çöpe fırlat! Bilgisayarda ve telefonda, indirmeden oynanan ücretsiz Türkçe tarayıcı oyunu.">
   <link rel="canonical" href="https://bilsemprojegrubu.github.io/Masa-st--kaos/">
