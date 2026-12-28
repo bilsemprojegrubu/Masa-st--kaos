@@ -335,6 +335,7 @@
       }
       return;
     }
+    const eskiCm = G.kutuCm();
     const r = G.satinAl(id);
     if (!r.ok) return;
     MG._kilit = true;
@@ -344,7 +345,8 @@
     paraUcur(U.$('magazaBakiye'), k.kok, Math.min(14, 4 + Math.round(Math.sqrt(r.fiyat) / 6)));
     const kb = k.kok.getBoundingClientRect();
     if (O.Efekt && O.Efekt.konfeti) O.Efekt.konfeti(kb.left + kb.width / 2, kb.top + 30, 40);
-    if (id === 'kutu') MG.yeniKutu = degerYazi(id, r.seviye);   // sıradaki bölümün başlığında söylenir
+    // sıradaki bölümün başlığında söylenir (Hızlı Başlangıç kutusu zaten daha büyükse söylenmez)
+    if (id === 'kutu' && G.kutuCm() > eskiCm) MG.yeniKutu = degerYazi(id, r.seviye);
     const eskiKare = id === 'kutu' && k.kok.querySelector('.m-kare.simdi'), eskiBoy = eskiKare ? eskiKare.offsetWidth : 0;
     k.kok.classList.remove('satin-alindi'); void k.kok.offsetWidth; k.kok.classList.add('satin-alindi');
     const sev = r.seviye;
@@ -418,7 +420,10 @@
     });
     U.$('magazaIkincil').addEventListener('click', () => { MG.kapat(); O.Cekirdek.menuyeDon(); });
     U.$('menuMagaza').addEventListener('click', () => { U.ekranGizle('menu', { sessiz: true }); MG.ac('menu'); });
-    U.$('bsMagaza').addEventListener('click', () => { U.ekranGizle('bolumsonu', { sessiz: true }); MG.ac('bolumsonu'); });
+    U.$('bsMagaza').addEventListener('click', () => {
+      O.Kaos.ozetNo++;   // özetin kalan sayıları ve sesleri mağazaya taşmasın
+      U.ekranGizle('bolumsonu', { sessiz: true }); MG.ac('bolumsonu');
+    });
     U.$('bkMagaza').addEventListener('click', () => { U.ekranGizle('bolumkaybi', { sessiz: true }); MG.ac('bolumkaybi'); });
   };
 

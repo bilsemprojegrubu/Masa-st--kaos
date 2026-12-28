@@ -43,6 +43,7 @@
 
   /* Kayıt değişince ekranları tazele */
   function tazele() {
+    if (O.Magaza) O.Magaza.yeniKutu = null;   // eski kaydın kutusu yeni kayıtta duyurulmasın
     document.body.classList.toggle('az-hareket', !!K.veri.ayarlar.azaltilmisHareket);
     U.buyukYaziUygula();   // büyük yazı + sarsıntı-yok sınıfları (içe aktarılan/sıfırlanan ayara göre) yenilenir
     if (O.Ses) { O.Ses.ayarlariUygula(); }

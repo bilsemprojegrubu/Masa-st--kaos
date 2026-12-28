@@ -217,6 +217,7 @@ Oyun.AYARLAR = {
     copGorselKapasite: 90,     // çöp kutusu bu kadar simgede "taşıyor" görünür (Serbest'te sınır yok)
     sovEkran: 3.0,             // bitiş gösterisinde özet penceresinin açıldığı an (saniye)
     sovAtla: 0.4,              // bu andan sonra ekrana dokunan özeti hemen açar
+    sovKoruma: 0.35,           // o dokunuşun peşinden gelen basışlar bu kadar saniye alttaki tuşa geçmez
     bosaltmaSuresi: 1.5,       // çöpü boşaltma animasyonu süresi
     gelisHiziMin: 40,          // sonsuz modda saniyede en az kaç yeni klasör gelir (parti başına hız sabit kalır: kuyruk uzayıp masaüstü boş kalmasın)
     gelisSuresi: 3,            // yeni partinin gelme süresi

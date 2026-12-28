@@ -297,14 +297,22 @@
     };
     if (O.Basarim) O.Basarim.olay('serbestBitti', { sayi, sonsuz: !!SB.ayar.sonsuz });
     O.Efekt.don(120);
-    // beklemek istemeyen dokunur: gösteri sürer, özet hemen açılır
-    const s = SB.sov, atla = (e) => {
-      if (SB.sov !== s || s.ekran) { document.removeEventListener('pointerdown', atla, true); document.removeEventListener('keydown', atla, true); return; }
-      if (s.t < A.serbest.sovAtla || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
-      if (O.Arayuz.acikEkran) return;
+    // beklemek istemeyen dokunur: gösteri sürer, özet hemen açılır. Parmak kalkınca açılır ve o dokunuş
+    // (ya da çift dokunuşun ikincisi) altta beliren tuşa basmış sayılmaz.
+    const s = SB.sov, TUR = ['pointerdown', 'pointerup', 'keydown', 'click'];
+    let basildi = false, yut = 0;
+    const birak = () => TUR.forEach((t) => document.removeEventListener(t, atla, true));
+    const atla = (e) => {
+      if (e.type === 'click') { if (performance.now() < yut) { e.preventDefault(); e.stopPropagation(); } else if (yut) birak(); return; }
+      if (yut) return;
+      if (SB.sov !== s || s.ekran) { birak(); return; }
+      if (s.t < A.serbest.sovAtla || O.Arayuz.acikEkran) return;
+      if (e.type === 'pointerdown') { basildi = true; return; }
+      if (e.type === 'pointerup' ? !basildi : e.key !== 'Enter' && e.key !== ' ') return;
       s.atla = true;
+      if (e.type === 'pointerup') yut = performance.now() + A.serbest.sovKoruma * 1000; else birak();
     };
-    document.addEventListener('pointerdown', atla, true); document.addEventListener('keydown', atla, true);
+    TUR.forEach((t) => document.addEventListener(t, atla, true));
     if (O.Ses) O.Ses.muzikKis(6.5, 0.0); // önce bir an sessizlik, sonra kutlama öne çıksın
   };
 

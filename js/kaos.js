@@ -174,7 +174,7 @@
     }
     Object.assign(KS, {
       aktif: true, bitti: false, bolum, durum: 'giris', dalga: 0, dalgaT: 0, molaT: 0, girisT: 0,
-      gelisBirikim: 0, bekleyenGuc: false, sonrakiGrup: 1, onemliZamanlari: [],
+      gelisBirikim: 0, bekleyenGuc: false, gucAtisi: false, sinavKaybi: false, sonrakiGrup: 1, onemliZamanlari: [],
       puan: 0, atilan: 0, enBuyukKombo: 0, kaybedilen: 0, patlatilan: 0, kurtarilan: 0, miniKuyruk: [],
       guclar: [], geriYuklenen: 0, geriBekliyor: 0, supurge: null, supurgeT: 0, yavasT: 0, buyukT: 0, nabiz: 0, kalpT: 0, zamanlayicilar: [],
       dalgaBas: 0, kirli: false, tertemizT: 0, tehlike: false, ferahT: 0, gucT: 0,
@@ -413,8 +413,8 @@
       if (KS.dalgaT >= p.dalgaSure || (kapanis && copSayisi() <= KA.sonDalgaKalan)) {
         // ayrıca: geri yükle sorusu açıksa, havada önemli dosya varsa, son dalgada havada simge/zincir varsa bölüm bitmez
         const sonDalga = KS.dalga >= p.dalgaSayisi;
-        const havada = M.ucanlar.some((f) => f.s && f.s.tur === 'onemli') || (sonDalga && (M.ucanlar.length || M.zincirler.length));
-        if (miniVar || KS.miniKuyruk.length || KS.geriBekliyor > 0 || havada || O.Dertler.aktif) KS.dalgaT = Math.min(KS.dalgaT, p.dalgaSure); else dalgaBitti();
+        const havada = M.ucanlar.some((f) => f.s && f.s.tur === 'onemli') || (sonDalga && (M.ucanlar.length || M.zincirler.length || M.bekleyen || KS.gucAtisi));   // atılmak üzere olanlar da sayılır
+        if (miniVar || KS.miniKuyruk.length || KS.geriBekliyor > 0 || havada || KS.sinavKaybi || O.Dertler.aktif) KS.dalgaT = Math.min(KS.dalgaT, p.dalgaSure); else dalgaBitti();
       }
     } else if (KS.durum === 'mola') {
       if (!KS.yedekVar) KS.molaT -= sd;   // yedek disk sorusu ve oyunu sürerken mola bekler
@@ -703,7 +703,7 @@
     cop.egim.h += 5; cop.zipla.h -= 160 * M.olcek; cop.mutlu = 0;
     if (O.Ses) O.Ses.onemliAtildi(E.pan(ag.x));
     if (miniYok) return;
-    if (KS.sinavmi) { zamanla(0.5, () => kaybet('onemli')); return; } // Son Sınav: geri yükleme yok, sınav biter
+    if (KS.sinavmi) { KS.sinavKaybi = true; zamanla(0.5, () => kaybet('onemli')); return; } // Son Sınav: geri yükleme yok, sınav biter
     const D = O.Dogus;
     if (D && D.geriYukleHak() > KS.geriYuklenen + KS.geriBekliyor && !KS.galeri) { geriSor(s.ad, s.kurtarildi); return; }
     normalAkis(s.ad, s.kurtarildi);
@@ -954,9 +954,12 @@
       liste.forEach((s) => { s.secili = true; s.ol.h += 5; });
       M.girisKilit = true;
       E.halka(M.fare.icerde ? M.fare.x : M.W / 2, M.fare.icerde ? M.fare.y : M.H / 2, { r1: Math.max(M.W, M.H) * 0.8, sure: 0.5, renk: 'rgba(160, 230, 255, 0.85)', kalinlik: 6 });
+      KS.gucAtisi = true;
       zamanla(0.32, () => {
+        KS.gucAtisi = false;
         M.girisKilit = KS.durum === 'bitti' || KS.durum === 'kaybedildi' || !!(O.MiniOyun && O.MiniOyun.aktif);
         const kalan = liste.filter((s) => M.simgeler.indexOf(s) >= 0);
+        if (KS.durum === 'bitti' || KS.durum === 'kaybedildi') { kalan.forEach((s) => { s.secili = false; }); return; }   // sayılar yazıldı
         if (kalan.length) { M.kopus(kalan); M.firlat(kalan, true); }   // güç de oyuncunun atışı
       });
     } else if (tur === 'yavaslat') {
@@ -1088,6 +1091,7 @@
   function bolumTamam() {
     const M = O.Masaustu, E = O.Efekt, U = O.Arayuz;
     KS.durum = 'bitti'; KS.bitti = true;
+    O.Masaustu.bekleyen = null;
     O.Dertler.bitir('iptal');
     document.querySelectorAll('.geri-soru').forEach((el) => el.remove());
     M.girisKilit = true; M.kutu.aktif = false; M.basili = null;
@@ -1168,6 +1172,7 @@
       const ad = document.createElement('span'); ad.textContent = k.etiket;
       const dg = document.createElement('b'); dg.textContent = '0';
       sat.appendChild(ad); sat.appendChild(dg);
+      dg.dataset.son = (k.deger < 0 ? '−' : '+') + Y.sayi(Math.abs(k.deger));   // son sayının eni baştan ayrılır (satır sonradan kırılmasın)
       liste.appendChild(sat);
       return { sat, dg, deger: k.deger };
     });
@@ -1246,6 +1251,7 @@
     const soz = KS.kayipSozu({ neden, dalga: Math.max(1, KS.dalga), toplam: KS.p.dalgaSayisi, kalan: KS.p.dalgaSure - KS.dalgaT, mola: KS.durum === 'mola' });
     const M = O.Masaustu, E = O.Efekt, U = O.Arayuz;
     KS.durum = 'kaybedildi'; KS.bitti = true;
+    M.bekleyen = null;
     O.Dertler.bitir('iptal');
     KS.miniKuyruk = [];
     if (O.Basarim && !KS.sinavmi) O.Basarim.olay('bolumKaybedildi');

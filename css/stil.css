@@ -305,6 +305,8 @@ body.az-hareket *, body.az-hareket *::before, body.az-hareket *::after {
 .bs-kalem.gel { opacity: 1; transform: none; }
 .bs-kalem span { color: var(--yazi-soluk); }
 .bs-kalem b { margin-left: auto; font-size: 19px; color: #8ff0c9; font-variant-numeric: tabular-nums; }
+.bs-kalem b { white-space: nowrap; text-align: right; }
+.bs-kalem b::after { content: attr(data-son); display: block; height: 0; overflow: hidden; visibility: hidden; }
 .bs-kalem.eksi b { color: #ff8fa3; }
 .bs-toplam-satir {
   display: flex; align-items: center; gap: 10px; margin-top: 4px; padding: 12px 14px; border-radius: 14px;
