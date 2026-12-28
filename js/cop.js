@@ -187,7 +187,9 @@
       b.zaman += dt;
       // kapak: seçim yapılırken hazırlanır, simge gelirken açılır
       let kapakHedef = 0;
-      if (C.gelen) kapakHedef = A.cop.kapakAcikAci;
+      // almayacak kutu (dolu ya da bozuk) kapağını açmaz: simge kapağa çarpıp seker
+      if (b.bozukT > 0 || b.sayi >= b.kapasite) kapakHedef = 0;
+      else if (C.gelen) kapakHedef = A.cop.kapakAcikAci;
       else if (C.secimVar) kapakHedef = A.cop.kapakAcikAci * 0.35;
       if (b.bosaltiliyor) kapakHedef = A.cop.kapakAcikAci * 1.3;
       // kapak sesi: açılırken hafif "tık", kapanırken "tak"

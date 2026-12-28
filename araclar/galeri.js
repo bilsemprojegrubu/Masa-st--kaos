@@ -342,9 +342,18 @@
       ses: ['bolumBasla', 'dalgaBasla'],
     },
     {
-      ad: 'Kritik doluluk', aciklama: 'Masaüstü %80 dolunca kalp atışı duyulur, ekran kenarları kırmızı atar (yanıp sönmez, yavaşça nabız gibi).',
+      ad: 'Kritik doluluk', aciklama: 'Masaüstü yarıyı geçince (%55) kalp atışı duyulur, ekran kenarları kırmızı atar (yanıp sönmez, yavaşça nabız gibi).',
       tuslar: [['4 saniye', () => KS.demo.kalp()]],
       ses: ['kalpAtisi'],
+    },
+    {
+      ad: 'Son dalga müziği', aciklama: 'Kaos Modu\'nun son dalgasında müzik biraz hızlanır ve parlar. Yeni akorun başında girer.',
+      tuslar: [['Aç', () => { O.Ses.muzikBaslat(); O.Ses.muzikGerilim(true); }], ['Kapat', () => O.Ses.muzikGerilim(false)]],
+    },
+    {
+      ad: 'Önemli dosya kutuda', aciklama: 'Seçim kutusuna önemli dosya girince tık yerine alçalan yumuşak bir ses çıkar.',
+      tuslar: [['Çal', () => O.Ses.onemliGirdi(0)]],
+      ses: ['onemliGirdi'],
     },
     {
       ad: 'Virüs', aciklama: 'Çift tıklayınca patlar. Çöpe atılırsa çöp kutusu birkaç saniye bozulur, cızırdar, sonra kendini onarır.',

@@ -54,8 +54,9 @@ Başlat'taki **Nasıl oynanır** uygulaması kuralları kısaca gösterir.
 
 ### Kaos Modu
 - Masaüstü **dalga dalga** yeni simgelerle dolar. Her bölüm **3 dalga**dır; son dalgayı atlatınca bölüm biter. Son dalganın son 6 saniyesinde yeni çöp gelmez; masaüstünü temizlersen bölüm süreyi beklemeden biter, kalanlar tek süpürmede kutuya uçar. Her dalga öncekinden kalabalıktır; dalga sakin başlar, ortasında yoğunlaşır, sonunda kısa bir nefes verir.
-- Alttaki **Doluluk** çubuğu masaüstündeki simge sayısını gösterir. **250**'ye ulaşırsa masaüstü taşar
-  ve bölüm kaybedilir (dert değil, "Tekrar dene"!). %80'i geçince kalp atışı duyulur, ekran kenarları kırmızı atar.
+- Alttaki **Doluluk** çubuğu masaüstündeki simge sayısını gösterir. Çubuk dolunca masaüstü taşar
+  ve bölüm kaybedilir (dert değil, "Tekrar dene"!). Sınır 1. bölümde 80 simgedir, bölüm ilerledikçe 250'ye kadar büyür; Rahat modda ve Son Sınav'da hep 250'dir.
+  Aynı bölümü kaybedersen her seferinde beşte bir daha geniş başlar. %55'i geçince kalp atışı duyulur, ekran kenarları kırmızı atar.
 - Kutunun bir **sınırı** var: başta 2,7×2,7 cm. Sınıra gelince kutunun dayandığı kenar parlar.
   Kutu, Gelişim Mağazası'ndan büyütülür.
 - **Bölüm dertleri:** 5. bölümden itibaren her bölümün ortasında ayrı bir dert gelir: 5 Kardeşin bilgisayarda, 6 Kopyala-yapıştır,

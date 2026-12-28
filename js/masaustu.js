@@ -614,7 +614,7 @@
     const buyuk = (x1 - x0) >= A.secim.minKutu || (y1 - y0) >= A.secim.minKutu;
     const { ik } = SG.olculer();
     const yari = ik * 0.5;
-    let sayi = 0, yeniSecilen = 0, onemliVar = false;
+    let sayi = 0, yeniSecilen = 0, onemliVar = false, tikYeri = null, onemliYeri = null;
     const liste = M.simgeler;
     const ic = M._icFlag || (M._icFlag = []);
     ic.length = liste.length;
@@ -644,7 +644,8 @@
         if (!s.secili) {
           s.secili = true; s.ol.h += 4.5;
           yeniSecilen++;
-          if (O.Ses) O.Ses.secim(sayi, O.Efekt.pan(s.x));
+          if (!tikYeri) tikYeri = [sayi, s.x];
+          if (s.tur === 'onemli') onemliYeri = s;
           if (yeniSecilen <= 6 && !O.Efekt.azaltilmis()) O.Efekt.ekle(O.Efekt.TIP.YILDIZ, s.x + Y.rast(-yari * 0.8, yari * 0.8), s.y - yari * 0.8, 0, -30, 0.4, 4, '#ffffff', 0, 2);
         }
       } else if (s.secili) {
@@ -652,6 +653,8 @@
         if (O.Ses) O.Ses.secimBirak(O.Efekt.pan(s.x));
       }
     }
+    // önemli dosya kutuya girdiyse tık yerine pes bir "dikkat" sesi
+    if (O.Ses && tikYeri && !(onemliYeri && O.Ses.onemliGirdi(O.Efekt.pan(onemliYeri.x)))) O.Ses.secim(tikYeri[0], O.Efekt.pan(tikYeri[1]));
     if (sayi > k.sayi && k.sayi >= 0) { k.sayiPop = 1; if (M.dokunma) O.Efekt.tikTitre(); }
     k.sayi = sayi;
     k.onemliIcinde = onemliVar;

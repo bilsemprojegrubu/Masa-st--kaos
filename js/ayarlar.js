@@ -348,8 +348,12 @@ Oyun.AYARLAR = {
   },
 
   kaos: {
-    dolulukSiniri: 250,        // masaüstünde bu kadar simge olunca bölüm kaybedilir
-    ferahOran: 0.62,           // tehlikeden sonra doluluk bunun altına inince "Oh be!" anı
+    dolulukSiniri: 250,        // masaüstünün en geniş hali: Rahat mod, Son Sınav ve geç bölümler
+    sinirIlk: 80,              // ilk bölümlerde masaüstü bu kadar simgede taşar...
+    sinirTaban: 60,            // ... sonra sınır bölümle büyür: taban + artış × bölüm (en çok dolulukSiniri)
+    sinirArtis: 10,
+    sinirKayipEk: 0.2,         // aynı bölüm her kaybedildiğinde sınır bu oranda genişler
+    ferahOran: 0.4,            // tehlikeden sonra doluluk bunun altına inince "Oh be!" anı
     ferahSure: 1.1,            // ferahlama ışığının süresi (saniye)
     sonDalgaKalan: 2,          // son dalganın nefes payında ekranda en çok bu kadar çöp kaldıysa bölüm beklemeden biter (Son Sınav hariç)
     toplamaSure: 1.0,          // bölüm bitince masaüstünde kalan çöplerin kutuya süpürülme süresi
@@ -357,7 +361,7 @@ Oyun.AYARLAR = {
     toplamaUcus: 0.42,         // süpürülen bir çöpün kutuya uçuş süresi
     ozetSatir: 0.26,           // bölüm özetinde satırlar arası süre
     azKaldiSn: 12,             // son dalgada en çok bu kadar saniye kala kaybedene "az kalmıştı" denir
-    kritikOran: 0.8,           // doluluk bu orana gelince kenarlarda kırmızı nabız + kalp atışı
+    kritikOran: 0.55,          // doluluk bu orana gelince kenarlarda kırmızı nabız + kalp atışı
     copKapasite: 20,           // çöp kutusu kapasitesi (dolunca simgeler geri seker)
     bosaltmaSuresi: 3.0,       // çöpü boşaltma süresi (bu sırada çöp simge almaz)
     // Seçim kutusu boyut sınırı. Kademeler santimetre; 1 cm ≈ 38 piksel (96 DPI), ekran ölçeğiyle büyür/küçülür.
@@ -865,6 +869,7 @@ Oyun.AYARLAR = {
     ayniAndaMaks: 30,          // aynı anda en fazla kaç ses çalar (kakofoni olmasın)
     notaAraligiMs: 42,         // kombo merdiveninde iki nota arası süre: aynı anda inenler sıraya girer
     notaGecikmeMs: 110,        // sıradaki nota en çok bu kadar bekler, daha geç kalacaksa çalmaz
+    gerilimTempo: 1.08,        // Kaos Modu'nun son dalgasında müziğin hızı (1 = normal)
     tikAraligiMs: 32,          // seçilme tıkı en sık kaç ms'de bir çalar
     duvarAraligiMs: 110,       // duvara çarpma sesi en sık kaç ms'de bir
     // Kombo merdiveni: Do majör pentatonik (Do Re Mi Sol La) – MIDI nota numaraları

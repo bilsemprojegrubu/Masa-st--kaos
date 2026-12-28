@@ -259,7 +259,7 @@
         if (p.baslangic < once.baslangic || p.gelisHizi < once.gelisHizi || p.hiz < once.hiz) return n + '. bölüm öncekinden kolay';
         if (p.boyut > once.boyut) return n + '. bölümde simgeler büyüdü';
         if (p.baslangic > KA.baslangicSimge[2] || p.hiz > KA.yuzmeHizi[2] || p.boyut < KA.simgeBoyut[2]) return n + '. bölüm sınırı aştı';
-        if (p.baslangic >= KA.dolulukSiniri * 0.6) return n + '. bölüm dolulukla başlıyor';
+        if (p.baslangic >= KS.sinirHesapla(n) * KA.kritikOran) return n + '. bölüm dolulukla başlıyor';
         once = p;
       }
     });
@@ -1738,6 +1738,23 @@
     if (0.25 + KA.toplamaSure + KA.toplamaUcus > 1.9) return 'özet açılınca hâlâ çöp uçuyor';
   });
 
+  ekle('Kaos: masaüstü sınırı bölümle büyür, kayıpta genişler', () => {
+    const h = KS.sinirHesapla, en = KA.dolulukSiniri;
+    esit(h(1), KA.sinirIlk); esit(h(1, 0, true), en); esit(h(200), en); esit(h(200, 9), en);
+    for (let n = 1; n < 60; n++) {
+      if (h(n + 1) < h(n)) return (n + 1) + '. bölümde sınır daraldı';
+      if (h(n, 1) < h(n) || (h(n) < en && h(n, 1) === h(n))) return n + '. bölümde kayıp yer açmıyor';
+      const plus = KS.parametre(n).baslangic * O.AYARLAR.dogus.kaosPlus.baslangic;
+      if (plus >= h(n) * 0.75) return n + '. bölüm Kaos Plus ile neredeyse dolu başlıyor';
+    }
+    if (!(KA.ferahOran < KA.kritikOran)) return 'ferahOran kritikOran altında olmalı';
+  });
+  ekle('Ses: son dalga gerilimi temposu açılır ve hemen kapanır', () => {
+    const S = O.Ses;
+    S.muzikGerilim(true, true); const a = S.tempo;
+    S.muzikGerilim(false, true); const b = S.tempo;
+    esit(a, O.AYARLAR.ses.gerilimTempo); esit(b, 1);
+  });
   (window.DERT_TESTLERI || []).forEach((f) => f({ ekle, esit, O }));
 
     zincir.then(() => {

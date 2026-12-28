@@ -119,6 +119,7 @@ Oyun.METIN = {
   tertemiz: 'Tertemiz!', tertemizAlt: ['Uzun sürmez.', 'Ekranın rengi buymuş.', 'Çabuk, fotoğrafını çek.', 'Çöp kutusu gururlandı.'],
   bolumBaslik: 'Bölüm {bolum}',
   bolumAlt: '{dalga} dalgayı atlat, masaüstü taşmasın!',
+  bolumSinirArtti: 'Masaüstün genişledi: {sinir} simge alır',
   bolumYeniKutu: 'Yeni kutun hazır: {boy}',
   bolumTamam: 'BÖLÜM TAMAM!',
   bolumTamamAlt: '{sayi} çöp attın, kalanlar da gitsin.',
@@ -221,6 +222,8 @@ Oyun.METIN = {
   virusCopte: 'Çöp kutusu bozuldu!',
   virusCiftTikla: 'Çift tıkla!',
   copDolu: 'Çöp dolu! Boşalt!',
+  copBozuk: 'Kutu bozuk, bekle!',
+  copBosaliyor: 'Boşalıyor, bekle!',
 
   /* ---- Güçler ---- */
   guc: {
@@ -350,7 +353,7 @@ Oyun.METIN = {
     ['Virüs', 'Yeşil dikenli virüsü çöpe atarsan çöp kutusu birkaç saniye bozulur. Doğrusu: üstüne çift tıkla, patlasın.'],
     ['Kaçan ve bölünen çöp', 'Kaçan çöp imleçten kaçar, köşeye sıkıştır. Bölünen çöp uzun süre atılmazsa ikiye bölünür.'],
     ['Güçler', 'Ctrl+A: bütün çöpleri seç. Boşluk: zamanı yavaşlat. B: kutuyu büyüt. Dalga sonlarında ve büyük kombolarda kazanılır.'],
-    ['Doluluk', 'Masaüstünde {sinir} simge olursa bölüm kaybedilir. Son dalgayı atlatırsan bölüm biter.'],
+    ['Doluluk', 'Alttaki Doluluk çubuğu biterse masaüstü taşar, bölüm kaybedilir. Son dalgayı atlatırsan bölüm biter.'],
     ['Bölüm dertleri', '5. bölümden sonra her bölümün ayrı bir derdi olur: kardeşin, kopya yağmuru, elektrik kesintisi, ekran paylaşımı, açılır pencereler ve Dev Virüs. Yetişemezsen bölüm bitmez, yalnızca ödül kaçar.'],
     ['Yedek disk', 'Dalga arasında bazen eski bir dosya bulunur. Mini oyunu kazanırsan güç ve puan alırsın, kaybedersen puan gider ve masaüstüne çöp dökülür.'],
     ['Çöp Fırtınası', 'Pil bitmeden çöpleri topla! Aynı türden 4 simge bomba, 6 simge şimşek doğurur. Seviye atlayınca bir kart seç.'],

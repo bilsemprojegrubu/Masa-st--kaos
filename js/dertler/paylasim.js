@@ -104,7 +104,7 @@
   function demet(d, n) {
     const M = O.Masaustu, v = d.veri, tip = turu(d), sn = M.sinirlar(), a = v.alan, ara = d.ayar.demetAra * M.olcek;
     const cop = O.Cop && O.Cop.kutular[0], ag = cop ? O.Cop.agiz(cop) : null, pay = 60 * M.olcek;
-    if (M.simgeler.length > O.AYARLAR.kaos.dolulukSiniri * d.ayar.dolulukTavani) { donustur(d, n); return; }
+    if (M.simgeler.length > O.Kaos.sinir * d.ayar.dolulukTavani) { donustur(d, n); return; }
     let iyi = null, enAz = Infinity;
     for (let i = 0; i < 12; i++) {
       const x = Y.rast(sn.minX + ara, Math.max(sn.minX + ara + 1, sn.maxX - ara)), y = Y.rast(sn.minY + 90, Math.max(sn.minY + 91, sn.maxY - ara));

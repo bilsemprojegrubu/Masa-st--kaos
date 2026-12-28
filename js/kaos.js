@@ -75,6 +75,16 @@
     };
   };
 
+  /* Bu bölümde masaüstü kaç simgede taşar? Erken bölümlerde az, bölüm ilerledikçe çok.
+     Aynı bölümü kaybeden oyuncuya her seferinde biraz daha yer açılır. */
+  KS.sinirHesapla = function (bolum, kayip, genis) {
+    if (genis) return KA.dolulukSiniri;
+    const n = Math.max(KA.sinirIlk, KA.sinirTaban + KA.sinirArtis * bolum);
+    return Math.min(KA.dolulukSiniri, Math.round(n * (1 + KA.sinirKayipEk * (kayip || 0))));
+  };
+  KS.sinir = KA.dolulukSiniri;
+  KS.kayip = { bolum: 0, n: 0 };   // aynı bölümde üst üste kayıp (yalnız bu oturumda)
+
   /* Yeni simgenin türünü bölümün olasılıklarına göre seç */
   KS.turSec = function (p, r) {
     r = r === undefined ? Math.random() : r;
@@ -184,6 +194,9 @@
     // Eğitim turlarını bitiren oyuncuya aynı ipuçları ikinci kez gösterilmez
     if (O.Kayit.veri.oyuncu.egitim === 2) KS.ipucuGorulen = { kutuCiz: true, copDoluyor: true, onemli: true };
     KS.simgeCarpani = p.boyut;
+    const kayip = !sinav && KS.kayip.bolum === bolum ? KS.kayip.n : 0;
+    KS.sinir = KS.sinirHesapla(bolum, kayip, sinav || kayitRahat());
+    if (O.Ses) O.Ses.muzikGerilim(false, true);
     if (O.Basarim) O.Basarim.olay('bolumBasladi');
     O.Cekirdek.yavasT = 0;
     ipucuGizle(true);
@@ -222,7 +235,8 @@
     // bölüm adı afişi (yeni kutu alındıysa ve dert haberi yoksa kutunun boyu yazar)
     const yeniKutu = O.Magaza && O.Magaza.yeniKutu;
     if (O.Magaza) O.Magaza.yeniKutu = null;
-    U.afis(Y.doldur(MT.bolumBaslik, { bolum }), dert ? Y.doldur(O.METIN.dert.haber, { dert: O.METIN.dert[dert].baslik }) : yeniKutu ? Y.doldur(MT.bolumYeniKutu, { boy: yeniKutu }) : Y.doldur(MT.bolumAlt, { dalga: p.dalgaSayisi }), { sinif: 'afis-bolum', sure: dert ? 2200 : 1400 });
+    const genisledi = kayip > 0 && !yeniKutu && KS.sinir > KS.sinirHesapla(bolum, kayip - 1, kayitRahat());
+    U.afis(Y.doldur(MT.bolumBaslik, { bolum }), genisledi ? Y.doldur(MT.bolumSinirArtti, { sinir: KS.sinir }) : dert ? Y.doldur(O.METIN.dert.haber, { dert: O.METIN.dert[dert].baslik }) : yeniKutu ? Y.doldur(MT.bolumYeniKutu, { boy: yeniKutu }) : Y.doldur(MT.bolumAlt, { dalga: p.dalgaSayisi }), { sinif: 'afis-bolum', sure: dert ? 2200 : 1400 });
     if (sinav) {
       U.afislerTemizle();
       U.afis(MT.sinav.baslik, MT.sinav.alt, { sinif: 'afis-son afis-dalga', sure: 2600 });
@@ -248,6 +262,7 @@
     KS.aktif = false; KS.bitti = false; KS.sinavmi = false;
     M.kutuSinir = 0; M.kacisAcik = false; M.komboKademeleri = null; M.zamanOlcek = 1; M.kutuSinirRenk = null;
     KS.simgeCarpani = 1; O.Seri.bitir();
+    if (O.Ses) O.Ses.muzikGerilim(false, true);
     KS.zamanlayicilar.length = 0;
     document.body.classList.remove('mod-kaos');
     O.Arayuz.$('gckGuclar').textContent = ''; document.getElementById('gorevCubugu').classList.remove('cok-yuva');   // boş güç yuvası öteki modlarda durmasın
@@ -271,7 +286,7 @@
     const son = n === p.dalgaSayisi;
     // ilk dalgada kart yok: bölüm kartı zaten yeni çıktı
     if (n > 1) U.afis(Y.doldur(MT.dalgaBaslik, { dalga: n }), son ? MT.sonDalgaAlt : Y.sec(MT.dalgaAltlar), { sinif: 'afis-dalga' + (son ? ' afis-son' : ''), sure: 1800 });
-    if (O.Ses) O.Ses.dalgaBasla(son);
+    if (O.Ses) { O.Ses.dalgaBasla(son); O.Ses.muzikGerilim(son && !kayitRahat()); }
     gorevCubuguGuncelle(true);
     if (KS.ogretici) {
       if (n === 1) zamanla(1.2, () => ipucu('kutuCiz'));
@@ -425,8 +440,9 @@
     // doluluk
     if (KS.durum === 'dalga' || KS.durum === 'mola') {
       const n = M.simgeler.length;
-      const oran = n / KA.dolulukSiniri;
-      if (n >= KA.dolulukSiniri) { kaybet(); return; }
+      if (kayitRahat()) KS.sinir = KA.dolulukSiniri;   // Rahat mod bölüm ortasında açılırsa masaüstü hemen genişler
+      const oran = n / KS.sinir;
+      if (n >= KS.sinir) { kaybet(); return; }
       // kritik: kalp atışı ve kenarlarda kırmızı nabız
       if (oran >= KA.kritikOran) {
         KS.tehlike = true;
@@ -615,7 +631,7 @@
     if (ad === 'bosCopBosaltildi' && O.Basarim) O.Basarim.olay('bosKutu');
     if (ad === 'kutuBirakildi') {
       // listede önemli dosya varsa: her şey bir an yavaşlar ("eyvah!")
-      if (c && c.some((s) => s.tur === 'onemli')) O.Cekirdek.yavasla(KA.onemliYavasSure, KA.onemliYavasOlcek);
+      if (c && c.some((s) => s.tur === 'onemli')) { O.Cekirdek.yavasla(KA.onemliYavasSure, KA.onemliYavasOlcek); if (O.Ses) O.Ses.muzikKis(1, 0.2); }
     } else if (ad === 'simgeIndi') {
       const s = a, z = b, cop = c;
       if (s.tur === 'onemli') onemliGitti(s, cop);
@@ -653,9 +669,9 @@
       if (kademe >= KA.gucKomboKademe && !yuvalarDolu()) KS.gucVer(null, { x: z.x, y: z.y });
     } else if (ad === 'geriSekti') {
       const cop = b;
-      if (cop.sayi >= cop.kapasite && uyariZamani('dolu', 2.5)) {
+      if (uyariZamani('dolu', 2.5)) {   // kutu almadıysa nedeni yazar: bozuk, boşalıyor ya da dolu
         const ag = O.Cop.agiz(cop);
-        E.yazi(MT.copDolu, Math.min(ag.x - 50 * M.olcek, M.W - 112), ag.y - cop.h, { boyut: 22, renk: '#ff8fa3', sure: 1.3, vy: -30 });
+        E.yazi(cop.bozukT > 0 ? MT.copBozuk : cop.bosaltiliyor ? MT.copBosaliyor : MT.copDolu, Math.min(ag.x - 50 * M.olcek, M.W - 112), ag.y - cop.h, { boyut: 22, renk: '#ff8fa3', sure: 1.3, vy: -30 });
       }
       if (KS.ogretici) ogreticiOlay('copDolu');
     } else if (ad === 'copBosaltildi') {
@@ -802,7 +818,7 @@
       E.yazi('−' + c.puan, M.W / 2, M.H * 0.42, { boyut: 30, renk: '#ff8fa3', sure: 1.4, vy: -40 });
       O.Arayuz.pop(O.Arayuz.$('gckPuan'), 'pop-buyuk');
       // Ceza tek başına oyunu bitirmesin: masaüstü en fazla kritik sınırın hemen altına kadar dolar
-      const yer = Math.floor(KA.kritikOran * KA.dolulukSiniri) - 1 - M.simgeler.length;
+      const yer = Math.floor(KA.kritikOran * KS.sinir) - 1 - M.simgeler.length;
       for (let i = 0; i < Math.min(c.cop, yer); i++) zamanla(0.25 + i * 0.09, () => { if (KS.durum !== 'bitti' && KS.durum !== 'kaybedildi') M.kenardanEkle('yagmur', { tur: 'cop' }); });
     }
     if (KS.miniKuyruk.length) zamanla(0.7, miniSiradaki);
@@ -1100,7 +1116,9 @@
     O.Cop.tusGizle();
     if (KS.sinavmi) { sinavGecildi(); return; }
     const korunanlar = M.simgeler.filter((s) => s.tur === 'onemli');
-    const doluluk = M.simgeler.length / KA.dolulukSiniri;
+    const doluluk = M.simgeler.length / KS.sinir;
+    KS.kayip.n = 0;
+    if (O.Ses) O.Ses.muzikGerilim(false);
     const gp = KS.gp = KS.gpHesapla({ kalanGuc: KS.guclar.length, bolum: KS.bolum, puan: KS.puan, enBuyukKombo: KS.enBuyukKombo, korunan: korunanlar.length, doluluk, kaybedilen: KS.kaybedilen, kurtarilan: KS.kurtarilan });
 
     // kayıt
@@ -1252,6 +1270,8 @@
     const M = O.Masaustu, E = O.Efekt, U = O.Arayuz;
     KS.durum = 'kaybedildi'; KS.bitti = true;
     M.bekleyen = null;
+    if (O.Ses) O.Ses.muzikGerilim(false);
+    if (!KS.sinavmi) KS.kayip = { bolum: KS.bolum, n: (KS.kayip.bolum === KS.bolum ? KS.kayip.n : 0) + 1 };
     O.Dertler.bitir('iptal');
     KS.miniKuyruk = [];
     if (O.Basarim && !KS.sinavmi) O.Basarim.olay('bolumKaybedildi');
@@ -1360,12 +1380,12 @@
     // doluluk
     const n = M.simgeler.length;
     if (zorla || n !== KS._sonDoluluk) {
-      const oran = Math.min(1, n / KA.dolulukSiniri);
+      const oran = Math.min(1, n / KS.sinir);
       const c = U.$('gckDoluluk');
       c.style.transform = 'scaleX(' + oran.toFixed(4) + ')';
-      const renk = A.tema.doluluk[oran < 0.5 ? 0 : oran < 0.7 ? 1 : oran < KA.kritikOran ? 2 : 3];
+      const renk = A.tema.doluluk[oran < KA.kritikOran * 0.6 ? 0 : oran < KA.kritikOran * 0.85 ? 1 : oran < KA.kritikOran ? 2 : 3];
       c.style.background = renk;
-      U.$('gckDolulukSayi').textContent = n + ' / ' + KA.dolulukSiniri;
+      U.$('gckDolulukSayi').textContent = n + ' / ' + KS.sinir;
       U.$('gckDolulukKutu').classList.toggle('kritik', oran >= KA.kritikOran);
       if (n > KS._sonDoluluk && KS._sonDoluluk >= 0 && oran >= 0.5) U.pop(U.$('gckDolulukSayi'));
       KS._sonDoluluk = n;
@@ -1479,7 +1499,7 @@
     const M = O.Masaustu;
     O.Dertler.cizUst(c, W, M.H);
     const az = O.Efekt.azaltilmis();
-    const oran = KS.galeri ? (KS.demoKritik > 0 ? 0.97 : 0) : M.simgeler.length / KA.dolulukSiniri;
+    const oran = KS.galeri ? (KS.demoKritik > 0 ? 0.97 : 0) : M.simgeler.length / KS.sinir;
     const kritik = KS.durum === 'kaybedildi' ? 1 : oran >= KA.kritikOran ? (oran - KA.kritikOran) / (1 - KA.kritikOran) : 0;
     if (kritik > 0 || (KS.durum === 'kaybedildi' && KS.nabiz > 0)) {
       const a = (az ? 0.16 : 0.3 + 0.3 * kritik) * (0.4 + 0.6 * Y.e.disKare(KS.nabiz));
@@ -1518,7 +1538,7 @@
         k.style.animationDelay = (0.05 + i * 0.06) + 's';
         const b = document.createElement('b'); b.textContent = baslik;
         const p = document.createElement('p'); const dokun = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-        p.textContent = Y.doldur((dokun && MT.nasilDokunmatik[baslik]) || metin, { sinir: KA.dolulukSiniri });
+        p.textContent = Y.doldur((dokun && MT.nasilDokunmatik[baslik]) || metin);
         k.appendChild(b); k.appendChild(p);
         liste.appendChild(k);
       });

@@ -251,6 +251,13 @@
     gurultu({ sure: 0.012, atak: 0.001, ses: 0.035, filtre: { tip: 'highpass', frek: 5500 }, pan });
   };
 
+  /* Önemli dosya seçim kutusuna girdi: alçalan yumuşak ses, "bunu bırakma" der. Çaldıysa true döner. */
+  S.onemliGirdi = function (pan) {
+    if (!kisitla('onemliGirdi', 400)) return false;
+    ton({ frek: 440, frek2: 330, kayma: 0.08, tip: 'triangle', sure: 0.12, atak: 0.008, ses: 0.07, pan, oncelik: true });
+    return true;
+  };
+
   /* Simge kutudan çıktı: daha pes, sönük tık */
   S.secimBirak = function (pan) {
     if (!kisitla('secimBirak', 45)) return;
@@ -1208,11 +1215,21 @@
     const simdi = S.ctx.currentTime;
     if (document.hidden || MZ.sonraki < simdi - 1) { MZ.sonraki = simdi + 0.2; return; }
     while (MZ.sonraki < simdi + 0.4) {
+      // son dalga gerilimi akorun başında girer ve çıkar: ezgi ortasından bölünmez
+      if (gerilimHedef !== gerilim && MZ.adim % (OLCU * AKOR_OLCU) === 0) gerilimUygula();
       muzikAdim(MZ.adim, MZ.sonraki - simdi);
       MZ.adim++;
-      MZ.sonraki += SEKIZLIK / Math.max(1, S.tempo || 1);
+      MZ.sonraki += SEKIZLIK / Math.max(0.5, S.tempo || 1);
     }
   }
+
+  /* Kaos Modu'nun son dalgası: müzik biraz hızlanır ve parlar. hemen: moddan çıkarken akorun başı beklenmez. */
+  let gerilim = false, gerilimHedef = false;
+  function gerilimUygula() { gerilim = gerilimHedef; S.tempo = gerilim ? A.ses.gerilimTempo : 1; }
+  S.muzikGerilim = function (acik, hemen) {
+    gerilimHedef = !!acik;
+    if ((hemen || !MZ.calisiyor) && gerilim !== gerilimHedef) gerilimUygula();
+  };
 
   function muzikAdim(adim, gec) {
     const olcuIci = adim % OLCU;
@@ -1225,16 +1242,18 @@
       for (const m of akor.notalar) {
         for (const sap of [-6, 6]) {
           ton({ muzik: true, frek: Y.notaFrek(m), tip: 'triangle', sure: sure * 0.9, atak: 1.4, ses: 0.028, gecikme: gec, detune: sap,
-            filtre: { tip: 'lowpass', frek: 950, Q: 0.4 } });
+            filtre: { tip: 'lowpass', frek: gerilim ? 1500 : 950, Q: 0.4 } });
         }
       }
     }
     // bas: ölçünün 1. ve 5. sekizliği
     if (olcuIci === 0 || olcuIci === 5) {
       ton({ muzik: true, frek: Y.notaFrek(akor.kok + 12), tip: 'sine', sure: SEKIZLIK * 3, atak: 0.03, ses: olcuIci === 0 ? 0.16 : 0.1, gecikme: gec });
+      if (gerilim) ton({ muzik: true, frek: Y.notaFrek(akor.kok + 24), tip: 'triangle', sure: SEKIZLIK * 2, atak: 0.02, ses: 0.03, gecikme: gec });
     }
     // müzik kutusu: seyrek, akor notalarından
-    const olasilik = olcuIci % 2 === 0 ? 0.42 : 0.16;
+    // seri sürerken seyrekleşir: atışların yükselen notalarına karışmasın
+    const olasilik = (olcuIci % 2 === 0 ? 0.42 : 0.16) * (S.merdivenBas > 0 ? 0.5 : 1);
     if (Math.random() < olasilik) {
       const m = Y.sec(akor.tepe);
       const f = Y.notaFrek(m);
@@ -1324,7 +1343,7 @@
   /* ---------- Her sesin kendi düzeyi ve perdesi ----------
      ayarlar.js -> ses.efektAyar içinde, örnek: copGiris: { ses: 1.2, perde: 2 }
      (efekt galerisinden kolayca ayarlanır) */
-  const SARMALANMAZ = ['baslat', 'ayarlariUygula', 'kis', 'muzikKontrol', 'muzikBaslat', 'muzikDurdur', 'muzikKis'];
+  const SARMALANMAZ = ['baslat', 'ayarlariUygula', 'kis', 'muzikKontrol', 'muzikBaslat', 'muzikDurdur', 'muzikKis', 'muzikGerilim'];
   Object.keys(S).forEach((ad) => {
     const f = S[ad];
     if (typeof f !== 'function' || SARMALANMAZ.indexOf(ad) >= 0) return;
