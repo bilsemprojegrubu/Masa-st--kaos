@@ -1278,14 +1278,20 @@
   }
 
   /* Büyük kutlamalarda müzik kısa süre geri çekilir, kutlama sesi öne çıkar */
-  S.muzikKis = function (sure, seviye) {
+  let kisma = { son: 0, seviye: 1 };
+  /* Üst üste kısmalarda kısa olan uzun olanı erken açmaz: en geç biten süre ve en kısık seviye geçerli kalır.
+     birak: kısmayı isteyen iş bitti (müzik dosyası durdu), eskisini beklemeden aç. */
+  S.muzikKis = function (sure, seviye, birak) {
     if (!S.ctx || !S.muzikKisma) return;
     const t = S.ctx.currentTime;
     const g = S.muzikKisma.gain;
+    const y = S.kismaBirlestir(birak || t >= kisma.son ? null : kisma, t + (sure || 2), seviye === undefined ? 0.15 : seviye);
+    kisma = y;
     g.cancelScheduledValues(t);
-    g.setTargetAtTime(seviye === undefined ? 0.15 : seviye, t, 0.06);
-    g.setTargetAtTime(1, t + (sure || 2), 0.6);
+    g.setTargetAtTime(y.seviye, t, 0.06);
+    g.setTargetAtTime(1, y.son, 0.6);
   };
+  S.kismaBirlestir = (eski, son, seviye) => eski ? { son: Math.max(eski.son, son), seviye: Math.min(eski.seviye, seviye) } : { son, seviye };
 
   /* Kapak sesleri */
   S.kapakAc = function (pan) {

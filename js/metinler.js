@@ -233,6 +233,7 @@ Oyun.METIN = {
   },
   gucKazandin: 'Güç: {ad}!',
   gucKazandinAlt: 'Kullanmak için: {tus}',
+  gucKazandinDokun: 'Kullanmak için alttaki yuvaya dokun',
   gucYuvaDolu: 'Yuvalar dolu: +{puan} puan',
 
   /* ---- Öğretici (1. bölüm) ---- */

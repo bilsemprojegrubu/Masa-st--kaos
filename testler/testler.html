@@ -1790,6 +1790,17 @@
   });
   // Dertlerin kendi testleri tanıtımı beklemeden başlasın
   const tanitimsiz = (ad, is) => ekle(ad, () => { const DA = O.AYARLAR.kaos.dert, eski = DA.tanitim; DA.tanitim = 0; try { return is(); } finally { DA.tanitim = eski; } });
+    ekle('Şablondan gelen her müzik dosyası bir şarkı kurar', () => {
+      const L = O.DOSYA_SABLON.muzik; if (!L.length) throw new Error('şablon yok');
+      L.forEach((s, i) => { if (!s.sarki) throw new Error('şarkı adı yok: ' + i); const r = O.Sarki.kur(s); if (!(r.sure > 0)) throw new Error('süre yok: ' + i); });
+    });
+    ekle('Müzik kısma: üst üste gelince en uzun süre ve en düşük ses kazanır', () => {
+      const b = O.Ses.kismaBirlestir;
+      let r = b(null, 5, 0.4); esit(r.son, 5); esit(r.seviye, 0.4);
+      r = b({ son: 9, seviye: 0.3 }, 5, 0.6); esit(r.son, 9); esit(r.seviye, 0.3);
+      r = b({ son: 4, seviye: 0.7 }, 6, 0.2); esit(r.son, 6); esit(r.seviye, 0.2);
+    });
+
   (window.DERT_TESTLERI || []).forEach((f) => f({ ekle: tanitimsiz, esit, O }));
 
     zincir.then(() => {

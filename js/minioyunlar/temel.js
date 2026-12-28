@@ -180,6 +180,7 @@
     pen.setAttribute('aria-hidden', 'false');
     requestAnimationFrame(() => {
       pen.classList.add('acik');
+      if (MO.aktif === a) document.body.classList.add('mini-acik');   // bildirimler küçülür, pencerenin başlığını örtmez
       // Odak mini pencereye (ilk düğmeye) taşınır; kapanınca açan öğeye döner
       if (MO.aktif === a) { try { $('miniGirisTus').focus({ preventScroll: true }); } catch (e) { /* */ } }
     });
@@ -423,6 +424,7 @@
     if (a.oyun && a.oyun.temizle) { try { a.oyun.temizle(); } catch (e) { /* */ } }
     const pen = $('mini');
     pen.classList.remove('acik');
+    document.body.classList.remove('mini-acik');
     pen.setAttribute('aria-hidden', 'true');
     $('miniGiris').classList.remove('acik');
     setTimeout(() => { if (!MO.aktif) { $('miniIcerik').textContent = ''; sonucGizle(); } }, 350);

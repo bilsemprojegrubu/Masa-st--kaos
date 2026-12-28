@@ -821,7 +821,6 @@
       s.secili = false; s.x = a.x; s.y = a.y - 10; s.icerde = false;
       s.vx = Y.rast(-160, 160) - (cop.x > M.W / 2 ? 120 : -120); s.vy = Y.rast(-320, -220);
       s.ol.d = 0.6; s.ol.h = 6;
-      s.geriSekti = 0.6;
       M.simgeler.push(s);
       if (O.Ses) O.Ses.geriSekme(O.Efekt.pan(a.x));
       if (M.modOlay) M.modOlay('geriSekti', s, cop);

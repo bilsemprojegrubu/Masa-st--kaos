@@ -276,7 +276,6 @@
     };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(() => durum(MT().kopyalandi), yedek);
     else yedek();
-    if (O.Ses && O.Ses.tikla) O.Ses.tikla();
   };
 
   /* ---------- Paylaş tuşu üretici (giriş noktaları için) ---------- */

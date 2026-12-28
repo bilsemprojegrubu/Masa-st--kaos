@@ -312,8 +312,8 @@ window.Oyun.DOSYA_SABLON = {
     { baslik: '{ad}', film: '_sallanti', sure: '0:14', ozet: 'Biraz sallanıyor. En sonda biri "çekiyo mu bu" diye soruyor, çekiyormuş.' },
   ],
   muzik: [
-    { sanatci: 'telefon kaydı', album: 'ses kayıtları', sure: '2:30', sozler: ['[{ad}]', '[başta biraz hışırtı]', '[arkada annem yemeğe çağırıyor]'] },
-    { sanatci: 'Bilinmeyen Sanatçı', album: 'Bilinmeyen Albüm', sure: '1:45', sozler: ['[{ad}]', '"kırmızı yanıyo mu? yanıyosa kayıttayız"', '[kayıt bitiyor]'] },
+    { sarki: '{ad}', sanatci: 'telefon kaydı', album: 'ses kayıtları', sure: '2:30', sozler: ['[{ad}]', '[başta biraz hışırtı]', '[arkada annem yemeğe çağırıyor]'] },
+    { sarki: '{ad}', sanatci: 'Bilinmeyen Sanatçı', album: 'Bilinmeyen Albüm', sure: '1:45', sozler: ['[{ad}]', '"kırmızı yanıyo mu? yanıyosa kayıttayız"', '[kayıt bitiyor]'] },
   ],
   sunum: [
     { baslik: '{ad}', slaytlar: [{ baslik: '{ad}', madde: 'Hazırlayan: 8-B' }, { baslik: 'Dinlediğiniz için teşekkürler', madde: 'Sorusu olan Ela’ya sorabilir.' }] },

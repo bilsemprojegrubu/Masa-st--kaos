@@ -925,7 +925,8 @@
     KS.guclar.push(tur);
     const bilgi = MT.guc[tur];
     /* Eğitimde bildirim yok: anlatım yazısının üstünü kapatıyor */
-    if (KS.durum !== 'egitim') O.Arayuz.afis(Y.doldur(MT.gucKazandin, { ad: bilgi.ad }), Y.doldur(MT.gucKazandinAlt, { tus: bilgi.tus }), { sinif: 'afis-guc', sure: 2000 });
+    const parmak = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;   // telefonda klavye yok, tuş adı yazılmaz
+    if (KS.durum !== 'egitim') O.Arayuz.afis(Y.doldur(MT.gucKazandin, { ad: bilgi.ad }), parmak ? MT.gucKazandinDokun : Y.doldur(MT.gucKazandinAlt, { tus: bilgi.tus }), { sinif: 'afis-guc', sure: 2000 });
     if (O.Ses) O.Ses.gucKazan();
     const yuvaNo = KS.guclar.length - 1;
     gucYuvalariCiz(yuvaNo);
@@ -1057,6 +1058,10 @@
   function ipucuGoster(ad, sure) {
     const el = O.Arayuz.$('ipucu');
     if (!el) return;
+    if (O.MiniOyun && O.MiniOyun.aktif) {   // mini oyun penceresinin üstünü örtmesin: pencere kapanınca çıkar
+      zamanla(0.7, () => { if (KS.durum === 'bitti' || KS.durum === 'kaybedildi') return; if (KS.ipucuAktif) KS.ipucuKuyruk.push({ ad, sure }); else ipucuGoster(ad, sure); });
+      return;
+    }
     KS.ipucuAktif = ad;
     const dokun = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     O.Arayuz.$('ipucuMetin').textContent = (dokun && MT.ipucuDokunmatik[ad]) || MT.ipucu[ad];

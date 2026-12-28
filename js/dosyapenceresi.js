@@ -470,7 +470,7 @@
       };
       const tus = dugme('dx-cal', 'g-cal', U2.cal, () => (calan ? durdur() : cal()));
       const tusYaz = () => { tus.textContent = ''; ikonKoy(tus, calan ? 'g-dur' : 'g-cal'); tus.title = calan ? U2.dur : U2.cal; tus.setAttribute('aria-label', tus.title); k.classList.toggle('calan', calan); };
-      function durdur() { calan = false; clearInterval(zamanlayici); if (O.Ses && O.Ses.muzikKis) O.Ses.muzikKis(0.1, 0.05); tusYaz(); }
+      function durdur() { calan = false; clearInterval(zamanlayici); if (O.Ses && O.Ses.muzikKis) O.Ses.muzikKis(0.1, 0.05, true); tusYaz(); }
       function cal() {
         if (gecen >= SON) gecen = 0;   // şarkı bitmişti: baştan
         calan = true; tusYaz(); clearInterval(zamanlayici); guncelle();

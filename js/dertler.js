@@ -101,7 +101,6 @@
     const M = O.Masaustu;
     d.basladi = true;
     if (d.tanim.basla) d.tanim.basla(d);
-    M.kutu.aktif = M.kutu.aktif && !d.metin.kutuBirak;
     tanitimda(false);
     seritYaz(d);
   }

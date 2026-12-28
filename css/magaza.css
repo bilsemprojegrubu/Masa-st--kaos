@@ -147,3 +147,6 @@
 .gel-rozet { position: fixed; right: 10px; top: 8px; z-index: 60; padding: 3px 10px; border-radius: 12px; border: 2px solid #ff5fa2; background: rgba(40,10,40,0.85); color: #ff9fc8; font-weight: 900; font-size: 12px; cursor: pointer; }
 .gel-rozet[hidden] { display: none; }
 @media (max-width: 700px) { .gel-panel { grid-template-columns: 1fr; } }
+
+/* Mağaza açıkken gelen bildirim tıklamayı tuşa geçirir */
+body:has(#ekran-magaza.acik) .afis { pointer-events: none !important; }
