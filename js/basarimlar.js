@@ -166,6 +166,7 @@
   function bekle() {
     if (O.MiniOyun && O.MiniOyun.aktif) return true;
     if (O.Firtina && O.Firtina.aktif) return true;   // Fırtına'da kart pili örter: adı el sonu ekranında yazar, kart menüde çıkar
+    if (O.Kaos && O.Kaos.bitti) return true;         // bölüm özeti, mağaza ve kayıp ekranı: kart sıradaki bölümde çıkar
     const e = O.Arayuz && O.Arayuz.acikEkran;
     return !!(e && ['bolumsonu', 'bolumkaybi', 'bitis', 'zincir', 'kalici', 'karsilama', 'paylas', 'meydan'].indexOf(e) >= 0);
   }

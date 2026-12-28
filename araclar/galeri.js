@@ -245,17 +245,17 @@
       ses: ['kombo'],
     })),
     {
-      ad: 'Zincir sürerken kademe atlama', aciklama: 'Zincir bitmeden, yeni kombo kademesine çıkınca anında halka, yazı, kısa donma ve "ding-ding" sesi gelir.',
+      ad: 'Zincir sürerken kademe atlama', aciklama: 'Zincir bitmeden, yeni kombo kademesine çıkınca anında halka, kısa donma ve "ding-ding" sesi gelir.',
       tuslar: [1, 2, 3].map((k) => ['Kademe ' + (k + 1), () => { const m = merkez(); M.kademeAtla(k, m); }]),
       kay: [['Kısa donma (ms) – orta', 'kombo.ortaDonmaMs.1', 0, 100, 1], ['Kısa donma (ms) – büyük', 'kombo.ortaDonmaMs.2', 0, 100, 1]],
       ses: ['kademeAtla'],
     },
 
     {
-      ad: 'Seri basamağı (üç mod)', aciklama: 'Ara vermeden atılan çöpler toplanır. Basamaklarda yazı, halka, konfeti, telefonda kısa titreşim ve zıplayan çöp kutusu gelir.',
-      tuslar: [['10', () => O.Seri.kutla(0)], ['50', () => O.Seri.kutla(2)], ['200', () => O.Seri.kutla(4)]],
+      ad: 'Seri basamağı (üç mod)', aciklama: 'Ara vermeden atılan çöpler toplanır. Basamaklarda yazı, halka, konfeti, telefonda kısa titreşim, zıplayan çöp kutusu ve iki notalı çan gelir. Aynı atışta kombo da varsa yazı çıkmaz, yalnız sayaç zıplar.',
+      tuslar: [['10', () => O.Seri.kutla(0)], ['50', () => O.Seri.kutla(2)], ['200', () => O.Seri.kutla(4)], ['500', () => O.Seri.kutla(6)], ['200 (kombolu)', () => O.Seri.kutla(4, true)]],
       kay: [['Sönme süresi (sn)', 'seri.sure', 1, 8, 0.1]],
-      ses: ['kombo'],
+      ses: ['seriBasamak'],
     },
 
     { bolum: 'Çöp Fırtınası' },

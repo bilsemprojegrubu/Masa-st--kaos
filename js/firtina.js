@@ -255,7 +255,7 @@
     if (ad === 'kutuBirakildi') kutuAtildi(b, c);
     else if (ad === 'simgeIndi') indi(a, b);
     // oyuncunun attıkları ve patlattıkları seriye sayılır, robotunkiler sayılmaz
-    else if (ad === 'zincirBitti') { if (a.inenCop > 0 && !a.robot && FR.seriN > 0 && FR.durum === 'oyun') O.Seri.ekle(a.inenCop, b >= 0 ? a.y : null); }
+    else if (ad === 'zincirBitti') { if (a.inenCop > 0 && !a.robot && FR.seriN > 0 && FR.durum === 'oyun') O.Seri.ekle(a.inenCop, b >= 0); }
     else if (ad === 'kutuBasladi') { FR.basladi = true; }
   };
 
@@ -546,9 +546,9 @@
     FR.puan += p;
     if (!FR.rekorGecildi && FR.eskiRekor > 0 && FR.puan > FR.eskiRekor) {
       FR.rekorGecildi = true;
-      O.Arayuz.afis(MT.yeniRekor, '', { sinif: 'afis-rekor', sure: 1700 });
+      // oyun sürüyor: tek kısa söz ve ses yeter, asıl kutlama el sonunda
+      O.Efekt.yazi(MT.yeniRekor, O.Masaustu.W / 2, O.Masaustu.H * 0.24, { boyut: 26, renk: '#ffe08a', sure: 1.3, vy: -20 });
       if (O.Ses) O.Ses.yeniRekor();
-      O.Efekt.konfeti(O.Masaustu.W / 2, 90, 70, { yayilma: 3 });
     }
     gorev('puan', FR.puan);
   }

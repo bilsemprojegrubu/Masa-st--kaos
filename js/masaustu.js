@@ -421,7 +421,7 @@
     if (M.gosterge) {
       Y.yay(M.gosterge.ol, 1, 600, 16, dtGercek);
       M.gosterge.t += dtGercek;
-      if (M.gosterge.bitti) { M.gosterge.solma += dtGercek; if (M.gosterge.solma > 0.5) M.gosterge = null; }
+      if (M.gosterge.bitti) { M.gosterge.solma += dtGercek; if (M.gosterge.solma > solmaSure(M.gosterge)) M.gosterge = null; }
     }
   };
 
@@ -834,23 +834,32 @@
   }
   M.komboKademe = komboKademe;
 
-  /* Zincir sürerken yeni kombo kademesine çıkılınca anında küçük ödül (Candy Crush gibi:
-     ödül zincir bitmeden gelir). Büyük kutlama yine zincir bitince yapılır. */
+  /* Zincir sürerken yeni kombo kademesine çıkılınca anında küçük ödül: halka ve "ding-ding".
+     Yazı yok: sözü zincir bitince tek kombo yazısı söyler. */
   M.kademeAtla = function (kademe, a) {
     if (kademe < 1) return;   // ilk kademede sadece merdiven sesi yeter
     const E = O.Efekt;
     E.halka(a.x, a.y, { r1: 60 + kademe * 22, sure: 0.35, renk: A.tema.kombo[kademe], kalinlik: 3 });
-    E.yazi(Y.sec(O.METIN.komboSozleri[kademe]), a.x, a.y - 46 * M.olcek, { boyut: 18 + kademe * 4, renk: A.tema.kombo[kademe], sure: 0.7, vy: -34, egim: Y.rast(-0.05, 0.05) });
     const ms = (A.kombo.ortaDonmaMs || [])[kademe];
     if (ms) E.don(ms);
     if (O.Ses && O.Ses.kademeAtla) O.Ses.kademeAtla(kademe, E.pan(a.x));
   };
 
+  function komboYeri(z) {
+    const cop = O.Cop.kutular[0];
+    if (!cop) return { x: z.x, y: z.y };
+    const a = O.Cop.agiz(cop), o = Math.min(1.25, M.olcek);
+    return { x: a.x, y: a.y - cop.h * 0.62 - (62 + Math.max(0, komboKademe(z.inenCop)) * 14) * o };
+  }
+
   function zincirBitti(z) {
     const i = M.zincirler.indexOf(z);
     if (i >= 0) M.zincirler.splice(i, 1);
     if (M.gosterge && M.gosterge.zincir === z) M.gosterge.bitti = true;
-    const kademe = M.komboKutla(z.inenCop, z.x, z.y);
+    // kombo yazısı çöpün üstünde, sayacın hemen yukarısında çıkar: göz zaten orada
+    const yer = komboYeri(z);
+    const kademe = M.komboKutla(z.inenCop, yer.x, yer.y);
+    if (kademe < 0 && z.inenCop >= 3 && O.Ses && O.Ses.zincirSonu) O.Ses.zincirSonu(O.Efekt.pan(yer.x));
     if (M.modOlay) M.modOlay('zincirBitti', z, kademe);
     // hepsi çöpte: çok çöp attıysan elinde bir "tok" vuruş (bu arada başka titreşim olduysa ona karışma)
     if (z.el && M.dokunma && O.Efekt.titreSay === z.titre) {
@@ -1147,14 +1156,17 @@
     c.restore();
   }
 
-  /* Çöpün üstünde yükselen kombo sayacı: x1, x2, x3… */
+  /* Zincir bitince sayaç ne kadar sürede solar: kazanılan puanı gösteriyorsa okunacak kadar uzun */
+  function solmaSure(g) { return g.kazanc ? 0.9 : 0.5; }
+
+  /* Çöpün üstünde yükselen kombo sayacı: x2, x3… Zincir bitince aynı yerde kazanılan puana döner (g.kazanc) */
   M.gostergeCiz = function (c) {
     const g = M.gosterge;
     if (!g || g.zincir.inen < 2) return;
     const cop = O.Cop.kutular[0];
     if (!cop) return;
     const a = O.Cop.agiz(cop);
-    const alfa = g.bitti ? Math.max(0, 1 - g.solma / 0.5) : 1;
+    const alfa = g.bitti ? Math.min(1, Math.max(0, 1 - g.solma / solmaSure(g)) * (g.kazanc ? 2 : 1)) : 1;
     const kademe = komboKademe(g.zincir.inen);
     const boyut = (20 + Math.max(0, kademe) * 4) * Math.min(1.3, M.olcek);
     c.save();
@@ -1167,9 +1179,9 @@
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.lineJoin = 'round'; c.lineWidth = 5;
     c.strokeStyle = 'rgba(20,10,50,0.85)';
-    const m = 'x' + Y.sayi(g.zincir.inen);
+    const m = g.kazanc ? '+' + Y.sayi(g.kazanc) : 'x' + Y.sayi(g.zincir.inen);
     c.strokeText(m, 0, 0);
-    c.fillStyle = kademe >= 0 ? A.tema.kombo[kademe] : '#ffffff';
+    c.fillStyle = g.kazanc ? '#ffe08a' : kademe >= 0 ? A.tema.kombo[kademe] : '#ffffff';
     c.fillText(m, 0, 0);
     c.restore();
   };

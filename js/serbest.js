@@ -224,7 +224,7 @@
       if (O.Basarim) O.Basarim.olay('zincir', { inen: a.inen });
       if (a.inen > SB.enBuyukKombo) SB.enBuyukKombo = a.inen;
       // son atışta seri kutlaması yok: hemen ardından bitiş şovu geliyor
-      if (a.inen > 0 && !SB.bitti && (SB.ayar.sonsuz || SB.kalan() > 0)) O.Seri.ekle(a.inen, b >= 0 ? a.y : null);
+      if (a.inen > 0 && !SB.bitti && (SB.ayar.sonsuz || SB.kalan() > 0)) O.Seri.ekle(a.inen, b >= 0);
       if (a.inen > O.Kayit.veri.serbest.enBuyukKombo) O.Kayit.veri.serbest.enBuyukKombo = a.inen;
       O.Kayit.kaydet();
       if (SB.ayar.sonsuz) {

@@ -203,7 +203,7 @@
       for (let i = 0; i < O.Dogus.gucleBasla(); i++) zamanla(0.8 + i * 0.5, () => KS.gucVer(gucSec(), { x: M.W * 0.5, y: M.H * 0.5 }));
     }
     // bölüm adı afişi
-    U.afis(Y.doldur(MT.bolumBaslik, { bolum }), dert ? Y.doldur(O.METIN.dert.haber, { dert: O.METIN.dert[dert].baslik }) : Y.doldur(MT.bolumAlt, { dalga: p.dalgaSayisi }), { sinif: 'afis-bolum', sure: 2200 });
+    U.afis(Y.doldur(MT.bolumBaslik, { bolum }), dert ? Y.doldur(O.METIN.dert.haber, { dert: O.METIN.dert[dert].baslik }) : Y.doldur(MT.bolumAlt, { dalga: p.dalgaSayisi }), { sinif: 'afis-bolum', sure: dert ? 2200 : 1400 });
     if (sinav) {
       U.afislerTemizle();
       U.afis(MT.sinav.baslik, MT.sinav.alt, { sinif: 'afis-son afis-dalga', sure: 2600 });
@@ -250,7 +250,8 @@
     for (let i = 0; i < adet; i++) KS.onemliZamanlari.push(Y.rast(2.5, p.dalgaSure - 6));
     KS.onemliZamanlari.sort((a, b) => a - b);
     const son = n === p.dalgaSayisi;
-    U.afis(Y.doldur(MT.dalgaBaslik, { dalga: n }), son ? MT.sonDalgaAlt : Y.sec(MT.dalgaAltlar), { sinif: 'afis-dalga' + (son ? ' afis-son' : ''), sure: 1800 });
+    // ilk dalgada kart yok: bölüm kartı zaten yeni çıktı
+    if (n > 1) U.afis(Y.doldur(MT.dalgaBaslik, { dalga: n }), son ? MT.sonDalgaAlt : Y.sec(MT.dalgaAltlar), { sinif: 'afis-dalga' + (son ? ' afis-son' : ''), sure: 1800 });
     if (O.Ses) O.Ses.dalgaBasla(son);
     gorevCubuguGuncelle(true);
     if (KS.ogretici) {
@@ -477,11 +478,14 @@
   function tertemizBak(dt) {
     const M = O.Masaustu;
     KS.tertemizT = Math.max(0, (KS.tertemizT || 0) - dt);
-    if (KS.durum !== 'dalga') return;
+    const mola = KS.durum === 'mola';
+    if (KS.durum !== 'dalga' && !mola) return;
     const cop = M.ucanlar.length > 0 || M.zincirler.length > 0 || M.simgeler.some((s) => s.tur !== 'onemli');
     if (cop) { KS.kirli = true; return; }
-    if (!KS.kirli || KS.tertemizT > 0 || (O.MiniOyun && O.MiniOyun.aktif)) return;
-    KS.kirli = false; KS.tertemizT = KA.tertemizAra;
+    if (!KS.kirli || (O.MiniOyun && O.MiniOyun.aktif)) return;
+    KS.kirli = false;   // şimdi kutlanmadıysa sonradan, boş ekranda da kutlanmasın
+    if (mola ? KS.tertemizT > KA.tertemizAra - KA.tertemizMola : KS.tertemizT > 0 || KS.dalgaT < 2) return;
+    KS.tertemizT = KA.tertemizAra;
     tertemizKutla();
   }
   function tertemizKutla() {
@@ -584,14 +588,17 @@
       const z = a, kademe = b;
       const n = z.inenCop;
       if (n > 0 && O.Basarim) O.Basarim.olay('zincir', { inen: n });
-      if (n > 0) O.Seri.ekle(n, kademe >= 0 ? z.y : null);
+      if (n > 0) O.Seri.ekle(n, kademe >= 0);
       if (n > 0 && z.puanTaban) {
         const kazanc = KS.zincirPuani(z.puanTaban, n);
         puanEkle(kazanc);
+        // çoklu atışta çöpün üstündeki sayaç (x5) puana döner; ayrı yazı yalnız tekli atışta
+        const g = O.Masaustu.gosterge;
         const cop = O.Cop.hedefSec(z.x, z.y);
         const ag = O.Cop.agiz(cop);
-        E.yazi('+' + Y.sayi(kazanc), ag.x - 26 * M.olcek, ag.y - cop.h * 0.75, { boyut: 19 + Math.min(16, n * 1.2), renk: '#ffe08a', sure: 0.9, vy: -70 });
-        if (O.Ses) O.Ses.puan(n >= 5);
+        if (g && g.zincir === z && z.inen >= 2) g.kazanc = kazanc;
+        else E.yazi('+' + Y.sayi(kazanc), ag.x - 26 * M.olcek, ag.y - cop.h * 0.75, { boyut: 19 + Math.min(16, n * 1.2), renk: '#ffe08a', sure: 0.9, vy: -70 });
+        if (O.Ses && n >= 5) O.Ses.puan(true);   // küçük atışta notaların altında zaten duyulmuyor
         if (n > KS.enBuyukKombo) KS.enBuyukKombo = n;
         if (KS.ogretici) ogreticiOlay('ilkAtis');
       }
@@ -841,7 +848,9 @@
   KS.gucVer = function (tur, kaynak) {
     if ((!KS.aktif && !KS.galeri) || KS.durum === 'bitti' || KS.durum === 'kaybedildi') return false;
     if (KS.guclar.length >= KS.yuvaSayisi()) {
-      if (uyariZamani('yuva', 4)) O.Efekt.yazi(MT.gucYuvaDolu, O.Masaustu.W / 2, O.Masaustu.H - 40, { boyut: 18, renk: '#c9c2ff', sure: 1.1, vy: -24 });
+      // yer yoksa güç boşa gitmesin: küçük bir puan olur
+      if (KS.aktif) puanEkle(KA.gucDoluPuan);
+      if (uyariZamani('yuva', 4)) O.Efekt.yazi(Y.doldur(MT.gucYuvaDolu, { puan: KA.gucDoluPuan }), O.Masaustu.W / 2, O.Masaustu.H - 40, { boyut: 18, renk: '#c9c2ff', sure: 1.1, vy: -24 });
       return false;
     }
     tur = tur || gucSec();
@@ -955,7 +964,7 @@
   KS.tanit = function (tur) {
     const M = O.Masaustu;
     const m = MT.yeniTur[tur];
-    O.Arayuz.afis(m[0], m[1], { sinif: 'afis-yeni', sure: 4200 });
+    O.Arayuz.afis(m[0], m[1], { sinif: 'afis-yeni', sure: 3000 });
     if (O.Ses) O.Ses.yeniTur();
     const s = M.kenardanEkle('yagmur', { tur, hx: M.W * 0.45, hy: M.H * 0.45, sure: 1.2 });
     hazirla(s);
@@ -1042,8 +1051,8 @@
     // kayıt
     const k = O.Kayit.veri.kaos;
     const eskiRekor = k.rekorPuan;
-    gp.yeniRekor = KS.puan > eskiRekor && KS.puan > 0;
-    if (gp.yeniRekor) k.rekorPuan = KS.puan;
+    gp.yeniRekor = KS.puan > eskiRekor && eskiRekor > 0;   // geçilecek rekor yokken ilk puana rekor denmez
+    if (KS.puan > eskiRekor) k.rekorPuan = KS.puan;
     k.gelisimPuani += gp.toplam;
     k.toplamGelisim += gp.toplam;
     O.Gelisim.puan();   // tavanı uygula
@@ -1144,7 +1153,6 @@
       U.$('bsBirikim').textContent = Y.doldur(MT.bsBirikim, { puan: Y.sayi(O.Kayit.veri.kaos.gelisimPuani) });
       if (gp.yeniRekor) { const re = U.$('bsRekor'); re.hidden = false; re.textContent = O.Kullanici && O.Kullanici.var() ? O.Kullanici.hitap(Y.sec(MT.kullanici.rekorSozleri)) : MT.bsYeniRekor; }
       if (O.Ses) { O.Ses.puanAkor(); if (gp.yeniRekor) setTimeout(() => O.Ses.yeniRekor(), 500); }
-      if (gp.yeniRekor && O.Basarim) O.Basarim.rekor(true);
       const E = O.Efekt, M = O.Masaustu;
       E.konfeti(M.W / 2, M.H * 0.85, 90);
       setTimeout(() => { const t = U.$('bsSonraki'); if (t && U.acikEkran === 'bolumsonu') try { t.focus({ preventScroll: true }); } catch (e) { /* */ } }, 300);

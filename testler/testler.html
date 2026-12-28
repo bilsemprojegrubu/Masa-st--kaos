@@ -150,6 +150,14 @@
       const m = O.AYARLAR.ses.komboMerdiveni;
       for (let i = 1; i < m.length; i++) if (m[i] <= m[i - 1]) throw new Error('Sıra bozuk: ' + i);
     });
+    test('Uzun seride ses merdiveni aynı notada takılmıyor', () => {
+      const S = O.Ses, d = []; for (let n = 0; n < 24; n++) d.push(S.merdivenBasamak(n));
+      for (let i = 0; i < d.length; i++) {
+        if (!(d[i] >= 0 && d[i] < O.AYARLAR.ses.komboMerdiveni.length)) throw new Error('Merdiven dışı basamak: ' + d[i]);
+        if (i > 1 && d[i] === d[i - 1] && d[i] === d[i - 2]) throw new Error('Üç kez aynı basamak: ' + i);
+      }
+      esit(d.slice(0, 9).join(), '0,1,2,3,4,5,6,7,8');
+    });
     test('Geliştirici şifresi kodda açık yazılı değil (sadece 64 karakterlik özet)', () => {
       return /^[0-9a-f]{64}$/.test(O.AYARLAR.gelistirici.sifreOzeti);
     });
@@ -1660,6 +1668,26 @@
       esit(e(0), 0); esit(e(1), 1);
       if (!(e(1) - e(0.95) > e(0.55) - e(0.5) && e(0.55) - e(0.5) > e(0.05))) throw new Error('hızlanmıyor');
       if (!(O.AYARLAR.ucus.sonOlcek >= 0.35)) throw new Error('girerken görünmeyecek kadar küçük');
+    });
+    ekle('Aynı anda inen çöplerin notaları sıraya giriyor, geç kalan çalmıyor', () => {
+      const S = O.Ses, ara = O.AYARLAR.ses.notaAraligiMs; S.sonrakiNota = 0; const once = performance.now();
+      S.copGiris('sira', 0); const ilk = S.sonrakiNota; S.copGiris('sira', 0); S.copGiris('sira', 0);
+      if (Math.abs(S.sonrakiNota - ilk - 2 * ara) > 1) throw new Error('Sıra bozuk: ' + (S.sonrakiNota - ilk));
+      for (let i = 0; i < 20; i++) S.copGiris('sira', 0);
+      const kuyruk = S.sonrakiNota - performance.now(); S.sonrakiNota = 0;
+      if (kuyruk > O.AYARLAR.ses.notaGecikmeMs + ara + 1) throw new Error('Kuyruk uzadı: ' + kuyruk);
+      return ilk >= once;
+    });
+    ekle('Seri: kombolu atışta ikinci yazı çıkmıyor, süre dolunca merdiven hemen sıfırlanmıyor', () => {
+      const SR = O.Seri, E = O.Efekt, yazi = E.yazi; let n = 0; E.yazi = () => { n++; };
+      const cop = O.Cop; O.Cop = { kutular: [{ x: 9, y: 9, w: 9, h: 9, mutlu: 0, zipla: { h: 0 }, olY: { h: 0 } }], agiz: () => ({ x: 0, y: 0 }) };   // bu sayfada çöp kutusu yüklü değil
+      try {
+        SR.basla('kaos'); for (let i = 0; i < 6; i++) SR.ekle(1, false); SR.ekle(5, true); esit(n, 0); esit(SR.pop, 2);
+        SR.ekle(20, false); esit(n, 1);
+        SR.guncelle(O.AYARLAR.seri.sure + 1, false); esit(SR.n, 0); esit(SR.adim, 5);
+        SR.guncelle(O.AYARLAR.seri.unutma + 1, false); esit(SR.adim, 0);
+      } finally { E.yazi = yazi; O.Cop = cop; SR.bitir(); }
+      return true;
     });
     (window.DERT_TESTLERI || []).forEach((f) => f({ ekle, esit, O }));
 

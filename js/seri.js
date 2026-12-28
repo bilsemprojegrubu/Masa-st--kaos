@@ -3,49 +3,62 @@
 (function () {
   'use strict';
   const O = window.Oyun, A = O.AYARLAR, Y = O.Y;
-  const SR = O.Seri = { n: 0, atis: 0, t: 0, pop: 0, kalan: 0, basamak: A.seri.basamak.kaos };
+  const SR = O.Seri = { n: 0, atis: 0, t: 0, pop: 0, kalan: 0, adim: 0, unut: 0, basamak: A.seri.basamak.kaos };
 
   /* Oyun başlarken: hangi modun basamakları kullanılacak */
   SR.basla = function (mod) { SR.bitir(); SR.basamak = A.seri.basamak[mod]; };
-  SR.bitir = function () { SR.n = SR.atis = SR.t = SR.pop = SR.kalan = 0; if (O.Ses) O.Ses.merdivenBas = 0; };
+  SR.bitir = function () { SR.n = SR.atis = SR.t = SR.pop = SR.kalan = SR.unut = 0; merdiven(0); };
+  /* adim: ses merdiveninin sıradaki atışta başlayacağı basamak */
+  function merdiven(adim) { SR.adim = adim; if (O.Ses) O.Ses.merdivenBas = adim; }
+  /* Süre doldu: sayaç sıfırlanır ama merdiven birkaç basamak iner, sonra unutulur (küçük bir ara her şeyi silmesin) */
+  function suresiDoldu() {
+    const adim = Math.max(0, Math.min(SR.adim, A.ses.komboMerdiveni.length - A.ses.merdivenDongu) - A.seri.merdivenDusus);
+    SR.bitir(); merdiven(adim); SR.unut = A.seri.unutma;
+  }
+  function unut(dt) { if (SR.unut > 0 && (SR.unut -= dt) <= 0) { SR.unut = 0; merdiven(0); } }
 
-  /* Bir atış çöpe indi. komboY: aynı anda kombo yazısı çıktıysa onun yüksekliği, yoksa null */
-  SR.ekle = function (adet, komboY) {
+  /* Bir atış çöpe indi. kombolu: aynı atışta kombo yazısı da çıktı mı */
+  SR.ekle = function (adet, kombolu) {
     const once = SR.n;
-    SR.n += adet; SR.atis++; SR.t = A.seri.sure; SR.kalan = 1; SR.pop = 1;
-    if (O.Ses) O.Ses.merdivenBas = SR.atis;
+    SR.n += adet; SR.atis++; SR.t = A.seri.sure; SR.kalan = 1; SR.pop = 1; SR.unut = 0;
+    merdiven(SR.adim + 1);
     let yeni = -1;
     SR.basamak.forEach((b, i) => { if (once < b && SR.n >= b) yeni = i; });
     // tek atışla geçilen basamak kutlanmaz: onu zaten kombo kutluyor, seri en az iki atıştır
-    if (yeni >= 0 && SR.atis > 1) SR.kutla(yeni, komboY);
+    if (yeni >= 0 && SR.atis > 1) SR.kutla(yeni, kombolu);
   };
 
   /* Süre akar. bekle: oyuncunun elinde olmayan bekleme (mola, havadaki çöp...) sırasında süre durur */
   SR.guncelle = function (dt, bekle) {
     SR.pop = Math.max(0, SR.pop - dt * 5);
-    if (!SR.n || bekle) return;
+    if (bekle) return;
+    if (!SR.n) { unut(dt); return; }
     SR.t -= dt; SR.kalan = Y.sinirla(SR.t / A.seri.sure, 0, 1);
-    if (SR.t <= 0) SR.bitir();
+    if (SR.t <= 0) suresiDoldu();
   };
   /* Fırtına'nın kendi seri süresi var (puan çarpanı): sayaç onu izler */
   SR.izle = function (dt, kalan) {
     SR.pop = Math.max(0, SR.pop - dt * 5);
-    if (kalan > 0) SR.kalan = Math.min(1, kalan); else if (SR.n) SR.bitir();
+    if (kalan > 0) SR.kalan = Math.min(1, kalan); else if (SR.n) suresiDoldu(); else unut(dt);
   };
 
-  SR.kutla = function (i, komboY) {
+  SR.kutla = function (i, kombolu) {
     const M = O.Masaustu, E = O.Efekt, MT = O.METIN, cop = O.Cop.kutular[0];
     if (!cop) return;
     const a = O.Cop.agiz(cop), k = Math.min(3, i), renk = A.tema.kombo[k];
-    // aynı anda kombo yazısı da çıktıysa ekranın öbür yarısına yaz: üst üste binmesinler
-    const y = M.H * (typeof komboY === 'number' && komboY < M.H * 0.5 ? 0.66 : 0.28);
-    E.yazi(MT.seri + ' ' + Y.sayi(SR.n || SR.basamak[i]), M.W / 2, y, { boyut: (30 + k * 7) * Math.min(1.25, M.olcek), renk, sure: 1.1, vy: -26, alt: MT.seriSozleri[Math.min(i, MT.seriSozleri.length - 1)] });
+    // aynı atışta kombo da kutlandıysa ikinci bir yazı çıkmaz: sayaç zıplar, büyük basamakta çan biraz sonra çalar
+    if (kombolu) {
+      SR.pop = 2;
+      if (O.Ses && SR.basamak[i] >= 200) O.Ses.seriBasamak(i, E.pan(a.x), 0.35);
+      return;
+    }
+    E.yazi(MT.seri + ' ' + Y.sayi(SR.n || SR.basamak[i]), M.W / 2, M.H * 0.28, { boyut: (30 + k * 7) * Math.min(1.25, M.olcek), renk, sure: 1.1, vy: -26, alt: MT.seriSozleri[Math.min(i, MT.seriSozleri.length - 1)] });
     E.halka(a.x, a.y, { r1: 90 + k * 30, sure: 0.5, renk, kalinlik: 4 });
     E.konfeti(a.x, a.y, 18 + k * 16, { yayilma: 1.1 });
     E.sars(0.1 + k * 0.05);
     E.titre(A.seri.titresim);
     cop.mutlu = Math.max(cop.mutlu, 0.7 + k * 0.3); cop.zipla.h -= (90 + k * 40) * M.olcek; cop.olY.h += 1.5 + k * 0.5;
-    if (O.Ses) O.Ses.kombo(Math.min(2, i), E.pan(a.x));
+    if (O.Ses) O.Ses.seriBasamak(i, E.pan(a.x));
   };
 
   /* Çöp kutusunun yanındaki sayaç ve azalan süre çizgisi */

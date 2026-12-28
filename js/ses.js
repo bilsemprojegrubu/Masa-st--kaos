@@ -19,7 +19,7 @@
     aktif: 0,
     son: {},           // kısıtlama için: ses adı -> son çalma zamanı (ms)
     zincirler: {},     // kombo merdiveni: zincir no -> kaçıncı nota
-    sonNota: 0,
+    sonrakiNota: 0,         // kombo merdiveninde sıradaki notanın çalacağı an (ms)
     kisik: false,
     _carpan: 1,        // o an çalan sesin düzey çarpanı (efekt galerisi ayarı)
     _perde: 0,         // o an çalan sesin perde kayması (yarım ses)
@@ -300,26 +300,53 @@
     let z = S.zincirler[zincirNo];
     if (!z) {
       // seri sürüyorsa merdiven baştan başlamaz: her atış bir öncekinden bir basamak yukarıdan çalar
-      const tavan = A.ses.komboMerdiveni.length - A.ses.merdivenDongu;
-      z = S.zincirler[zincirNo] = { adim: Math.min(S.merdivenBas || 0, tavan), son: simdi };
+      z = S.zincirler[zincirNo] = { adim: S.merdivenBasamak(S.merdivenBas || 0), son: simdi };
       // eski zincirleri temizle
       for (const k in S.zincirler) if (simdi - S.zincirler[k].son > 6000) delete S.zincirler[k];
     }
     z.son = simdi;
-    if (simdi - S.sonNota >= A.ses.notaAraligiMs) {
-      S.sonNota = simdi;
-      const mer = A.ses.komboMerdiveni;
-      const L = mer.length, D = A.ses.merdivenDongu;
-      const i = z.adim++;
-      const m = i < L ? mer[i] : mer[L - D + ((i - L) % D)];
-      nota(m, { ses: 0.13, sure: 0.28, pan, detune: sapma(8), oncelik: true });
+    // aynı anda inenlerin notaları sıraya girer: hepsi tek tek duyulur
+    const bekle = Math.max(0, S.sonrakiNota - simdi);
+    if (bekle <= A.ses.notaGecikmeMs) {
+      S.sonrakiNota = simdi + bekle + A.ses.notaAraligiMs;
+      S.sonMerdivenNotasi = merdivenNotasi(z.adim++);
+      nota(S.sonMerdivenNotasi, { gecikme: bekle / 1000, ses: 0.13, sure: 0.28, pan, detune: sapma(8), oncelik: true });
     }
     if (kisitla('puf', 46)) {
       gurultu({ sure: 0.075, atak: 0.004, ses: 0.085, filtre: { tip: 'lowpass', frek: 1100 + sapma(200), frek2: 260 }, pan });
     }
     if (kisitla('copBas', 70)) {
-      ton({ frek: 150 + sapma(10), frek2: 55, kayma: 0.09, sure: 0.1, atak: 0.003, ses: 0.13, pan });
+      ton({ frek: 150 + sapma(10), frek2: 55, kayma: 0.09, sure: 0.1, atak: 0.003, ses: 0.11, pan });
+      // telefon hoparlörü 150 Hz'i zor çalar: aynı vuruşun orta sesi
+      ton({ frek: 520, frek2: 260, kayma: 0.07, sure: 0.09, atak: 0.003, ses: 0.08, tip: 'triangle', pan });
     }
+  };
+  /* Merdivenin i. basamağının notası. Tepeyi geçince son basamaklarda inip çıkar, baştan atlamaz */
+  function merdivenNotasi(i) {
+    const mer = A.ses.komboMerdiveni, L = mer.length, D = A.ses.merdivenDongu - 1;
+    if (i < L) return mer[i];
+    const k = (i - (L - 1)) % (2 * D);
+    return mer[L - 1 - (k <= D ? k : 2 * D - k)];
+  }
+  /* Serideki n. atışın başlayacağı basamak: önce birer birer çıkar, sonra bir ezgi gibi gezinir */
+  S.merdivenBasamak = function (n) {
+    const tavan = A.ses.komboMerdiveni.length - A.ses.merdivenDongu, c = A.ses.merdivenCumle;
+    return n <= tavan ? n : c[(n - tavan - 1) % c.length];
+  };
+  /* Sıradaki notaların bitmesine kaç saniye var: kutlama sesi onların üstüne binmesin */
+  function notaKuyrugu() { return Math.max(0, S.sonrakiNota - performance.now()) / 1000; }
+  /* Üç dört çöplük atışın son notasına küçük bir vurgu (daha büyüğünü kombo sesi kutlar) */
+  S.zincirSonu = function (pan) {
+    if (!S.sonMerdivenNotasi) return;
+    nota(S.sonMerdivenNotasi + 12, { gecikme: Math.max(0, notaKuyrugu() - A.ses.notaAraligiMs / 1000), ses: 0.06, sure: 0.4, pan, oncelik: true, yanki: 0.3 });
+  };
+  /* Seri basamağı: kombo fanfarına benzemeyen, sakin iki notalı çan. Basamak büyüdükçe tizleşir */
+  S.seriBasamak = function (i, pan, gecikme) {
+    const kokler = [67, 69, 72, 74, 76, 79, 81], kok = kokler[Math.min(i, kokler.length - 1)];
+    const g = (gecikme || 0) + notaKuyrugu();
+    nota(kok, { gecikme: g, ses: 0.1, sure: 0.5, pan: pan * 0.5, oncelik: true, yanki: 0.3 });
+    nota(kok + 7, { gecikme: g + 0.12, ses: 0.1, sure: 0.5, pan: pan * 0.5, oncelik: true, yanki: 0.3 });
+    if (i >= kokler.length - 2) { S.muzikKis(1.2, 0.3); dolgu([60, 64, 67], { gecikme: g + 0.12, sure: 1.1, ses: 0.06 }); }
   };
 
   /* Çöp görünümüne özel yutma sesi: roket "fışş", kara delik "vuuum", canavar "şapır", altın "tıng" */
@@ -359,13 +386,13 @@
       [72, 76, 79, 84, 88],
       [72, 76, 79, 84, 88, 91, 96],
     ];
-    const dizi = diziler[Y.sinirla(kademe, 0, 3)];
+    const dizi = diziler[Y.sinirla(kademe, 0, 3)], g = notaKuyrugu();
     if (kademe >= 2) S.muzikKis(1.0 + kademe * 0.5, kademe >= 3 ? 0.1 : 0.3);
     const adim = [0.06, 0.055, 0.048, 0.042][kademe];
-    dizi.forEach((m, i) => nota(m, { gecikme: i * adim, ses: 0.11 + kademe * 0.015, sure: 0.35 + kademe * 0.08, pan: pan * 0.5, oncelik: true }));
-    const sonu = dizi.length * adim;
+    dizi.forEach((m, i) => nota(m, { gecikme: g + i * adim, ses: 0.11 + kademe * 0.015, sure: 0.35 + kademe * 0.08, pan: pan * 0.5, oncelik: true }));
+    const sonu = g + dizi.length * adim;
     if (kademe >= 1) {
-      ton({ frek: Y.notaFrek(48), tip: 'sine', sure: 0.5, atak: 0.01, ses: 0.18, oncelik: true });
+      ton({ frek: Y.notaFrek(48), gecikme: g, tip: 'sine', sure: 0.5, atak: 0.01, ses: 0.18, oncelik: true });
       nota(dizi[dizi.length - 1] + 12, { gecikme: sonu, ses: 0.07, sure: 0.5, oncelik: true });
     }
     if (kademe >= 2) {
@@ -373,8 +400,8 @@
       gurultu({ sure: 0.5, atak: 0.02, ses: 0.05, gecikme: sonu * 0.5, filtre: { tip: 'highpass', frek: 6000 }, yanki: 0.6, oncelik: true });
     }
     if (kademe >= 3) {
-      ton({ frek: 95, frek2: 36, kayma: 0.6, sure: 0.7, atak: 0.005, ses: 0.32, oncelik: true });
-      gurultu({ sure: 0.6, atak: 0.005, ses: 0.16, filtre: { tip: 'lowpass', frek: 900, frek2: 120 }, oncelik: true });
+      ton({ frek: 95, frek2: 36, gecikme: g, kayma: 0.6, sure: 0.7, atak: 0.005, ses: 0.32, oncelik: true });
+      gurultu({ sure: 0.6, gecikme: g, atak: 0.005, ses: 0.16, filtre: { tip: 'lowpass', frek: 900, frek2: 120 }, oncelik: true });
       for (let i = 0; i < 10; i++) {
         ton({ frek: Y.rast(2200, 4200), sure: 0.12, atak: 0.002, ses: 0.025, gecikme: sonu + i * 0.045, pan: Y.rast(-0.8, 0.8), oncelik: true, yanki: 0.6 });
       }
@@ -532,7 +559,8 @@
   S.dertBasla = function () {
     nota(50, { ses: 0.16, sure: 0.16, oncelik: true }); nota(50, { gecikme: 0.2, ses: 0.16, sure: 0.16, oncelik: true });
     nota(56, { gecikme: 0.4, ses: 0.18, sure: 0.4, oncelik: true });
-    ton({ frek: 90, frek2: 260, kayma: 0.7, sure: 0.8, atak: 0.05, ses: 0.08, tip: 'sawtooth', filtre: { tip: 'lowpass', frek: 900 }, oncelik: true });
+    ton({ frek: 300, frek2: 560, kayma: 0.7, sure: 0.8, atak: 0.05, ses: 0.05, tip: 'triangle', oncelik: true });
+    ton({ frek: 90, frek2: 260, kayma: 0.7, sure: 0.8, atak: 0.05, ses: 0.07, tip: 'sawtooth', filtre: { tip: 'lowpass', frek: 900 }, oncelik: true });
   };
   /* Dert atlatıldı: rahatlatan çıkış */
   S.dertBitti = function () { [67, 71, 74, 79].forEach((m, i) => nota(m, { gecikme: i * 0.08, ses: 0.15, sure: i === 3 ? 0.6 : 0.2, oncelik: true })); };
@@ -657,7 +685,8 @@
   };
   /* Büyük patlama: "GÜM" + ıslak saçılma + damlalar */
   S.patronPatla = function (pan) {
-    ton({ frek: 190, frek2: 32, kayma: 0.4, sure: 0.6, atak: 0.002, ses: 0.4, pan, oncelik: true });
+    ton({ frek: 190, frek2: 32, kayma: 0.4, sure: 0.6, atak: 0.002, ses: 0.33, pan, oncelik: true });
+    ton({ frek: 560, frek2: 150, kayma: 0.3, sure: 0.4, atak: 0.002, ses: 0.24, tip: 'triangle', pan, oncelik: true });
     gurultu({ sure: 0.5, atak: 0.002, ses: 0.32, filtre: { tip: 'lowpass', frek: 3600, frek2: 200 }, yanki: 0.35, pan, oncelik: true });
     for (let i = 0; i < 9; i++) { const f = Y.rast(500, 1500); ton({ frek: f, frek2: f * 1.8, kayma: 0.04, sure: 0.06, atak: 0.002, ses: 0.05, gecikme: 0.16 + i * 0.055, pan: Y.rast(-0.6, 0.6), oncelik: true }); }
   };
@@ -671,7 +700,8 @@
   /* Virüs patladı: ıslak "pat" + vızıltının sönmesi + minik parıltı */
   S.virusPatla = function (pan) {
     gurultu({ sure: 0.18, atak: 0.002, ses: 0.22, filtre: { tip: 'lowpass', frek: 2400, frek2: 300 }, pan, oncelik: true });
-    ton({ frek: 240, frek2: 60, kayma: 0.14, sure: 0.16, atak: 0.002, ses: 0.22, pan, oncelik: true });
+    ton({ frek: 240, frek2: 60, kayma: 0.14, sure: 0.16, atak: 0.002, ses: 0.17, pan, oncelik: true });
+    ton({ frek: 520, frek2: 260, kayma: 0.12, sure: 0.16, atak: 0.002, ses: 0.16, tip: 'triangle', pan, oncelik: true });
     ton({ frek: 900, frek2: 2400, kayma: 0.06, sure: 0.07, atak: 0.002, ses: 0.05, pan, tip: 'triangle', oncelik: true });
     ton({ frek: 140, frek2: 40, kayma: 0.4, sure: 0.4, atak: 0.01, ses: 0.05, tip: 'sawtooth', filtre: { tip: 'lowpass', frek: 600 }, pan, oncelik: true, gecikme: 0.04 });
     [88, 91, 96].forEach((m, i) => nota(m, { gecikme: 0.08 + i * 0.05, ses: 0.05, sure: 0.25, pan, oncelik: true }));
@@ -724,7 +754,7 @@
   S.kalpAtisi = function (siddet) {
     const g = 0.12 + Y.sinirla(siddet, 0, 1) * 0.14;
     // telefon hoparlörü 62 Hz çalamaz: aynı vuruşun boğuk üst sesi
-    const ust = (t, k) => ton({ frek: 210, frek2: 150, kayma: 0.1, sure: 0.12, atak: 0.004, ses: g * k, tip: 'square', filtre: { tip: 'lowpass', frek: 750, Q: 0.6 }, gecikme: t, oncelik: true });
+    const ust = (t, k) => ton({ frek: 420, frek2: 300, kayma: 0.1, sure: 0.12, atak: 0.004, ses: g * k, tip: 'square', filtre: { tip: 'lowpass', frek: 750, Q: 0.6 }, gecikme: t, oncelik: true });
     ust(0, 0.36); ust(0.2, 0.28);
     ton({ frek: 62, frek2: 42, kayma: 0.12, sure: 0.16, atak: 0.006, ses: g, oncelik: true });
     ton({ frek: 58, frek2: 40, kayma: 0.12, sure: 0.18, atak: 0.006, ses: g * 0.8, gecikme: 0.2, oncelik: true });
@@ -1264,7 +1294,8 @@
   /* Bomba patladı: tok gümleme; zincirde her patlama biraz tizleşir */
   S.bombaPatla = function (zincir, pan) {
     const k = Math.pow(1.12, Math.min(8, zincir || 0));
-    ton({ frek: 150 * k, frek2: 38, kayma: 0.28, sure: 0.4, atak: 0.002, ses: 0.34, tip: 'sine', pan, oncelik: true });
+    ton({ frek: 150 * k, frek2: 38, kayma: 0.28, sure: 0.4, atak: 0.002, ses: 0.27, tip: 'sine', pan, oncelik: true });
+    ton({ frek: 520 * k, frek2: 170, kayma: 0.2, sure: 0.3, atak: 0.002, ses: 0.25, tip: 'triangle', pan, oncelik: true });   // telefonda duyulan gövde
     gurultu({ sure: 0.28, atak: 0.002, ses: 0.2, filtre: { tip: 'lowpass', frek: 1700 * k, frek2: 160 }, pan, yanki: 0.25, oncelik: true });
     nota(67 + Math.min(17, (zincir || 0) * 2), { gecikme: 0.03, ses: 0.09, sure: 0.3, pan: (pan || 0) * 0.5, oncelik: true });
   };

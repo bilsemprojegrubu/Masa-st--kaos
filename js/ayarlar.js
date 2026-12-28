@@ -335,6 +335,8 @@ Oyun.AYARLAR = {
     sure: 3.2,                 // yeni atış gelmezse seri bu kadar saniyede söner (Fırtına'da firtina.seriSure geçerlidir)
     goster: 4,                 // sayaç bu kadar çöpten sonra görünür
     titresim: 30,              // telefonda seri basamağının titreşimi (ms)
+    unutma: 8,                 // seri söndükten sonra bu kadar saniye içinde atılırsa ses merdiveni baştan başlamaz
+    merdivenDusus: 3,          // seri sönünce ses merdiveni kaç basamak iner
     basamak: {                 // kutlama basamakları (toplam çöp)
       kaos: [10, 25, 50, 100, 200, 350, 500],
       firtina: [50, 150, 300, 500, 800, 1200, 1800, 2500],   // burada çöp çok daha hızlı akar
@@ -384,7 +386,9 @@ Oyun.AYARLAR = {
     gelisHizi: [0.3, 0.09, 2.6],      // dalgada saniyede gelen yeni simge (ilk dalga)
     ilkBolumSimge: [18, 21],          // 1. ve 2. bölüm en az bu kadar simgeyle başlar (açılış boş durmasın)
     ilkBolumHiz: [0.45, 0.47],        // ... ve ilk dalgada saniyede en az bu kadar yeni simge gelir
-    tertemizAra: 9,                   // "Tertemiz!" kutlaması en sık bu kadar saniyede bir
+    tertemizAra: 22,                  // "Tertemiz!" kutlaması en sık bu kadar saniyede bir
+    tertemizMola: 8,                  // molada son çöp de atılırsa bu kadar saniye geçmişse yine kutlanır
+    gucDoluPuan: 25,                  // güç yuvaları doluyken kazanılan güç bu kadar puana döner
     bosEkranEsik: 2,                  // masaüstünde bu kadar ya da daha az simge kalırsa ekran "boş" sayılır
     bosEkranHiz: 4,                   // ... ve yeni simgeler bu kat hızlı gelir (boş ekranda bekleme olmasın)
     dalgaHizArtis: 0.08,              // sonraki her dalgada gelişHizi'na eklenen
@@ -842,12 +846,15 @@ Oyun.AYARLAR = {
     efektSes: 0.9,             // efekt sesleri varsayılan düzeyi
     muzikSes: 0.4,             // müzik varsayılan düzeyi
     ayniAndaMaks: 30,          // aynı anda en fazla kaç ses çalar (kakofoni olmasın)
-    notaAraligiMs: 30,         // kombo merdiveninde iki nota arası en az süre
+    notaAraligiMs: 42,         // kombo merdiveninde iki nota arası süre: aynı anda inenler sıraya girer
+    notaGecikmeMs: 110,        // sıradaki nota en çok bu kadar bekler, daha geç kalacaksa çalmaz
     tikAraligiMs: 32,          // seçilme tıkı en sık kaç ms'de bir çalar
     duvarAraligiMs: 110,       // duvara çarpma sesi en sık kaç ms'de bir
     // Kombo merdiveni: Do majör pentatonik (Do Re Mi Sol La) – MIDI nota numaraları
     komboMerdiveni: [67, 69, 72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96],
     merdivenDongu: 5,          // merdivenin tepesine varınca son kaç notada dolaşılır
+    // Uzun seride atışlar sırayla bu basamaklardan başlar (hep aynı notadan başlayıp takılmasın)
+    merdivenCumle: [9, 10, 9, 8, 10, 11, 10, 8],
     // Her sesin kendi düzeyi (ses: 1 = normal) ve perdesi (perde: 0 = normal, +12 = bir oktav tiz).
     // Efekt galerisinde (araclar/efekt-galerisi.html) beğendiğin ayarı "Ayarları kopyala" ile alıp buraya yapıştır.
     // Örnek: efektAyar: { copGiris: { ses: 1.2, perde: 2 }, firlat: { ses: 0.8, perde: 0 } },

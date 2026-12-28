@@ -228,7 +228,7 @@ Oyun.METIN = {
   },
   gucKazandin: 'Güç: {ad}!',
   gucKazandinAlt: 'Kullanmak için: {tus}',
-  gucYuvaDolu: 'Güç yuvası dolu',
+  gucYuvaDolu: 'Yuvalar dolu: +{puan} puan',
 
   /* ---- Öğretici (1. bölüm) ---- */
   ipucu: {

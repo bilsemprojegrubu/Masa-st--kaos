@@ -76,10 +76,11 @@ Başlat'taki **Nasıl oynanır** uygulaması kuralları kısaca gösterir.
   - **Boşluk**: zamanı 5 saniye yavaşlatır.
   - **B**: kutuyu 15 saniye bir kademe büyütür.
   - Yuvadaki güce fareyle tıklayarak da kullanabilirsin.
-- **Seri (üç modda da var):** ara vermeden attığın çöpler çöp kutusunun yanında sayılır, basamaklarda kutlanır (Kaos'ta 10, 25, 50, 100…).
+- **Seri (üç modda da var):** ara vermeden attığın çöpler çöp kutusunun yanında sayılır, basamaklarda kutlanır (Kaos'ta 10, 25, 50, 100…). Aynı atışta kombo yazısı da çıktıysa ikinci bir yazı gelmez, yalnız sayaç zıplar.
   Yaklaşık 3 saniye atış yapmazsan ya da önemli dosya atarsan sıfırlanır. Puan vermez, yalnızca ritim hissidir. Çöp Fırtınası'nda
   puan çarpanının süresini izler. Kod `js/seri.js`, sayılar `ayarlar.js` → `seri`.
-- **Dalga tamam / Tertemiz:** dalga bitince kaç çöp attığın yazar; masaüstünde hiç çöp kalmazsa kısa bir "Tertemiz!" anı gelir (puan vermez).
+- **Dalga tamam / Tertemiz:** dalga bitince kaç çöp attığın yazar; masaüstünde hiç çöp kalmazsa kısa bir "Tertemiz!" anı gelir (puan vermez, en sık 22 saniyede bir).
+- **Tek söz:** bir atışta tek yazı çıkar. Çöpün üstündeki sayaç (x5) zincir bitince kazanılan puana döner. Yuvalar doluyken kazanılan güç 25 puan olur.
 - **Oh be! / Bölüm sonu:** masaüstü taşmak üzereyken toparlarsan kenarlar yeşile döner; bölüm bitince kalan çöpler sırayla patlar (ikisi de puan vermez).
 - **1. bölüm öğreticidir:** iri simge, ekranda kısa ipuçları; açılış boş durmasın diye 18 simgeyle başlar.
 - Bölüm sonunda puanlar tek tek sayılır ve **gelişim puanı** kazanırsın. Bu puanlar birikir;
