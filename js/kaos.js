@@ -415,6 +415,7 @@
       }
     } else if (KS.durum === 'mola') {
       if (!KS.yedekVar) KS.molaT -= sd;   // yedek disk sorusu ve oyunu sürerken mola bekler
+      bosaltmaDaveti();
       if (KS.molaT <= 0) dalgaBaslat(KS.dalga + 1);
     }
 
@@ -454,13 +455,12 @@
     // dalga sonu ödülü
     if (KS.ogretici && KS.dalga === 1) zamanla(1.9, () => KS.gucVer('buyukKutu', null));   // önce "Dalga tamam" yazısı okunsun
     else if (Math.random() < KA.gucDalgaSans) KS.bekleyenGuc = true;                       // sonraki dalgada, işe yarayacağı an gelir
-    zamanla(1.4, bosaltmaDaveti);
     yedekBak();
   }
 
   /* Molada çöp yarıdan doluysa "Boşalt" tuşu kendiliğinden çıkar: yeni simge gelmezken boşaltmanın tam zamanı */
   function bosaltmaDaveti() {
-    if (KS.durum !== 'mola' || KS.molaT < 1 || O.Masaustu.kutu.aktif) return;
+    if (KS.yedekVar || KS.molaT < 0.5 || KS.molaT > KA.dalgaArasi - KA.davetGecikme || O.Cop._tusAcik || O.Masaustu.kutu.aktif) return;
     const b = O.Cop.kutular.filter((k) => !k.bosaltiliyor && k.bozukT <= 0 && isFinite(k.kapasite) && k.sayi >= k.kapasite * 0.5)
       .sort((x, y) => y.sayi / y.kapasite - x.sayi / x.kapasite)[0];
     if (b) O.Cop.tusGoster(b, KS.molaT);

@@ -449,8 +449,8 @@
     test('Mağaza: ilk kutu basamağı 1. bölümden sonra rahatça alınır; her bölümden sonra bir şey alınabilir', () => {
       const oy = G.OYUNCULAR.orta;
       const enUcuz = Math.min(...GA.sira.map((id) => GA.yukseltmeler[id].fiyat[0]));
-      if (GA.yukseltmeler.kutu.fiyat[0] > G.bolumTahmin(1, 2, oy, 0).gp / 2) return 'ilk kutu basamağı pahalı';
-      for (let b = 1; b <= 60; b++) if (G.bolumTahmin(b, 2, oy, 0).gp < enUcuz) return b + '. bölümde en ucuz şey alınamıyor';
+      if (GA.yukseltmeler.kutu.fiyat[0] > G.bolumTahmin(1, O.AYARLAR.kaos.kutuKademeleriCm[0], oy, 0).gp / 2) return 'ilk kutu basamağı pahalı';
+      for (let b = 1; b <= 60; b++) if (G.bolumTahmin(b, O.AYARLAR.kaos.kutuKademeleriCm[0], oy, 0).gp < enUcuz) return b + '. bölümde en ucuz şey alınamıyor';
     });
     test('Mağaza: satın alma puanı düşürür, basamağı artırır; yetmezse reddeder', () => {
       let k = temizKayit(); k.gelisimPuani = 60;

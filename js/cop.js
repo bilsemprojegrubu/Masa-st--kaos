@@ -314,6 +314,7 @@
     const b = C.uzerinde(x, y);
     const simdi = performance.now() / 1000;
     if (b || tusUzerinde) {
+      clearTimeout(C._tusZamanlayici);   // fare tuşun ya da çöpün üstündeyken süre dolunca kapanmasın
       C._tusZaman = simdi;
       if (!C._tusAcik && b && !O.Masaustu.kutu.aktif && O.Cekirdek.oynaniyor() && !(O.Cekirdek.mod && O.Cekirdek.mod.bitti)) {
         C._tusAcik = true;
@@ -360,6 +361,7 @@
   C.tusGizle = function () {
     const tus = document.getElementById('bosaltTusu');
     C._tusAcik = false;
+    clearTimeout(C._tusZamanlayici);
     if (tus) tus.classList.remove('acik');
   };
 

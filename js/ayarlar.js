@@ -393,6 +393,7 @@ Oyun.AYARLAR = {
     azEkranEsik: 4,                   // masaüstünde bu kadar ya da daha az simge kalırsa ...
     bosEkranHiz: 4,                   // ... yeni simgeler bu kat hızlı gelir (boş ekranda bekleme olmasın)
     dalgaCarpan: [1, 1.5, 2],         // 1., 2. ve 3. dalgada gelisHizi'nın çarpanı: her dalga öncekinden kalabalık
+    davetGecikme: 1.4,                // molada çöp yarıdan doluysa Boşalt tuşu bu kadar sn sonra çıkar
     dalgaCarpanGec: [1, 1.25, 1.45],  // ... 10. bölümden 18. bölüme doğru buna iner (geç bölümler zaten kalabalık)
     dalgaCarpanGecis: [10, 18],
     dalgaCarpanRahat: [1, 1.2, 1.4],  // ... Rahat modda daha yumuşak

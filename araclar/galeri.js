@@ -332,7 +332,7 @@
     {
       ad: 'Kutu sınırı', aciklama: 'Kaos Modu\'nda kutu sınırsız büyümez. Sınıra gelince kutunun dayandığı kenar parlar (telefonda minik bir titreşimle).',
       tuslar: [['Sınırı aç', () => sinirAyarla(true)], ['Kapat', () => sinirAyarla(false)], ['Oynat', () => { if (!KS.galeriSinir) sinirAyarla(true); kutuDemo(); }]],
-      kay: [['1 cm kaç piksel', 'kaos.cmPiksel', 20, 80, 1], ['İlk kademe (cm)', 'kaos.kutuKademeleriCm.0', 1, 10, 0.5]],
+      kay: [['1 cm kaç piksel', 'kaos.cmPiksel', 20, 80, 1], ['İlk kademe (cm)', 'kaos.kutuKademeleriCm.0', 1, 10, 0.1]],
     },
     {
       ad: 'Bölüm ve dalga afişi', aciklama: 'Bölüm başında ve her dalgada üstten kayan afiş. Son dalga kırmızı ve titrek.',

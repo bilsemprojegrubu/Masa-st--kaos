@@ -80,7 +80,7 @@
     const ucuz = GA.sira.map((id) => fiyatlar[id].fiyat[0]);
     const enUcuz = Math.min(...ucuz);
     for (const n of [1, 2, 3, 5, 10, 20, 40, 80]) {
-      const r = G.bolumTahmin(n, 2, G.OYUNCULAR.orta, 0);
+      const r = G.bolumTahmin(n, Oyun.AYARLAR.kaos.kutuKademeleriCm[0], G.OYUNCULAR.orta, 0);
       b += '<tr><td>' + n + '</td><td>' + sayi(r.gp) + '</td><td>' + Math.round(r.sure / 60 * 10) / 10 + ' dk</td><td>' + sayi(enUcuz) + '</td><td class="' + (r.gp >= enUcuz ? '' : 'kotu') + '">' + (r.gp >= enUcuz ? 'evet' : 'hayır') + '</td></tr>';
     }
     $('bolumler').innerHTML = b;
