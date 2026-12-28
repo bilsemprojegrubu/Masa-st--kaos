@@ -457,6 +457,8 @@ Oyun.METIN = {
   gorunum: { baslik: 'Renk modu', acik: 'Açık', karanlik: 'Karanlık', sistem: 'Sistem', not: '“Sistem” seçiliyken cihazın hangi moddaysa oyun da ona uyar.' },
   ayarSarsinti: 'Ekran sarsıntısı',
   ayarSarsintiAciklama: 'Büyük kombolarda ekran hafifçe sallanır.',
+  ayarTitresim: 'Titreşim',
+  ayarTitresimAciklama: 'Attığında ve çöp dolunca telefonun hafifçe titrer.',
   ayarAzHareket: 'Azaltılmış hareket ve parlama',
   ayarAzHareketAciklama: 'Daha az parçacık, sarsıntı ve parıltı. Gözü yoranlar için.',
   menuBasarim: 'Başarımlar',

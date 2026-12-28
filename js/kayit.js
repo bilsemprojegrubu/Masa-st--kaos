@@ -35,6 +35,7 @@
           muzikSes: O.AYARLAR.ses.muzikSes,
           muzikAcik: true,
           sarsinti: !azaltilmis,
+          titresim: !azaltilmis, // telefonda titreşim
           azaltilmisHareket: azaltilmis,
           tamEkran: true,        // ilk tıklamada tam ekrana geç
           molaHatirlat: true,    // uzun aralıksız oynamada nazik mola hatırlatması
@@ -108,6 +109,14 @@
         if (!f) break;
         v = f(v);
       }
+      return v;
+    },
+
+    /* Titreşim eskiden "Ekran sarsıntısı"na bağlıydı. Sarsıntıyı ya da hareketi kapatmış birinin telefonu
+       güncellemeden sonra birden titremeye başlamasın. */
+    titresimEkle(v) {
+      const a = v && v.ayarlar;
+      if (a && typeof a === 'object' && a.titresim === undefined && (a.sarsinti === false || a.azaltilmisHareket === true)) a.titresim = false;
       return v;
     },
 
@@ -189,7 +198,7 @@
         if (!Number.isInteger(v.kayitSurumu) || v.kayitSurumu < 1) return { neden: 'bozuk' };   // 0, eksi, kesirli sürüm olmaz
         if (v.kayitSurumu > K.SURUM) return { neden: 'yeni' };                                    // oyundan yeni bir sürümün kaydı: yanlış okuyup bozmayalım
         if (!K.sinirKontrol(v)) return { neden: 'buyuk' };
-        const b = K.birlestir(K.varsayilan(), K.donustur(v));
+        const b = K.birlestir(K.varsayilan(), K.titresimEkle(K.donustur(v)));
         K.sayilariDuzelt(b, K.varsayilan());
         K.adiTemizle(b);
         return { v: b };

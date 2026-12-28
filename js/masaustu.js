@@ -473,7 +473,11 @@
   M.bekleyenAt = function () {
     const b = M.bekleyen;
     M.bekleyen = null;
-    if (b && M.simgeler.indexOf(b.s) >= 0) { b.s.secili = true; M.kopus([b.s]); M.firlat([b.s]); }
+    if (b && M.simgeler.indexOf(b.s) >= 0) {
+      b.s.secili = true; M.kopus([b.s]);
+      // süre dolana kadar beklediyse hazırlığını yapmış sayılır: hemen uçar
+      M.firlat([b.s], true, performance.now() / 1000 - b.t >= A.ucus.hazirlikSure);
+    }
   };
 
   M.basla = function (x, y) {
@@ -493,7 +497,7 @@
   M.kutuBaslat = function (x, y) {
     const k = M.kutu;
     k.aktif = true; k.x0 = x; k.y0 = y; k.x1 = x; k.y1 = y; k.t = 0; k.solma = 0; k.sayi = 0; k.parT = 0;
-    k.sinirX = false; k.sinirY = false; k.sinirYanX = 0; k.sinirYanY = 0;
+    k.sinirX = false; k.sinirY = false; k.sinirTik = false;
     if (O.Ses) O.Ses.kutuBasla();
     if (M.modOlay) M.modOlay('kutuBasladi');
   };
@@ -501,7 +505,8 @@
   M.surukle = function (x, y) {
     M.fare.x = x; M.fare.y = y;
     if (M.basili) {
-      if (Math.hypot(x - M.basili.x, y - M.basili.y) > A.secim.tiklamaEsigi) {
+      const esik = !M.dokunma ? A.secim.tiklamaEsigi : M.basili.s.tur === 'virus' ? A.secim.dokunmaEsigiVirus : A.secim.dokunmaEsigi;
+      if (Math.hypot(x - M.basili.x, y - M.basili.y) > esik) {
         M.basili.s.secili = false;
         const bx = M.basili.x, by = M.basili.y;
         M.basili = null;
@@ -510,22 +515,13 @@
     }
     if (M.kutu.aktif) {
       const k = M.kutu;
-      // Kaos Modu: kutu sınırı. Sınırdan büyük çizilmeye çalışılırsa kutu o yönde büyümeyi bırakır,
-      // o kenar kısa bir an kırmızı yanar ve hafif bir "tık-tık" çalar.
+      // Kaos Modu: kutu sınırı. Sınırdan büyük çizilmeye çalışılırsa kutu o yönde büyümeyi bırakır ve
+      // sınır çerçevesi belirginleşir. Bu bir hata değil: ceza gibi duran kırmızı ve ses yok.
       if (M.kutuSinir > 0) {
         const L = M.kutuSinir;
         const cx = Y.sinirla(x, k.x0 - L, k.x0 + L), cy = Y.sinirla(y, k.y0 - L, k.y0 + L);
         const sx = cx !== x, sy = cy !== y;
-        if ((sx && !k.sinirX) || (sy && !k.sinirY)) {
-          if (sx && !k.sinirX) k.sinirYanX = 0.38;
-          if (sy && !k.sinirY) k.sinirYanY = 0.38;
-          const simdi = performance.now() / 1000;
-          if (!(k.sinirSes > simdi - A.kaos.sinirSesAraligi)) {
-            k.sinirSes = simdi;
-            if (O.Ses) O.Ses.kutuSinir(O.Efekt.pan(cx));
-          }
-          if (M.modOlay) M.modOlay('kutuSinir');
-        }
+        if ((sx || sy) && !k.sinirTik) { k.sinirTik = true; if (M.dokunma) O.Efekt.tikTitre(); }
         k.sinirX = sx; k.sinirY = sy;
         x = cx; y = cy;
       }
@@ -576,7 +572,7 @@
         O.Efekt.halka(s.x, s.y, { r0: 14 * M.olcek, r1: 44 * M.olcek, sure: 0.24, renk: 'rgba(255,255,255,0.8)', kalinlik: 2.5 });
         return;
       }
-      s.secili = true; M.kopus([s]); M.firlat([s]);
+      s.secili = true; M.kopus([s]); M.firlat([s], true);
       return;
     }
     if (!M.kutu.aktif) return;
@@ -585,7 +581,7 @@
     k.solma = k.solmaSure = 0.18; k.vurus = 0; k.iska = false;
     const secili = [];
     for (const s of M.simgeler) if (s.secili) secili.push(s);
-    if (secili.length) { k.vurus = Math.min(1, 0.35 + secili.length * 0.09); M.kopus(secili); M.firlat(secili); }
+    if (secili.length) { k.vurus = Math.min(1, 0.35 + secili.length * 0.09); M.kopus(secili); M.firlat(secili, true); }
     else {
       // ıska: kutu "yok" der gibi başını sallar, içinden biraz toz çıkar
       if (Math.abs(k.x1 - k.x0) + Math.abs(k.y1 - k.y0) > 24) {
@@ -687,10 +683,11 @@
     }
   };
 
-  M.firlat = function (liste) {
+  /* el: oyuncunun kendi atışı mı (varış titreşimi için), hazir: hazırlık hareketi atlansın mı */
+  M.firlat = function (liste, el, hazir) {
     if (!liste.length) return;
     const U = A.ucus;
-    const zincir = { no: ++M.zincirNo, toplam: liste.length, inen: 0, inenCop: 0, geri: 0, x: 0, y: 0 };
+    const zincir = { el: !!el, titre: O.Efekt.titreSay, no: ++M.zincirNo, toplam: liste.length, inen: 0, inenCop: 0, geri: 0, x: 0, y: 0 };
     let ox = 0, oy = 0;
     for (const s of liste) { ox += s.x; oy += s.y; }
     zincir.x = ox / liste.length; zincir.y = oy / liste.length;
@@ -716,11 +713,15 @@
       f.x0 = s.x; f.y0 = s.y; f.x = s.x; f.y = s.y;
       const dx = a.x - s.x, dy = a.y - s.y, d = Math.max(1, h.d);
       f.dx = dx / d; f.dy = dy / d;
-      f.px = s.x - f.dx * U.hazirlikMesafe; f.py = s.y - f.dy * U.hazirlikMesafe;
-      // yay: iki noktanın ortasından yukarı doğru
+      const geri = hazir ? 0 : U.hazirlikMesafe;
+      f.px = s.x - f.dx * geri; f.py = s.y - f.dy * geri;
+      f.o0 = hazir ? s.ol.d : 1.2;   // uçuşa başlarkenki boyu
+      if (hazir) f.t = U.hazirlikSure;
+      // yay: tepesi yolun ortasında, sonu dik iniş. Kontrol noktası hep ağzın üstünde kalır.
       const yuk = d * U.yayYukseklik * Y.rast(0.7, 1.15);
-      f.cx = (f.px + a.x) / 2 + Y.rast(-0.12, 0.12) * d;
-      f.cy = Math.min(f.py, a.y) - yuk;
+      const orta = (f.py + a.y) / 2;
+      f.cx = (f.px + a.x) / 2 + Y.rast(-0.06, 0.06) * d;
+      f.cy = Math.min((orta + Math.min(f.py, a.y) - yuk) / 2, a.y - A.simge.ikon * M.olcek);
       f.sure = Y.sinirla(U.sureMin + d * U.sureMesafe, U.sureMin, U.sureMaks) * Y.rast(0.92, 1.08) * (M.ucusCarpani || 1);
       f.donus = Y.isaret() * Y.rast(U.donusMin, U.donusMaks) * Math.PI * 2;
       f.olcek = s.ol.d; f.aci = 0; f.uzama = 1; f.yon = 0;
@@ -753,16 +754,16 @@
       }
       f.faz = 2;
       const a = O.Cop.agiz(f.cop);
-      const v = (u - U.hazirlikSure) / f.sure;
+      const v = Math.min(1, (u - U.hazirlikSure) / f.sure);
       f.v = v;
-      if (v >= 1) {
+      if (v >= 1 && u >= U.hazirlikSure + f.sure + U.agizdaBekle) {
         M.ucanlar[i] = M.ucanlar[M.ucanlar.length - 1];
         M.ucanlar.pop();
         indi(f);
         M._ucanHavuz.push(f);
         continue;
       }
-      const e = Y.e.icDisKare(v);
+      const e = v * (1 - U.hizlanma + U.hizlanma * v);
       const ie = 1 - e;
       const nx = ie * ie * f.px + 2 * ie * e * f.cx + e * e * a.x;
       const ny = ie * ie * f.py + 2 * ie * e * f.cy + e * e * a.y;
@@ -776,8 +777,8 @@
       const hx = nx + ox - f.x, hy = ny + oy - f.y;
       f.x = nx + ox; f.y = ny + oy;
       if (hx * hx + hy * hy > 0.01) f.yon = Math.atan2(hy, hx);
-      f.aci = f.donus * e;
-      f.olcek = Y.lerp(1.2, U.sonOlcek, Math.pow(e, 1.5));
+      f.aci = f.donus * Math.sin(Math.PI * e);   // salınıp yine dikleşir
+      f.olcek = Y.lerp(f.o0, U.sonOlcek, Math.pow(e, 1.5));
       // çöpe girerken uzayıp incelme
       const son = Y.sinirla((v - 0.62) / 0.38, 0, 1);
       f.uzama = 1 + 0.55 * Y.e.icKare(son);
@@ -849,6 +850,12 @@
     if (M.gosterge && M.gosterge.zincir === z) M.gosterge.bitti = true;
     const kademe = M.komboKutla(z.inenCop, z.x, z.y);
     if (M.modOlay) M.modOlay('zincirBitti', z, kademe);
+    // hepsi çöpte: çok çöp attıysan elinde bir "tok" vuruş (bu arada başka titreşim olduysa ona karışma)
+    if (z.el && M.dokunma && O.Efekt.titreSay === z.titre) {
+      let ms = 0;
+      for (const [n, k] of A.secim.titresimInis) if (z.inenCop >= n) ms = k;
+      if (ms) O.Efekt.titre(ms);
+    }
   }
 
   /* Kombo kutlaması: büyük yazı, parçacık, halka, sarsıntı, kısa donma, fanfar.
@@ -1039,8 +1046,6 @@
     }
     const rx = Math.min(x0, x1), ry = Math.min(y0, y1);
     const rw = Math.abs(x1 - x0), rh = Math.abs(y1 - y0);
-    if (k.sinirYanX > 0) k.sinirYanX = Math.max(0, k.sinirYanX - gercekDt);
-    if (k.sinirYanY > 0) k.sinirYanY = Math.max(0, k.sinirYanY - gercekDt);
     if (k.aktif && M.kutuSinir > 0) sinirCiz(c, k);
     if (rw < 1 && rh < 1) return;
     c.save();
@@ -1087,24 +1092,6 @@
       c.shadowColor = 'rgba(255, 45, 85, 0.9)'; c.shadowBlur = 14;
       c.strokeRect(rx - 1, ry - 1, rw + 2, rh + 2); c.restore();
     }
-    // sınıra dayanan kenar kısa bir an kırmızı yanar
-    if (k.aktif && (k.sinirYanX > 0 || k.sinirYanY > 0)) {
-      c.save();
-      c.lineCap = 'round';
-      c.shadowColor = 'rgba(255, 50, 70, 0.9)'; c.shadowBlur = 12;
-      const kenarX = k.x1 >= k.x0 ? rx + rw : rx, kenarY = k.y1 >= k.y0 ? ry + rh : ry;
-      if (k.sinirYanX > 0) {
-        c.globalAlpha = alfa * Y.e.disKare(k.sinirYanX / 0.38);
-        c.strokeStyle = '#ff3b5c'; c.lineWidth = 4;
-        c.beginPath(); c.moveTo(kenarX, ry); c.lineTo(kenarX, ry + rh); c.stroke();
-      }
-      if (k.sinirYanY > 0) {
-        c.globalAlpha = alfa * Y.e.disKare(k.sinirYanY / 0.38);
-        c.strokeStyle = '#ff3b5c'; c.lineWidth = 4;
-        c.beginPath(); c.moveTo(rx, kenarY); c.lineTo(rx + rw, kenarY); c.stroke();
-      }
-      c.restore();
-    }
     // seçili sayısı rozeti (imlecin yanında)
     if (k.aktif && k.sayi > 0) {
       k.sayiPop = Math.max(0, (k.sayiPop || 0) - gercekDt * 6);
@@ -1139,12 +1126,12 @@
     const yx = k.x1 >= k.x0 ? 1 : -1, yy = k.y1 >= k.y0 ? 1 : -1;
     const ax = yx > 0 ? k.x0 : k.x0 - L, ay = yy > 0 ? k.y0 : k.y0 - L;
     c.save();
-    const acilis = Math.min(1, k.t / 0.18);
-    c.globalAlpha = 0.55 * acilis;
-    c.setLineDash([5, 6]);
+    const acilis = Math.min(1, k.t / 0.18), dolu = k.sinirX || k.sinirY;
+    c.globalAlpha = (dolu ? 1 : 0.55) * acilis;
+    if (!dolu) c.setLineDash([5, 6]);
     c.lineDashOffset = M.zaman * 12;
     c.strokeStyle = M.kutuSinirRenk || 'rgba(255, 255, 255, 0.55)';
-    c.lineWidth = 1.3;
+    c.lineWidth = dolu ? 2.2 : 1.3;
     c.strokeRect(ax + 0.5, ay + 0.5, L - 1, L - 1);
     c.setLineDash([]);
     c.globalAlpha = 0.06 * acilis;

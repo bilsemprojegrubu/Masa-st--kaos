@@ -285,7 +285,6 @@
     if (_kaynak === 'patlama') return;   // puanı patlama kendisi verir
 
     // --- oyuncunun kutusu ---
-    O.Seri.titre();
     if (ozel.length) FR.zincirNo = 0;
     if (n > FR.enKutu) { FR.enKutu = n; gorev('tekKutu', n); }
     if (onemli) onemliHata(onemli, zincir);

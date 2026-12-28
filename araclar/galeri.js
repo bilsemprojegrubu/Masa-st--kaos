@@ -201,7 +201,7 @@
       tuslar: [['Oynat', kutuDemo]],
       kay: [['Kutu açılma süresi', 'secim.acilisSure', 0.02, 0.4, 0.01], ['Hazırlık süresi', 'ucus.hazirlikSure', 0, 0.2, 0.005], ['Hazırlık mesafesi', 'ucus.hazirlikMesafe', 0, 40, 1],
         ['Uçuş yayı', 'ucus.yayYukseklik', 0, 0.9, 0.01], ['En kısa uçuş', 'ucus.sureMin', 0.15, 1.2, 0.01], ['En uzun uçuş', 'ucus.sureMaks', 0.3, 1.8, 0.01],
-        ['Dönme (en çok tur)', 'ucus.donusMaks', 0, 4, 0.1], ['Çöpte küçülme', 'ucus.sonOlcek', 0.05, 1, 0.01]],
+        ['Salınma (en çok tur)', 'ucus.donusMaks', 0, 2, 0.05], ['Çöpe hızlanma', 'ucus.hizlanma', 0, 1, 0.05], ['Çöpte küçülme', 'ucus.sonOlcek', 0.05, 1, 0.01]],
       ses: ['kutuBasla', 'secim', 'secimBirak', 'firlat', 'bosKutu'],
     },
     {
@@ -330,10 +330,9 @@
 
     { bolum: 'Kaos Modu' },
     {
-      ad: 'Kutu sınırı', aciklama: 'Kaos Modu\'nda kutu sınırsız büyümez. Sınıra gelince kenar kırmızı yanar, "tık" sesi gelir.',
+      ad: 'Kutu sınırı', aciklama: 'Kaos Modu\'nda kutu sınırsız büyümez. Sınıra gelince kesikli çerçeve düz ve parlak olur (telefonda minik bir titreşimle).',
       tuslar: [['Sınırı aç', () => sinirAyarla(true)], ['Kapat', () => sinirAyarla(false)], ['Oynat', () => { if (!KS.galeriSinir) sinirAyarla(true); kutuDemo(); }]],
       kay: [['1 cm kaç piksel', 'kaos.cmPiksel', 20, 80, 1], ['İlk kademe (cm)', 'kaos.kutuKademeleriCm.0', 1, 10, 0.5]],
-      ses: ['kutuSinir'],
     },
     {
       ad: 'Bölüm ve dalga afişi', aciklama: 'Bölüm başında ve her dalgada üstten kayan afiş. Son dalga kırmızı ve titrek.',

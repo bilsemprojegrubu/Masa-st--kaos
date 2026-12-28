@@ -108,7 +108,7 @@
     ['ayar', T.menuAyarlar, 'uygulama', 'secenek kontrol', () => $('menuAyarlar').click()],
     ['kisi', T.ayarHesap, 'ayar', 'ad isim kullanici', ayarSayfasi('hesap')],
     ['sesayar', T.ayarSesBolum, 'ayar', 'muzik kapat efekt', ayarSayfasi('ses')],
-    ['goruntu', T.ayarGorselBolum, 'ayar', 'tam ekran sarsinti hareket mola goruntu', ayarSayfasi('goruntu')],
+    ['goruntu', T.ayarGorselBolum, 'ayar', 'tam ekran sarsinti titresim hareket mola goruntu', ayarSayfasi('goruntu')],
     ['erisim', T.ayarErisimBolum, 'ayar', 'buyuk yazi rahat mod cift tik', ayarSayfasi('erisim')],
     ['kayit', T.kayitBolum, 'ayar', 'sifirla yedek disa ice aktar kaydet', ayarSayfasi('kayit')],
     ['gizlilik', T.menuGizlilik, 'uygulama', 'veri guvenlik', () => $('menuGizlilik').click()],

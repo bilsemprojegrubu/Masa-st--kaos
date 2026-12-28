@@ -30,8 +30,8 @@ Oyun.AYARLAR = {
     secimDolgu: 'rgba(40, 130, 220, 0.26)',
     secimKenar: 'rgba(130, 195, 250, 0.98)',
     // Seçili simgenin arkasındaki vurgu
-    vurguDolgu: 'rgba(170, 215, 250, 0.34)',
-    vurguKenar: 'rgba(215, 238, 255, 0.75)',
+    vurguDolgu: 'rgba(170, 215, 250, 0.46)',
+    vurguKenar: 'rgba(225, 243, 255, 0.95)',
     // Simge yazıları
     etiketYazi: '#ffffff',
     etiketGolge: 'rgba(12, 8, 40, 0.9)',
@@ -157,30 +157,35 @@ Oyun.AYARLAR = {
   /* ---------------- SEÇİM KUTUSU ---------------- */
   secim: {
     tiklamaEsigi: 6,       // fare bu kadar pikselden az kayarsa "tek tık" sayılır
+    dokunmaEsigi: 12,      // parmak fareden çok kayar: dokunmada bu kadarı hâlâ "tek tık" (piksel)
+    dokunmaEsigiVirus: 16, // virüse dokunurken biraz daha hoşgörü
     minKutu: 3,            // bundan küçük kutu seçim yapmaz
     acilisSure: 0.11,      // kutunun yumuşakça açılma süresi
     kopusDonma: [0, 0, 14, 20, 26, 34],  // kutuyu bırakınca vuruş hissi için çok kısa donma (ms): 0, 1, 2, 3, 4, 5+ simge
     ruzgarYaricap: 170,    // atılan simgelerin rüzgârı bu uzaklıktaki simgeleri sallar (piksel)
     ruzgarGuc: 85,         // rüzgârın itme hızı (önemli dosyalar itilmez, yalnızca sallanır)
     titresimSec: 6,        // telefonda kutuya her yeni simge girdiğinde minik titreşim (ms)
-    titresimAt: [14, 26],  // kutuyu bırakınca titreşim: tek simge, 10 ve üstü simge (ms)
+    titresimAt: [10, 30],  // kutuyu bırakınca titreşim: tek simge, 10 ve üstü simge (ms)
+    titresimInis: [[3, 18], [6, 28]],  // atılanların hepsi çöpe girince titreşim: [en az kaç çöp, ms]
     titresimAra: 45,       // iki seçim titreşimi arasında en az bekleme (ms)
     iskaSure: 0.3,         // boş kutu bırakılınca kutunun başını sallayıp sönme süresi
   },
 
   /* ---------------- ÇÖPE UÇUŞ ---------------- */
   ucus: {
-    hazirlikSure: 0.075,       // uçmadan önce geri çekilme süresi (60–80 ms)
+    hazirlikSure: 0.05,        // uçmadan önce geri çekilme süresi (kısa: dokununca hemen yola çıkmalı)
     hazirlikMesafe: 13,        // geri çekilme mesafesi (piksel)
-    sureMin: 0.32,             // en kısa uçuş süresi
-    sureMaks: 0.66,            // en uzun uçuş süresi
+    sureMin: 0.345,            // en kısa uçuş süresi
+    sureMaks: 0.685,           // en uzun uçuş süresi
     sureMesafe: 0.00038,       // her piksel mesafe için eklenen süre
+    hizlanma: 0.5,             // çöpe yaklaşırken hızlanma: 0 = hep aynı hız, 1 = duruştan fırlar
+    agizdaBekle: 0.016,        // çöpün ağzında bir an görünür, sonra yutulur (saniye)
     zincirAralikMaks: 0.034,   // art arda uçan simgeler arasındaki en uzun bekleme
     zincirToplamMaks: 2.3,     // 1000 simge atılsa bile akış en fazla bu kadar sürer
     yayYukseklik: 0.34,        // uçuş yayının yüksekliği (mesafeye oranı)
-    donusMin: 0.5,             // uçarken en az kaç tur döner
-    donusMaks: 1.6,            // en fazla kaç tur döner
-    sonOlcek: 0.26,            // çöpe girerken ne kadar küçülür
+    donusMin: 0.12,            // uçarken en az kaç tur salınır (çöpe hep dik girer)
+    donusMaks: 0.35,           // en fazla kaç tur salınır
+    sonOlcek: 0.42,            // çöpe girerken ne kadar küçülür
     izUzunluk: 7,              // arkasında bıraktığı izin uzunluğu (kare)
   },
 
@@ -329,7 +334,7 @@ Oyun.AYARLAR = {
   seri: {
     sure: 3.2,                 // yeni atış gelmezse seri bu kadar saniyede söner (Fırtına'da firtina.seriSure geçerlidir)
     goster: 4,                 // sayaç bu kadar çöpten sonra görünür
-    titresim: [12, 30],        // telefonda titreşim (ms): [her atış, seri basamağı]
+    titresim: 30,              // telefonda seri basamağının titreşimi (ms)
     basamak: {                 // kutlama basamakları (toplam çöp)
       kaos: [10, 25, 50, 100, 200, 350, 500],
       firtina: [50, 150, 300, 500, 800, 1200, 1800, 2500],   // burada çöp çok daha hızlı akar
@@ -350,7 +355,6 @@ Oyun.AYARLAR = {
     // 0. kademe başlangıç (2×2 cm). Kademeler Gelişim Mağazası'nda (Aşama 6) alınacak.
     kutuKademeleriCm: [2, 3, 4, 6, 8, 10, 13, 16, 20, 0], // son kademe 0 = SINIRSIZ (Sınırsız Kutu satın alınınca)
     cmPiksel: 38,
-    sinirSesAraligi: 0.22,     // kutu sınırına dayanınca "tık-tık" en sık kaç saniyede bir
 
     // ---- Puan ----
     puanCop: 10,               // bir çöp simgesi için taban puan

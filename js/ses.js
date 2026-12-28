@@ -487,12 +487,6 @@
 
   /* ================= KAOS MODU SESLERİ ================= */
 
-  /* Kutu sınırına dayandı: hafif "tık-tık" */
-  S.kutuSinir = function (pan) {
-    ton({ frek: 1900 + sapma(60), frek2: 1500, kayma: 0.02, sure: 0.03, atak: 0.001, ses: 0.06, pan, tip: 'triangle' });
-    ton({ frek: 1700 + sapma(60), frek2: 1300, kayma: 0.02, sure: 0.03, atak: 0.001, ses: 0.05, pan, tip: 'triangle', gecikme: 0.075 });
-  };
-
   /* Çöp dolu, simge geri sekti: yaylı "boing" + hafif uyarı */
   S.geriSekme = function (pan) {
     if (!kisitla('geriSekme', 90)) return;

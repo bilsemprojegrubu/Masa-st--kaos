@@ -206,7 +206,6 @@
     } else if (ad === 'kutuBirakildi') {
       SB.basladi = true;
       SB.kutuSayisi++;
-      O.Seri.titre();
       if (O.Basarim) O.Basarim.olay('kutu', { yakalanan: a });
       if (SB.ayar.sonsuz) {
         SB.bekleyen += a;   // hemen gelmez: masaüstü boşalınca gelir

@@ -223,7 +223,7 @@
     const a = () => O.Kayit.veri.ayarlar;
     const tumSes = U.$('ayarTumSes'), efekt = U.$('ayarEfektSes'), muzik = U.$('ayarMuzik'), muzikSes = U.$('ayarMuzikSes');
     const rahat = U.$('ayarRahatMod'), bUyuk = U.$('ayarBuyukYazi'), tt = U.$('ayarTiklaTikla'), ct = U.$('ayarCiftTik');
-    const sars = U.$('ayarSarsinti'), az = U.$('ayarAzHareket'), tam = U.$('ayarTamEkran'), mola = U.$('ayarMola');
+    const sars = U.$('ayarSarsinti'), titre = U.$('ayarTitresim'), az = U.$('ayarAzHareket'), tam = U.$('ayarTamEkran'), mola = U.$('ayarMola');
     const yaz = () => {
       const v = a();
       tumSes.checked = !v.sesKapali;
@@ -231,6 +231,7 @@
       muzik.checked = v.muzikAcik !== false;
       muzikSes.value = String(Math.round(v.muzikSes * 100));
       sars.checked = !!v.sarsinti;
+      titre.checked = v.titresim !== false;
       az.checked = !!v.azaltilmisHareket;
       tam.checked = v.tamEkran !== false;
       document.querySelectorAll('input[name="gorunum"]').forEach((r) => { r.checked = r.value === (v.gorunum || 'sistem'); });
@@ -262,6 +263,9 @@
       a().sarsinti = sars.checked; uygula();
       if (sars.checked) { O.Efekt.sars(0.45); }
     });
+    // yalnızca titreşebilen dokunmatik cihazda görünür: başka yerde boş bir düğme olurdu
+    titre.closest('label').hidden = !(O.Efekt.titreVar() && window.matchMedia('(pointer: coarse)').matches);
+    titre.addEventListener('change', () => { a().titresim = titre.checked; uygula(); O.Efekt.titre(20); });
     az.addEventListener('change', () => { a().azaltilmisHareket = az.checked; uygula(); });
     document.querySelectorAll('input[name="gorunum"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) { a().gorunum = r.value; uygula(); } }));
     bUyuk.addEventListener('change', () => { a().buyukYazi = bUyuk.checked; uygula(); });

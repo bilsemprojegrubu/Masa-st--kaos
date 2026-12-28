@@ -32,7 +32,6 @@
     SR.pop = Math.max(0, SR.pop - dt * 5);
     if (kalan > 0) SR.kalan = Math.min(1, kalan); else if (SR.n) SR.bitir();
   };
-  SR.titre = function () { O.Efekt.titre(A.seri.titresim[0]); };
 
   SR.kutla = function (i, komboY) {
     const M = O.Masaustu, E = O.Efekt, MT = O.METIN, cop = O.Cop.kutular[0];
@@ -44,7 +43,7 @@
     E.halka(a.x, a.y, { r1: 90 + k * 30, sure: 0.5, renk, kalinlik: 4 });
     E.konfeti(a.x, a.y, 18 + k * 16, { yayilma: 1.1 });
     E.sars(0.1 + k * 0.05);
-    E.titre(A.seri.titresim[1]);
+    E.titre(A.seri.titresim);
     cop.mutlu = Math.max(cop.mutlu, 0.7 + k * 0.3); cop.zipla.h -= (90 + k * 40) * M.olcek; cop.olY.h += 1.5 + k * 0.5;
     if (O.Ses) O.Ses.kombo(Math.min(2, i), E.pan(a.x));
   };

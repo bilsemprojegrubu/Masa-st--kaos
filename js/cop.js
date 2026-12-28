@@ -118,8 +118,8 @@
     b.sayi++;
     if (s && s.tur === 'virus') C.boz(b, A.kaos.virusBozulma);
     // yutkunma: önce ezilir, sonra esneyerek toparlanır
-    b.olY.h = Math.max(-4, b.olY.h - 2.4);
-    b.olX.h = Math.min(4, b.olX.h + 1.8);
+    b.olY.h = Math.max(-4, b.olY.h - 3);
+    b.olX.h = Math.min(4, b.olX.h + 2.2);
     b.mutlu = Math.min(0.6, b.mutlu + 0.3);
     b.rozet.h += 4;
     b.bosta = Y.rast(5, 9);
@@ -627,9 +627,10 @@
       // yüz
       yuz(c, b, w, gy);
 
-      // kapak (sol arkadaki menteşe etrafında döner)
+      // kapak (duvar tarafındaki menteşe etrafında döner: çöpün geldiği yana doğru açılır, uçan dosyayı kapatmaz)
       c.save();
       const mx = -w * 0.53, my = -gy - w * 0.04;
+      if (String(b.kose).indexOf('sag') === 0) c.scale(-1, 1);
       c.translate(mx, my);
       c.rotate(b.kapak.d);
       c.fillStyle = T.kapakKoyu;

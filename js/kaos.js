@@ -563,7 +563,6 @@
     const M = O.Masaustu, E = O.Efekt;
     if (ad === 'bosCopBosaltildi' && O.Basarim) O.Basarim.olay('bosKutu');
     if (ad === 'kutuBirakildi') {
-      O.Seri.titre();
       // listede önemli dosya varsa: her şey bir an yavaşlar ("eyvah!")
       if (c && c.some((s) => s.tur === 'onemli')) O.Cekirdek.yavasla(KA.onemliYavasSure, KA.onemliYavasOlcek);
     } else if (ad === 'simgeIndi') {

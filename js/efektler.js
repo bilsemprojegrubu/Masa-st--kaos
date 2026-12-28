@@ -173,10 +173,13 @@
     E.sarsinti = Math.min(1, E.sarsinti + miktar);
   };
 
-  /* Telefonda kısa titreşim. "Ekran sarsıntısı" kapalıysa ya da hareket azaltılmışsa çalışmaz. */
+  /* Telefonda kısa titreşim (Ayarlar → Titreşim). Yeni titreşim çalmakta olanı keser: bu yüzden sayılır,
+     çöpe varış titreşimi araya giren önemli bir titreşimi ezmesin (bak: Masaustu zincirBitti). */
+  E.titreSay = 0;
+  E.titreVar = function () { return !!navigator.vibrate; };
   E.titre = function (ms) {
-    const a = ayar();
-    if (!a.sarsinti || a.azaltilmisHareket || !navigator.vibrate) return;
+    if (ayar().titresim === false || !E.titreVar()) return;
+    E.titreSay++;
     try { navigator.vibrate(ms); } catch (e) { /* desteklenmiyor */ }
   };
 

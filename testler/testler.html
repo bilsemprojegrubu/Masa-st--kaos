@@ -1644,6 +1644,23 @@
       const l = O.DosyaPenceresi.fotolar(); if (l.length < 2) throw new Error('az fotoğraf: ' + l.length);
       esit(new Set(l).size, l.length);
     });
+    ekle('Titreşim: ayrı bir ayar; sarsıntıyı kapatmış eski kayıtta kendiliğinden açılmıyor', () => {
+      const K = O.Kayit, oku = (ay) => K.birlestir(K.varsayilan(), K.titresimEkle({ kayitSurumu: K.SURUM, ayarlar: ay })).ayarlar.titresim;
+      esit(oku({ sarsinti: false }), false); esit(oku({ sarsinti: true, azaltilmisHareket: true }), false);
+      esit(oku({ sarsinti: false, titresim: true }), true); esit(oku({ sarsinti: true, azaltilmisHareket: false }), K.varsayilan().ayarlar.titresim);
+      const E = O.Efekt, eski = K.veri, var_ = E.titreVar;
+      K.veri = K.varsayilan(); E.titreVar = () => true;
+      try {
+        let n = E.titreSay; K.veri.ayarlar.titresim = false; E.titre(5); esit(E.titreSay, n);
+        K.veri.ayarlar.titresim = true; K.veri.ayarlar.sarsinti = false; E.titre(5); esit(E.titreSay, n + 1);
+      } finally { K.veri = eski; E.titreVar = var_; }
+    });
+    ekle('Atış: çöp kutuya hızlanarak girer, kıvrımın sonu hep yukarıdan iner', () => {
+      const h = O.AYARLAR.ucus.hizlanma, e = (v) => v * (1 - h + h * v);
+      esit(e(0), 0); esit(e(1), 1);
+      if (!(e(1) - e(0.95) > e(0.55) - e(0.5) && e(0.55) - e(0.5) > e(0.05))) throw new Error('hızlanmıyor');
+      if (!(O.AYARLAR.ucus.sonOlcek >= 0.35)) throw new Error('girerken görünmeyecek kadar küçük');
+    });
     (window.DERT_TESTLERI || []).forEach((f) => f({ ekle, esit, O }));
 
     zincir.then(() => {
