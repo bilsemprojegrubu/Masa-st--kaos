@@ -290,7 +290,6 @@
     const U = O.Arayuz;
     MG.donus = donus || 'menu';
     MG.acik = true;
-    U.afislerTemizle();   // oyundan kalan bildirim mağazanın tuşunu örtmesin
     if (!MG.sayac) { MG.sayac = U.yuvarlayici(U.$('magazaBakiye'), G.puan()); }
     bakiyeYaz(true);
     kartlariCiz();

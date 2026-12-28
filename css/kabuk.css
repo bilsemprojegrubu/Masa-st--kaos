@@ -131,9 +131,9 @@ body.oyunda .afis { display: grid; grid-template-columns: auto minmax(0, 1fr); g
 body.oyunda .afis-ust { display: flex; grid-area: 1 / 2; gap: 6px; font-size: 12px; line-height: 1.4; } body.oyunda .afis-ust svg { width: 14px; height: 14px; }
 body.oyunda .afis-ikon { grid-area: 1 / 1 / 3 / 2; } body.oyunda .afis-yazi { grid-area: 2 / 2; min-width: 0; } body.oyunda .afis-baslik { font-size: 17px; line-height: 1.25; } body.oyunda .afis-alt { margin: 0; font-size: 14px; line-height: 1.3; }
 body.buyuk-yazi.oyunda .afis { min-width: 0; max-width: min(400px, calc((100vw - 28px) / 1.2)); }
-/* Küçük ekranda mini oyun açıkken: tek satırlık ince bildirim, pencerenin başlığını ve süresini örtmez */
+/* Küçük ekranda mini oyun açıkken: tek satırlık ince bildirim, görev çubuğunun üstünde durur (pencere oraya hiç inmez) */
 @media (max-width: 1000px), (max-height: 520px) {
-  body.oyunda.mini-acik #afisler { top: 6px; }
+  body.oyunda.mini-acik #afisler { top: auto; bottom: 3px; }
   body.oyunda.mini-acik .afis { min-width: 0; padding: 5px 14px 6px 10px; } body.oyunda.mini-acik .afis-ust, body.oyunda.mini-acik .afis-alt { display: none; }
   body.oyunda.mini-acik .afis-ikon { width: 22px; height: 22px; } body.oyunda.mini-acik .afis-baslik { font-size: 15px; }
 }

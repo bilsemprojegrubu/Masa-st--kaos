@@ -1794,11 +1794,11 @@
       const L = O.DOSYA_SABLON.muzik; if (!L.length) throw new Error('şablon yok');
       L.forEach((s, i) => { if (!s.sarki) throw new Error('şarkı adı yok: ' + i); const r = O.Sarki.kur(s); if (!(r.sure > 0)) throw new Error('süre yok: ' + i); });
     });
-    ekle('Müzik kısma: üst üste gelince en uzun süre ve en düşük ses kazanır', () => {
-      const b = O.Ses.kismaBirlestir;
-      let r = b(null, 5, 0.4); esit(r.son, 5); esit(r.seviye, 0.4);
-      r = b({ son: 9, seviye: 0.3 }, 5, 0.6); esit(r.son, 9); esit(r.seviye, 0.3);
-      r = b({ son: 4, seviye: 0.7 }, 6, 0.2); esit(r.son, 6); esit(r.seviye, 0.2);
+    ekle('Müzik kısma: üst üste gelince her biri kendi süresinde biter, en kısığı duyulur', () => {
+      const p = (l) => O.Ses.kismaPlani(l).map((a) => a.an + ':' + a.seviye).join(' ');
+      esit(p([{ son: 5, seviye: 0.4 }]), '0:0.4 5:1');
+      esit(p([{ son: 9, seviye: 0.3 }, { son: 5, seviye: 0.6 }]), '0:0.3 9:1');
+      esit(p([{ son: 4, seviye: 0.02 }, { son: 6, seviye: 0.3 }]), '0:0.02 4:0.3 6:1');
     });
 
   (window.DERT_TESTLERI || []).forEach((f) => f({ ekle: tanitimsiz, esit, O }));

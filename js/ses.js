@@ -27,7 +27,7 @@
 
   /* ---------- Kurulum (ilk tıklamada çağrılır, tarayıcı kuralı) ---------- */
   S.baslat = function () {
-    if (S.ctx && S.ctx.state === 'closed') S.ctx = null; // kapanmış ses sistemi yeniden kurulur
+    if (S.ctx && S.ctx.state === 'closed') { S.ctx = null; kismalar = []; } // kapanmış ses sistemi yeniden kurulur (saati de baştan başlar)
     if (S.ctx) {
       if ((S.ctx.state === 'suspended' || S.ctx.state === 'interrupted') && !document.hidden) S.ctx.resume().catch(() => {});
       return;
@@ -1278,20 +1278,26 @@
   }
 
   /* Büyük kutlamalarda müzik kısa süre geri çekilir, kutlama sesi öne çıkar */
-  let kisma = { son: 0, seviye: 1 };
-  /* Üst üste kısmalarda kısa olan uzun olanı erken açmaz: en geç biten süre ve en kısık seviye geçerli kalır.
-     birak: kısmayı isteyen iş bitti (müzik dosyası durdu), eskisini beklemeden aç. */
+  let kismalar = [];
+  /* Üst üste kısmalar: her biri kendi süresi kadar sürer, o an süren en kısık olanı duyulur.
+     birak: kısmayı isteyen iş bitti (müzik dosyası durdu), eskilerini beklemeden aç. */
   S.muzikKis = function (sure, seviye, birak) {
     if (!S.ctx || !S.muzikKisma) return;
     const t = S.ctx.currentTime;
     const g = S.muzikKisma.gain;
-    const y = S.kismaBirlestir(birak || t >= kisma.son ? null : kisma, t + (sure || 2), seviye === undefined ? 0.15 : seviye);
-    kisma = y;
+    if (birak) kismalar = [];
+    kismalar = kismalar.filter((k) => k.son > t);
+    kismalar.push({ son: t + (sure || 2), seviye: seviye === undefined ? 0.15 : seviye });
     g.cancelScheduledValues(t);
-    g.setTargetAtTime(y.seviye, t, 0.06);
-    g.setTargetAtTime(1, y.son, 0.6);
+    S.kismaPlani(kismalar).forEach((a, i) => g.setTargetAtTime(a.seviye, i ? a.an : t, i ? 0.6 : 0.06));
   };
-  S.kismaBirlestir = (eski, son, seviye) => eski ? { son: Math.max(eski.son, son), seviye: Math.min(eski.seviye, seviye) } : { son, seviye };
+  /* Kısmalardan basamaklar: önce en kısık seviye, sonra her bitişte kalanların en kısığı, en sonda 1 */
+  S.kismaPlani = function (liste) {
+    const sirali = liste.slice().sort((a, b) => a.son - b.son), enKisik = (i) => sirali.slice(i).reduce((m, k) => Math.min(m, k.seviye), 1);
+    const plan = [{ an: 0, seviye: enKisik(0) }];
+    sirali.forEach((k, i) => { const s = enKisik(i + 1); if (s !== plan[plan.length - 1].seviye) plan.push({ an: k.son, seviye: s }); });
+    return plan;
+  };
 
   /* Kapak sesleri */
   S.kapakAc = function (pan) {

@@ -188,7 +188,7 @@
       puan: 0, atilan: 0, enBuyukKombo: 0, kaybedilen: 0, patlatilan: 0, kurtarilan: 0, miniKuyruk: [],
       guclar: [], geriYuklenen: 0, geriBekliyor: 0, supurge: null, supurgeT: 0, yavasT: 0, buyukT: 0, nabiz: 0, kalpT: 0, zamanlayicilar: [],
       dalgaBas: 0, kirli: false, tertemizT: 0, tehlike: false, ferahT: 0, gucT: 0,
-      ipucuAktif: null, ipucuKuyruk: [], ipucuGorulen: {}, tanitim: null, sonUyari: {}, gp: null,
+      ipucuAktif: null, ipucuKuyruk: [], ipucuGorulen: {}, ipucuAra: 0, ipucuAn: 0, tanitim: null, sonUyari: {}, gp: null,
       ogretici: !sinav && p.ogretici && !kayit.ogreticiBitti,
     });
     // Eğitim turlarını bitiren oyuncuya aynı ipuçları ikinci kez gösterilmez
@@ -797,7 +797,7 @@
       M.girisKilit = true; M.kutu.aktif = false; M.basili = null;
       M.simgeler.forEach((x) => { x.secili = false; });
       O.Cop.tusGizle();
-      if (KS.ipucuAktif) ipucuGizle(false);
+      ipucuBeklet();
       MO.baslat(MO.dosyadan(ad), { dosyaAdi: ad, odul: true, bitince: yedekBitti });
     };
     evet.addEventListener('click', () => karar(true));
@@ -843,7 +843,7 @@
     M.girisKilit = true; M.kutu.aktif = false; M.basili = null;
     M.simgeler.forEach((x) => { x.secili = false; });
     O.Cop.tusGizle();
-    if (KS.ipucuAktif) ipucuGizle(false);
+    ipucuBeklet();
     MO.baslat(MO.dosyadan(ad), { dosyaAdi: ad, odulsuz, bitince: (b) => miniBitti(b, ad, odulsuz, odulsuz) });
   }
 
@@ -1049,20 +1049,27 @@
     if (!KS.ogretici || KS.ipucuGorulen[ad]) return;
     if (KS.durum === 'bitti' || KS.durum === 'kaybedildi') return;
     KS.ipucuGorulen[ad] = true;
-    if (KS.ipucuAktif) { KS.ipucuKuyruk.push({ ad, sure }); return; }
+    if (KS.ipucuAktif || KS.ipucuKuyruk.length || ipucuEngel()) { KS.ipucuKuyruk.push({ ad, sure }); return; }   // sırası gelince ogreticiKontrol gösterir
     ipucuGoster(ad, sure);
   }
   KS.ipucu = ipucu;
 
+  /* Mini oyun penceresinin üstünü örtmesin: pencere açıkken ve sırada mini oyun varken ipucu bekler */
+  const ipucuEngel = () => !!((O.MiniOyun && O.MiniOyun.aktif) || KS.miniKuyruk.length);
+  /* Mini oyun açılırken ekrandaki ipucu kalkar; daha okunmamışsa pencere kapanınca baştan gösterilir */
+  function ipucuBeklet() {
+    const ad = KS.ipucuAktif;
+    if (!ad) return;
+    const okunmadi = ad === 'copDoluyor' || KS.ipucuAn < 2;
+    ipucuGizle(false);
+    if (okunmadi && ad !== 'kutuCiz') KS.ipucuKuyruk.unshift({ ad });
+  }
   const IPUCU_SURE = { kutuCiz: 0, aferin: 4.5, doluluk: 6, copDoluyor: 0, onemli: 7, guc: 6, sonDalga: 4 };
   function ipucuGoster(ad, sure) {
     const el = O.Arayuz.$('ipucu');
     if (!el) return;
-    if (O.MiniOyun && O.MiniOyun.aktif) {   // mini oyun penceresinin üstünü örtmesin: pencere kapanınca çıkar
-      zamanla(0.7, () => { if (KS.durum === 'bitti' || KS.durum === 'kaybedildi') return; if (KS.ipucuAktif) KS.ipucuKuyruk.push({ ad, sure }); else ipucuGoster(ad, sure); });
-      return;
-    }
-    KS.ipucuAktif = ad;
+    KS.ipucuAktif = ad; KS.ipucuAn = 0;
+    const no = KS.ipucuNo = (KS.ipucuNo || 0) + 1;
     const dokun = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     O.Arayuz.$('ipucuMetin').textContent = (dokun && MT.ipucuDokunmatik[ad]) || MT.ipucu[ad];
     el.classList.remove('git');
@@ -1072,7 +1079,7 @@
     document.body.classList.toggle('vurgu-guc', ad === 'guc');
     if (O.Ses) O.Ses.ipucu();
     const sn = sure !== undefined ? sure : IPUCU_SURE[ad];
-    if (sn > 0) zamanla(sn, () => { if (KS.ipucuAktif === ad) ipucuBitir(); });
+    if (sn > 0) zamanla(sn, () => { if (KS.ipucuAktif === ad && KS.ipucuNo === no) ipucuBitir(); });
     if (ad === 'onemli') KS.onemliVurgu = 6;
   }
   function ipucuBitir() {
@@ -1080,8 +1087,7 @@
     KS.ipucuAktif = null;
     document.body.classList.remove('vurgu-doluluk', 'vurgu-guc');
     if (el) { el.classList.remove('acik'); el.classList.add('git'); }
-    const sonraki = KS.ipucuKuyruk.shift();
-    if (sonraki) zamanla(0.5, () => { if (!KS.ipucuAktif) ipucuGoster(sonraki.ad, sonraki.sure); });
+    KS.ipucuAra = 0.5;
   }
   function ipucuGizle(hepsi) {
     const el = O.Arayuz && O.Arayuz.$('ipucu');
@@ -1100,6 +1106,9 @@
       ipucu('copDoluyor');
     } else if (ad === 'bosaltildi') {
       if (KS.ipucuAktif === 'copDoluyor') ipucuBitir();
+      const n = KS.ipucuKuyruk.length;
+      KS.ipucuKuyruk = KS.ipucuKuyruk.filter((x) => x.ad !== 'copDoluyor');   // kutu boşaldı: bekleyen ipucu artık yanlış
+      if (KS.ipucuKuyruk.length < n) KS.ipucuGorulen.copDoluyor = false;       // kutu yine dolunca gelsin
     }
   }
   function ogreticiKontrol() {
@@ -1107,6 +1116,9 @@
     const b = O.Cop.kutular.reduce((a, x) => (!a || x.sayi > a.sayi ? x : a), null);
     if (b && b.sayi >= Math.ceil(b.kapasite * 0.6) && !KS.ipucuGorulen.copDoluyor) ipucu('copDoluyor');
     if (KS.onemliVurgu > 0) KS.onemliVurgu -= 1 / 120;
+    if (KS.ipucuAktif) KS.ipucuAn += 1 / 120;   // ekranda kaç saniyedir duruyor
+    if (KS.ipucuAra > 0) KS.ipucuAra -= 1 / 120;
+    else if (KS.ipucuKuyruk.length && !KS.ipucuAktif && !ipucuEngel() && KS.durum !== 'bitti' && KS.durum !== 'kaybedildi') { const s = KS.ipucuKuyruk.shift(); ipucuGoster(s.ad, s.sure); }
   }
 
   /* ---------- Bölüm sonu ---------- */
