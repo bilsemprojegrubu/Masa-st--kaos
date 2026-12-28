@@ -53,7 +53,7 @@ Kod `js/firtina.js`, sayılar `ayarlar.js` → `firtina`, yazılar `metinler.js`
 Başlat'taki **Nasıl oynanır** uygulaması kuralları kısaca gösterir.
 
 ### Kaos Modu
-- Masaüstü **dalga dalga** yeni simgelerle dolar. Her bölüm **3 dalga**dır; son dalgayı atlatınca bölüm biter. Her dalga öncekinden kalabalıktır; dalga sakin başlar, ortasında yoğunlaşır, sonunda kısa bir nefes verir.
+- Masaüstü **dalga dalga** yeni simgelerle dolar. Her bölüm **3 dalga**dır; son dalgayı atlatınca bölüm biter. Son dalganın son 6 saniyesinde yeni çöp gelmez; masaüstünü temizlersen bölüm süreyi beklemeden biter, kalanlar tek süpürmede kutuya uçar. Her dalga öncekinden kalabalıktır; dalga sakin başlar, ortasında yoğunlaşır, sonunda kısa bir nefes verir.
 - Alttaki **Doluluk** çubuğu masaüstündeki simge sayısını gösterir. **250**'ye ulaşırsa masaüstü taşar
   ve bölüm kaybedilir (dert değil, "Tekrar dene"!). %80'i geçince kalp atışı duyulur, ekran kenarları kırmızı atar.
 - Kutunun bir **sınırı** var: başta 2,7×2,7 cm. Sınıra gelince kutunun dayandığı kenar parlar.

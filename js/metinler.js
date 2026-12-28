@@ -119,8 +119,10 @@ Oyun.METIN = {
   tertemiz: 'Tertemiz!', tertemizAlt: ['Uzun sürmez.', 'Ekranın rengi buymuş.', 'Çabuk, fotoğrafını çek.', 'Çöp kutusu gururlandı.'],
   bolumBaslik: 'Bölüm {bolum}',
   bolumAlt: '{dalga} dalgayı atlat, masaüstü taşmasın!',
+  bolumYeniKutu: 'Yeni kutun hazır: {boy}',
   bolumTamam: 'BÖLÜM TAMAM!',
   bolumTamamAlt: '{sayi} çöp attın, kalanlar da gitsin.',
+  bolumTamamTemiz: '{sayi} çöp attın, masaüstü tertemiz.',
   yeniTur: {
     kacan: ['Yeni: Kaçan çöp!', 'İmleç yaklaşınca kaçar. Köşeye sıkıştır!'],
     bolunen: ['Yeni: Bölünen çöp!', 'Uzun süre atılmazsa ikiye bölünür. Önce onu at!'],
@@ -267,7 +269,11 @@ Oyun.METIN = {
 
   /* ---- Bölüm kaybı ---- */
   bkBaslik: 'Masaüstü taştı!',
-  bkAltlar: ['Olsun, bir daha dene!', 'Çöpler bu sefer kazandı… şimdilik.', 'Az kalmıştı! İstersen biraz dinlen, sonra tekrar deneriz.', 'Masaüstü biraz fazla coştu.'],
+  bkDalgada: '{dalga}. dalgada taştı, dalganın bitmesine {sn} saniye vardı.',
+  bkMolada: '{dalga}. dalga bitmişti, arada taştı.',
+  bkSonDalgada: 'Son dalgaya kadar geldin, {sn} saniye daha lazımdı.',
+  bkAzKaldi: 'Az kalmıştı! Bölümün bitmesine {sn} saniye vardı.',
+  bkSonAn: 'Az kalmıştı! Süre dolmuştu, son işler bitmedi.',
   bkPuan: 'Oyun puanı',
   bkAtilan: 'Atılan çöp',
   bkDalga: 'Ulaşılan dalga',
@@ -712,7 +718,7 @@ Oyun.METIN = {
       acik: 'Burada bir kapı var gibi. Ama şimdilik kilitli…',
       kilitli: 'Sınırsız Kutu’nun ötesinde bir şey seni bekliyor.',
     },
-    alindiAfis: '{ad} alındı!',
+    alindiDuyuru: '{ad} alındı: {deger}',   // yalnızca ekran okuyucu
   },
   sinav: {
     ad: 'Son Sınav',
@@ -722,7 +728,7 @@ Oyun.METIN = {
     gecildiBaslik: 'SON SINAV GEÇİLDİ!',
     gecildiAlt: 'Sınırsız Kutu için bir şart daha tamam.',
     kaybiBaslik: 'Sınav bitti',
-    kaybiAlt: ['Bir önemli dosya çöpe gitti. Olsun, bir daha dene!', 'Çok az kalmıştı. Hazır olunca tekrar gir.', 'Kimse ilk seferde geçemez. Bir daha?'],
+    kaybiOnemli: 'Bir önemli dosya çöpe gitti. Sınavda geri yükleme yok.',
   },
 
   /* ---- Kayıt yönetimi (Ayarlar) ---- */

@@ -219,8 +219,10 @@
     if (!sinav && O.Dogus && O.Dogus.gucleBasla() > 0) {
       for (let i = 0; i < Math.min(O.Dogus.gucleBasla(), KS.yuvaSayisi()); i++) zamanla(0.8 + i * 0.5, () => KS.gucVer(gucSec(), { x: M.W * 0.5, y: M.H * 0.5 }));
     }
-    // bölüm adı afişi
-    U.afis(Y.doldur(MT.bolumBaslik, { bolum }), dert ? Y.doldur(O.METIN.dert.haber, { dert: O.METIN.dert[dert].baslik }) : Y.doldur(MT.bolumAlt, { dalga: p.dalgaSayisi }), { sinif: 'afis-bolum', sure: dert ? 2200 : 1400 });
+    // bölüm adı afişi (yeni kutu alındıysa ve dert haberi yoksa kutunun boyu yazar)
+    const yeniKutu = O.Magaza && O.Magaza.yeniKutu;
+    if (O.Magaza) O.Magaza.yeniKutu = null;
+    U.afis(Y.doldur(MT.bolumBaslik, { bolum }), dert ? Y.doldur(O.METIN.dert.haber, { dert: O.METIN.dert[dert].baslik }) : yeniKutu ? Y.doldur(MT.bolumYeniKutu, { boy: yeniKutu }) : Y.doldur(MT.bolumAlt, { dalga: p.dalgaSayisi }), { sinif: 'afis-bolum', sure: dert ? 2200 : 1400 });
     if (sinav) {
       U.afislerTemizle();
       U.afis(MT.sinav.baslik, MT.sinav.alt, { sinif: 'afis-son afis-dalga', sure: 2600 });
@@ -398,8 +400,9 @@
       const nefes = KS.dalgaT >= p.dalgaSure * KA.dalgaAkis[KA.dalgaAkis.length - 2][0];
       if (KS.bekleyenGuc && KS.dalgaT > 2 && (M.simgeler.length >= KA.gucDalgaSimge || KS.dalgaT >= KA.gucDalgaEnGec)) { KS.bekleyenGuc = false; KS.gucVer(null, null); }
       // ekran neredeyse boşsa yeni simgeler 4 kat hızlı gelir: oyuncu boş ekranda beklemesin (dalga süresi aynı kalır)
+      const kapanis = kapanisMi();   // bölümün son saniyeleri: yeni çöp gelmez, temizleyen bitirir
       const bosCarpan = (!KS.galeri && !nefes && M.simgeler.length <= KA.azEkranEsik) ? KA.bosEkranHiz : 1;
-      KS.gelisBirikim += hiz * sd * bosCarpan * O.Dertler.gelis();
+      if (!kapanis) KS.gelisBirikim += hiz * sd * bosCarpan * O.Dertler.gelis();
       while (KS.gelisBirikim >= KS.sonrakiGrup) {
         KS.gelisBirikim -= KS.sonrakiGrup;
         grupEkle(KS.sonrakiGrup);
@@ -407,11 +410,11 @@
       }
       while (KS.onemliZamanlari.length && KS.dalgaT >= KS.onemliZamanlari[0]) { KS.onemliZamanlari.shift(); onemliEkle(); }
       // mini oyun açıkken ya da sırada bekleyen varsa dalga bitmez (önce dosya kurtarılsın)
-      if (KS.dalgaT >= p.dalgaSure) {
+      if (KS.dalgaT >= p.dalgaSure || (kapanis && copSayisi() <= KA.sonDalgaKalan)) {
         // ayrıca: geri yükle sorusu açıksa, havada önemli dosya varsa, son dalgada havada simge/zincir varsa bölüm bitmez
         const sonDalga = KS.dalga >= p.dalgaSayisi;
         const havada = M.ucanlar.some((f) => f.s && f.s.tur === 'onemli') || (sonDalga && (M.ucanlar.length || M.zincirler.length));
-        if (miniVar || KS.miniKuyruk.length || KS.geriBekliyor > 0 || havada || O.Dertler.aktif) KS.dalgaT = p.dalgaSure; else dalgaBitti();
+        if (miniVar || KS.miniKuyruk.length || KS.geriBekliyor > 0 || havada || O.Dertler.aktif) KS.dalgaT = Math.min(KS.dalgaT, p.dalgaSure); else dalgaBitti();
       }
     } else if (KS.durum === 'mola') {
       if (!KS.yedekVar) KS.molaT -= sd;   // yedek disk sorusu ve oyunu sürerken mola bekler
@@ -483,6 +486,12 @@
     if (O.Ses) O.Ses.ferah();
   }
 
+  const copSayisi = () => O.Masaustu.simgeler.reduce((t, s) => t + (s.tur === 'onemli' || s.tur === 'virus' ? 0 : 1), 0);   // önemli dosya ve virüs kalan iş sayılmaz
+  /* Son dalganın nefes payı mı? (Son Sınav'da yok: orası sonuna kadar sürer) */
+  function kapanisMi() {
+    return KS.durum === 'dalga' && !KS.sinavmi && !KS.galeri && KS.dalga >= KS.p.dalgaSayisi &&
+      KS.dalgaT >= KS.p.dalgaSure * KA.dalgaAkis[KA.dalgaAkis.length - 2][0];
+  }
   /* Bölüm kazanıldı: masaüstünde kalan çöpler çöp kutusuna yakın olandan başlayıp sırayla patlar.
      Yalnızca gösteri: puan ve kayıt bundan önce hesaplanır, önemli dosyalar yerinde kalır. */
   function kalanlariTopla() {
@@ -492,8 +501,15 @@
     if (!liste.length) return;
     liste.sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y));
     const ara = Math.min(KA.toplamaAralik, KA.toplamaSure / liste.length), no = 'topla' + (++M.zincirNo);
-    const parca = liste.length > 80 ? 3 : 7;
-    liste.forEach((s, i) => zamanla(0.45 + i * ara, () => {
+    const parca = liste.length > 80 ? 3 : 7, sakin = E.azaltilmis();
+    // kalanlar tek süpürmede kutuya uçar (puan vermez); azaltılmış harekette oldukları yerde silinirler
+    if (!sakin) liste.forEach((s, i) => zamanla(0.25 + i * ara, () => {
+      if (s.gelisGecikme > 0 || M.simgeler.indexOf(s) < 0) return;
+      const kt = O.Cop.kutular.length ? O.Cop.kutular.map((b) => O.Cop.agiz(b)).sort((p, q) => Math.hypot(p.x - s.x, p.y - s.y) - Math.hypot(q.x - s.x, q.y - s.y))[0] : a;
+      s.dizili = null; s.sabit = false; s.secili = false;
+      s.yol = { x0: s.x, y0: s.y, x1: kt.x, y1: kt.y, o0: s.ol.d, t: 0, sure: KA.toplamaUcus, stil: 'topla' };
+    }));
+    liste.forEach((s, i) => zamanla(0.25 + i * ara + (sakin ? 0 : KA.toplamaUcus), () => {
       const k = M.simgeler.indexOf(s);
       if (k < 0) return;
       M.simgeler.splice(k, 1);
@@ -512,6 +528,7 @@
     if (KS.durum !== 'dalga' && !mola) return;
     const cop = M.ucanlar.length > 0 || M.zincirler.length > 0 || M.simgeler.some((s) => s.tur !== 'onemli');
     if (cop) { KS.kirli = true; return; }
+    if (kapanisMi()) return;   // son dalgada bunun yerini bölüm sonu kutlaması alır
     if (!KS.kirli || (O.MiniOyun && O.MiniOyun.aktif)) return;
     KS.kirli = false;   // şimdi kutlanmadıysa sonradan, boş ekranda da kutlanmasın
     if (mola ? KS.tertemizT > KA.tertemizAra - KA.tertemizMola : KS.tertemizT > 0 || KS.dalgaT < 2) return;
@@ -686,7 +703,7 @@
     cop.egim.h += 5; cop.zipla.h -= 160 * M.olcek; cop.mutlu = 0;
     if (O.Ses) O.Ses.onemliAtildi(E.pan(ag.x));
     if (miniYok) return;
-    if (KS.sinavmi) { zamanla(0.5, kaybet); return; } // Son Sınav: geri yükleme yok, sınav biter
+    if (KS.sinavmi) { zamanla(0.5, () => kaybet('onemli')); return; } // Son Sınav: geri yükleme yok, sınav biter
     const D = O.Dogus;
     if (D && D.geriYukleHak() > KS.geriYuklenen + KS.geriBekliyor && !KS.galeri) { geriSor(s.ad, s.kurtarildi); return; }
     normalAkis(s.ad, s.kurtarildi);
@@ -1101,7 +1118,7 @@
 
     // kutlama: afiş, havai fişek, zafer melodisi; korunan dosyalar tek tek parlar
     U.afislerTemizle();
-    const kutlaAlt = (O.Kullanici && O.Kullanici.bazen(0.3) ? O.Kullanici.hitap(Y.sec(MT.kullanici.bolumSozleri)) : KS.atilan > 0 ? Y.doldur(MT.bolumTamamAlt, { sayi: Y.sayi(KS.atilan) }) : Y.doldur(MT.bsBaslik, { bolum: KS.bolum }));
+    const kutlaAlt = (O.Kullanici && O.Kullanici.bazen(0.3) ? O.Kullanici.hitap(Y.sec(MT.kullanici.bolumSozleri)) : KS.atilan > 0 ? Y.doldur(copSayisi() > KA.sonDalgaKalan ? MT.bolumTamamAlt : MT.bolumTamamTemiz, { sayi: Y.sayi(KS.atilan) }) : Y.doldur(MT.bsBaslik, { bolum: KS.bolum }));
     E.yazi(MT.bolumTamam, M.W / 2, M.H * 0.38, { boyut: 60 * Math.min(1.2, M.olcek), renk: '#ffe08a', sure: 2.3, vy: -6, alt: kutlaAlt });
     E.don(60);
     E.titre([30, 60, 30, 60, 60]);
@@ -1109,13 +1126,13 @@
     E.parilt(1.3);
     for (let i = 0; i < 5; i++) E.fisek(Y.rast(M.W * 0.15, M.W * 0.85), Y.rast(M.H * 0.12, M.H * 0.4), { gecikme: 0.2 + i * 0.2 });
     if (O.Ses) { O.Ses.parilti(); setTimeout(() => (KS.aktif || KS.galeri) && KS.bitti && O.Ses.zaferMelodisi(), 350); }
-    korunanlar.forEach((s, i) => zamanla(0.5 + i * 0.22, () => {
+    korunanlar.forEach((s, i) => zamanla(0.4 + i * 0.16, () => {
       E.halka(s.x, s.y, { r1: 60 * M.olcek, sure: 0.5, renk: A.tema.onemli, kalinlik: 4 });
       E.yazi('+' + KA.gpKorunan, s.x, s.y - 34 * M.olcek, { boyut: 20, renk: A.tema.onemli, sure: 1, vy: -50 });
       s.ol.h += 6;
       if (O.Ses) O.Ses.puanKalem(i);
     }));
-    zamanla(2.4 + korunanlar.length * 0.12, bolumSonuGoster);
+    zamanla(1.9 + Math.max(0, korunanlar.length - 4) * 0.16, bolumSonuGoster);
   }
 
   /* Son Sınav geçildi: büyük kutlama, sonra Mağaza (Sınırsız Kutu kartı) açılır */
@@ -1145,7 +1162,7 @@
     }
     const liste = U.$('bsKalemler');
     liste.textContent = '';
-    const satirlar = gp.kalemler.map((k) => {
+    const satirlar = gp.kalemler.filter((k) => k.deger !== 0).map((k) => {   // sıfır kazandıran satır bekletmesin
       const sat = document.createElement('div');
       sat.className = 'bs-kalem' + (k.deger < 0 ? ' eksi' : '');
       const ad = document.createElement('span'); ad.textContent = k.etiket;
@@ -1156,8 +1173,15 @@
     });
     const top = U.$('bsToplam');
     top.textContent = '0';
-    U.$('bsBirikim').textContent = '';
-    U.$('bsRekor').hidden = true;
+    // birikim ve rekor satırının yeri baştan ayrılır: sonda belirince tuşlar kaymaz
+    const re = U.$('bsRekor'), bir = U.$('bsBirikim');
+    bir.textContent = Y.doldur(MT.bsBirikim, { puan: Y.sayi(O.Kayit.veri.kaos.gelisimPuani) });
+    re.hidden = !gp.yeniRekor;
+    if (gp.yeniRekor) re.textContent = O.Kullanici && O.Kullanici.var() ? O.Kullanici.hitap(Y.sec(MT.kullanici.rekorSozleri)) : MT.bsYeniRekor;
+    // mavi tuş: alınacak bir şey varsa mağaza, yoksa sonraki bölüm
+    const alVar = O.Magaza.alinacakVar() && !U.$('bsMagaza').hidden, asil = U.$(alVar ? 'bsMagaza' : 'bsSonraki');
+    U.$('bsMagaza').classList.toggle('tus-birincil', alVar);
+    U.$('bsSonraki').classList.toggle('tus-birincil', !alVar);
     U.$('ekran-bolumsonu').classList.remove('toplam-gel');
     U.ekranGoster('bolumsonu', { odaksiz: true });
     // kalemler tek tek gelir, sayılar dönerek artar, her kalemde tıngırtı, sonda büyük akor
@@ -1170,11 +1194,11 @@
         if (!gecerli() || tamam) return;
         x.sat.classList.add('gel');
         if (O.Ses) O.Ses.puanKalem(i);
-        sayiSay(x.dg, x.deger, 0.45, (v) => (v < 0 ? '−' + Y.sayi(-v) : '+' + Y.sayi(v)));
+        sayiSay(x.dg, x.deger, 0.3, (v) => (v < 0 ? '−' + Y.sayi(-v) : '+' + Y.sayi(v)));
         toplam += x.deger;
         const t = Math.max(0, toplam);
-        setTimeout(() => { if (gecerli() && !tamam) sayiSay(top, t, 0.35, Y.sayi, parseInt(top.dataset.v || '0', 10)); }, 250);
-      }, 450 + i * 520);
+        setTimeout(() => { if (gecerli() && !tamam) sayiSay(top, t, 0.24, Y.sayi, parseInt(top.dataset.v || '0', 10)); }, 120);
+      }, 200 + i * KA.ozetSatir * 1000);
     });
     // beklemek istemeyen karta dokunur: kalan sayılar bir anda dolar
     const ozetiBitir = KS.ozetiBitir = () => {
@@ -1184,14 +1208,12 @@
       sayiSay(top, Math.max(0, satirlar.reduce((a, x) => a + x.deger, 0)), 0.25, Y.sayi, parseInt(top.dataset.v || '0', 10));
       U.$('ekran-bolumsonu').classList.add('toplam-gel');
       U.pop(top, 'pop-buyuk');
-      U.$('bsBirikim').textContent = Y.doldur(MT.bsBirikim, { puan: Y.sayi(O.Kayit.veri.kaos.gelisimPuani) });
-      if (gp.yeniRekor) { const re = U.$('bsRekor'); re.hidden = false; re.textContent = O.Kullanici && O.Kullanici.var() ? O.Kullanici.hitap(Y.sec(MT.kullanici.rekorSozleri)) : MT.bsYeniRekor; }
       if (O.Ses) { O.Ses.puanAkor(); if (gp.yeniRekor) setTimeout(() => O.Ses.yeniRekor(), 500); }
       const E = O.Efekt, M = O.Masaustu;
       E.konfeti(M.W / 2, M.H * 0.85, 90);
-      setTimeout(() => { const t = U.$('bsSonraki'); if (t && U.acikEkran === 'bolumsonu') try { t.focus({ preventScroll: true }); } catch (e) { /* */ } }, 300);
+      setTimeout(() => { if (U.acikEkran === 'bolumsonu') try { asil.focus({ preventScroll: true }); } catch (e) { /* */ } }, 120);
     };
-    setTimeout(ozetiBitir, 450 + satirlar.length * 520 + 350);
+    setTimeout(ozetiBitir, 200 + satirlar.length * KA.ozetSatir * 1000 + 200);
   }
 
   /* Bir öğedeki sayıyı dönerek say (her değişimde minik tık) */
@@ -1212,8 +1234,16 @@
   }
 
   /* ---------- Bölüm kaybı ---------- */
-  function kaybet() {
+  /* Ne kadar kalmıştı? Gerçek sayıyla söylenir. */
+  KS.kayipSozu = function (v) {
+    if (v.neden === 'onemli') return MT.sinav.kaybiOnemli;
+    const sn = Math.ceil(v.kalan), son = v.dalga >= v.toplam;
+    if (v.mola || sn <= 0) return Y.doldur(son ? MT.bkSonAn : MT.bkMolada, { dalga: v.dalga });
+    return Y.doldur(!son ? MT.bkDalgada : sn <= KA.azKaldiSn ? MT.bkAzKaldi : MT.bkSonDalgada, { dalga: v.dalga, sn });
+  };
+  function kaybet(neden) {
     if (KS.durum === 'kaybedildi' || KS.durum === 'bitti') return; // iki önemli dosya aynı anda gitse de bir kez kaybedilir
+    const soz = KS.kayipSozu({ neden, dalga: Math.max(1, KS.dalga), toplam: KS.p.dalgaSayisi, kalan: KS.p.dalgaSure - KS.dalgaT, mola: KS.durum === 'mola' });
     const M = O.Masaustu, E = O.Efekt, U = O.Arayuz;
     KS.durum = 'kaybedildi'; KS.bitti = true;
     O.Dertler.bitir('iptal');
@@ -1254,15 +1284,14 @@
     zamanla(1.7, () => {
       if (O.Ses) O.Ses.bolumKaybi();
       if (U.$('bkBaslik')) U.$('bkBaslik').textContent = KS.sinavmi ? MT.sinav.kaybiBaslik : MT.bkBaslik;
-      U.$('bkAlt').textContent = Y.sec(KS.sinavmi ? MT.sinav.kaybiAlt : MT.bkAltlar);
+      U.$('bkAlt').textContent = soz;
       const ist = U.$('bkIstatistik');
       ist.textContent = '';
       const satirlar = [[MT.bkPuan, Y.sayi(KS.puan)], [MT.bkAtilan, Y.sayi(KS.atilan)], [MT.bkDalga, KS.dalga + ' / ' + KS.p.dalgaSayisi]];
       if (!KS.sinavmi) satirlar.push([MT.bkTeselli, '+' + Y.sayi(teselli)]);
-      satirlar.forEach(([a, b], i) => {
+      satirlar.forEach(([a, b]) => {
         const sat = document.createElement('div');
         sat.className = 'bitis-satir';
-        sat.style.animationDelay = (0.25 + i * 0.12) + 's';
         const x = document.createElement('span'); x.textContent = a;
         const y = document.createElement('b'); y.textContent = b;
         sat.appendChild(x); sat.appendChild(y);
@@ -1584,7 +1613,7 @@
       bolumSonuGoster();
     },
     kaybet: () => {
-      KS.p = KS.parametre(3); KS.dalga = 2; KS.puan = 940; KS.atilan = 61; KS.durum = 'dalga';
+      KS.p = KS.parametre(3); KS.dalga = 2; KS.puan = 940; KS.atilan = 61; KS.durum = 'dalga'; KS.dalgaT = 13;
       kaybet();
     },
     tamam: () => {

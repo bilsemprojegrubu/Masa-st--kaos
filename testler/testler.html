@@ -1721,6 +1721,23 @@
     if (Math.abs(t - KS.toplamGelis(p)) > 0.5) return 'toplam tutmuyor: ' + t + ' / ' + KS.toplamGelis(p);
     KA.dalgaCarpanRahat.forEach((c, i) => { if (c > KA.dalgaCarpan[i] || c > KA.dalgaCarpanGec[i]) throw new Error('Rahat mod daha zor'); });
   });
+    ekle('Kaos: kaybetme cümlesi gerçekten ne kadar kaldığını söylüyor', () => {
+    const O = window.Oyun, MT = O.METIN.kaos || O.METIN, KS = O.Kaos, s = (o) => KS.kayipSozu(Object.assign({ dalga: 3, toplam: 3, kalan: 10 }, o));
+    if (/Az kalmıştı/.test(s({ dalga: 1, kalan: 5 }))) return 'ilk dalgada az kalmadı';
+    if (!/^1\. dalgada.* 5 saniye/.test(s({ dalga: 1, kalan: 4.2 }))) return 'dalga ve saniye yazmıyor: ' + s({ dalga: 1, kalan: 4.2 });
+    if (!/Az kalmıştı.* 10 saniye/.test(s({}))) return 'son dalganın sonu az kalmıştı demeli';
+    if (/Az kalmıştı/.test(s({ kalan: 25 }))) return 'son dalganın başı az değil';
+    if (/\d saniye|\{/.test(s({ kalan: 0 })) || /\{/.test(s({ dalga: 2, mola: true }))) return 'süre dolunca saniye yazmamalı';
+    if (!/önemli dosya/.test(s({ neden: 'onemli' }))) return 'sınavda neden yanlış';
+  });
+
+    ekle('Kaos: son dalganın nefes payı önemli dosyalardan önce başlamıyor', () => {
+    const KA = window.Oyun.AYARLAR.kaos, p = window.Oyun.Kaos.parametre(4), nefes = p.dalgaSure * KA.dalgaAkis[KA.dalgaAkis.length - 2][0];
+    if (nefes < p.dalgaSure - 6 - 0.01) return 'önemli dosya gelmeden bölüm bitebilir: ' + nefes;
+    if (!(KA.sonDalgaKalan >= 0 && KA.sonDalgaKalan <= 5)) return 'sonDalgaKalan';
+    if (0.25 + KA.toplamaSure + KA.toplamaUcus > 1.9) return 'özet açılınca hâlâ çöp uçuyor';
+  });
+
   (window.DERT_TESTLERI || []).forEach((f) => f({ ekle, esit, O }));
 
     zincir.then(() => {

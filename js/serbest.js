@@ -297,6 +297,14 @@
     };
     if (O.Basarim) O.Basarim.olay('serbestBitti', { sayi, sonsuz: !!SB.ayar.sonsuz });
     O.Efekt.don(120);
+    // beklemek istemeyen dokunur: gösteri sürer, özet hemen açılır
+    const s = SB.sov, atla = (e) => {
+      if (SB.sov !== s || s.ekran) { document.removeEventListener('pointerdown', atla, true); document.removeEventListener('keydown', atla, true); return; }
+      if (s.t < A.serbest.sovAtla || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
+      if (O.Arayuz.acikEkran) return;
+      s.atla = true;
+    };
+    document.addEventListener('pointerdown', atla, true); document.addEventListener('keydown', atla, true);
     if (O.Ses) O.Ses.muzikKis(6.5, 0.0); // önce bir an sessizlik, sonra kutlama öne çıksın
   };
 
@@ -328,7 +336,7 @@
       if (s.adim === 2) s.adim = 3;
     }
     // …ve konfeti gibi patlar
-    if (s.adim === 3 && s.t > 1.55) {
+    if (s.adim < 4 && (s.atla || (s.adim === 3 && s.t > 1.55))) {
       s.adim = 4;
       cop.olX.h = -9; cop.olY.h = -12; cop.mutlu = 2.5; cop.sayi = 0;
       E.konfeti(ag.x, ag.y, 260, { yayilma: 2.2, hizMin: 400, hizMax: 1000 });
@@ -339,9 +347,10 @@
       E.don(70);
       if (O.Ses) { O.Ses.patlama(E.pan(ag.x)); O.Ses.zaferMelodisi(); }
       // havai fişekler
-      for (let i = 0; i < 7; i++) E.fisek(Y.rast(M.W * 0.12, M.W * 0.88), Y.rast(M.H * 0.1, M.H * 0.38), { gecikme: 0.2 + i * 0.28 });
-      bitisEkraniGoster(s);
+      for (let i = 0; i < 4; i++) E.fisek(Y.rast(M.W * 0.12, M.W * 0.88), Y.rast(M.H * 0.1, M.H * 0.38), { gecikme: 0.15 + i * 0.28 });
     }
+    // patlama görülsün, pencere sonra gelsin
+    if (s.adim === 4 && !s.ekran && (s.atla || s.t > A.serbest.sovEkran)) { s.ekran = true; bitisEkraniGoster(s); }
     // gökyüzünden yavaşça konfeti yağmaya devam etsin
     if (s.adim === 4 && s.t < 6 && !E.azaltilmis()) {
       s.yagmur = (s.yagmur || 0) + dt;
@@ -405,7 +414,7 @@
     satirlar.forEach(([ad, deger], i) => {
       const sat = document.createElement('div');
       sat.className = 'ist-satir';
-      sat.style.animationDelay = (1.1 + i * 0.16) + 's';
+      sat.style.animationDelay = (0.35 + i * 0.16) + 's';
       const a = document.createElement('span'); a.className = 'ist-ad'; a.textContent = ad;
       const d = document.createElement('span'); d.className = 'ist-deger'; d.textContent = deger;
       sat.appendChild(a); sat.appendChild(d);
@@ -416,13 +425,13 @@
       tablo.appendChild(sat);
     });
     // istatistik satırları belirdikçe tıkırtı
-    satirlar.forEach((_, i) => setTimeout(() => { if (SB.bitti && O.Ses) O.Ses.sayacTik(i); }, (1.1 + i * 0.16) * 1000 + 300));
-    if (s.yeniRekor) setTimeout(() => { if (SB.bitti && O.Ses) O.Ses.yeniRekor(); if (SB.bitti && O.Basarim) O.Basarim.rekor(true); }, (1.1 + 4 * 0.16) * 1000 + 450);
+    satirlar.forEach((_, i) => setTimeout(() => { if (SB.bitti && O.Ses) O.Ses.sayacTik(i); }, (0.35 + i * 0.16) * 1000 + 120));
+    if (s.yeniRekor) setTimeout(() => { if (SB.bitti && O.Ses) O.Ses.yeniRekor(); if (SB.bitti && O.Basarim) O.Basarim.rekor(true); }, (0.35 + 4 * 0.16) * 1000 + 300);
     const tus = el.querySelector('.bitis-tuslar');
     const eskiP = tus.querySelector('.paylas-tus'); if (eskiP) eskiP.remove();
     if (O.Paylas && !s.sonsuz) tus.appendChild(O.Paylas.tusYap({ tip: 'r', sayi: SB.ayar.sayi, deger: Math.round(SB.sure * 10) / 10, rekorDegil: !s.yeniRekor }, s.yeniRekor));
     U.ekranGoster('bitis', { sessiz: true, odaksiz: true });
-    setTimeout(() => { const t = U.$('bitisTekrar'); if (t && SB.bitti) try { t.focus({ preventScroll: true }); } catch (e) { /* */ } }, 2200);
+    setTimeout(() => { const t = U.$('bitisTekrar'); if (t && SB.bitti) try { t.focus({ preventScroll: true }); } catch (e) { /* */ } }, 750);
     el.classList.toggle('tek-vurus', s.tekVurus);
   }
 

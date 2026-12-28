@@ -219,9 +219,9 @@
       ses: ['dalgaBitti', 'parilti'],
     },
     {
-      ad: 'Oh be! ve kalanları toplama (Kaos)', aciklama: 'Taşmaktan kurtulunca kenarlar yeşile döner. Bölüm bitince kalan çöpler sırayla patlayıp temizlenir.',
+      ad: 'Oh be! ve kalanları toplama (Kaos)', aciklama: 'Taşmaktan kurtulunca kenarlar yeşile döner. Bölüm bitince kalan çöpler tek süpürmede kutuya uçar (puan vermez).',
       tuslar: [['Oh be!', () => KS.demo.ferah()], ['Kalanları topla', () => KS.demo.topla()]],
-      kay: [['Toplama süresi', 'kaos.toplamaSure', 0.4, 4, 0.1], ['Patlama aralığı', 'kaos.toplamaAralik', 0.02, 0.3, 0.01], ['Ferahlama süresi', 'kaos.ferahSure', 0.3, 3, 0.1]],
+      kay: [['Toplama süresi', 'kaos.toplamaSure', 0.4, 4, 0.1], ['İki çöp arası', 'kaos.toplamaAralik', 0.02, 0.3, 0.01], ['Uçuş süresi', 'kaos.toplamaUcus', 0.15, 1, 0.01], ['Ferahlama süresi', 'kaos.ferahSure', 0.3, 3, 0.1]],
       ses: ['ferah'],
     },
     {
@@ -300,6 +300,7 @@
     {
       ad: 'Bitiş şovu', aciklama: 'Sessizlik → parıltı → çöp şişip konfeti gibi patlar → zafer melodisi → istatistikler.',
       tuslar: [['Oynat', () => { O.Serbest.sovKapat(); O.Serbest.sovDemo(); }]],
+      kay: [['Özetin açılışı', 'serbest.sovEkran', 1.6, 6, 0.1]],
       ses: ['parilti', 'patlama', 'zaferMelodisi', 'yeniRekor'],
     },
     {

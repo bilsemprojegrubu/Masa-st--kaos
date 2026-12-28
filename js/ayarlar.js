@@ -215,6 +215,8 @@ Oyun.AYARLAR = {
     enCok: 1000,
     hizlar: { durgun: 5, sakin: 20, hareketli: 58 }, // yüzme hızları (piksel/saniye)
     copGorselKapasite: 90,     // çöp kutusu bu kadar simgede "taşıyor" görünür (Serbest'te sınır yok)
+    sovEkran: 3.0,             // bitiş gösterisinde özet penceresinin açıldığı an (saniye)
+    sovAtla: 0.4,              // bu andan sonra ekrana dokunan özeti hemen açar
     bosaltmaSuresi: 1.5,       // çöpü boşaltma animasyonu süresi
     gelisHiziMin: 40,          // sonsuz modda saniyede en az kaç yeni klasör gelir (parti başına hız sabit kalır: kuyruk uzayıp masaüstü boş kalmasın)
     gelisSuresi: 3,            // yeni partinin gelme süresi
@@ -348,8 +350,12 @@ Oyun.AYARLAR = {
     dolulukSiniri: 250,        // masaüstünde bu kadar simge olunca bölüm kaybedilir
     ferahOran: 0.62,           // tehlikeden sonra doluluk bunun altına inince "Oh be!" anı
     ferahSure: 1.1,            // ferahlama ışığının süresi (saniye)
-    toplamaSure: 1.5,          // bölüm bitince masaüstünde kalan çöplerin sırayla patlayıp temizlenme süresi
-    toplamaAralik: 0.09,       // patlamalar arası en uzun bekleme (az çöp kaldıysa)
+    sonDalgaKalan: 2,          // son dalganın nefes payında ekranda en çok bu kadar çöp kaldıysa bölüm beklemeden biter (Son Sınav hariç)
+    toplamaSure: 1.0,          // bölüm bitince masaüstünde kalan çöplerin kutuya süpürülme süresi
+    toplamaAralik: 0.09,       // süpürülen iki çöp arasındaki en uzun bekleme (az çöp kaldıysa)
+    toplamaUcus: 0.42,         // süpürülen bir çöpün kutuya uçuş süresi
+    ozetSatir: 0.26,           // bölüm özetinde satırlar arası süre
+    azKaldiSn: 12,             // son dalgada en çok bu kadar saniye kala kaybedene "az kalmıştı" denir
     kritikOran: 0.8,           // doluluk bu orana gelince kenarlarda kırmızı nabız + kalp atışı
     copKapasite: 20,           // çöp kutusu kapasitesi (dolunca simgeler geri seker)
     bosaltmaSuresi: 3.0,       // çöpü boşaltma süresi (bu sırada çöp simge almaz)

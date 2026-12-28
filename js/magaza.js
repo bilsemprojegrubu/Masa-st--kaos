@@ -344,6 +344,8 @@
     paraUcur(U.$('magazaBakiye'), k.kok, Math.min(14, 4 + Math.round(Math.sqrt(r.fiyat) / 6)));
     const kb = k.kok.getBoundingClientRect();
     if (O.Efekt && O.Efekt.konfeti) O.Efekt.konfeti(kb.left + kb.width / 2, kb.top + 30, 40);
+    if (id === 'kutu') MG.yeniKutu = degerYazi(id, r.seviye);   // sıradaki bölümün başlığında söylenir
+    const eskiKare = id === 'kutu' && k.kok.querySelector('.m-kare.simdi'), eskiBoy = eskiKare ? eskiKare.offsetWidth : 0;
     k.kok.classList.remove('satin-alindi'); void k.kok.offsetWidth; k.kok.classList.add('satin-alindi');
     const sev = r.seviye;
     setTimeout(() => {
@@ -355,9 +357,12 @@
       U.pop(yeni.degerler.querySelector('.simdi b'), 'pop-buyuk');
       const dolu = yeni.pipler.children[sev - 1];
       if (dolu) dolu.classList.add('yeni');
+      // yeni kutu resimde eski boyundan yeni boyuna büyür
+      const kare = eskiBoy && yeni.kok.querySelector('.m-kare.simdi');
+      if (kare && kare.animate && !O.Efekt.azaltilmis()) kare.animate([{ width: eskiBoy + 'px', height: eskiBoy + 'px' }, { width: kare.style.width, height: kare.style.height }], { duration: 520, easing: 'cubic-bezier(0.3, 1.5, 0.5, 1)' });
     }, 260);
-    // alınan şey afişi
-    U.afis(Y.doldur(MT.magaza.alindiAfis, { ad: MT.magaza.yukseltmeler[id].ad }), degerYazi(id, sev), { sinif: 'afis-alindi', sure: 1700 });
+    // alındığı kartın üstünde görünür; ekran okuyucu da duysun
+    U.$('magazaDuyuru').textContent = Y.doldur(MT.magaza.alindiDuyuru, { ad: MT.magaza.yukseltmeler[id].ad, deger: degerYazi(id, sev) });
     const alinabilir = GA.sira.filter((x) => G.alinabilir(x).ok).length;
     U.$('magazaNot').textContent = alinabilir > 0 ? MT.magazaYeniAl : '';
     U.$('magazaNot').classList.toggle('var', alinabilir > 0);
@@ -418,10 +423,10 @@
   };
 
   /* Menüdeki işaret: alınabilecek bir şey varsa "!" yanar */
+  MG.alinacakVar = () => GA.sira.some((id) => G.alinabilir(id).ok) || G.sinirsizAlinabilir().ok;
   MG.menuIsareti = function () {
     const i = document.getElementById('menuMagazaIsaret');
     if (!i) return;
-    const var_ = GA.sira.some((id) => G.alinabilir(id).ok) || G.sinirsizAlinabilir().ok;
-    i.hidden = !var_;
+    i.hidden = !MG.alinacakVar();
   };
 })();

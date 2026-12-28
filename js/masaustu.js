@@ -350,6 +350,13 @@
         const y = s.yol;
         y.t += dt;
         const k = Math.min(1, y.t / y.sure);
+        if (y.stil === 'topla') {
+          // bölüm sonu süpürmesi: hızlanarak kutunun ağzına girer, küçülür (kaos.js varınca siler)
+          const h = k * k;
+          s.x = Y.lerp(y.x0, y.x1, h); s.y = Y.lerp(y.y0, y.y1, h) - Math.sin(Math.PI * h) * 46 * M.olcek;
+          s.ol.d = Y.lerp(y.o0, A.ucus.sonOlcek, Math.pow(h, 1.5)); s.ol.h = 0;
+          continue;
+        }
         const e = y.stil === 'yagmur' ? Y.e.disSicra(k) : Y.e.disKub(k);
         const ex = y.stil === 'yagmur' ? Y.e.disKub(k) : e;
         s.x = Y.lerp(y.x0, y.x1, ex);
@@ -794,7 +801,7 @@
       f.iz[f.izI * 2] = f.x; f.iz[f.izI * 2 + 1] = f.y;
       f.izI = (f.izI + 1) % L; if (f.izN < L) f.izN++;
     }
-    if (M.ucanlar.length === 0) O.Cop.gelenVar(false);
+    if (M.ucanlar.length === 0) O.Cop.gelenVar(M.simgeler.some((s) => s.yol && s.yol.stil === 'topla'));   // bölüm sonu süpürmesinde kapak açık kalsın
   }
 
   /* Simge çöp kutusuna vardı */
