@@ -215,6 +215,11 @@
     test('Saçma ama geçerli JSON kayıtlar reddediliyor', () => {
       esit(K.coz('null'), null); esit(K.coz('42'), null); esit(K.coz('"merhaba"'), null); esit(K.coz('[]'), null); esit(K.coz('{}'), null);
     });
+    test('Serbest: eski kayıtta kutu sınırsız kalır, orta kutunun rekoru ayrı durur', () => {
+      const v = K.coz(JSON.stringify({ kayitSurumu: 1, serbest: { sonAyar: { sayi: 40, sonsuz: false, hiz: 'sakin', carpisma: true }, rekorlar: { 40: 3, '40o': 9 }, sonsuzRekor: 500 } }));
+      esit(v.serbest.sonAyar.kutu, 'sinirsiz'); esit(v.serbest.rekorlar['40'], 3); esit(v.serbest.rekorlar['40o'], 9);
+      esit(v.serbest.sonsuzRekor, 500); esit(v.serbest.sonsuzRekorOrta, 0);
+    });
     test('Eksik alanlı kayıt varsayılanlarla tamamlanıyor', () => {
       const v = K.coz(JSON.stringify({ kayitSurumu: 1, serbest: { tumZamanToplam: 77 } }));
       esit(v.serbest.tumZamanToplam, 77);
@@ -851,6 +856,8 @@
     test('Paylaşma: tüm olay tipleri bağlantıdan çözülüyor', () => {
       adAyarla('Ali', true);
       esit(PY.coz(aramaOf({ tip: 'r', sayi: 20, deger: 12.5 })).deger, 12.5);
+      esit(PY.coz(aramaOf({ tip: 'r', sayi: 20, deger: 12.5 })).orta, undefined);
+      esit(PY.coz(aramaOf({ tip: 'r', sayi: 20, deger: 12.5, orta: true })).orta, true);
       esit(PY.coz(aramaOf({ tip: 'k', deger: 7 })).deger, 7);
       esit(PY.coz(aramaOf({ tip: 'd', deger: 3 })).deger, 3);
       esit(PY.coz(aramaOf({ tip: 'n' })).tip, 'n');
@@ -1302,6 +1309,13 @@
       if (!(F.tuketimHesapla(60, 0, true) < F.tuketimHesapla(60, 0))) throw new Error('rahat mod');
       if (!(F.sarjHesapla(5, 2) > F.sarjHesapla(5, 0))) throw new Error('şarj kartı');
       esit(F.madalya(0), -1); esit(F.madalya(1e9), 3);
+    });
+    ekle('Fırtına: pil %70 üstünde yavaş dolar, 100 üstüne çıkmaz', () => {
+      const F = O.Firtina, FA = O.AYARLAR.firtina;
+      esit(F.pilEkle(20, 10), 30);
+      esit(F.pilEkle(FA.dolu, 10), FA.dolu + 10 * FA.doluSarj);
+      esit(F.pilEkle(FA.dolu - 4, 10), FA.dolu + 6 * FA.doluSarj);
+      esit(F.pilEkle(99, 50), 100);
     });
     ekle('Fırtına: görev hedefleri hep artar, metni ve kartların yazısı var', () => {
       const F = O.Firtina, MT = O.METIN.firtina;

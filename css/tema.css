@@ -244,7 +244,7 @@ body.buyuk-yazi .kaydirici-satir > label { grid-column: 1 / -1; }
 .bitis-baslik { font-size: clamp(22px, 5.4vw, 34px); color: var(--murekkep); text-shadow: none; margin-top: 18px; margin-bottom: 0; letter-spacing: 0; text-align: center; }
 .bitis-ad { color: var(--y-5a5a5a); font-weight: 400; font-size: 16px; }
 .bitis-tekvurus { width: fit-content; margin: 12px auto 0 !important; padding: 5px 16px; font-size: 18px; box-shadow: none; }
-.bitis-istatistik { margin-top: 16px; gap: 0; }
+.bitis-istatistik { margin-top: 16px; gap: 0; } .ist-satir .ist-deger { white-space: nowrap; }
 .bitis-ekran.acik .bitis-kart { animation: bitisKartGel 0.3s ease-out both; }
 
 /* ---------- Yeniden Doğuş: eski bilgisayarın kapanıp açılması ---------- */

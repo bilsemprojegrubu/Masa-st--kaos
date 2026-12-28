@@ -141,6 +141,9 @@ kbd {
 }
 .secenek:hover { transform: translateY(-2px); background: rgba(255,255,255,0.12); }
 .secenek.secili { background: rgba(255, 200, 87, 0.18); border-color: var(--vurgu); color: #fff; }
+.secenekler.iki { grid-template-columns: repeat(2, 1fr); }
+.kutu-ikon { width: 34px; height: 18px; box-sizing: border-box; border: 1.5px dashed currentColor; }
+.kutu-ikon.k-orta { width: 17px; height: 13px; margin: 2.5px 0; }
 .sec-ikon { width: 34px; height: 18px; position: relative; overflow: hidden; }
 .sec-ikon::before { content: ''; position: absolute; top: 4px; left: 0; width: 10px; height: 10px; border-radius: 3px; background: var(--vurgu); }
 .secenek.secili .s-durgun::before { animation: secHiz 6s ease-in-out infinite alternate; }

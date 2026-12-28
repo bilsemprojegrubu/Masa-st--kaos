@@ -1,7 +1,7 @@
 /* =====================================================================
    Masaüstü Kaosu – SERBEST MOD
    Rahatlatıcı, baskısız mod. Kaos Modu'ndan tamamen bağımsız:
-   kutu sınırsız, çöp sınırsız, kaybetmek yok.
+   çöp sınırsız, kaybetmek yok; kutu istenirse 'Orta' (süre rekorları ayrı tutulur).
    - 1–1000 klasör
    - Sonsuz mod: masaüstü tamamen temizlenince yeni klasörler süzülerek gelir,
      dönüm noktalarında (100, 500, 1.000…) kutlama
@@ -33,13 +33,16 @@
 
   /* ---------- Ayar paneli ---------- */
   /* Hız seçeneği: görünüm + ekran okuyucu için aria-checked birlikte güncellenir */
-  function hizSec(hiz) {
-    document.querySelectorAll('#serbestHiz .secenek').forEach((x) => {
-      const secili = x.getAttribute('data-hiz') === hiz;
+  function sec(ad, deger) {
+    document.querySelectorAll('[data-' + ad + '].secenek').forEach((x) => {
+      const secili = x.getAttribute('data-' + ad) === deger;
       x.classList.toggle('secili', secili);
       x.setAttribute('aria-checked', secili ? 'true' : 'false');
     });
   }
+  const hizSec = (hiz) => sec('hiz', hiz);
+  const kutuSec = (boy) => sec('kutu', boy === 'orta' ? 'orta' : 'sinirsiz');
+  const secilen = (ad, yoksa) => { const x = document.querySelector('[data-' + ad + '].secenek.secili'); return x ? x.getAttribute('data-' + ad) : yoksa; };
   SB.panelHazirla = function () {
     const U = O.Arayuz;
     const kay = U.$('serbestKaydirici');
@@ -76,6 +79,9 @@
         O.Arayuz.pop(b);
       });
     });
+    document.querySelectorAll('#serbestKutu .secenek').forEach((b) => {
+      b.addEventListener('click', () => { kutuSec(b.getAttribute('data-kutu')); O.Arayuz.pop(b); });
+    });
     sonsuz.addEventListener('change', () => { if (O.Ses) O.Ses.kaydirici(sonsuz.checked ? 0.8 : 0.3); });
     const carp = U.$('serbestCarpisma');
     carp.addEventListener('change', () => { if (O.Ses) O.Ses.kaydirici(carp.checked ? 0.8 : 0.3); });
@@ -87,6 +93,7 @@
     SB._sayiAyarla = sayiAyarla;
     sayiAyarla(sa.sayi);
     sonsuz.checked = !!sa.sonsuz;
+    kutuSec(sa.kutu);
     hizSec(sa.hiz);
   };
 
@@ -96,18 +103,19 @@
     O.Arayuz.$('serbestSonsuz').checked = !!sa.sonsuz;
     O.Arayuz.$('serbestCarpisma').checked = sa.carpisma !== false;
     hizSec(sa.hiz);
+    kutuSec(sa.kutu);
     O.Arayuz.ekranGoster('serbest');
   };
 
   SB.panelBasla = function () {
     const U = O.Arayuz;
     const sayi = SB._sayiAyarla(U.$('serbestSayi').value);
-    const secili = document.querySelector('#serbestHiz .secenek.secili');
     const ayar = {
       sayi,
       sonsuz: U.$('serbestSonsuz').checked,
       carpisma: U.$('serbestCarpisma').checked,
-      hiz: secili ? secili.getAttribute('data-hiz') : 'sakin',
+      hiz: secilen('hiz', 'sakin'),
+      kutu: secilen('kutu', 'sinirsiz'),
     };
     O.Kayit.veri.serbest.sonAyar = ayar;
     O.Kayit.kaydet();
@@ -116,6 +124,11 @@
   };
 
   /* ---------- Oyun ---------- */
+  const orta = () => !!SB.ayar && SB.ayar.kutu === 'orta';
+  /* Kutunun en uzun kenarı (piksel, 0 = sınırsız). Ekran dönünce de doğru kalsın diye her karede hesaplanır. */
+  const kutuBoyu = () => (orta() ? Math.min(O.Masaustu.W, O.Masaustu.H) * A.serbest.ortaKutu : 0);
+  const rekorAnahtari = () => String(SB.ayar.sayi) + (orta() ? 'o' : '');
+  const sonsuzAnahtari = () => (orta() ? 'sonsuzRekorOrta' : 'sonsuzRekor');
   SB.baslat = function (ayar) {
     const M = O.Masaustu;
     SB.aktif = true;
@@ -136,6 +149,7 @@
     M.hizAyarla(A.serbest.hizlar[ayar.hiz] || A.serbest.hizlar.sakin);
     M.carpismaIzinli = ayar.carpisma !== false;
     O.Cop.kur([O.Cop.olustur({ kose: 'sagAlt', kapasite: Infinity, bosaltirkenKabul: true })]);
+    M.kutuSinir = kutuBoyu(); M.kutuSinirRenk = null;
     M.modOlay = SB.olay;
     O.Seri.basla('serbest');
     M.doldur(ayar.sayi, { giris: true, dizili: true });
@@ -168,6 +182,7 @@
 
   SB.guncelle = function (dt) {
     if (!SB.aktif) return;
+    O.Masaustu.kutuSinir = kutuBoyu();
     if (SB.basladi && !SB.bitti) SB.sure += dt;
     // sonsuz mod: önce masaüstü tamamen temizlenir, kısa bir nefesten sonra yeni parti gelir
     if (SB.ayar.sonsuz && SB.bekleyen > 0 && SB.gelisKuyrugu === 0 && SB.kalan() === 0) {
@@ -285,7 +300,7 @@
     const sm = document.getElementById('sagMenu'); if (sm) sm.classList.remove('acik');
     const sayi = SB.ayar.sayi;
     const kayit = O.Kayit.veri.serbest;
-    const anahtar = String(sayi);
+    const anahtar = rekorAnahtari();
     const eski = kayit.rekorlar[anahtar];
     const yeniRekor = !(eski > 0) || SB.sure < eski;
     if (yeniRekor) kayit.rekorlar[anahtar] = Math.round(SB.sure * 1000) / 1000;
@@ -376,8 +391,8 @@
     O.Seri.bitir();
     if (O.MiniOyun) O.MiniOyun.kapat(true);
     O.Masaustu.girisKilit = true;
-    const k = O.Kayit.veri.serbest, yeniRekor = SB.toplam > (k.sonsuzRekor || 0), ilk = !k.sonsuzRekor;
-    if (yeniRekor) { k.sonsuzRekor = SB.toplam; O.Kayit.kaydet(); }
+    const k = O.Kayit.veri.serbest, ra = sonsuzAnahtari(), yeniRekor = SB.toplam > (k[ra] || 0), ilk = !k[ra];
+    if (yeniRekor) { k[ra] = SB.toplam; O.Kayit.kaydet(); }
     if (O.Basarim) { O.Basarim.oturum.klasor = 0; O.Basarim.oturum.kazanilan = 0; }   // aynı sayılar menüde bir de afişle söylenmesin
     bitisEkraniGoster({ sonsuz: true, tekVurus: false, yeniRekor: yeniRekor && !ilk });
     return true;
@@ -410,12 +425,13 @@
     adEl.textContent = O.Kullanici && O.Kullanici.var() ? O.Kullanici.hitap(Y.sec(MT.kullanici.bitisSozleri)) : ''; // özel an: adla hitap
     U.$('bitisTekVurus').hidden = !s.tekVurus;
     // istatistikler
+    const rekorAd = s.sonsuz ? MT.ozetRekor : MT.bitisRekor, sk = O.Kayit.veri.serbest;
     const satirlar = [
       [MT.bitisSure, Y.sure(SB.sure)],
       [MT.bitisKlasor, Y.sayi(SB.toplam)],
       [MT.bitisEnBuyukKombo, 'x' + Y.sayi(SB.enBuyukKombo)],
       [MT.bitisKutuSayisi, Y.sayi(SB.kutuSayisi)],
-      s.sonsuz ? [MT.ozetRekor, Y.sayi(O.Kayit.veri.serbest.sonsuzRekor)] : [MT.bitisRekor, Y.sure(O.Kayit.veri.serbest.rekorlar[String(SB.ayar.sayi)])],
+      [orta() ? Y.doldur(MT.ortaKutuyla, { ad: rekorAd }) : rekorAd, s.sonsuz ? Y.sayi(sk[sonsuzAnahtari()]) : Y.sure(sk.rekorlar[rekorAnahtari()])],
     ];
     const tablo = U.$('bitisIstatistik');
     tablo.textContent = '';
@@ -437,7 +453,7 @@
     if (s.yeniRekor) setTimeout(() => { if (SB.bitti && O.Ses) O.Ses.yeniRekor(); if (SB.bitti && O.Basarim) O.Basarim.rekor(true); }, (0.35 + 4 * 0.16) * 1000 + 300);
     const tus = el.querySelector('.bitis-tuslar');
     const eskiP = tus.querySelector('.paylas-tus'); if (eskiP) eskiP.remove();
-    if (O.Paylas && !s.sonsuz) tus.appendChild(O.Paylas.tusYap({ tip: 'r', sayi: SB.ayar.sayi, deger: Math.round(SB.sure * 10) / 10, rekorDegil: !s.yeniRekor }, s.yeniRekor));
+    if (O.Paylas && !s.sonsuz) tus.appendChild(O.Paylas.tusYap({ tip: 'r', sayi: SB.ayar.sayi, deger: Math.round(SB.sure * 10) / 10, rekorDegil: !s.yeniRekor, orta: orta() }, s.yeniRekor));
     U.ekranGoster('bitis', { sessiz: true, odaksiz: true });
     setTimeout(() => { const t = U.$('bitisTekrar'); if (t && SB.bitti) try { t.focus({ preventScroll: true }); } catch (e) { /* */ } }, 750);
     el.classList.toggle('tek-vurus', s.tekVurus);
@@ -471,7 +487,7 @@
     SB.sov = null;
     SB.bitti = false;
     if (O.MiniOyun) O.MiniOyun.kapat(true);   // duraklatıp menüye dönünce mini pencere kalmasın
-    O.Masaustu.modOlay = null;
+    O.Masaustu.modOlay = null; O.Masaustu.kutuSinir = 0;
     O.Kayit.kaydet();
   };
 })();

@@ -40,7 +40,7 @@ Oyuna ilk kez giren oyuncuya oyunun tamamını gösteren 19 adım açılır. İl
 
 ### Çöp Fırtınası (hızlı mod)
 
-Pil sürekli azalır, attığın her çöp pili doldurur. Pil biterse el biter; **Boşluk** ile anında yeniden başlarsın.
+Pil sürekli azalır, attığın her çöp pili doldurur (gerçek pil gibi %70'ten sonra daha yavaş dolar). Pil biterse el biter; **Boşluk** ile anında yeniden başlarsın.
 
 - **Takım:** Kutudaki simgelerin hepsi aynı türdense puan katlanır. 4 simge **bomba**, 6 simge **şimşek** doğurur.
 - **Zincir:** Bomba çevresini, şimşek aynı türün hepsini ve bütün bombaları patlatır. Patlayanlar yenilerini tetikler.
@@ -61,7 +61,7 @@ Başlat'taki **Nasıl oynanır** uygulaması kuralları kısaca gösterir.
   Kutu, Gelişim Mağazası'ndan büyütülür.
 - **Bölüm dertleri:** 5. bölümden itibaren her bölümün ortasında ayrı bir dert gelir: 5 Kardeşin bilgisayarda, 6 Kopyala-yapıştır,
   7 Elektrik kesintisi, 8 Ekran paylaşımı, 9 Açılır pencereler, 10 Dev Virüs. Sonra karışık gelir, aynısı üst üste çıkmaz,
-  her 5. bölüm Dev Virüs'tür. Yetişemeyen bölümü kaybetmez, yalnızca ödülü kaçırır. Kod `js/dertler.js` + `js/dertler/`,
+  her 5. bölüm Dev Virüs'tür. Dert önce büyük bir şeritle kendini anlatır, sonra başlar. Yetişemeyen bölümü kaybetmez, yalnızca ödülü kaçırır. Kod `js/dertler.js` + `js/dertler/`,
   sayılar `ayarlar.js` → `kaos.dert`, yazılar `metinler.js` → `dert`.
 - **Yedek disk:** 3. bölümden itibaren dalga arasında bazen bir mini oyun önerilir. Kazanan güç ve puan alır,
   kaybeden puan kaybeder ve masaüstüne çöp dökülür (Rahat modda yarısı).
@@ -180,6 +180,7 @@ Süre ya da kaybetme yok. Klasörleri istediğin kadar at.
 ### Serbest Mod ayarları
 - **Klasör sayısı:** 1 ile 1000 arası.
 - **Yüzme hızı:** Durgun / Sakin / Hareketli.
+- **Kutu boyu:** Sınırsız / Orta. Orta seçilirse kutu ekranın kısa kenarının yarısı kadar büyür; rekorlar ayrı tutulur.
 - **Simgeler birbirine çarpsın:** açıkken simgeler birbirinden seker.
 - **Sonsuz mod:** Masaüstünü tamamen temizleyince yeni klasörler gelir; oyun hiç bitmez.
   100, 500, 1.000, 5.000… klasörde kutlama olur. Çıkmak için **Esc**.

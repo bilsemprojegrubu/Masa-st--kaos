@@ -214,6 +214,7 @@ Oyun.AYARLAR = {
     enAz: 1,
     enCok: 1000,
     hizlar: { durgun: 5, sakin: 20, hareketli: 58 }, // yüzme hızları (piksel/saniye)
+    ortaKutu: 0.55,            // 'Kutu boyu: Orta' seçilince kutunun en uzun kenarı (masaüstünün kısa kenarının oranı)
     copGorselKapasite: 90,     // çöp kutusu bu kadar simgede "taşıyor" görünür (Serbest'te sınır yok)
     sovEkran: 3.0,             // bitiş gösterisinde özet penceresinin açıldığı an (saniye)
     sovAtla: 0.4,              // bu andan sonra ekrana dokunan özeti hemen açar
@@ -273,11 +274,14 @@ Oyun.AYARLAR = {
     onemliBaslar: 2,           // önemli dosyalar bu seviyeden itibaren gelir
     hiz: [15, 1.7, 44],        // yüzme hızı (piksel/sn): [ilk, seviye başına, en çok]
     // Pil
-    tuketim: 3.4,              // başlangıçta saniyede azalan pil (yüzde)
+    tuketim: 2.9,              // başlangıçta saniyede azalan pil (yüzde)
     tuketimArtis: 0.06,        // geçen her saniye tüketime eklenen
     tuketimHizlanma: 0.00016,  // geçen sürenin karesiyle eklenen (uzun eller de bir yerde biter)
     sarj: 1.35,                // bir çöpün doldurduğu pil (yüzde)
     sarjKombo: 0.05,           // kutudaki her ek çöp için şarj çarpanı artışı
+    dolu: 70,                  // pil bunun üstündeyken şarj yavaşlar (gerçek pil gibi; erkenden 100'e yapışmasın)
+    doluSarj: 0.5,             // o bölgede şarjın geçen payı
+    kartSarj: 8,               // kart seçince dolan pil (yalnızca pil 'dolu' sınırının altındaysa)
     onemliCeza: 14,            // önemli dosya atınca giden pil
     kritik: 25,                // pil bunun altındayken uyarı
     // Puan

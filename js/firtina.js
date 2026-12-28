@@ -103,6 +103,11 @@
   FR.puanHesapla = function (n, takim, seri, cilgin) {
     return Math.round(FA.puanCop * n * (1 + FA.komboArtis * (n - 1)) * (takim || 1) * (seri || 1) * (cilgin ? 2 : 1));
   };
+  /* Pilin yeni hali: 'dolu' sınırına kadar tam, üstünde yavaş dolar. */
+  FR.pilEkle = function (pil, miktar) {
+    const alt = Math.min(miktar, Math.max(0, FA.dolu - pil));
+    return Math.min(100, pil + alt + (miktar - alt) * FA.doluSarj);
+  };
   FR.sarjHesapla = function (n, kademe) {
     return FA.sarj * n * (1 + FA.sarjKombo * Math.min(20, n - 1)) * (1 + 0.15 * (kademe || 0));
   };
@@ -416,7 +421,7 @@
     if (s.tur === 'onemli' || FR.durum === 'son') return;
     FR.atilan++; gorev('topla', 1);
     const once = FR.pil;
-    FR.pil = Math.min(100, FR.pil + (zincir.sarj || FA.sarj));
+    FR.pil = FR.pilEkle(FR.pil, zincir.sarj || FA.sarj);
     if (once < 7 && FR.pil >= 7 && FR.kurtarmaT <= 0 && FR.basladi) {
       FR.kurtarmaT = 12;
       const M = O.Masaustu;
@@ -533,7 +538,7 @@
     if (id === 'kalkan') FR.kalkan = kart('kalkan');
     if (id === 'yedek') FR.yedekVar = true;
     FR.durum = 'oyun'; FR.kartSecenek = null;
-    FR.pil = Math.min(100, FR.pil + 8);
+    if (FR.pil < FA.dolu) FR.pil = Math.min(100, FR.pil + FA.kartSarj);
     kurallariUygula();
     if (FR.kartBekliyor > 0) {   // birikmiş seviye varsa ekran kapanıp açılmaz, sıradaki kartlar aynı ekranda gelir
       if (O.Ses) O.Ses.kartSec();

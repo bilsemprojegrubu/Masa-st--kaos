@@ -47,11 +47,12 @@
           tiklaTikla: false,    // erişilebilirlik: basılı tutmadan, iki tıkla kutu çiz
         },
         serbest: {
-          sonAyar: { sayi: O.AYARLAR.serbest.varsayilanSayi, sonsuz: false, hiz: 'sakin', carpisma: true },
-          rekorlar: {},          // klasör sayısına göre en hızlı temizleme (saniye)
+          sonAyar: { sayi: O.AYARLAR.serbest.varsayilanSayi, sonsuz: false, hiz: 'sakin', carpisma: true, kutu: 'sinirsiz' },
+          rekorlar: {},          // klasör sayısına göre en hızlı temizleme (saniye); orta kutuyla olanlar '250o' gibi ayrı durur
           tumZamanToplam: 0,     // Serbest Mod'da bugüne kadar atılan klasör
           enBuyukKombo: 0,
           sonsuzRekor: 0,        // Sonsuz ayarda tek elde atılan en çok klasör
+          sonsuzRekorOrta: 0,    // aynısı, orta kutuyla
         },
         kaos: {
           bolum: 1,              // oynanacak (açılmış) bölüm
@@ -266,6 +267,7 @@
         if ((so.tumZamanToplam || 0) > (sb.tumZamanToplam || 0)) sb.tumZamanToplam = so.tumZamanToplam;
         if ((so.enBuyukKombo || 0) > (sb.enBuyukKombo || 0)) sb.enBuyukKombo = so.enBuyukKombo;
         if ((so.sonsuzRekor || 0) > (sb.sonsuzRekor || 0)) sb.sonsuzRekor = so.sonsuzRekor;
+        if ((so.sonsuzRekorOrta || 0) > (sb.sonsuzRekorOrta || 0)) sb.sonsuzRekorOrta = so.sonsuzRekorOrta;
         if (so.rekorlar && sb.rekorlar) for (const id of Object.keys(so.rekorlar)) { if (!(id in sb.rekorlar) || so.rekorlar[id] < sb.rekorlar[id]) sb.rekorlar[id] = so.rekorlar[id]; } // rekor = en kısa süre
       }
       const fb = bizim.firtina, fo = onlar.firtina;

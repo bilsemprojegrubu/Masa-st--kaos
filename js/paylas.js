@@ -31,6 +31,7 @@
     if (olay.toplam) q.set('o', String(olay.toplam));
     if (olay.deger !== undefined && olay.deger !== null) q.set('v', String(olay.deger));
     if (olay.sayi) q.set('y', String(olay.sayi));
+    if (olay.orta) q.set('b', 'o');
     const ad = O.Kullanici ? O.Kullanici.kartAdi() : '';
     if (ad) q.set('a', ad);
     const t = P.taban();
@@ -57,6 +58,7 @@
         const sy = tam(q.get('y'), 1, O.AYARLAR.serbest.enCok), sure = ondalik(q.get('v'), 0.1, 36000);
         if (!sy || sure === null) return null;
         o.sayi = sy; o.deger = sure;
+        if (q.get('b') === 'o') o.orta = true;
       } else if (tip === 'k' || tip === 'd') {
         const v = tam(q.get('v'), 1, 100000);
         if (!v) return null;
@@ -93,8 +95,8 @@
       d.v = { ad: t.ad, sira: olay.sira ? Y.sayi(olay.sira) : '' };
     } else if (olay.tip === 'r') {
       d.nad = 'nadir'; d.ikon = 'SN'; d.baslik = olay.rekorDegil ? M.sureBaslik : M.rekorBaslik;
-      d.alt = Y.doldur(M.rekorAlt, { sayi: olay.sayi, sure: P.sureMetni(olay.deger) });
-      d.mesajSablon = M.mesajRekor; d.v = { sayi: olay.sayi, sure: P.sureMetni(olay.deger) };
+      d.alt = Y.doldur(olay.orta ? M.rekorAltOrta : M.rekorAlt, { sayi: olay.sayi, sure: P.sureMetni(olay.deger) });
+      d.mesajSablon = olay.orta ? M.mesajRekorOrta : M.mesajRekor; d.v = { sayi: olay.sayi, sure: P.sureMetni(olay.deger) };
     } else if (olay.tip === 'k') {
       d.nad = 'nadir'; d.ikon = '✓'; d.baslik = Y.doldur(M.bolumBaslik, { deger: olay.deger }); d.alt = M.bolumAlt;
       d.mesajSablon = M.mesajBolum; d.v = { deger: olay.deger };
@@ -315,7 +317,7 @@
       const t = tanim(o.id);
       return o.sira ? Y.doldur(M.meydanBasarim, { ad: o.ad, basarim: t.ad, sira: Y.sayi(o.sira) }) : Y.doldur(M.meydanBasarimSirasiz, { ad: o.ad, basarim: t.ad });
     }
-    if (o.tip === 'r') return Y.doldur(M.meydanRekor, { ad: o.ad, sayi: o.sayi, sure: P.sureMetni(o.deger) });
+    if (o.tip === 'r') return Y.doldur(o.orta ? M.meydanRekorOrta : M.meydanRekor, { ad: o.ad, sayi: o.sayi, sure: P.sureMetni(o.deger) });
     if (o.tip === 'k') return Y.doldur(M.meydanBolum, { ad: o.ad, deger: o.deger });
     if (o.tip === 'd') return Y.doldur(M.meydanDogus, { ad: o.ad, deger: o.deger });
     if (o.tip === 'f') return Y.doldur(M.meydanFirtina, { ad: o.ad, deger: Y.sayi(o.deger) });
@@ -326,7 +328,7 @@
   P.kabulBaslat = function () {
     const t = P.kabul && P.kabulEdilen; P.kabul = false;
     if (!t || t.tip === 'b') return false;
-    if (t.tip === 'r') { if (O.Cekirdek.durum !== 'menu') O.Cekirdek.menuyeDon(); O.Kayit.veri.serbest.sonAyar.sayi = t.sayi; O.Kayit.veri.serbest.sonAyar.sonsuz = false; O.Serbest.panelAc(); }
+    if (t.tip === 'r') { if (O.Cekirdek.durum !== 'menu') O.Cekirdek.menuyeDon(); O.Kayit.veri.serbest.sonAyar.sayi = t.sayi; O.Kayit.veri.serbest.sonAyar.sonsuz = false; O.Kayit.veri.serbest.sonAyar.kutu = t.orta ? 'orta' : 'sinirsiz'; O.Serbest.panelAc(); }
     else if (t.tip === 'f') O.Firtina.baslat();
     else O.Kaos.baslat();
     return true;
