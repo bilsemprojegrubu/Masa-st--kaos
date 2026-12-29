@@ -32,7 +32,7 @@
     yazi.appendChild(el('small', 'm-acik', acik ? t.kartAcik : MT.magaza.dogus.acik));
     ust.appendChild(ikon); ust.appendChild(yazi);
     kok.appendChild(ust);
-    if (!acik) { kok.appendChild(el('p', 'm-dogus-not', t.kilitliNot)); return; }
+    if (!acik) return;
     kok.appendChild(el('p', 'm-dogus-bilgi', Y.doldur(t.kartYildiz, { yildiz: D.yildiz() }) + (D.acik() ? '   ·   ' + Y.doldur(t.kartKazan, { yildiz: D.kazanilacakYildiz() }) : '')));
     const sat = el('div', 'm-dogus-tuslar');
     const k = el('button', 'tus tus-kucuk', t.kartKalici);
@@ -134,30 +134,23 @@
     } else {
       D.GORUNUM_KATEGORILERI.forEach((kat) => k.kartlar.appendChild(gorunumKarti(kat)));
     }
-    k.kartlar.querySelectorAll('.m-kart').forEach((c, n) => { c.style.animationDelay = (0.03 + n * 0.04) + 's'; c.classList.add('gel'); });
   }
 
   function avantajKarti(id) {
     const t = T(), tm = t.kalici[id];
-    const kart = el('div', 'm-kart');
-    const ust = el('div', 'm-kart-ust');
-    const ikon = el('div', 'm-ikon'); ikon.innerHTML = YILDIZ;
+    const kart = el('div', 'm-kart m-satir');
     const yazi = el('div', 'm-yazi');
-    yazi.appendChild(el('b', 'm-ad', tm.ad));
+    const ad = el('b', 'm-ad', tm.ad);
+    ad.appendChild(el('span', 'm-kac', D.kaliciSeviye(id) + '/' + D.kaliciEnYuksek(id)));
+    yazi.appendChild(ad);
     yazi.appendChild(el('small', 'm-acik', degerYazi(id)));
-    ust.appendChild(ikon); ust.appendChild(yazi);
-    kart.appendChild(ust);
-    const s = D.kaliciSeviye(id), n = D.kaliciEnYuksek(id);
-    const nok = el('div', 'm-nokta-sira');
-    for (let i = 0; i < n; i++) nok.appendChild(el('i', i < s ? 'dolu' : ''));
-    kart.appendChild(nok);
-    const alt = el('div', 'm-kart-alt');
-    alt.appendChild(el('span', 'm-seviye', Y.doldur(t.kaliciSeviye, { s, n })));
+    kart.appendChild(yazi);
     const dugme = el('button', 'tus tus-kucuk m-al');
     if (D.kaliciTamam(id)) { dugme.textContent = t.kaliciTamam; dugme.disabled = true; }
     else {
       const f = D.kaliciFiyat(id), ok = D.kaliciAlinabilir(id).ok;
-      dugme.innerHTML = t.kaliciSat + ' · ' + f + ' ' + YILDIZ;
+      dugme.innerHTML = f + ' ' + YILDIZ;
+      dugme.setAttribute('aria-label', tm.ad + ', ' + t.kaliciSat + ', ' + f + ' yıldız');
       dugme.classList.toggle('yetmez', !ok);
       dugme.addEventListener('click', () => {
         const r = D.kaliciAl(id);
@@ -167,8 +160,7 @@
         kaliciCiz();
       });
     }
-    alt.appendChild(dugme);
-    kart.appendChild(alt);
+    kart.appendChild(dugme);
     return kart;
   }
 

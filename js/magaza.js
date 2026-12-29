@@ -248,7 +248,7 @@
       const yeni = MG.kartlar[id];
       yeni.kok.classList.add('satin-alindi', 'bitti-gecis');
       U.pop(yeni.ikon, 'pop-buyuk');
-      U.pop(yeni.degerler.querySelector('.simdi'), 'pop-buyuk');
+      U.pop(yeni.degerler.querySelector('.simdi'));
     }, 260);
     // alındığı kartın üstünde görünür; ekran okuyucu da duysun
     U.$('magazaDuyuru').textContent = Y.doldur(MT.magaza.alindiDuyuru, { ad: MT.magaza.yukseltmeler[id].ad, deger: degerYazi(id, sev) });

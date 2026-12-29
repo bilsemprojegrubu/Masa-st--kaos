@@ -38,6 +38,18 @@ Derleme, lint, paket yöneticisi yok. Oyun `index.html` dosyasına çift tıklay
 - Yeni her efekt `araclar/galeri.js` içine kart olarak da eklenmeli; ses/animasyon cilası her özellikte yapılır.
 - Erişilebilirlik: yanıp sönme saniyede 3'ten az, ekran sarsıntısı ve hareketi azaltma ayarı (`O.Efekt.azaltilmis()`) korunmalı.
 
+## Eklemeden önce bak (kesin)
+
+Bu sayfa elle, tek tek düşünülmüş görünmeli; hazır şablon ya da otomatik üretilmiş gibi durmamalı. Bir ekran, yazı ya da efekt eklemeden önce sırayla sor:
+
+1. **Gerekli mi?** Oyuncu bunu görmese ne kaybeder? Cevap yoksa ekleme. Aynı bilgi başka yerde varsa ikinci kez yazma.
+2. **Başlık yetiyor mu?** Her satıra açıklama, her ayara alt yazı koyma. Alt yazı ancak oyuncunun bilmediği bir şeyi söylüyorsa durur; espri ya da slogan alt yazısı yok.
+3. **Düz mü yazılmış?** Kısa cümle, günlük söz. Gereksiz ünlem, BÜYÜK HARF, "seni bekliyor", "maceraya hazır mısın" gibi reklam dili yok. Karakterlerin kendi konuşması (kardeş, öğretmen, virüs) bunun dışında.
+4. **Şablon mu?** Aynı boy kart ızgarası, kutu içinde kutu, her satırda aynı simge, sırayla belirerek gelen kartlar yok. Liste ise düz satır, yazı ise düz yazı.
+5. **Emoji ve süs** simge ya da resim yerine geçmez.
+
+Büyük bir ekleme bitince ekranı 360 px ve 1280 px'te aç, bu listeyle bir daha oku ve fazlasını sil.
+
 ## Gizlilik, güvenlik, içerik kuralları (kesin)
 
 - Geliştirici modu şifresi **hiçbir yere yazılmaz**; `js/ayarlar.js` → `gelistirici.sifreOzeti` sadece SHA-256 özetidir (`"masaustu-kaosu-gelistirici:" + şifre`; üretmek için `araclar/sifre-ozeti.html`). Geliştirici modunda hiçbir şey çevrimiçi sayaca gitmez; geliştirici başarımları işaretlidir.

@@ -145,7 +145,7 @@ O.METIN.dogusZinciri = {
     'Tamam, peki... sen bilirsin.',
     'Pes ettim. Kararın büyük, sabrın daha büyük. Hadi bas.',
     'Bu kadar kararlı birini durdurmak hiç kolay olmadı.',
-    'Tamam, sorular bitti. Yıldız seni bekliyor.',
+    'Tamam, sorular bitti. Yıldızını al.',
     'Çöp kutusu da, ben de gözyaşlarımızı sildik. Devam et.',
     'Peki, son kez söylüyorum: Güle güle, eski masaüstü.'
   ],

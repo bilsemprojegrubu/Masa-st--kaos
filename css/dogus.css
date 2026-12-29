@@ -6,15 +6,10 @@
 .tus-dogus { --renk: #ff6b4a; --renk-koyu: #c4442a; color: #fff; }
 
 /* Kalıcı Mağaza */
-.kalici-ekran .magaza-kartlar { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .kalici-yildiz svg, .kalici-bakiye svg { width: 22px; height: 22px; vertical-align: middle; }
 .kalici-sekmeler { display: flex; gap: 8px; justify-content: center; margin: 4px 0 8px; }
 .kalici-sekmeler .tus.vurgulu { outline: 2px solid var(--vurgu); }
-.m-nokta-sira { display: flex; gap: 5px; }
-.m-nokta-sira i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); border: 2px solid rgba(255, 255, 255, 0.25); }
-.m-nokta-sira i.dolu { background: var(--vurgu); border-color: var(--vurgu-koyu); }
-.m-kart-alt { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.m-seviye { font-size: 12px; font-weight: 700; color: var(--yazi-soluk); }
+
 .kalici-ekran .m-al svg { width: 16px; height: 16px; vertical-align: -3px; }
 .kalici-ekran .m-al { width: auto; }
 .kalici-secenekler { display: flex; flex-wrap: wrap; gap: 6px; }

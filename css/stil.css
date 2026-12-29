@@ -246,7 +246,6 @@ body.az-hareket *, body.az-hareket *::before, body.az-hareket *::after {
 
 /* Görev çubuğu: Serbest sayacı ↔ Kaos göstergeleri */
 
-
 .guc-hepsiniSec { background: linear-gradient(135deg, #4cc9f0, #4361ee); }
 .guc-yavaslat { background: linear-gradient(135deg, #7ae0ff, #5f7dff); }
 .guc-buyukKutu { background: linear-gradient(135deg, #ffd166, #ff9f1c); }
