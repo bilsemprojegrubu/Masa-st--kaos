@@ -150,8 +150,8 @@ end;
 $$;
 
 -- 3) Oyuncunun kaydını sil (oyunda izni geri alınca ya da ilerlemesini sıfırlayınca çağrılır).
---    Kimlik, başarımları ve saatleri silinir. Başarım sayıları düşürülmez: düşseydi aynı sıra iki kişiye
---    verilirdi, sayı tek başına kimseyi göstermez. Tekrar çağırmak ya da olmayan kimlik zararsızdır.
+--    Kimlik, başarımları ve saatleri silinir. Başarım ve toplam oyuncu sayıları düşürülmez: başarım sayısı
+--    düşseydi aynı sıra iki kişiye verilirdi, yalnız biri düşseydi oran şişerdi. Sayılar kimseyi göstermez. Tekrar çağırmak ya da olmayan kimlik zararsızdır.
 create or replace function public.oyuncu_sil(p_kimlik uuid)
 returns boolean
 language plpgsql
@@ -165,8 +165,8 @@ begin
   if found then
     delete from basarim_kayitlari where kimlik = p_kimlik;
     delete from oyuncular where kimlik = p_kimlik;
-    update basarim_sayaclari set sayi = greatest(sayi - 1, 0) where basarim_id = '_oyuncu';
   end if;
+  delete from yeni_oyuncu_dakika where dakika < now() - interval '1 hour';
   return true;
 end;
 $$;

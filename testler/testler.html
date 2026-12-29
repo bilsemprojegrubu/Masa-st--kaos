@@ -1220,13 +1220,13 @@
       a.basarim.cevrimici = { kimlik: '', kayitli: false, izin: 'hayir', izinT: 9 };
       O.Kayit.sekmeBirlestir(b, a); esit(b.basarim.cevrimici.kimlik, ''); esit(b.basarim.cevrimici.izin, 'hayir');
     });
-    ekle('Sayaç silme: geliştirici modunda istek çıkmaz, mod kapanınca silinir', () => {
+    ekle('Sayaç silme: geliştirici modunda sıfırlamak oyuncunun gerçek kaydını sildirmez', () => {
       const c = silHazir(), onceki = O.Gelistirici.aktif, s = kayitliSahte({ gecikme: 0, izin: true });
       O.Gelistirici.aktif = true; SY.birak();
       return bekle(20).then(() => {
-        O.Gelistirici.aktif = onceki; esit(c.kimlik, ''); esit(s.istekler.length, 0); esit(SY.silinecekler().join(','), NO, 'sırada');
+        O.Gelistirici.aktif = onceki; esit(c.kimlik, ''); esit(SY.silinecekler().length, 0, 'sıraya girmemeli');
         return SY.silGonder();
-      }).then(() => { s.geri(); esit(silmeler(s), NO); SY.silindi = false; });
+      }).then(() => { s.geri(); esit(s.istekler.length, 0); });
     });
     const NO2 = '22222222-2222-4333-8444-555555555555';
     const diskten = (v) => O.Kayit.coz(JSON.stringify(v));   // gerçekteki gibi: yazılıp geri okunmuş kayıt

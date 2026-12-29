@@ -95,13 +95,14 @@
   S.siraYaz = function () { if (bellekte.length) silYaz(S.silinecekler()); };
   /* Bir numarayı silinecekler sırasına koy ve göndermeyi dene */
   S.sileEkle = function (no) {
-    if (!UUID_RE.test(no || '')) return;
+    // geliştirici kaydındaki numara normal kayıttan kopyadır; silinirse oyuncunun gerçek kaydı gider
+    if (!UUID_RE.test(no || '') || (O.Gelistirici && O.Gelistirici.aktif)) return;
     const l = S.silinecekler();
     if (l.indexOf(no) < 0) silYaz(l.concat(no));
     S.silindi = false; S.silDeneme = 0;
     S.silGonder();
   };
-  /* Bu tarayıcının numarasını bırak ve sunucudan silinmesini iste (geliştirici modunda sırada bekler, mod kapanınca gider) */
+  /* Bu tarayıcının numarasını bırak ve sunucudan silinmesini iste */
   S.birak = function () {
     O.Kayit.izinEsitle();
     const c = cevrimici(), no = c && c.kimlik;
