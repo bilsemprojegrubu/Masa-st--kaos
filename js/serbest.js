@@ -281,7 +281,7 @@
   /* Dönüm noktası kutlaması: kısa ama gösterişli, oyunu durdurmaz */
   function donumKutla(n, sira) {
     const M = O.Masaustu, E = O.Efekt;
-    O.Arayuz.afis(Y.doldur(MT.donumBaslik, { sayi: Y.sayi(n) }), Y.sec(MT.donumAltlar), { sinif: 'afis-donum' });
+    O.Arayuz.afis(Y.doldur(MT.donumBaslik, { sayi: Y.sayi(n) }), '', { sinif: 'afis-donum' });
     const adet = Math.min(6, 2 + sira);
     for (let i = 0; i < adet; i++) {
       E.fisek(Y.rast(M.W * 0.15, M.W * 0.85), Y.rast(M.H * 0.12, M.H * 0.4), { gecikme: i * 0.22 });

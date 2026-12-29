@@ -572,7 +572,7 @@ window.Oyun = window.Oyun || {};
 
   function boyutYaz(s) {
     const n = (b) => b.toLocaleString('tr', { maximumFractionDigits: 1 });
-    if (s.tip === 'bilgisayar') return T.oz.bilgisayarBoyut;
+    if (s.tip === 'bilgisayar') return T.oz.bilinmez;
     const kb = ST.boyut(s);
     if (kb === null) {
       if (s.tip === 'copkutusubos') return T.oz.bos;
@@ -590,9 +590,9 @@ window.Oyun = window.Oyun || {};
     const g = pencereAc('ozellik', Y.doldur(T.oz.baslik, { ad: s.ad }), ikonTuval(s.tip, 18));
     const sekme = el('div', 'st-oz-sekme'); sekme.appendChild(el('span', '', T.oz.genel));
     const kart = el('div', 'st-oz-kart'), ust = el('div', 'st-oz-ust'); ust.append(ikonTuval(s.tip, 52), el('b', '', s.ad));
-    const dl = el('dl'), notlar = T.notlar[s.tip] || T.notlar.diger, h = O.Dosya ? O.Dosya.karma(ogesi(s).kaynak) : 0;
-    [[T.oz.tur, turu(s)], [T.oz.konum, s.dizili ? T.oz.yer : T.oz.yerDagin], [T.oz.boyut, boyutYaz(s)], [T.oz.not, notlar[Math.abs(h) % notlar.length]]]
-      .forEach((x, i) => { const r = el('div', i === 3 ? 'st-oz-not' : ''); r.append(el('dt', '', x[0]), el('dd', '', x[1])); dl.appendChild(r); });
+    const dl = el('dl');
+    [[T.oz.tur, turu(s)], [T.oz.konum, s.dizili ? T.oz.yer : T.oz.yerDagin], [T.oz.boyut, boyutYaz(s)]]
+      .forEach((x) => { const r = el('div'); r.append(el('dt', '', x[0]), el('dd', '', x[1])); dl.appendChild(r); });
     kart.append(ust, dl);
     const alt = el('div', 'st-pen-alt'), t = el('button', 'st-tamam', T.oz.tamam); t.type = 'button'; t.addEventListener('click', () => { ses('arayuzTik'); pencereKapat('ozellik'); }); alt.appendChild(t);
     g.append(sekme, kart, alt);

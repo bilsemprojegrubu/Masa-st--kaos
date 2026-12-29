@@ -82,18 +82,14 @@ window.Oyun = window.Oyun || {};
   };
   KB.oneriler = function (v) {
     v = v || O.Kayit.veri;
-    const k = v.kaos, i = k.istatistik || {}, f = v.firtina || {}, s = (v.basarim && v.basarim.sayac) || {}, R = TK.oneri, l = [];
+    const k = v.kaos, f = v.firtina || {}, R = TK.oneri, l = [];
     l.push(k.bolum > 1 ? doldur('kaos', R.bolum, 'kaos', { n: k.bolum }) : doldur('kaos', R.ilkBolum, 'kaos'));
     const sb = KB.siradakiBasarim(v);
     if (sb) l.push(sb.n >= 0 ? doldur('basarim', R.basarim, 'basarimlar', { ad: sb.b.ad, n: Y.sayi(sb.n), hedef: Y.sayi(sb.b.hedef) }) : doldur('basarim', R.basarimTek, 'basarimlar', { ad: sb.b.ad }));
     if (k.rekorPuan > 0) l.push(doldur('tamam', R.puan, 'kaos', { n: Y.sayi(k.rekorPuan) }));
-    l.push(f.rekor > 0 ? doldur('firtina', R.firtina, 'firtina', { n: Y.sayi(f.rekor) }) : doldur('firtina', R.firtinaYok, 'firtina'));
-    if (s.temizSeri > 1) l.push(doldur('gizlilik', R.seri, 'kaos', { n: s.temizSeri }));
+    if (f.rekor > 0) l.push(doldur('firtina', R.firtina, 'firtina', { n: Y.sayi(f.rekor) }));
     if (k.gelisimPuani > 0) l.push(doldur('magaza', R.magaza, 'magaza', { n: Y.sayi(k.gelisimPuani) }));
-    const kombo = Math.max(v.serbest.enBuyukKombo || 0, i.enBuyukKombo || 0);
-    if (kombo > 1) l.push(doldur('cop', R.kombo, 'basarimlar', { n: Y.sayi(kombo) }));
     if (v.serbest.sonAyar) l.push(doldur('klasor', R.serbest, 'serbest', { n: Y.sayi(v.serbest.sonAyar.sayi) }));
-    l.push(doldur('nasil', R.nasil, 'nasil'));
     return l.slice(0, A.oneriSayisi);
   };
   KB.oneriYaz = function () {
@@ -128,7 +124,7 @@ window.Oyun = window.Oyun || {};
     TK.gizli.forEach((g) => {
       const b = el('button', 'gz-tus');
       b.title = g[1]; b.append(O.Ikon.yap(g[0]), el('span', '', g[1]));
-      b.addEventListener('click', () => { O.Panel.kapat(); O.Arayuz.afis(g[1], g[2], { sure: 3400, ikon: g[0] }); });
+      b.addEventListener('click', () => { O.Panel.kapat(); O.Baslat.ayarSayfasi(g[2])(); });
       kap.appendChild(b);
     });
   }
@@ -174,7 +170,6 @@ window.Oyun = window.Oyun || {};
     kl.saatYazi.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
     try { kl.tarih.textContent = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }).format(d); } catch (e) { kl.tarih.textContent = d.toLocaleDateString(); }
   }
-  const kart = (ikon, baslik, alt) => { const k = el('div', 'kl-kart'), y = el('span', 'bas-yazi'); y.append(el('b', '', baslik), el('small', '', alt)); k.append(O.Ikon.yap(ikon), y); return k; };
 
   /* zorla: efekt galerisi menü olmadan da gösterebilsin */
   KB.kilitle = function (bitince, zorla) {
@@ -188,12 +183,8 @@ window.Oyun = window.Oyun || {};
     kl.duvar.setAttribute('aria-hidden', 'true'); kl.bulanik.setAttribute('aria-hidden', 'true');
     saatKap.append(kl.saatYazi, kl.tarih);
 
-    const bilgi = el('div', 'kl-bilgi'), derece = $('gcHavaDerece'), l = KB.oneriler();
-    bilgi.append(kart('hava', derece && derece.textContent || T.havalar[0][0], TK.kilit.hava), kart(l[0].ikon, l[0].baslik, l[0].alt));
-    if (l[1]) bilgi.append(kart(l[1].ikon, l[1].baslik, l[1].alt));
-    const foto = el('div', 'kl-foto'); foto.append(el('b', '', T.oyunAdi), el('span', '', T.altBaslik));
     const kose = el('div', 'kl-kose'); kose.setAttribute('aria-hidden', 'true'); kose.append(O.Ikon.yap('wifi'), O.Ikon.yap('pil'));
-    on.append(kl.duvar, foto, saatKap, bilgi, el('p', 'kl-ipucu', TK.kilit.ipucu), kose);
+    on.append(kl.duvar, saatKap, el('p', 'kl-ipucu', TK.kilit.ipucu), kose);
 
     // Oturum açma: ad yalnızca textContent ile
     const resim = el('div', 'kl-resim'); resim.append(O.Ikon.yap('kisi'));
@@ -238,14 +229,14 @@ window.Oyun = window.Oyun || {};
     if (ilk) { bitir(true); return; }
     kl.durum = 'giris';
     kl.giris.hidden = false;
-    kl.durumYazi.textContent = Y.sec(TK.kilit.taniyor);
+    kl.durumYazi.textContent = TK.kilit.taniyor;
     try { kl.tus.focus({ preventScroll: true }); } catch (e) { /* */ }
     kl.zaman = setTimeout(gir, A.girisMs);
   }
   function gir() {
     if (!kl || kl.durum !== 'giris') return;
     clearTimeout(kl.zaman);
-    kl.durumYazi.textContent = Y.sec(TK.kilit.tanindi);
+    kl.durumYazi.textContent = TK.kilit.tanindi;
     bitir();
   }
   function bitir(ilk) {

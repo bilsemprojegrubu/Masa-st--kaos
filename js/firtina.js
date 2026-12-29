@@ -716,7 +716,6 @@
   function sonGoster(s) {
     const U = O.Arayuz, E = O.Efekt, M = O.Masaustu, k = kayit();
     const m = FR.madalya(FR.puan);
-    U.$('fsSoz').textContent = Y.sec(MT.bittiSozler);
     const md = U.$('fsMadalya'); md.className = 'fs-madalya m' + m; md.textContent = m < 0 ? '·' : ['3.', '2.', '1.', 'E'][m];
     md.title = m < 0 ? MT.madalyaYok : MT.madalya[m]; md.setAttribute('aria-label', md.title);
     if (!FR.sonSayac) FR.sonSayac = U.yuvarlayici(U.$('fsPuan'), 0);
@@ -789,7 +788,7 @@
 
     const sn = el('section', 'ekran pencereli'); sn.id = 'ekran-firtinason'; sn.setAttribute('aria-hidden', 'true');
     sn.innerHTML = '<div class="pencere fs-pencere" role="dialog" aria-modal="true" aria-labelledby="fsBaslik"><div class="pencere-baslik"><svg class="pb-ikon" aria-hidden="true"><use href="#ik-firtina"/></svg><span id="fsBaslik"></span></div>' +
-      '<div class="pencere-icerik fs-icerik"><p id="fsSoz" class="pencere-alt"></p><div class="fs-ust"><span id="fsMadalya" role="img"></span><b id="fsPuan" class="fs-puan">0</b></div><p id="fsMesaj" class="fs-mesaj"></p>' +
+      '<div class="pencere-icerik fs-icerik"><div class="fs-ust"><span id="fsMadalya" role="img"></span><b id="fsPuan" class="fs-puan">0</b></div><p id="fsMesaj" class="fs-mesaj"></p>' +
       '<div id="fsSatirlar" class="fs-satirlar"></div><div id="fsGorevler" class="fs-gorevler"></div><p id="fsRutbe" class="fs-rutbe"></p><p id="fsAcilan" class="fs-acilan" hidden></p><p id="fsBasarim" class="fs-basarim" hidden></p>' +
       '<div class="bitis-tuslar"><button id="fsTekrar" class="tus tus-firtina" data-odak><span></span> <kbd></kbd></button><button id="fsMenu" class="tus"></button></div></div></div>';
     document.body.appendChild(sn);

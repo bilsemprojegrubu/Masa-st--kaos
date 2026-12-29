@@ -1,9 +1,7 @@
 /* ============================================================
    AYARLAR PENCERESİNİN ÇATISI
    Ayarların kendisi arayuz.js ve kullaniciekrani.js'tedir (değer okur, yazar).
-   Burada pencerenin çevresi var: ayar arama kutusu, kırıntı ve "›" satırları,
-   Güncelleme ve Hakkında sayfaları, depolama çubuğu.
-   Hiçbir şey internete bağlanmaz; "Denetle" yalnızca bekler ve cevap verir.
+   Burada pencerenin çevresi var: ayar arama kutusu, Hakkında sayfası, depolama çubuğu.
    ============================================================ */
 (function (O) {
   'use strict';
@@ -12,10 +10,8 @@
   const T = () => O.METIN.gezgin.ayar;
   const A = () => O.AYARLAR.gezgin;
   const el = (etiket, sinif, yazi) => { const e = document.createElement(etiket); if (sinif) e.className = sinif; if (yazi != null) e.textContent = yazi; return e; };
-  const SATIR = '.anahtar-satir, .kaydirici-satir, .ay-satir, .gorunum-kutu, .ad-bolum, .ay-guncel, .ay-ozellik';
-  let denetim = null, duraklatildi = false, bulunan = [], secili = -1;
-
-  function git(ad) { O.Arayuz.ayarSayfa(ad); const kap = document.querySelector('#ekran-ayarlar .ayar-sayfa.secili button, #ekran-ayarlar .ayar-sayfa.secili input'); if (kap) kap.focus({ preventScroll: true }); }
+  const SATIR = '.anahtar-satir, .kaydirici-satir, .ay-satir, .gorunum-kutu, .ad-bolum, .ay-ozellik';
+  let bulunan = [], secili = -1;
 
   /* ---------- Arama: bütün satırların adı ve açıklaması ekrandan okunur ---------- */
   AP.ara = function (yazi) {
@@ -26,7 +22,6 @@
       const sayfa = s.dataset.sayfa, dugme = document.querySelector('#ekran-ayarlar .ayar-yan [data-sayfa="' + sayfa + '"]');
       const sayfaAd = sayfa === 'hesap' ? O.METIN.ayarHesap : dugme.textContent.trim();
       if (duz(sayfaAd).indexOf(q) >= 0) sonuc.push({ ad: sayfaAd, sayfa, sayfaAd: '', satir: null, puan: 0, ikon: dugme.querySelector('svg') });
-      if (sayfa === 'sistem') return;   // oradaki satırlar yalnızca öteki sayfalara götürür
       s.querySelectorAll(SATIR).forEach((r) => {
         if (r.hidden) return;   // bu cihazda işe yaramayan satır (ör. bilgisayarda Titreşim)
         const ad = r.querySelector('b, label, legend, h3'); if (!ad) return;
@@ -69,27 +64,13 @@
     sec(0);
   }
 
-  /* ---------- Güncelleme ---------- */
-  function sonYaz(yazi) { document.querySelectorAll('.ay-son-denetim').forEach((e) => { e.textContent = yazi; }); }
-  AP.denetle = function () {
-    if (denetim) return;
-    const kutu = document.querySelector('.ay-guncel'), tus = $('ayarGunTus');
-    $('ayarGunDurum').textContent = T().gunBak; kutu.classList.add('bakiyor'); tus.disabled = true;
-    denetim = setTimeout(() => {
-      denetim = null; kutu.classList.remove('bakiyor'); tus.disabled = false;
-      $('ayarGunDurum').textContent = Y.sec(T().gunYanit.filter((x) => x !== AP._son)); AP._son = $('ayarGunDurum').textContent;
-      sonYaz(Y.doldur(T().gunSon, { saat: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) }));
-    }, A().denetimSure * 1000);
-  };
-  function durdurYaz() { $('ayarGunDurYazi').textContent = duraklatildi ? T().durKapali : T().durAcik; $('ayarGunDur').textContent = duraklatildi ? T().durDevam : T().durTus; }
-
   /* ---------- Hakkında ve depolama: gerçek değerler, yalnızca ekranda gösterilir ---------- */
   function ozellik(dl, l) { dl.textContent = ''; l.forEach((x) => { dl.appendChild(el('dt', '', x[0])); dl.appendChild(el('dd', '', x[1])); }); }
   AP.tazele = function () {
     const t = T(), n = navigator.hardwareConcurrency, d = window.devicePixelRatio || 1, v = O.Kayit.veri;
     ozellik($('ayarAygit'), [
       [t.ozAd, t.aygit], [t.ozEkran, Y.doldur(t.ozEkranDeger, { en: Math.round(screen.width * d), boy: Math.round(screen.height * d) })],
-      [t.ozIslemci, n ? Y.doldur(t.ozIslemciDeger, { n }) : t.ozIslemciYok], [t.ozBellek, t.ozBellekDeger], [t.ozDokunma, navigator.maxTouchPoints > 0 ? t.ozDokunmaVar : t.ozDokunmaYok]]);
+      [t.ozIslemci, n ? Y.doldur(t.ozIslemciDeger, { n }) : t.ozIslemciYok], [t.ozDokunma, navigator.maxTouchPoints > 0 ? t.ozDokunmaVar : t.ozDokunmaYok]]);
     ozellik($('ayarOyun'), [
       [t.ozOyun, O.METIN.oyunAdi], [t.ozYapan, t.ozYapanDeger], [t.ozKayit, String(O.Kayit.SURUM)],
       [t.ozAtilan, O.Kayit.toplamCop().toLocaleString('tr-TR')]]);
@@ -113,15 +94,10 @@
       else if (e.key === 'Escape') { if (!g.value) return; e.preventDefault(); g.value = ''; listeKapat(); }   // boşken Esc pencereyi kapatır
       e.stopPropagation();
     });
-    ekran.querySelectorAll('[data-git]').forEach((b) => b.addEventListener('click', () => git(b.dataset.git)));
     $('ayarSesSina').addEventListener('click', () => {
       if (O.Kayit.veri.ayarlar.sesKapali) { const s = $('ayarSesSina').parentElement.querySelector('small'); s.textContent = t.sinaKapali; setTimeout(() => { s.textContent = t.sinaAlt; }, 4000); return; }
       if (O.Ses) { O.Ses.baslat(); O.Ses.kasa(0, 0); }
     });
-    $('ayarGunDurum').textContent = t.gunIyi; sonYaz(t.gunHic); durdurYaz();
-    $('ayarGunTus').addEventListener('click', AP.denetle);
-    $('ayarGunDur').addEventListener('click', () => { duraklatildi = !duraklatildi; durdurYaz(); });
-    t.gecmisListe.forEach((x) => $('ayarGunGecmis').appendChild(el('li', '', x)));
     $('ayarGizlilik').addEventListener('click', () => O.Arayuz.ekranGoster('gizlilik'));
     new MutationObserver(() => { if (ekran.classList.contains('acik')) AP.tazele(); else { g.value = ''; listeKapat(); } }).observe(ekran, { attributes: true, attributeFilter: ['class'] });
   };

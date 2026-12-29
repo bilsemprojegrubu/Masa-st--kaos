@@ -1255,8 +1255,7 @@
     ekle('Ayarlar penceresi: metinler tam, dosya ve ayar sayıları yerinde', () => {
       const t = O.METIN.gezgin.ayar, a = O.AYARLAR.gezgin;
       for (const k of Object.keys(t)) if (!t[k] || !t[k].length) throw new Error('boş metin: ' + k);
-      if (t.gunYanit.length < 3 || new Set(t.gunYanit).size !== t.gunYanit.length) throw new Error('güncelleme yanıtları yetersiz');
-      if (!(a.denetimSure > 0 && a.depoToplam > 0 && a.vurguSure > 0)) throw new Error('ayar sayısı eksik');
+      if (!(a.depoToplam > 0 && a.vurguSure > 0)) throw new Error('ayar sayısı eksik');
     });
     ekle('Dosya içeriği: eski/yeni Unicode emojileri (Unicode 13+) kullanılmamış', () => {
       const yasak = /[\u{1F972}\u{1F977}-\u{1F979}\u{1F90C}\u{1F9A3}\u{1F9A4}\u{1F9AB}\u{1F9AC}\u{1F9CB}\u{1F9CC}\u{1F6D6}\u{1F6D7}\u{1F6DC}-\u{1F6DF}\u{1F6FB}\u{1F6FC}\u{1FA74}\u{1FA83}-\u{1FA86}\u{1FA96}-\u{1FAFF}]/u;
@@ -1506,12 +1505,12 @@
       const P = O.AYARLAR.kaos.dert.patron;
       if (!(P.can < P.can + P.canArtis && P.canEnCok >= P.can && P.sersemRahat >= P.sersem)) throw new Error('patron sayıları');
     });
-    ekle('Kabuk: Önerilen yeni oyuncuda da dolu, kayıt değişince gerçek değeri yazıyor', () => {
+    ekle('Kabuk: Önerilen kayıttaki gerçek değeri yazıyor', () => {
       const v = O.Kayit.varsayilan(), KB = O.Kabuk, ilk = KB.oneriler(v);
-      if (ilk.length < 3) throw new Error('yeni oyuncuda ' + ilk.length + ' öneri');
-      v.kaos.bolum = 7; v.kaos.rekorPuan = 18450; v.firtina.rekor = 9120; v.basarim.sayac.temizSeri = 3;
+      if (ilk.length < 2) throw new Error('yeni oyuncuda ' + ilk.length + ' öneri');
+      v.kaos.bolum = 7; v.kaos.rekorPuan = 18450; v.firtina.rekor = 9120;
       const l = KB.oneriler(v), yazi = l.map((x) => x.baslik + ' ' + x.alt).join(' | ');
-      ['7', '18.450', '9.120', '3'].forEach((n) => { if (!yazi.includes(n)) throw new Error(n + ' yok: ' + yazi); });
+      ['7', '18.450', '9.120'].forEach((n) => { if (!yazi.includes(n)) throw new Error(n + ' yok: ' + yazi); });
       if (/[{}]|undefined|NaN/.test(yazi)) throw new Error('doldurulmamış: ' + yazi);
       if (l.length > O.AYARLAR.kabuk.oneriSayisi || l[0].ne !== 'kaos') throw new Error('sıra ya da sayı');
     });

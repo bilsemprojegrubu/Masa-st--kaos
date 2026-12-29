@@ -335,7 +335,6 @@ Oyun.AYARLAR = {
     tarihGun: 700,             // uydurma değiştirme tarihleri en çok bu kadar gün geriye gider
     notBoy: 15,                // Not Defteri'nde %100 yazı boyu (px)
     yakin: [50, 70, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300],   // yakınlık basamakları (%)
-    denetimSure: 1.8,          // Ayarlar > Güncelleme: denetleme kaç saniye sürer
     depoToplam: 5,             // tarayıcının kayda ayırdığı yer (MB, yaklaşık)
     vurguSure: 1.6,            // aramada bulunan ayar satırı kaç saniye belirgin kalır
     boyut: {                   // dosya boyutu aralıkları (KB); adına göre bu arada bir sayı çıkar
@@ -874,7 +873,7 @@ Oyun.AYARLAR = {
     parlakEnAz: 55,            // parlaklık en az bu olur (yüzde): ekran hiçbir zaman okunmaz hâle gelmez
     parlakKarartma: 0.5,       // parlaklık en azdayken ekranın üstüne binen siyahlık (0–1)
     mikaBekleMs: 70,           // duvar kâğıdı değişince yüzey renkleri bu kadar sonra yeniden alınır
-    oneriSayisi: 6,            // Başlat'taki "Önerilen" satırı sayısı (telefonda ilk 4'ü görünür)
+    oneriSayisi: 4,            // Başlat'taki "Önerilen" satırı sayısı
   },
 
   /* ---------------- SES ---------------- */

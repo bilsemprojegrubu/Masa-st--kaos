@@ -129,4 +129,3 @@ body.buyuk-yazi .f-kart b { font-size: 22px; } body.buyuk-yazi .f-kart small { f
   #fsTekrar { font-size: 17px; } #fsMenu { font-size: 15px; } .fs-gorev { padding: 5px 9px; font-size: 13px; }
 }
 @media (max-width: 480px) { body.buyuk-yazi .fs-puan { font-size: 32px; } body.buyuk-yazi .fs-madalya { font-size: 32px; min-width: 34px; } body.buyuk-yazi .fs-ust { gap: 6px; } }
-@media (max-height: 480px) { #fsSoz { display: none; } }

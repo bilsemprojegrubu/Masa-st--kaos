@@ -555,7 +555,7 @@
   function tertemizKutla() {
     const M = O.Masaustu, E = O.Efekt, kutu = O.Cop.kutular[0];
     E.parilt(0.9);
-    E.yazi(MT.tertemiz, M.W / 2, M.H * 0.4, { boyut: 40 * Math.min(1.2, M.olcek), renk: '#ffffff', sure: 1.3, vy: -18, egim: 0, alt: Y.sec(MT.tertemizAlt) });
+    E.yazi(MT.tertemiz, M.W / 2, M.H * 0.4, { boyut: 40 * Math.min(1.2, M.olcek), renk: '#ffffff', sure: 1.3, vy: -18, egim: 0 });
     if (!E.azaltilmis()) for (let i = 0; i < 18; i++) E.ekle(E.TIP.YILDIZ, Y.rast(0, M.W), Y.rast(0, M.H), Y.rast(-10, 10), Y.rast(-30, -5), Y.rast(0.5, 1.1), Y.rast(4, 8), '#ffffff', 0, 0.5);
     if (kutu) { kutu.mutlu = Math.max(kutu.mutlu, 1.4); kutu.zipla.h -= 130 * M.olcek; }
     if (O.Ses) O.Ses.parilti();

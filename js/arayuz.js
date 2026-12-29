@@ -287,7 +287,7 @@
     U.ayarlarKapat = kapat;
     U.ayarlarYaz = yaz;
     document.querySelectorAll('#ekran-ayarlar .ayar-yan [data-sayfa]').forEach((b) => b.addEventListener('click', () => U.ayarSayfa(b.dataset.sayfa)));
-    U.ayarSayfa('sistem');
+    U.ayarSayfa('goruntu');
     if (O.AyarPenceresi) O.AyarPenceresi.hazirla();
   };
 
