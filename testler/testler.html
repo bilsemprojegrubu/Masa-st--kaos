@@ -1126,6 +1126,20 @@
       const s = kayitliSahte({ sira: 1, toplam: 1, gecikme: 0 });
       return SY.hepsiniGonder().then(() => { s.geri(); esit(s.istekler.filter((i) => /basarim_al/.test(i.url)).length, 0); });
     });
+    ekle('Sayaç izni: ayarlarda numara yalnız varsa yazılır, bakmak numara üretmez', () => {
+      const c = O.Kayit.veri.basarim.cevrimici, eski = Object.assign({}, c), yer = document.createElement('div');
+      yer.innerHTML = '<input type="checkbox" id="ayarSayacIzin"><p id="ayarSayacDurum"></p>';
+      document.body.appendChild(yer);
+      const y = yer.querySelector('p');
+      c.kimlik = ''; O.Izin.tazele();
+      const bos = y.textContent, uretti = c.kimlik;
+      c.kimlik = 'deneme-no'; c.izin = 'hayir'; O.Izin.tazele();
+      const dolu = y.textContent;
+      Object.assign(c, eski); yer.remove();
+      if (uretti) throw new Error('numara üretti');
+      if (bos.includes(O.METIN.izin.numara)) throw new Error('numara yokken yazdı');
+      if (!dolu.includes('deneme-no')) throw new Error('numara yazmadı: ' + dolu);
+    });
     ekle('Sayaç izni: cevap yokken ve "izin verme"de hiçbir istek çıkmaz, numara üretilmez', () => {
       sayacHazir(); O.Kayit.veri.basarim.cevrimici = { kimlik: '', kayitli: false, izin: '', izinT: 0 }; kazan('ilkTemizlik');
       const s = kayitliSahte({ gecikme: 0, izin: false }), c = () => O.Kayit.veri.basarim.cevrimici;

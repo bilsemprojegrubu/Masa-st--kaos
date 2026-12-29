@@ -15,40 +15,52 @@
     <nav aria-label="Sayfalar"><a href="./">Oyuna dön</a><a href="nasil-oynanir.html">Nasıl oynanır?</a><a href="gizlilik.html">Gizlilik ve KVKK</a></nav>
     <article>
       <h1>Gizlilik ve KVKK bilgilendirmesi</h1>
-      <p>Kısacası: Masaüstü Kaosu'nda üyelik, reklam ve takip yok. Adın, puanın ve ilerlemen yalnızca kendi cihazında durur. Dışarıya bilgi gönderebilecek tek özellik isimsiz başarım sayacıdır, o da şu an kapalı.</p>
-      <h2>Cihazında neler saklanır?</h2>
-      <p>Oyun kaldığın yeri hatırlasın diye şunlar tarayıcının kendi hafızasında (yerel depolama) tutulur:</p>
+      <p>Kısacası: Masaüstü Kaosu'nda üyelik, reklam ve takip çerezi yok. Adın, puanın ve ilerlemen kendi cihazında durur. Başarım sırası sayacı şu an kapalı; açılırsa yalnızca izin verirsen çalışacak.</p>
+
+      <h2>1. Kim sorumlu?</h2>
+      <p>Oyunu Bilsem Proje Grubu adlı öğrenci ekibi yapıyor. Sayaç açılmadan önce buraya sorumlu bir yetişkinin adı ve herkese açık olmayan bir iletişim yolu yazılacak. O zamana kadar soruların için <a href="https://github.com/bilsemprojegrubu/Masa-st--kaos" rel="noopener">projenin GitHub sayfasını</a> kullanabilirsin. Orası herkese açık olduğu için kişisel bilgi yazma.</p>
+
+      <h2>2. Bugün neler oluyor?</h2>
+      <h3>Cihazında duranlar</h3>
+      <p>Oyun kaldığın yeri hatırlasın diye şunları tarayıcının kendi hafızasında (yerel depolama) tutar. Bunlar bize gönderilmez.</p>
       <ul>
-        <li>Yazdıysan takma adın. Gerçek adını ya da soyadını yazmana gerek yok, ad vermeden de oynayabilirsin.</li>
+        <li>Yazdıysan takma adın. Gerçek adını yazmana gerek yok.</li>
         <li>Puanın, bölümün, başarımların ve yükseltmelerin.</li>
         <li>Ses, yazı boyutu ve ekran gibi ayarların.</li>
-        <li>Oyundaki masaüstüne eklediğin klasör ve dosyaların adları, Not Defteri'nde kaydettiğin yazılar.</li>
+        <li>Oyundaki masaüstüne eklediğin klasör ve dosya adları, Not Defteri yazıların.</li>
       </ul>
-      <p>Bu bilgiler oyunun yapımcılarına ya da başka bir sunucuya gönderilmez. Tek istisna, açıldığında başarım sayacı olacak. Onu hemen aşağıda anlatıyoruz.</p>
-      <h2>Başarım sayacı</h2>
-      <p><strong>Sayaç şu an kapalı, hiçbir şey gönderilmiyor.</strong> Açıldığında aşağıdaki gibi çalışacak.</p>
-      <p>Bir başarım kazandığında oyun sana o başarımı alan kaçıncı kişi olduğunu söyler. Bunun için çevrimiçi bir sayaç kullanır. Sayaca şunlar gider:</p>
+      <h3>Siteyi barındıran GitHub</h3>
+      <p>Site GitHub Pages üzerinde yayınlanıyor. Sayfayı açtığında GitHub, güvenlik için IP adresini kaydeder. Bu kayıt yurt dışında tutulabilir; süresini GitHub belirler ve biz ona erişemeyiz. Ayrıntılar <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub'ın gizlilik bildiriminde</a>.</p>
+      <h3>Paylaş düğmesi</h3>
+      <p>Oyun kendiliğinden bir şey paylaşmaz. "Paylaş"ı kullanırsan kartta ya da bağlantıda takma adın ve sonucun yer alabilir. Kime göndereceğine sen karar verirsin.</p>
+
+      <h2>3. Başarım sayacı</h2>
+      <p><strong>Sayaç şu an kapalı: sayaca hiçbir şey gönderilmiyor.</strong> Aşağıdakiler, açılırsa olacaklar.</p>
+      <h3>Hangi bilgiler, neden?</h3>
       <ul>
-        <li>Tarayıcına verilen rastgele, isimsiz bir numara. Oyunu ilk açtığında üretilir ve toplam oyuncu sayısı için bir kez sayılır.</li>
-        <li>Hangi başarımı kazandığın.</li>
+        <li><strong>Tarayıcına verilen rastgele bir numara:</strong> aynı tarayıcıyı iki kez saymamak ve toplam oyuncu sayısını bulmak için. Adından ya da cihazından üretilmez.</li>
+        <li><strong>Kazandığın başarımın adı:</strong> o başarımı kaçıncı kişi olarak aldığını ve oyuncuların yüzde kaçında olduğunu göstermek için.</li>
+        <li><strong>Kaydın geldiği saat ve sıra numarası:</strong> sırayı belirlemek ve kısa sürede sahte oyuncu yığılmasını engellemek için.</li>
+        <li><strong>Bağlantı bilgileri (IP adresi, tarayıcı bilgisi, IP'den tahmin edilen yaklaşık konum):</strong> her internet bağlantısında olduğu gibi sunucuya ulaşır ve sunucunun teknik kayıtlarına yazılır. Bunları sayaç tablolarına yazmayız ve oyuncu tanımak için kullanmayız. Sayacı yöneten kişi bu kayıtları kısa süre görebilir.</li>
       </ul>
-      <p>Sayaç bunların geldiği saati ve kaçıncı sırada olduğunu da kaydeder. Takma adın, puanın, dosyaların ve yazdıkların gitmez. Bu numaraya bakarak kim olduğunu bilemeyiz.</p>
-      <p>Sayaç, Supabase adlı bulut hizmetinde duruyor. Supabase de her çevrimiçi hizmet gibi IP adresi benzeri bağlantı kayıtları tutabilir ve bunlar yurt dışında işlenebilir. Oyun bu kayıtları kullanmaz.</p>
-      <h2>Neler toplanmaz?</h2>
-      <p>Oyun senden e-posta, telefon, konum, fotoğraf ya da okul bilgisi istemez. Reklam, ziyaretçi ölçüm aracı ve takip çerezi kullanmaz.</p>
-      <h2>Siteyi barındıran hizmet</h2>
-      <p>Site GitHub Pages üzerinde yayınlanıyor. Her web sitesinde olduğu gibi sayfayı açtığında cihazın GitHub sunucularına bağlanır. GitHub güvenlik için IP adresi gibi bağlantı kayıtları tutabilir. Bu kayıtlar yurt dışında işlenebilir, biz onlara erişemeyiz. Ayrıntılar <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub'ın gizlilik bildiriminde</a>.</p>
-      <h2>Paylaş düğmesi</h2>
-      <p>Oyun kendiliğinden hiçbir şey paylaşmaz. Paylaş düğmesini kullanırsan oluşan kartta ya da bağlantıda takma adın ve sonucun yer alabilir. Kime göndereceğine sen karar verirsin.</p>
-      <h2>Bilgilerini görmek ve silmek</h2>
-      <p>Kaydını oyundaki Ayarlar bölümünden dışa aktarabilir ya da sıfırlayabilirsin. Tarayıcının ayarlarından bu sitenin verilerini silmek de her şeyi temizler. Bizde bir kopyası olmadığı için silinen kaydı geri getiremeyiz. Başarım sayacındaki isimsiz numara ise silinmez, ama kime ait olduğu bilinmez.</p>
-      <h2>KVKK hakkında</h2>
-      <p>6698 sayılı Kişisel Verilerin Korunması Kanunu, kişisel verilerinin işlenip işlenmediğini öğrenme, düzeltilmesini ve silinmesini isteme gibi haklar tanır. Oyunun kaydı senin cihazında olduğu için bu kayıt üzerinde bu işlemleri doğrudan kendin yapabilirsin. Başarım sayacındaki kayıtlar isimsiz olduğu için hangisinin sana ait olduğunu biz bulamayız.</p>
-      <h2>Çocuklar ve veliler</h2>
-      <p>Oyunda sohbet, gerçek parayla alışveriş ve yabancılarla iletişim yoktur. Çocuklara takma ad kullanmalarını öneririz.</p>
-      <h2>Soru ve değişiklikler</h2>
-      <p>Oyunu Bilsem Proje Grubu yapıyor. Sorularını <a href="https://github.com/bilsemprojegrubu/Masa-st--kaos" rel="noopener">projenin GitHub sayfasından</a> iletebilirsin. Orası herkese açık olduğu için kişisel bilgi yazma. Oyunun çalışma şekli değişirse bu sayfa da güncellenir.</p>
-      <p class="kucuk">Son güncelleme: 28 Aralık 2026</p>
+      <p>Takma adın, puanın, dosyaların ve yazdıkların gönderilmez. Numara adını içermez, yine de kişisel veri sayılabilir; bu yüzden ona öyle davranıyoruz.</p>
+      <h3>Hangi izne dayanıyor, nasıl toplanıyor?</h3>
+      <p>Hukuki sebep açık rızandır (KVKK madde 5/1). Sayaç sana önce ne gönderileceğini gösterir ve sorar. "Evet" demeden numara üretilmez ve istek gönderilmez. "Hayır" dersen oyunun geri kalanı aynen çalışır. Fikrini oyunda <strong>Ayarlar &gt; Gizlilik</strong> bölümünden değiştirebilirsin. Bilgiler, başarım kazandığında tamamen otomatik yolla toplanır.</p>
+      <h3>Kime gider?</h3>
+      <p>Sayaç, Supabase adlı bulut hizmetinde (Supabase Pte. Ltd., Singapur ve bağlı şirketleri) yurt dışında tutulur. Bu hizmet verileri bizim adımıza işler. Bilgiler satılmaz, reklam için kullanılmaz. KVKK'nın yurt dışına aktarım için istediği hazırlıklar tamamlanmadan sayaç açılmayacak.</p>
+      <h3>Ne kadar saklanır?</h3>
+      <p>Numara ve başarım kayıtları sayaç çalıştığı sürece tutulur; sayaç kalıcı olarak kapatılırsa silinir. Silinmesini daha önce de isteyebilirsin. Sunucunun teknik kayıtlarının süresini Supabase belirler.</p>
+
+      <h2>4. Hakların</h2>
+      <p>KVKK'nın 11. maddesindeki haklara sahipsin: hakkında bilgi işlenip işlenmediğini sormak, ne için kullanıldığını öğrenmek, düzeltilmesini ya da silinmesini istemek gibi. Başvurular ücretsizdir ve en geç 30 günde yanıtlanır. Yanıt yeterli olmazsa Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsin.</p>
+      <ul>
+        <li><strong>Cihazındaki kayıt:</strong> Ayarlar'dan dışa aktarabilir ya da sıfırlayabilirsin. Tarayıcından bu sitenin verilerini silmek de temizler.</li>
+        <li><strong>Sayaçtaki kayıt:</strong> İzin verdiysen numaran Ayarlar &gt; Gizlilik bölümünde yazar; silme isteğinde kaydını bu numarayla buluruz. Tarayıcı verisini silmek sunucudaki kaydı silmez ve numaranı kaybettirir, o yüzden önce numaranı not et.</li>
+      </ul>
+
+      <h2>5. Çocuklar ve veliler</h2>
+      <p>Oyunda sohbet, gerçek parayla alışveriş ve yabancılarla iletişim yoktur. Yaşın küçükse sayaca izin vermeden önce annene, babana ya da seni yetiştiren büyüğüne sor. Takma ad kullanmanı öneririz.</p>
+      <p class="kucuk">Oyunun çalışma şekli değişirse bu sayfa da güncellenir. Son güncelleme: 29 Aralık 2026</p>
     </article>
   </main>
 </body>

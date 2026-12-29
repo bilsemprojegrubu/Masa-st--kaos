@@ -492,14 +492,15 @@ Oyun.METIN = {
   gizlilikGiris: 'Kısaca: adın, puanın ve ilerlemen sende kalır. Ayrıntılar:',
   gizlilikMaddeler: [
     ['Kayıtların sende', 'İlerlemen, ayarların ve rekorların yalnızca bu tarayıcıda durur. Tek istisna aşağıdaki başarım sırası.'],
-    ['Adın sende', 'Yazdığın ad yalnızca bu tarayıcıda saklanır. Çevrimiçi hiçbir yere gönderilmez.'],
+    ['Adın sende', 'Yazdığın ad yalnızca bu tarayıcıda saklanır. Çevrimiçi hiçbir yere gönderilmez. E-posta, telefon ya da şifre istenmez.'],
     ['Dosyaların sende', 'Oyundaki masaüstüne eklediğin klasörler ve Not Defteri yazıların yalnızca bu tarayıcıda durur. Bilgisayarındaki gerçek dosyalara dokunulmaz.'],
     ['Paylaşmak senin elinde', 'Oyun kendiliğinden hiçbir şey paylaşmaz. Kart ya da bağlantı ancak sen "Paylaş"a basınca oluşur. Adın kartta yalnızca "Adım kartta görünsün" açıksa yer alır.'],
-    ['Başarım sırası', 'Bu özellik şu an kapalı, hiçbir şey gönderilmiyor. Açılınca "Bu başarımı alan kaçıncı kişisin?" diyebilmek için çevrimiçi sayaca iki şey gidecek: tarayıcına verilen rastgele, isimsiz bir numara ve hangi başarımı kazandığın. Sayaç bunların geldiği saati de tutacak. Ad, e-posta, puan ya da yazdıkların gitmeyecek.'],
-    ['Bulut servisi', 'Sayaç Supabase adlı bulut servisinde durur. Bu servis bağlantıların teknik kaydını (örneğin IP adresi) kendi kurallarıyla tutabilir. Oyun bunları görmez ve kullanmaz.'],
+    ['Başarım sırası', 'Bu özellik şu an kapalı, sayaca hiçbir şey gönderilmiyor. Açılırsa yalnızca izin verirsen çalışır: tarayıcına verilen rastgele bir numara ve kazandığın başarımın adı gider, sayaç geldikleri saati de tutar. Amaç, kaçıncı olduğunu göstermek ve aynı tarayıcıyı iki kez saymamak.'],
+    ['Bulut servisi', 'Sayaç yurt dışındaki Supabase bulut servisinde durur. Bağlanırken IP adresin ve tarayıcı bilgin servisin teknik kayıtlarına yazılır; sayacı yöneten kişi bunları kısa süre görebilir.'],
+    ['Siteyi barındıran', 'Site GitHub Pages üzerinde. GitHub, güvenlik için ziyaretçilerin IP adresini kendi kurallarıyla kaydeder.'],
     ['Reklam ve takip yok', 'Reklam, çerez ile izleme ya da analiz aracı yok. Gerçek para harcanmaz.'],
     ['Geliştirici modu', 'Oyunu denemek için olan bu mod çevrimiçi sayaca hiçbir şey göndermez.'],
-    ['Silmek istersen', 'Ayarlar > İlerleme bölümünden bu tarayıcıdaki bütün kayıtlarını tek tıkla sıfırlayabilirsin. Sayaçtaki isimsiz numara kalır, ama kime ait olduğu bilinmez.'],
+    ['Silmek istersen', 'Ayarlar > İlerleme bölümünden bu tarayıcıdaki bütün kayıtlarını tek tıkla sıfırlayabilirsin. Sayaca gitmiş kayıt bununla silinmez; silinmesini Ayarlar > Gizlilik bölümündeki numaranla isteyebilirsin.'],
   ],
   // Çevrimiçi sayaç izni (js/izin.js): soru penceresi ve Ayarlar > Gizlilik
   izin: {
@@ -508,7 +509,7 @@ Oyun.METIN = {
     maddeler: [
       ['Ne gönderilir?', 'Tarayıcına verilen rastgele bir numara ve kazandığın başarımın adı. Sayaç geldikleri saati de yazar. Yazdığın ad, puanın ve dosyaların gitmez.'],
       ['Neden?', 'Kaçıncı olduğunu hesaplamak, oyuncuların yüzde kaçının kazandığını göstermek ve aynı tarayıcıyı iki kez saymamak için.'],
-      ['Nereye?', 'Supabase adlı bulut servisindeki sayacımıza. Bağlanırken her sitede olduğu gibi IP adresini servis görür, oyun görmez.'],
+      ['Nereye?', 'Yurt dışındaki Supabase bulut servisinde duran sayacımıza. Bağlanırken IP adresin ve tarayıcı bilgin servisin teknik kayıtlarına yazılır.'],
     ],
     alt: 'Yaşın küçükse önce bir büyüğüne sor. Fikrini sonradan Ayarlar > Gizlilik bölümünden değiştirebilirsin.',
     metin: 'Gizlilik metninin tamamı',
@@ -516,6 +517,7 @@ Oyun.METIN = {
     ayar: 'Başarım sırası için izin', ayarAlt: 'Başarım sırası izni, neyin nereye gittiği',
     durumEvet: 'İzin verdin. Kapatırsan yeni bir şey gönderilmez; daha önce gidenler sayaçta kalır.',
     durumHayir: 'İzin yok, sayaca hiçbir şey gönderilmez.',
+    numara: 'Sayaç numaran (silme isteği için):',
     durumKapali: 'Sayaç şu an zaten kapalı; seçimin açılınca geçerli olur.',
   },
   ayarTamEkran: 'Tam ekran',

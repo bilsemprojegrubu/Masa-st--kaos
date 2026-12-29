@@ -295,7 +295,7 @@ hepsi yeşilse her şey yolunda.
 
 Oyun adını, puanını ya da başka bir kişisel bilgini göndermez. İlerlemen sadece **senin tarayıcında** saklanır.
 Reklam, takip ya da gerçek parayla satın alma yoktur.
-Çevrimiçi sayaç şu an kapalıdır; açılınca sayaca yalnızca **isimsiz** bir numara ve "hangi başarım" gider (ayrıntı: Aşama 11).
+Çevrimiçi sayaç şu an kapalıdır; açılınca yalnızca izin veren oyuncunun **rastgele** numarası ve "hangi başarım" bilgisi gider (ayrıntı: Aşama 11).
 
 ## Aşama 7 – Yeniden Doğuş
 
@@ -339,7 +339,7 @@ Reklam, takip ya da gerçek parayla satın alma yoktur.
 
 ## Aşama 11 – Çevrimiçi sayaç ("bu başarımı alan kaçıncı kişisin?")
 
-**Durum: kurulu ama şimdilik kapalı** (arkadaşlarla deneme dönemi sayılmasın diye). Açmak için `js/ayarlar.js` içinde `sayac.acik` değerini `true` yap, `gizlilik.html` ve `js/metinler.js` içindeki "şu an kapalı" cümlelerini kaldır. Açılınca, deneme döneminde kazanılmış başarımlar da gönderilir; istenmiyorsa önce bunu ayarla.
+**Durum: kurulu ama şimdilik kapalı** (arkadaşlarla deneme dönemi sayılmasın diye). Açmak için `js/ayarlar.js` içinde `sayac.acik` değerini `true` yap, `gizlilik.html` ve `js/metinler.js` içindeki "şu an kapalı" cümlelerini kaldır. Açmadan önce `gizlilik.html` içindeki şartları da tamamla: sorumlu bir yetişkinin adı ve iletişim yolu, KVKK yurt dışına aktarım hazırlığı (standart sözleşme), silme isteğini yerine getirme yolu; metni hukuktan anlayan birine okut. Açılınca, deneme döneminde kazanılmış başarımlar da gönderilir; istenmiyorsa önce bunu ayarla.
 
 Sayaç yalnızca yayındaki sitede çalışır (`yalnizSite` ayarı). Dosyaya çift tıklayınca, test sayfasında ve otomatik denemelerde kimse sayılmaz.
 Kapalıyken oyun aynen çalışır, sadece kartlarda sıra görünmez. Aşağıdaki kurulum adımları baştan kurmak isteyenler için duruyor.
@@ -347,7 +347,7 @@ Kapalıyken oyun aynen çalışır, sadece kartlarda sıra görünmez. Aşağıd
 Başarım kartında şunlar çıkar: "Bu başarımı alan **7.** kişisin! (Oran: %1,7)", ilk 10 için **Öncü**, ilk kişi için **DÜNYADA İLK**.
 
 ### Ne gönderilir, ne gönderilmez?
-- Gönderilen: **rastgele, isimsiz bir numara** (oyunu ilk açtığında tarayıcında üretilir) ve **hangi başarımı kazandığın** (örneğin `ilkTemizlik`).
+- Yalnızca oyuncu **izin verirse** gönderilir: **rastgele bir numara** (oyunu ilk açtığında tarayıcında üretilir) ve **hangi başarımı kazandığın** (örneğin `ilkTemizlik`).
 - Gönderilmeyen: adın, e-postan, kullanıcı adın, rekorların, puanların, ilerlemen. **Hiçbiri.**
 - **Geliştirici modu** açıkken hiçbir şey gönderilmez. O modda kazanılan başarımlar sonradan da gönderilmez.
 - Sayaç **kapalıyken** (ayarlar boşken) oyun internete hiç istek yapmaz.

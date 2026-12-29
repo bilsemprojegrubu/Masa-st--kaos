@@ -86,6 +86,9 @@
     const evet = O.Sayac.izin() === 'evet';
     k.checked = evet;
     $('ayarSayacDurum').textContent = (evet ? T.durumEvet : T.durumHayir) + (O.Sayac.ayarli() ? '' : ' ' + T.durumKapali);
+    // Numara varsa izin geri alınsa da gösterilir: silme isteği bu numarayla yapılır. Burada yeni numara üretilmez.
+    const no = O.Kayit.veri.basarim.cevrimici.kimlik;
+    if (no) $('ayarSayacDurum').textContent += ' ' + T.numara + ' ' + no;
   };
 
   I.hazirla = function () {
