@@ -48,132 +48,37 @@
     return Y.doldur(t, { x: String(d).replace('.', ',') });
   }
 
-  /* ---------- Önizlemeler ---------- */
-  // Küçük bir "ekran" çizimi: içine kutu (kare) ya da köşelere çöp kutuları konur
-  function miniEkran() {
-    const e = el('div', 'm-ekran');
-    return e;
-  }
-  const EKRAN_W = 1366;
-
-  function onizleKutu(sev, enAz) {
-    const e = miniEkran();
-    const w = 108;
-    const boy = (cm) => (cm <= 0 ? w : Math.min(w, (cm * A.kaos.cmPiksel) / EKRAN_W * w));
-    const simdi = G.deger('kutu', sev);
-    const sonra = G.tamam('kutu') ? 0 : G.deger('kutu', sev + 1);
-    if (G.sinirsiz()) { e.classList.add('sinirsiz'); return e; }
-    if (!G.tamam('kutu')) {
-      const b = el('i', 'm-kare sonra'); b.style.width = b.style.height = boy(sonra) + 'px'; e.appendChild(b);
-    }
-    const a = el('i', 'm-kare simdi'); a.style.width = a.style.height = boy(simdi) + 'px'; e.appendChild(a);
-    return e;
-  }
-
-  function onizleCop(sev) {
-    const e = miniEkran();
-    const adet = G.copSayisi();
-    const sonraki = G.tamam('copSayisi') ? adet : GA.yukseltmeler.copSayisi.adet[sev];
-    GA.koseler.forEach((k, i) => {
-      if (i >= Math.max(adet, sonraki)) return;
-      const c = el('i', 'm-cop ' + k + (i < adet ? ' var' : ' yeni'));
-      e.appendChild(c);
-    });
-    return e;
-  }
-
-  function onizleCubuk(id, sev) {
-    const t = G.tanim(id);
-    const e = el('div', 'm-cubuk-kap');
-    const enBuyuk = id === 'bosaltma' ? G.baslangicDegeri('bosaltma') : t.deger ? t.deger[t.deger.length - 1] : 1;
-    const oran = (s) => {
-      const d = G.deger(id, s);
-      if (id === 'bosaltma') return 1 - (d - t.sure[t.sure.length - 1]) / (G.baslangicDegeri('bosaltma') - t.sure[t.sure.length - 1]) * 0.85;
-      if (id === 'kapasite') return d / enBuyuk;
-      if (id === 'hiz') return (1 / d - 1) / (1 / t.ucus[t.ucus.length - 1] - 1 + 0.001) * 0.85 + 0.12;
-      return 0.5;
-    };
-    const sonraki = G.tamam(id) ? sev : sev + 1;
-    const a = el('i', 'm-cubuk sonra'); a.style.width = Math.round(Y.sinirla(oran(sonraki), 0.05, 1) * 100) + '%'; e.appendChild(a);
-    const b = el('i', 'm-cubuk simdi'); b.style.width = Math.round(Y.sinirla(oran(sev), 0.05, 1) * 100) + '%'; e.appendChild(b);
-    return e;
-  }
-
-  function onizleYuva(sev) {
-    const e = el('div', 'm-yuvalar');
-    const adet = G.yuvaSayisi();
-    const toplam = G.tamam('yuva') ? adet : G.deger('yuva', sev + 1);
-    for (let i = 0; i < toplam; i++) e.appendChild(el('i', 'm-yuva' + (i < adet ? ' var' : ' yeni')));
-    return e;
-  }
-
-  function onizle(id) {
-    const s = G.seviye(id);
-    if (id === 'kutu') return onizleKutu(s);
-    if (id === 'copSayisi') return onizleCop(s);
-    if (id === 'yuva') return onizleYuva(s);
-    return onizleCubuk(id, s);
-  }
-
-  /* ---------- Kartlar ---------- */
+  /* ---------- Satırlar ---------- */
   function kartKur(id) {
     const T = MT.magaza.yukseltmeler[id];
-    const kok = el('div', 'm-kart');
+    const kok = el('div', 'm-kart m-satir');
     kok.dataset.id = id;
-    const ust = el('div', 'm-kart-ust');
     const ikon = el('div', 'm-ikon'); ikon.innerHTML = IKON[id];
     const yazi = el('div', 'm-yazi');
-    yazi.appendChild(el('b', 'm-ad', T.ad));
-    yazi.appendChild(el('small', 'm-acik', T.acik));
-    ust.appendChild(ikon); ust.appendChild(yazi);
-    const orta = el('div', 'm-orta');
-    const onizleKap = el('div', 'm-onizle');
-    const degerler = el('div', 'm-degerler');
-    orta.appendChild(onizleKap); orta.appendChild(degerler);
-    const pipler = el('div', 'm-pipler');
+    const ad = el('b', 'm-ad', T.ad), kac = el('span', 'm-kac');
+    ad.appendChild(kac);
+    const degerler = el('span', 'm-degerler');
+    yazi.appendChild(ad); yazi.appendChild(el('small', 'm-acik', T.acik)); yazi.appendChild(degerler);
     const tus = el('button', 'tus m-al');
     tus.addEventListener('click', () => MG.al(id));
-    kok.addEventListener('pointerenter', () => { if (O.Ses && !G.tamam(id)) O.Ses.kartUzeri(); });
-    kok.appendChild(ust); kok.appendChild(orta); kok.appendChild(pipler); kok.appendChild(tus);
-    MG.kartlar[id] = { kok, ikon, onizleKap, degerler, pipler, tus };
+    kok.appendChild(ikon); kok.appendChild(yazi); kok.appendChild(tus);
+    MG.kartlar[id] = { kok, ikon, degerler, kac, tus };
     return kok;
   }
 
   function kartYenile(id) {
-    const k = MG.kartlar[id];
-    const sev = G.seviye(id), en = G.enYuksek(id);
-    const tamam = G.tamam(id);
+    const k = MG.kartlar[id], sev = G.seviye(id), tamam = G.tamam(id), d = G.alinabilir(id);
     k.kok.classList.toggle('tamam', tamam);
-    k.onizleKap.textContent = '';
-    k.onizleKap.appendChild(onizle(id));
-    // şimdi → sonraki
+    k.kac.textContent = sev + '/' + G.enYuksek(id);
     k.degerler.textContent = '';
-    const a = el('div', 'm-deger simdi');
-    a.appendChild(el('small', null, MT.magaza.simdi)); a.appendChild(el('b', null, degerYazi(id, sev)));
-    k.degerler.appendChild(a);
-    if (!tamam) {
-      k.degerler.appendChild(el('span', 'm-ok', '→'));
-      const b = el('div', 'm-deger sonra');
-      b.appendChild(el('small', null, MT.magaza.sonra)); b.appendChild(el('b', null, degerYazi(id, sev + 1)));
-      k.degerler.appendChild(b);
-    } else {
-      k.degerler.appendChild(el('span', 'm-en-ust', MT.magaza.sonDeger));
-    }
-    // basamak noktaları
-    k.pipler.textContent = '';
-    for (let i = 0; i < en; i++) k.pipler.appendChild(el('i', 'm-pip' + (i < sev ? ' dolu' : '')));
-    // tuş
-    const d = G.alinabilir(id);
+    k.degerler.appendChild(el('b', 'simdi', degerYazi(id, sev)));
+    if (!tamam) k.degerler.appendChild(el('span', 'sonra', ' → ' + degerYazi(id, sev + 1)));
     k.tus.classList.toggle('yetmez', !d.ok && d.neden === 'puan');
-    k.tus.classList.toggle('hazir', d.ok);
+    k.tus.classList.toggle('tus-birincil', d.ok);
     k.tus.disabled = tamam;
-    k.tus.textContent = '';
-    if (tamam) k.tus.appendChild(el('span', null, MT.magaza.tamam));
-    else {
-      k.tus.appendChild(el('span', 'm-tus-yazi', d.ok ? MT.magaza.sat : Y.doldur(MT.magaza.yetmez, { eksik: gp(d.eksik) })));
-      k.tus.appendChild(el('b', 'm-fiyat', gp(G.sonrakiFiyat(id)) + ' ' + MT.magaza.gp));
-    }
-    k.kok.classList.toggle('alinabilir', d.ok);
+    k.tus.textContent = tamam ? MT.magaza.tamam : gp(G.sonrakiFiyat(id)) + ' ' + MT.magaza.gp;
+    if (tamam) k.tus.removeAttribute('aria-label');
+    else k.tus.setAttribute('aria-label', MT.magaza.yukseltmeler[id].ad + ', ' + k.tus.textContent + ', ' + (d.ok ? MT.magaza.sat : Y.doldur(MT.magaza.yetmez, { eksik: gp(d.eksik) })));
   }
 
   /* Sınırsız Kutu kartı (genişliği tam) ve Yeniden Doğuş kartı */
@@ -238,21 +143,11 @@
     yazi.appendChild(el('small', 'm-acik', T.acik));
     ust.appendChild(ikon); ust.appendChild(yazi);
     kok.appendChild(ust);
-    kok.appendChild(el('p', 'm-dogus-not', T.kilitli));
     MG.dogus = { kok };
     return kok;
   }
 
   /* ---------- Başlık çizgisi ve ekran ---------- */
-  function cizgiYaz() {
-    const T = MT.magaza.sinirsiz;
-    const i = G.sinirsizIlerleme();
-    const e = O.Arayuz.$('magazaCizgi');
-    if (G.sinirsiz()) { e.textContent = T.alindi; e.classList.add('alindi'); return; }
-    e.classList.remove('alindi');
-    e.textContent = Y.doldur(T.cizgi, { puan: i.puanYuzde, sinav: T.sinavDurum[i.sinav] });
-  }
-
   function kartlariCiz() {
     const kap = O.Arayuz.$('magazaKartlar');
     if (!kap.firstChild) {
@@ -264,7 +159,6 @@
     GA.sira.forEach(kartYenile);
     sinirsizYenile();
     if (O.DogusEkrani && MG.dogus) O.DogusEkrani.kartYenile(MG.dogus.kok);
-    cizgiYaz();
   }
 
   function altTuslar() {
@@ -297,10 +191,9 @@
     // en ucuz alınabilir şeyi göster
     const alinabilir = GA.sira.filter((id) => G.alinabilir(id).ok).length + (G.sinirsizAlinabilir().ok ? 1 : 0);
     const sinavVar = !G.sinirsiz() && G.sinavDurumu() === 'acik';
-    U.$('magazaNot').textContent = alinabilir > 0 ? MT.magazaYeniAl : G.sinirsiz() ? '' : sinavVar ? MT.magazaSinav : MT.magazaYok;
+    U.$('magazaNot').textContent = alinabilir > 0 ? MT.magazaYeniAl : G.sinirsiz() ? '' : sinavVar ? MT.magazaSinav : '';
     U.$('magazaNot').classList.toggle('var', alinabilir > 0);
     U.ekranGoster('magaza');
-    document.querySelectorAll('.m-kart').forEach((k, n) => { k.style.animationDelay = (0.04 + n * 0.05) + 's'; k.classList.remove('gel'); void k.offsetWidth; k.classList.add('gel'); });
   };
 
   MG.kapat = function () {
@@ -347,7 +240,6 @@
     if (O.Efekt && O.Efekt.konfeti) O.Efekt.konfeti(kb.left + kb.width / 2, kb.top + 30, 40);
     // sıradaki bölümün başlığında söylenir (Hızlı Başlangıç kutusu zaten daha büyükse söylenmez)
     if (id === 'kutu' && G.kutuCm() > eskiCm) MG.yeniKutu = degerYazi(id, r.seviye);
-    const eskiKare = id === 'kutu' && k.kok.querySelector('.m-kare.simdi'), eskiBoy = eskiKare ? eskiKare.offsetWidth : 0;
     k.kok.classList.remove('satin-alindi'); void k.kok.offsetWidth; k.kok.classList.add('satin-alindi');
     const sev = r.seviye;
     setTimeout(() => {
@@ -356,12 +248,7 @@
       const yeni = MG.kartlar[id];
       yeni.kok.classList.add('satin-alindi', 'bitti-gecis');
       U.pop(yeni.ikon, 'pop-buyuk');
-      U.pop(yeni.degerler.querySelector('.simdi b'), 'pop-buyuk');
-      const dolu = yeni.pipler.children[sev - 1];
-      if (dolu) dolu.classList.add('yeni');
-      // yeni kutu resimde eski boyundan yeni boyuna büyür
-      const kare = eskiBoy && yeni.kok.querySelector('.m-kare.simdi');
-      if (kare && kare.animate && !O.Efekt.azaltilmis()) kare.animate([{ width: eskiBoy + 'px', height: eskiBoy + 'px' }, { width: kare.style.width, height: kare.style.height }], { duration: 520, easing: 'cubic-bezier(0.3, 1.5, 0.5, 1)' });
+      U.pop(yeni.degerler.querySelector('.simdi'), 'pop-buyuk');
     }, 260);
     // alındığı kartın üstünde görünür; ekran okuyucu da duysun
     U.$('magazaDuyuru').textContent = Y.doldur(MT.magaza.alindiDuyuru, { ad: MT.magaza.yukseltmeler[id].ad, deger: degerYazi(id, sev) });

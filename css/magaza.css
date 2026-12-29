@@ -28,19 +28,7 @@
 .m-yazi { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .m-ad { font-size: 16px; }
 .m-acik { color: var(--yazi-soluk); font-size: 12px; line-height: 1.3; font-weight: 600; }
-.m-orta { display: flex; align-items: center; gap: 10px; }
-.m-onizle { flex: none; width: 140px; min-height: 76px; display: flex; align-items: center; justify-content: center; }
-.m-degerler { display: flex; align-items: center; gap: 6px; flex: 1; justify-content: center; flex-wrap: wrap; }
-.m-deger { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
-.m-deger small { font-size: 10px; color: var(--yazi-soluk); text-transform: uppercase; letter-spacing: 0.6px; font-weight: 800; }
-.m-deger b { font-size: 15px; display: inline-block; }
-.m-deger.sonra b { color: #8ff0c9; }
-.m-ok { color: var(--yazi-soluk); font-weight: 900; }
-.m-en-ust { font-size: 12px; color: var(--vurgu); font-weight: 800; }
-.m-pipler { display: flex; gap: 5px; justify-content: center; }
-.m-pip { width: 12px; height: 12px; border-radius: 4px; background: rgba(255, 255, 255, 0.14); transition: background 0.3s; }
-.m-pip.dolu { background: var(--vurgu); box-shadow: 0 0 6px rgba(255, 200, 87, 0.6); }
-.m-pip.yeni { animation: pipParla 0.8s var(--zipla); }
+
 
 .m-al { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 9px 14px; font-weight: 800; }
 .m-al .m-fiyat { color: var(--vurgu); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -51,24 +39,6 @@
 .m-al.titre { animation: magazaTitre 0.35s; }
 
 /* küçük "ekran" çizimi: kutu ve köşe çöp kutuları */
-.m-ekran { position: relative; width: 132px; height: 76px; border-radius: 6px; background: linear-gradient(180deg, #2c5bd6, #1b3ba0); border: 3px solid #0e1d55; overflow: hidden; }
-.m-ekran.sinirsiz { background: linear-gradient(135deg, #ffd166, #ff9f1c); }
-.m-ekran.sinirsiz::after { content: '∞'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 40px; font-weight: 900; color: #5c2b00; }
-.m-kare { position: absolute; left: 6px; bottom: 6px; display: block; box-sizing: border-box; }
-.m-kare.simdi { border: 2px solid #fff; background: rgba(255, 255, 255, 0.22); border-radius: 2px; }
-.m-kare.sonra { border: 2px dashed #8ff0c9; background: rgba(46, 196, 182, 0.14); border-radius: 2px; animation: magazaNabiz 1.6s ease-in-out infinite; }
-.m-cop { position: absolute; width: 14px; height: 17px; border-radius: 2px 2px 4px 4px; background: #ffc857; border: 2px solid #b86e00; }
-.m-cop.sagAlt { right: 4px; bottom: 4px; } .m-cop.solAlt { left: 4px; bottom: 4px; }
-.m-cop.sagUst { right: 4px; top: 4px; } .m-cop.solUst { left: 4px; top: 4px; }
-.m-cop.yeni { background: transparent; border: 2px dashed #8ff0c9; animation: magazaNabiz 1.6s ease-in-out infinite; }
-.m-cubuk-kap { position: relative; width: 132px; height: 26px; border-radius: 13px; background: rgba(0, 0, 0, 0.35); overflow: hidden; }
-.m-cubuk { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 13px; display: block; transition: width 0.4s var(--yumusak); }
-.m-cubuk.simdi { background: linear-gradient(180deg, #ffd166, #e0952a); z-index: 2; }
-.m-cubuk.sonra { background: rgba(46, 196, 182, 0.55); z-index: 1; animation: magazaNabiz 1.6s ease-in-out infinite; }
-.m-yuvalar { display: flex; gap: 8px; }
-.m-yuva { width: 30px; height: 30px; border-radius: 8px; display: block; }
-.m-yuva.var { background: linear-gradient(180deg, #ffd166, #e0952a); box-shadow: 0 0 8px rgba(255, 200, 87, 0.5); }
-.m-yuva.yeni { border: 2px dashed #8ff0c9; animation: magazaNabiz 1.6s ease-in-out infinite; }
 
 /* Sınırsız Kutu kartı */
 .m-sinirsiz { grid-column: 1 / -1; background: linear-gradient(135deg, rgba(255, 200, 87, 0.16), rgba(255, 95, 162, 0.1)); border: 3px solid #ffc857; box-shadow: 0 0 22px rgba(255, 200, 87, 0.28), inset 0 0 18px rgba(255, 200, 87, 0.08); }
@@ -89,7 +59,6 @@
 /* Yeniden Doğuş: kilitli "???" kartı */
 .m-dogus { grid-column: 1 / -1; filter: saturate(0.4); opacity: 0.7; border-style: dashed; }
 .m-dogus .m-ikon { background: rgba(255, 255, 255, 0.12); box-shadow: none; color: var(--yazi-soluk); }
-.m-dogus-not { margin: 0; font-size: 13px; font-weight: 700; color: var(--yazi-soluk); font-style: italic; }
 
 /* satın alma animasyonu */
 .m-kart.satin-alindi { animation: satinAlindi 0.7s var(--zipla); }
@@ -98,7 +67,6 @@
 @keyframes satinAlindi { 0% { transform: scale(1); } 25% { transform: scale(1.05); box-shadow: 0 0 0 4px rgba(255, 200, 87, 0.7), 0 0 34px rgba(255, 200, 87, 0.7); } 100% { transform: scale(1); } }
 @keyframes sinirsizKutla { 0% { box-shadow: 0 0 0 rgba(255, 200, 87, 0); transform: scale(1); } 20% { box-shadow: 0 0 60px rgba(255, 200, 87, 0.95); transform: scale(1.03); } 100% { box-shadow: 0 0 22px rgba(255, 200, 87, 0.28); transform: scale(1); } }
 @keyframes kartGel { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: none; } }
-@keyframes pipParla { 0% { transform: scale(2.4); } 100% { transform: scale(1); } }
 @keyframes magazaNabiz { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 @keyframes magazaTitre { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
 
@@ -110,24 +78,18 @@
 /* menü: mağaza işareti ve Sınırsız rozeti */
 
 @media (max-width: 900px) { .magaza-kartlar { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 600px) { .magaza-kartlar { grid-template-columns: 1fr; } .m-onizle { width: 110px; } }
+@media (max-width: 600px) { .magaza-kartlar { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .m-para { display: none; } }
 .az-hareket .m-para { display: none; }
 
 /* sıkılaştırma: kartlar daha alçak, değerler tek satırda */
 .m-kart { padding: 10px 12px; gap: 6px; }
 .m-acik { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.m-onizle { width: 112px; min-height: 62px; }
-.m-ekran { width: 108px; height: 62px; }
-.m-cubuk-kap { width: 108px; height: 22px; }
-.m-degerler { flex-wrap: nowrap; gap: 4px; }
-.m-deger b { font-size: 14px; white-space: nowrap; }
-.m-deger.sonra, .m-deger.simdi { min-width: 0; }
-.m-yuva { width: 26px; height: 26px; }
+
+
 .magaza-pencere { max-height: 96vh; }
 .magaza-kartlar { padding-bottom: 10px; }
 .m-al[hidden], .m-sinav[hidden], .magaza-rozet[hidden] { display: none !important; }
-.m-en-ust { font-size: 11px; line-height: 1.1; max-width: 70px; text-align: center; }
 
 /* ---- Kayıt penceresi ---- */
 .kayit-tuslar { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -150,3 +112,19 @@
 
 /* Mağaza açıkken bildirim üst ortada durur: sağ alttaki yeri mağazanın tuşunu örtüyordu */
 body:has(#ekran-magaza.acik) #afisler#afisler { top: 10px; bottom: auto; left: 0; right: 0; align-items: center; }
+
+/* Mağaza: alt alta düz satırlar (yükseltmeler, Sınırsız Kutu, kapı) */
+#ekran-magaza .magaza-pencere { width: min(700px, 96vw); }
+#ekran-magaza .magaza-bakiye { padding: 0; background: none; border: 0; }
+#ekran-magaza .magaza-bakiye b { min-width: 0; font-size: 20px; }
+#ekran-magaza .magaza-alt { justify-content: flex-end; }
+#magazaKartlar { display: block; }
+#magazaKartlar .m-kart { padding: 12px 2px; border: 0; border-top: 1px solid var(--z-dcdcdc); border-radius: 0; background: none; box-shadow: none; opacity: 1; filter: none; transform: none; }
+#magazaKartlar .m-satir { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 14px; }
+#magazaKartlar .m-ikon { width: 32px; height: 32px; padding: 6px; }
+#magazaKartlar .m-ad { font-size: 15px; font-weight: 600; }
+#magazaKartlar .m-acik { display: block; font-size: 13px; font-weight: 400; line-height: 1.4; }
+.m-kac { margin-left: 8px; font-size: 12.5px; font-weight: 400; color: var(--yazi-soluk); }
+.m-degerler { font-size: 13.5px; font-variant-numeric: tabular-nums; } .m-degerler b { display: inline-block; font-weight: 600; } .m-degerler .sonra { color: var(--y-17643d); }
+#magazaKartlar .m-satir .m-al { width: auto; min-width: 104px; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { #magazaKartlar .m-satir { gap: 10px; } #magazaKartlar .m-satir .m-al { min-width: 82px; padding: 9px 10px; } #ekran-magaza .magaza-alt { justify-content: stretch; } }

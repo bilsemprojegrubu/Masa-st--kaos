@@ -170,7 +170,7 @@ body.oyunda .ekran.pencereli.acik, body.oyunda .bitis-ekran.acik { background: r
 /* İçerik kayar, başlık yerinde kalır */
 #ekran-serbest .pencere-icerik > * { flex-shrink: 0; }
 .ekran.pencereli .pencere > .pencere-icerik { flex: 1 1 auto; min-height: 0; max-height: none !important; overflow-y: auto !important; padding: 8px 22px 20px; }
-.nasil-liste, .gizlilik-liste, body.buyuk-yazi .nasil-liste, body.buyuk-yazi .gizlilik-liste { max-height: none; overflow: visible; }
+.gizlilik-liste, body.buyuk-yazi .gizlilik-liste { max-height: none; overflow: visible; }
 .ekran .magaza-kartlar { min-height: 130px; } .zincir-pencere { overflow-y: auto !important; }
 .silkelen { animation: pencereSilkelen 0.28s ease-out; }
 @keyframes pencereSilkelen { 0%, 100% { transform: none; } 25% { transform: translateX(-7px); } 60% { transform: translateX(5px); } }

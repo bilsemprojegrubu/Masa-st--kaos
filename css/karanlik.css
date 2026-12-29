@@ -100,5 +100,5 @@ html.karanlik {
   --ay-kart: #2b2e32; --ay-kart-ust: #32363b; --ay-kart-kenar: #1f2124; --ay-kirmizi: #ff9c92;
 }
 /* karanlıkta simgelerin mavisi açılır, yoksa zeminde kaybolur */
-html.karanlik :is(#ekran-dosya, #ekran-ayarlar) svg:not(.ay-guncel > svg) { --lacivert: #6cb4f0; }
+html.karanlik :is(#ekran-dosya, #ekran-ayarlar) svg { --lacivert: #6cb4f0; }
 html.karanlik :is(.st-menu:not(.st-klasik), .st-pen) svg { --lacivert: #6cb4f0; }   /* sagtik.css */

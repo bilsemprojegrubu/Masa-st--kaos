@@ -1547,18 +1547,14 @@
   /* ---------- Bölüm sonu / kaybı tuşları ---------- */
   KS.tuslariBagla = function () {
     const U = O.Arayuz;
-    // Nasıl oynanır kartları
+    // Nasıl oynanır
     const liste = U.$('nasilListe');
     if (liste) {
-      MT.nasil.forEach(([baslik, metin], i) => {
-        const k = document.createElement('div');
-        k.className = 'nasil-kart';
-        k.style.animationDelay = (0.05 + i * 0.06) + 's';
-        const b = document.createElement('b'); b.textContent = baslik;
+      MT.nasil.forEach(([baslik, metin]) => {
+        const b = document.createElement('h3'); b.textContent = baslik;
         const p = document.createElement('p'); const dokun = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
         p.textContent = Y.doldur((dokun && MT.nasilDokunmatik[baslik]) || metin);
-        k.appendChild(b); k.appendChild(p);
-        liste.appendChild(k);
+        liste.appendChild(b); liste.appendChild(p);
       });
     }
     // Gizlilik maddeleri

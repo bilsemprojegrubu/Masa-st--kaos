@@ -148,11 +148,9 @@ body.oyunda .afis-yazi:only-child { grid-area: 1 / 1 / 3 / 3; }
 .kl-on::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(rgba(8, 22, 40, 0.5), rgba(8, 22, 40, 0.26) 50%, rgba(8, 22, 40, 0.62)); } .kl-on > * { position: relative; z-index: 2; }
 .kl-duvar { position: absolute !important; inset: 0; z-index: 0 !important; width: 100%; height: 100%; }
 .kl-saat { display: flex; flex-direction: column; align-items: center; margin-top: 11vh; text-align: center; text-shadow: 0 1px 10px rgba(4, 18, 38, 0.5); } .kl-saat b { font-size: clamp(84px, 19vh, 150px); font-weight: 600; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .kl-saat span { margin-top: 10px; font-size: clamp(19px, 3.2vh, 26px); font-weight: 600; }
-.kl-bilgi { display: flex; justify-content: center; gap: 12px; width: 100%; margin-top: auto; padding: 0 20px; }
-.kl-kart { display: flex; align-items: center; gap: 12px; width: 246px; min-width: 0; min-height: 66px; padding: 10px 14px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 8px; background: rgba(16, 32, 52, 0.66); } .kl-kart svg { flex: none; width: 32px; height: 32px; }
-.kl-kart b { font-size: 15px; } .kl-kart small { margin-top: 1px; font-size: 13px; color: #dfe8f2; }
-.kl-ipucu { margin: 18px 0 26px; font-size: 14px; color: #eef4fa; }
-.kl-foto { position: absolute !important; left: 28px; bottom: 24px; display: flex; flex-direction: column; font-size: 13px; line-height: 1.4; } .kl-foto b { font-size: 15px; font-weight: 600; }
+
+.kl-ipucu { margin: auto 0 26px; font-size: 14px; color: #eef4fa; }
+
 .kl-kose { position: absolute !important; right: 26px; bottom: 24px; display: flex; gap: 16px; } .kl-kose svg { width: 22px; height: 22px; }
 .kl-giris { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; text-align: center; animation: kbGiris 0.4s 0.1s both cubic-bezier(0.1, 0.9, 0.2, 1); } .kl-giris[hidden] { display: none; }
 .kl-resim { width: clamp(96px, 26vh, 190px); height: clamp(96px, 26vh, 190px); display: grid; place-items: center; border-radius: 50%; background: #dfe8f2; overflow: hidden; } .kl-resim svg { width: 100%; height: 100%; }
@@ -161,7 +159,7 @@ body.oyunda .afis-yazi:only-child { grid-area: 1 / 1 / 3 / 3; }
 @keyframes kbGiris { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
 /* İlk oyuncunun ad sorusu kilitten sonra gelir: saat artık orada, ikinci kez yazılmaz */
 .karsilama-ekran .ks-saat { display: none; }
-@media (max-width: 980px) { .kl-foto { display: none; } }
-@media (max-width: 700px) { .kl-saat { margin-top: 13vh; } .kl-saat b { font-size: 88px; } .kl-bilgi { flex-direction: column; align-items: center; gap: 8px; } .kl-kart { width: min(320px, 100%); min-height: 60px; } .kl-ipucu { margin: 16px 0 22px; } .kl-kose { bottom: auto; top: 14px; right: 18px; } }
-@media (max-height: 520px) { .kl-saat { margin-top: 5vh; } .kl-saat b { font-size: 74px; } .kl-saat span { margin-top: 4px; font-size: 17px; } .kl-bilgi { flex-direction: row; } .kl-kart { min-height: 54px; } .kl-ipucu { margin: 10px 0 12px; } .kl-kose { bottom: auto; top: 14px; right: 18px; } .kl-giris { gap: 5px; } .kl-ad { margin-top: 2px; font-size: 24px; } }
+@media (max-width: 980px) { }
+@media (max-width: 700px) { .kl-saat { margin-top: 13vh; } .kl-saat b { font-size: 88px; } .kl-ipucu { margin: auto 0 22px; } .kl-kose { bottom: auto; top: 14px; right: 18px; } }
+@media (max-height: 520px) { .kl-saat { margin-top: 5vh; } .kl-saat b { font-size: 74px; } .kl-saat span { margin-top: 4px; font-size: 17px; } .kl-ipucu { margin: auto 0 12px; } .kl-kose { bottom: auto; top: 14px; right: 18px; } .kl-giris { gap: 5px; } .kl-ad { margin-top: 2px; font-size: 24px; } }
 body.az-hareket .kl-giris, body.az-hareket .gc-app.kb-zipla svg { animation: none; } body.az-hareket .kilit, body.az-hareket .kl-on, body.az-hareket .gc-app::after { transition: none; }

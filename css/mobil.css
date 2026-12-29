@@ -15,7 +15,6 @@ button,  .tus,  .secenek,  input[type="range"] { touch-action: manipulation; }
 /* Adres çubuğu açılıp kapanınca yükseklik şaşmasın */
 @supports (height: 100dvh) {
   .mini-pencere { max-height: calc(100dvh - var(--gc-yuk) - 16px); }
-  .nasil-liste { max-height: calc(100dvh - 190px); }
   .gizlilik-liste { max-height: calc(100dvh - 260px); }
 }
 
@@ -105,8 +104,7 @@ body.buyuk-yazi #ekran-ayarlar .pencere-icerik { max-height: none !important; ov
 .magaza-kartlar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 900px) { .magaza-kartlar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .magaza-kartlar { grid-template-columns: minmax(0, 1fr); } }
-.m-onizle { max-width: 100%; }
-.m-orta { flex-wrap: wrap; }
+
 .magaza-alt { flex-wrap: wrap; }
 .magaza-alt .tus { min-width: 0; flex: 1 1 150px; }
 .magaza-not { flex: none; }
@@ -134,14 +132,12 @@ body.buyuk-yazi #ekran-ayarlar .pencere-icerik { max-height: none !important; ov
 }
 
 /* --- Küçük metin kutuları ve rozet --- */
-.m-deger small { font-size: 11px; }
 
 /* --- Dokunma hedefleri en az 44 px --- */
 @media (pointer: coarse) {
 
   .tus-kucuk, .m-al { min-height: 44px; }
   input[type="range"] { min-height: 44px; }
-  
   #bosaltTusu kbd { display: none; }
 }
 

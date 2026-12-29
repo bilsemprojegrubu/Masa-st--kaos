@@ -142,14 +142,6 @@ kbd {
 .secenek:hover { transform: translateY(-2px); background: rgba(255,255,255,0.12); }
 .secenek.secili { background: rgba(255, 200, 87, 0.18); border-color: var(--vurgu); color: #fff; }
 .secenekler.iki { grid-template-columns: repeat(2, 1fr); }
-.kutu-ikon { width: 34px; height: 18px; box-sizing: border-box; border: 1.5px dashed currentColor; }
-.kutu-ikon.k-orta { width: 17px; height: 13px; margin: 2.5px 0; }
-.sec-ikon { width: 34px; height: 18px; position: relative; overflow: hidden; }
-.sec-ikon::before { content: ''; position: absolute; top: 4px; left: 0; width: 10px; height: 10px; border-radius: 3px; background: var(--vurgu); }
-.secenek.secili .s-durgun::before { animation: secHiz 6s ease-in-out infinite alternate; }
-.secenek.secili .s-sakin::before { animation: secHiz 2.2s ease-in-out infinite alternate; }
-.secenek.secili .s-hareketli::before { animation: secHiz 0.7s ease-in-out infinite alternate; }
-@keyframes secHiz { from { left: 0; } to { left: 24px; } }
 
 /* ---------------- AYARLAR ---------------- */
 
@@ -343,14 +335,10 @@ body.az-hareket *, body.az-hareket *::before, body.az-hareket *::after {
 
 /* Nasıl oynanır */
 .pencere-genis { width: min(620px, 94vw); }
-.nasil-liste { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: calc(100vh - 190px); overflow-y: auto; }
-.nasil-kart:last-child:nth-child(odd) { grid-column: 1 / -1; }
-#ekran-nasil .pencere-icerik { padding-top: 16px; }
-.nasil-kart { padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); opacity: 0; transform: translateY(14px); }
-.ekran.acik .nasil-kart { animation: satirGel 0.4s var(--zipla) both; }
-.nasil-kart b { display: block; font-size: 16px; margin-bottom: 4px; color: var(--vurgu); }
-.nasil-kart p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--yazi); }
-@media (max-width: 560px) { .nasil-liste { grid-template-columns: 1fr; } }
+.nasil-liste { font-size: 15px; line-height: 1.5; color: var(--yazi); }
+.nasil-liste h3 { margin: 16px 0 2px; font-size: 15px; font-weight: 600; }
+.nasil-liste h3:first-child { margin-top: 0; }
+.nasil-liste p { margin: 0; }
 
 /* Dar ekranda görev çubuğu sıkışmasın */
 
@@ -697,7 +685,7 @@ body.buyuk-yazi .pencere { zoom: 1.25; }
 
 /* Ana menüdeki Kaos / Serbest düğmeleri ve açıklamaları da büyür (ikon + yazı birlikte) */
 
-body.buyuk-yazi .gizlilik-liste, body.buyuk-yazi .nasil-liste { max-height: calc((100vh - 260px) / 1.25); }
+body.buyuk-yazi .gizlilik-liste { max-height: calc((100vh - 260px) / 1.25); }
 body.buyuk-yazi .pencere { width: min(460px, 72vw); }
 body.buyuk-yazi .magaza-pencere { width: min(832px, 76vw); max-height: calc(94vh / 1.25); }   /* zoom 1.25 ile ekrana sığsın */
 body.buyuk-yazi .pencere-icerik { max-height: calc((100vh - 70px) / 1.25); overflow-y: auto; }
