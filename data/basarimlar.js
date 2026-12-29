@@ -38,7 +38,7 @@ Oyun.BASARIMLAR = [
   { id: 'ustaRessam', ad: 'Usta Ressam', aciklama: 'Fotoğraf kurtarma mini oyununu 20 saniyeden kısa sürede bitir.', nadirlik: 'destansi', ikon: '20s' },
   { id: 'odevCanavari', ad: 'Ödev Canavarı', aciklama: 'Ödev mini oyunundaki 3 soruyu da 20 saniyede doğru çöz.', nadirlik: 'destansi', ikon: '3/3' },
   { id: 'sonSinav', ad: 'Son Sınav', aciklama: 'Son Sınav’ı geç.', nadirlik: 'efsanevi', ikon: 'A+' },
-  { id: 'sinirsiz', ad: 'SINIRSIZ', aciklama: 'Sınırsız Kutu’yu satın al.', nadirlik: 'efsanevi', ikon: '∞' },
+  { id: 'sinirsiz', ad: 'Sınırsız', aciklama: 'Sınırsız Kutu’yu satın al.', nadirlik: 'efsanevi', ikon: '∞' },
   { id: 'ilkYenidenBaslat', ad: 'Yeniden Doğuş', aciklama: 'İlk kez yeniden doğ.', nadirlik: 'efsanevi', ikon: 'R' },
   { id: 'seriYenidenBaslatici', ad: 'On Canlı', aciklama: '10 kez yeniden doğ.', nadirlik: 'efsanevi', ikon: '10R', hedef: 10 },
 
@@ -50,7 +50,7 @@ Oyun.BASARIMLAR = [
   { id: 'firtinaElmas', ad: 'Elmas Madalya', aciklama: 'Çöp Fırtınası’nda bir eli 1.500.000 puanla bitir.', nadirlik: 'efsanevi', ikon: 'E' },
 
   /* ---- Gizli ve komik ---- */
-  { id: 'anneGeliyor', ad: 'Anne Geliyor!', aciklama: 'Fotoğraf mini oyununda 5 kez annene yakalan.', nadirlik: 'siradan', gizli: true, ikon: '5', hedef: 5 },
+  { id: 'anneGeliyor', ad: 'Anne Geliyor', aciklama: 'Fotoğraf mini oyununda 5 kez annene yakalan.', nadirlik: 'siradan', gizli: true, ikon: '5', hedef: 5 },
   { id: 'odevDusmani', ad: 'Ödev Düşmanı', aciklama: 'Aynı bölümde ödev.docx’i 3 kez çöpe at.', nadirlik: 'siradan', gizli: true, ikon: 'F', hedef: 3 },
   { id: 'virusSeven', ad: 'Virüs Sever', aciklama: 'Virüsleri patlatmak yerine 10 kez çöpe düşür.', nadirlik: 'siradan', gizli: true, ikon: 'V', hedef: 10 },
   { id: 'virusAvcisi', ad: 'Virüs Avcısı', aciklama: 'Toplam 100 virüsü patlat.', nadirlik: 'nadir', ikon: '100', hedef: 100 },

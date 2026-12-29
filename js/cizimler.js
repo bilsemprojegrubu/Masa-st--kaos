@@ -966,7 +966,7 @@
     c.lineWidth = 4; c.strokeStyle = '#fff'; c.beginPath(); c.arc(320, 356, 20, 0, TAU); c.stroke(); kutu(311, 347, 18, 18, 4, '#ff3b30');
   });
 
-  resim('yapay zekâ çizimi', '#f4f2fa', function () {
+  resim('altı bacaklı kedi', '#f4f2fa', function () {
     kut(0, 0, 640, 400, '#f6f4fb'); kut(0, 0, 640, 36, '#fff'); kut(0, 36, 640, 1, '#e2ddef'); kutu(12, 9, 18, 18, 6, '#6a4fd0'); cz([17, 21, 21, 13, 25, 21], '#fff', 2); yz('Çizerim', 38, 23, 13, '#2b2340', 700); yz('Bugün 1 hakkınız kaldı', 628, 23, 10.5, '#8a82a3', 400, 'right');
     const bal = (y, m, ben) => { const h = m.length * 15 + 12; c.font = '400 11.5px ' + F; const w = Math.max.apply(null, m.map(q => c.measureText(q).width)) + 22; kutu(ben ? 218 - w : 14, y, w, h, 10, ben ? '#6a4fd0' : '#fff', ben ? null : '#e2ddef'); m.forEach((q, i) => yz(q, (ben ? 218 - w : 14) + 11, y + 17 + i * 15, 11.5, ben ? '#fff' : '#2b2340')); return y + h + 9; };
     let y = 50; y = bal(y, ['kedi çiz'], 1); y = bal(y, ['Tabii! İşte sevimli bir kedi.'], 0); y = bal(y, ['bacakları fazla değil mi'], 1); y = bal(y, ['Haklısınız, özür dilerim.', 'Düzelttim.'], 0); y = bal(y, ['hala 6'], 1); y = bal(y, ['Kediniz çok hızlı koşar.'], 0);

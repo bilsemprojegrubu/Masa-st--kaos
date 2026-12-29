@@ -130,7 +130,7 @@ window.Oyun = window.Oyun || {};
   { tur: 'resim', ad: 'büyücü şapkası', uzanti: 'png', cizim: 'büyücü şapkası' },
   { tur: 'resim', ad: 'robot arkadaşım', uzanti: 'png', cizim: 'robot arkadaşım' },
   { tur: 'resim', ad: 'robot köpek', uzanti: 'png', cizim: 'robot köpek' },
-  { tur: 'resim', ad: 'yapay zekâ çizimi', uzanti: 'png', cizim: 'yapay zekâ çizimi' },
+  { tur: 'resim', ad: 'altı bacaklı kedi', uzanti: 'png', cizim: 'altı bacaklı kedi' },
   { tur: 'resim', ad: 'bilgisayar oyunu', uzanti: 'png', cizim: 'bilgisayar oyunu' },
   { tur: 'resim', ad: 'oyun ekranı', uzanti: 'png', cizim: 'oyun ekranı' },
   { tur: 'resim', ad: 'hata mesajı', uzanti: 'png', cizim: 'hata mesajı' },

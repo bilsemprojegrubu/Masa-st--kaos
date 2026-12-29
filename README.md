@@ -1,6 +1,6 @@
 # Masaüstü Kaosu
 
-Masaüstünde yüzen klasörleri **seçim kutusuyla** yakala, **çöpe fırlat!**
+Masaüstünde yüzen klasörleri **seçim kutusuyla** yakala, **çöpe fırlat.**
 Tarayıcıda çalışan, kurulum gerektirmeyen bir oyun.
 
 > Bu dosya, oyun geliştikçe aşama aşama büyüyecek.
