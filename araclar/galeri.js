@@ -252,6 +252,12 @@
     },
 
     {
+      ad: 'Aynı tür (Kaos)', aciklama: 'Kutudakilerin hepsi aynı türse kazanılan puan yeşil ve iki katı yazılır, "tık-tık-DİNG" sesi çalar.',
+      tuslar: [['Oynat', () => { const z = { inen: 6 }; M.gosterge = { zincir: z, ol: { d: 1, h: 0 }, t: 0, bitti: true, solma: 0 }; M.kazancGoster(116, z, O.METIN.ayniTur); O.Ses.takim(6, 0); }]],
+      kay: [['Puan katı', 'kaos.takimCarpan', 1, 5, 0.5], ['En az dosya', 'kaos.takimEnAz', 2, 10, 1], ['Kümenin tek tür olma olasılığı', 'kaos.takimKume', 0, 1, 0.05]],
+      ses: ['takim'],
+    },
+    {
       ad: 'Seri basamağı (üç mod)', aciklama: 'Ara vermeden atılan çöpler toplanır. Basamaklarda yazı, halka, konfeti, telefonda kısa titreşim, zıplayan çöp kutusu ve iki notalı çan gelir. Aynı atışta kombo da varsa yazı çıkmaz, yalnız sayaç zıplar.',
       tuslar: [['10', () => O.Seri.kutla(0)], ['50', () => O.Seri.kutla(2)], ['200', () => O.Seri.kutla(4)], ['500', () => O.Seri.kutla(6)], ['200 (kombolu)', () => O.Seri.kutla(4, true)]],
       kay: [['Sönme süresi (sn)', 'seri.sure', 1, 8, 0.1]],

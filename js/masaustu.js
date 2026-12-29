@@ -120,7 +120,8 @@
     const cop = O.Cop && O.Cop.kutular[0];
     const yayilma = A.simge.gelisYayilma * Math.min(1, 0.35 + n / 160);
     for (let i = 0; i < n; i++) {
-      const s = M.yeniSimge({ tur: o.turSec ? o.turSec(i) : undefined });
+      const tur = o.turSec ? o.turSec(i) : undefined;
+      const s = M.yeniSimge({ tur, ad: o.adSec ? o.adSec(tur) : undefined });
       if (o.hazirla) o.hazirla(s);
       let deneme = 0;
       do {
@@ -134,7 +135,7 @@
       }
       M.simgeler.push(s);
     }
-    if (o.dizili) M.diz(n ? M.simgeler.slice(-n) : [], { uyan: A.dizili.oyunUyan });
+    if (o.dizili) M.diz(n ? M.simgeler.slice(-n) : [], { uyan: A.dizili.oyunUyan, yanYana: o.yanYana });
   };
 
   /* ---------- Dizili masaüstü (ızgara) ----------
@@ -170,6 +171,7 @@
         if (!(cop || []).some((b) => Math.abs(x - b.x) < b.w * 1.1 && Math.abs(y - (b.y - b.h / 2)) < b.h * 1.05)) gozler.push([i, j]);
       }
       for (let i = gozler.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const a = gozler[i]; gozler[i] = gozler[j]; gozler[j] = a; }
+      if (o.yanYana) gozler = gozler.slice(0, liste.length).sort((a, b) => a[0] - b[0] || a[1] - b[1]);   // arka arkaya gelenler komşu göze
     }
     liste.forEach((s, k) => {
       if (gozler && !gozler[k]) return;        // göz kalmadıysa rastgele yerinde yüzerek başlar
@@ -1184,9 +1186,9 @@
   /* Zincir bitince sayacın yerinde kazanılan puan görünür. Sıradaki atış onu silmez:
      yeni sayaç, puan okunana kadar bekler. */
   const KAZANC_SURE = 0.9, KAZANC_OKUMA = 0.55;
-  M.kazancGoster = function (puan, zincir) {
+  M.kazancGoster = function (puan, zincir, soz) {
     if (M.gosterge && M.gosterge.zincir === zincir) M.gosterge = null;
-    M.kazanc = { puan, adet: zincir.inen, t: 0, ol: { d: 0.8, h: 6 } };
+    M.kazanc = { puan, soz, adet: zincir.inen, t: 0, ol: { d: 0.8, h: 6 } };
   };
   /* Sayacın kapladığı yer (uçan yazılar üstüne binmesin); boşsa null */
   M.sayacYeri = function () {
@@ -1211,16 +1213,17 @@
     c.save();
     c.globalAlpha = alfa;
     // sayaç çöpün ve ekran kenarının dışına taşmasın
-    const sayacX = Y.sinirla(a.x, 70 * M.olcek, M.W - 70 * M.olcek);
+    const m = !g ? (p.soz ? p.soz + ' ' : '') + '+' + Y.sayi(p.puan) : 'x' + Y.sayi(g.zincir.inen);
+    c.font = '900 ' + boyut + 'px ' + A.tema.yaziTipi;
+    const yari = Math.max(70 * M.olcek, !g && p.soz ? c.measureText(m).width / 2 + 8 : 0);
+    const sayacX = Y.sinirla(a.x, yari, M.W - yari);
     c.translate(sayacX, a.y - cop.h * 0.62 - (!g ? p.t * 12 : g.bitti ? g.solma * 30 : 0));
     c.scale(ol, ol);
-    c.font = '900 ' + boyut + 'px ' + A.tema.yaziTipi;
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.lineJoin = 'round'; c.lineWidth = 5;
     c.strokeStyle = 'rgba(20,10,50,0.85)';
-    const m = !g ? '+' + Y.sayi(p.puan) : 'x' + Y.sayi(g.zincir.inen);
     c.strokeText(m, 0, 0);
-    c.fillStyle = !g ? '#ffe08a' : kademe >= 0 ? A.tema.kombo[kademe] : '#ffffff';
+    c.fillStyle = !g ? (p.soz ? '#8dffb8' : '#ffe08a') : kademe >= 0 ? A.tema.kombo[kademe] : '#ffffff';
     c.fillText(m, 0, 0);
     c.restore();
   };

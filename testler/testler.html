@@ -1919,6 +1919,15 @@
       } finally { O.Cop = eskiCop; M.gosterge = eskiG; M.kazanc = null; }
     });
 
+    ekle('Kaos: yalnız tek türden kutu iki kat puan sayılıyor', () => {
+      const KS = O.Kaos, z = (inenCop, tipler, inen) => ({ inenCop, inen: inen || inenCop, tipler });
+      esit(KS.ayniTurMu(z(3, { resim: 3 })), true);
+      esit(KS.ayniTurMu(z(2, { resim: 2 })), false);
+      esit(KS.ayniTurMu(z(4, { resim: 3, belge: 1 })), false);
+      esit(KS.ayniTurMu(z(3, { resim: 3 }, 4)), false);
+      O.AYARLAR.kaos.takimTurleri.forEach((t) => { for (let i = 0; i < 5; i++) esit(O.Simgeler.tipBul(O.Dosya.rastAd(t)), t); });
+    });
+
     ekle('Kaos: her dalga öncekinden kalabalık, dalga sakin başlayıp nefesle bitiyor', () => {
     const O = window.Oyun, KA = O.AYARLAR.kaos, KS = O.Kaos, p = KS.parametre(4);
     const orta = p.dalgaSure * 0.35;

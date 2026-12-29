@@ -117,9 +117,10 @@
   };
   D.torbayiSifirla = () => { torba = []; };
   /* Belirli türden rastgele bir ad (galeri ve denemeler için) */
+  const turHavuzu = {};
   D.rastAd = function (tip) {
     kur();
-    const uygun = havuz.filter((g) => O.Simgeler.tipBul(g.ad) === tip);
+    const uygun = turHavuzu[tip] || (turHavuzu[tip] = havuz.filter((g) => O.Simgeler.tipBul(g.ad) === tip));
     return uygun.length ? uygun[Math.floor(Math.random() * uygun.length)].ad : D.adSec();
   };
 

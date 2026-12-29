@@ -58,7 +58,7 @@
     const tur = (oran, bas) => (n >= bas ? egri(oran, n - bas + 1) : 0);
     return {
       bolum: n,
-      dalgaSayisi: KA.dalgaSayisi,
+      dalgaSayisi: KA.ilkBolumDalga[n - 1] || KA.dalgaSayisi,
       dalgaSure: KA.dalgaSure,
       baslangic: Math.max(Math.round(egri(KA.baslangicSimge, n)), KA.ilkBolumSimge[n - 1] || 0),
       gelisHizi: Math.max(egri(KA.gelisHizi, n), KA.ilkBolumHiz[n - 1] || 0),
@@ -225,7 +225,10 @@
     document.body.classList.add('mod-kaos');
     O.Cekirdek.oyunaGec(KS);        // boyutlandırma burada (simge büyüklüğü bölüme göre)
     M.kutuSinir = KS.kutuSiniriHesapla();
-    M.doldur(p.baslangic, { giris: true, dizili: true, turSec: () => KS.turSec(p), hazirla: hazirla });
+    // açılışta aynı türler yan yana dizilir: ilk kutuda bile seçecek bir şey olsun
+    let tip = null, kalan = 0;
+    M.doldur(p.baslangic, { giris: true, dizili: true, yanYana: true, turSec: () => KS.turSec(p), hazirla: hazirla,
+      adSec: (tur) => { if (kalan-- <= 0) { tip = Y.torba(KA.takimTurleri); kalan = Y.rastTam(2, 4); } return kumeAdi(tur, tip); } });
 
     gorevCubuguKur();
     // Kalıcı avantaj: Güçle Başla (Son Sınav'da yok)
@@ -295,6 +298,12 @@
     }
   }
 
+  /* Kutudakilerin hepsi aynı türden mi (virüs ya da önemli dosya karıştıysa sayılmaz) */
+  KS.ayniTurMu = (z) => z.inenCop >= KA.takimEnAz && z.inen === z.inenCop && Object.keys(z.tipler).length === 1;
+
+  /* Aynı türden küme: türe uygun bir ad (virüs, bomba, mıknatıs kendi adını kullanır) */
+  const kumeAdi = (tur, tip) => (tip && (tur === 'cop' || tur === 'kacan' || tur === 'bolunen') ? O.Dosya.rastAd(tip) : undefined);
+
   function grupBoyu() {
     const g = KA.gelisGrup;
     const ust = KS.p.ogretici ? Math.min(2, g[1]) : g[1];
@@ -310,8 +319,10 @@
     // grup, oyuncunun kutusuna sığacak kadar yakın düşer: iyi nişan alan hepsini tek kutuda toplar
     const kutu = M.kutuSinir > 0 ? M.kutuSinir / M.olcek : Infinity;
     const yx = Y.sinirla(kutu * KA.grupYayilma[0], 45, 110) * M.olcek, yy = Y.sinirla(kutu * KA.grupYayilma[1], 38, 80) * M.olcek;
+    const tip = Math.random() < KA.takimKume ? Y.torba(KA.takimTurleri) : null;
     for (let i = 0; i < adet; i++) {
-      const s = M.kenardanEkle(stil, { tur: KS.turSec(KS.p), hx: cx + Y.rast(-yx, yx), hy: cy + Y.rast(-yy, yy) });
+      const tur = KS.turSec(KS.p);
+      const s = M.kenardanEkle(stil, { tur, ad: kumeAdi(tur, tip), hx: cx + Y.rast(-yx, yx), hy: cy + Y.rast(-yy, yy) });
       hazirla(s);
     }
     if (O.Ses) O.Ses.gelis(O.Efekt.pan(cx));
@@ -654,16 +665,18 @@
       if (n > 0 && O.Basarim) O.Basarim.olay('zincir', { inen: n });
       if (n > 0) O.Seri.ekle(n, kademe >= 0);
       if (n > 0 && z.puanTaban) {
-        let kazanc = KS.zincirPuani(z.puanTaban, n);
+        const takim = KS.ayniTurMu(z);
+        let kazanc = KS.zincirPuani(z.puanTaban, n) * (takim ? KA.takimCarpan : 1);
         // büyük kombo güç verir; yuvalar doluysa karşılığı aynı puanın içinde gelir, ikinci yazı çıkmaz
         if (kademe >= KA.gucKomboKademe && yuvalarDolu()) kazanc += KA.gucDoluPuan;
         puanEkle(kazanc);
         // çoklu atışta çöpün üstündeki sayaç (x5) puana döner; ayrı yazı yalnız tekli atışta
         const cop = O.Cop.hedefSec(z.x, z.y);
         const ag = O.Cop.agiz(cop);
-        if (z.inen >= 2) M.kazancGoster(kazanc, z);
+        if (z.inen >= 2) M.kazancGoster(kazanc, z, takim ? MT.ayniTur : '');
         else E.yazi('+' + Y.sayi(kazanc), ag.x - 26 * M.olcek, ag.y - cop.h * 0.75, { boyut: 19 + Math.min(16, n * 1.2), renk: '#ffe08a', sure: 0.9, vy: -70 });
-        if (O.Ses && n >= 5) O.Ses.puan(true);   // küçük atışta notaların altında zaten duyulmuyor
+        if (O.Ses && takim) O.Ses.takim(n, E.pan(z.x));
+        else if (O.Ses && n >= 5) O.Ses.puan(true);   // küçük atışta notaların altında zaten duyulmuyor
         if (n > KS.enBuyukKombo) KS.enBuyukKombo = n;
         if (KS.ogretici) ogreticiOlay('ilkAtis');
       }

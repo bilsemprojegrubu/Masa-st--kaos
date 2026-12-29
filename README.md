@@ -53,9 +53,9 @@ Kod `js/firtina.js`, sayılar `ayarlar.js` → `firtina`, yazılar `metinler.js`
 Başlat'taki **Nasıl oynanır** uygulaması kuralları kısaca gösterir.
 
 ### Kaos Modu
-- Masaüstü **dalga dalga** yeni simgelerle dolar. Her bölüm **3 dalga**dır; son dalgayı atlatınca bölüm biter. Son dalganın son 6 saniyesinde yeni çöp gelmez; masaüstünü temizlersen bölüm süreyi beklemeden biter, kalanlar tek süpürmede kutuya uçar. Her dalga öncekinden kalabalıktır; dalga sakin başlar, ortasında yoğunlaşır, sonunda kısa bir nefes verir.
+- Masaüstü **dalga dalga** yeni simgelerle dolar. Her bölüm **3 dalga**dır (ilk iki bölüm 2, `ilkBolumDalga`); son dalgayı atlatınca bölüm biter. Son dalganın son 6 saniyesinde yeni çöp gelmez; masaüstünü temizlersen bölüm süreyi beklemeden biter, kalanlar tek süpürmede kutuya uçar. Her dalga öncekinden kalabalıktır; dalga sakin başlar, ortasında yoğunlaşır, sonunda kısa bir nefes verir.
 - Alttaki **Doluluk** çubuğu masaüstündeki simge sayısını gösterir. Çubuk dolunca masaüstü taşar
-  ve bölüm kaybedilir (dert değil, "Tekrar dene"!). Sınır 1. bölümde 80 simgedir, bölüm ilerledikçe 250'ye kadar büyür; Rahat modda ve Son Sınav'da hep 250'dir.
+  ve bölüm kaybedilir (dert değil, "Tekrar dene"!). Sınır 1. bölümde 48 simgedir, bölüm ilerledikçe 250'ye kadar büyür; Rahat modda ve Son Sınav'da hep 250'dir.
   Aynı bölümü kaybedersen her seferinde beşte bir daha geniş başlar. %55'i geçince kalp atışı duyulur, ekran kenarları kırmızı atar.
 - Kutunun bir **sınırı** var: başta 2,7×2,7 cm. Sınıra gelince kutunun dayandığı kenar parlar.
   Kutu, Gelişim Mağazası'ndan büyütülür.
@@ -65,6 +65,7 @@ Başlat'taki **Nasıl oynanır** uygulaması kuralları kısaca gösterir.
   sayılar `ayarlar.js` → `kaos.dert`, yazılar `metinler.js` → `dert`.
 - **Yedek disk:** 3. bölümden itibaren dalga arasında bazen bir mini oyun önerilir. Kazanan güç ve puan alır,
   kaybeden puan kaybeder ve masaüstüne çöp dökülür (Rahat modda yarısı).
+- **Aynı tür:** kutudakilerin hepsi aynı türse (en az 3) puan iki katı olur. Açılışta aynı türler yan yana dizilir, sonra gelen kümelerin çoğu da tek türdendir (`takimKume`).
 - Çöp kutusu **20** simge alır. Dolunca simgeler geri seker: boşalt!
 - **Simge çeşitleri:**
   - ⭐ **Önemli dosya** (altın çerçeveli): atma! Masaüstünde koruyarak bitirirsen ek puan.

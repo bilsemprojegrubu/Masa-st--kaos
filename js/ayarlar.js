@@ -360,9 +360,9 @@ Oyun.AYARLAR = {
 
   kaos: {
     dolulukSiniri: 250,        // masaüstünün en geniş hali: Rahat mod, Son Sınav ve geç bölümler
-    sinirIlk: 80,              // ilk bölümlerde masaüstü bu kadar simgede taşar...
-    sinirTaban: 60,            // ... sonra sınır bölümle büyür: taban + artış × bölüm (en çok dolulukSiniri)
-    sinirArtis: 10,
+    sinirIlk: 48,              // ilk bölümlerde masaüstü bu kadar simgede taşar...
+    sinirTaban: 37,            // ... sonra sınır bölümle büyür: taban + artış × bölüm (en çok dolulukSiniri)
+    sinirArtis: 6,
     sinirKayipEk: 0.2,         // aynı bölüm her kaybedildiğinde sınır bu oranda genişler
     ferahOran: 0.4,            // tehlikeden sonra doluluk bunun altına inince "Oh be!" anı
     ferahSure: 1.1,            // ferahlama ışığının süresi (saniye)
@@ -402,14 +402,19 @@ Oyun.AYARLAR = {
     // ---- Bölümler ----
     // Her değer [1. bölümde, her bölümde artış, en çok/en az] biçimindedir.
     dalgaSayisi: 3,            // her bölümde kaç dalga
+    ilkBolumDalga: [2, 2],     // ... 1. ve 2. bölüm kısa: ilk dert çabuk gelsin
     dalgaSure: 30,             // bir dalganın süresi (saniye)
     dalgaArasi: 4,             // dalgalar arasındaki nefes molası (yeni simge gelmez)
-    baslangicSimge: [10, 5, 80],      // bölüm başında masaüstündeki simge sayısı (gerisi dalgalarla gelir)
-    gelisHizi: [0.3, 0.09, 2.6],      // dalgada saniyede gelen yeni simge (ilk dalga)
+    baslangicSimge: [14, 3, 60],      // bölüm başında masaüstündeki simge sayısı (gerisi dalgalarla gelir)
+    gelisHizi: [0.45, 0.18, 2.6],     // dalgada saniyede gelen yeni simge (ilk dalga)
     ilkBolumSimge: [18, 21, 23],      // 1., 2. ve 3. bölüm en az bu kadar simgeyle başlar (açılış boş durmasın)
-    ilkBolumHiz: [0.45, 0.47],        // ... ve ilk dalgada saniyede en az bu kadar yeni simge gelir
+    ilkBolumHiz: [0.5, 0.7],          // ... ve ilk dalgada saniyede en az bu kadar yeni simge gelir
     tertemizAra: 22,                  // "Tertemiz!" kutlaması en sık bu kadar saniyede bir
     tertemizMola: 8,                  // molada son çöp de atılırsa bu kadar saniye geçmişse yine kutlanır
+    takimEnAz: 3,                     // kutudakilerin hepsi aynı türse ve en az bu kadarsa ...
+    takimCarpan: 2,                   // ... puan bu kat
+    takimTurleri: ['klasor', 'belge', 'metin', 'resim', 'video', 'muzik', 'program', 'arsiv', 'sunum', 'tablo'],
+    takimKume: 0.6,                   // gelen kümenin tek türden olma olasılığı
     gucDoluPuan: 25,                  // güç yuvaları doluyken kazanılan güç bu kadar puana döner
     bosEkranEsik: 2,                  // masaüstünde bu kadar ya da daha az simge varken Seri'nin süresi durur (atacak bir şey yok)
     azEkranEsik: 4,                   // masaüstünde bu kadar ya da daha az simge kalırsa ...

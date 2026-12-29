@@ -243,7 +243,7 @@ Oyun.METIN = {
   /* ---- Öğretici (1. bölüm) ---- */
   ipucu: {
     kutuCiz: 'Boş bir yere bas ve sürükle: kutu çiz! Kutudaki çöpler çöp kutusuna uçar.',
-    aferin: 'Kutun şimdilik küçük; Gelişim Mağazası’ndan büyütebilirsin. Ne kadar çok çöp yakalarsan o kadar çok puan.',
+    aferin: 'Kutudakilerin hepsi aynı türse (en az 3) puan iki katı. Kutunu sonra Gelişim Mağazası’ndan büyütebilirsin.',
     doluluk: 'Alttaki Doluluk çubuğuna göz kulak ol. Sonuna kadar dolarsa masaüstü taşar.',
     copDoluyor: 'Çöp doluyor! Boşaltmak için: çöpün üstüne gel → "Boşalt", ya da sağ tık, ya da E tuşu.',
     onemli: 'Altın çerçeveli dosyalar önemli. Onları kutunun içine alma.',
@@ -303,7 +303,7 @@ Oyun.METIN = {
     tur: {
       kutu: 'Boş bir yere bas, sürükle, bırak. Kutunun içinde ne varsa çöpe gider.',
       tik: 'Tek dosya için kutu çizmene gerek yok. Üstüne tıkla, gitsin.',
-      kombo: 'Bir kutuya ne kadar çok dosya sığdırırsan o kadar çok puan. Hepsini tek seferde at.',
+      kombo: 'Bir kutuya ne kadar çok dosya sığdırırsan o kadar çok puan. Kaos Modu’nda hepsi aynı türse iki katı.',
       bosalt: 'Yine at. Yalnız bu çöp neredeyse dolu.',
       bosaltDolu: 'Taştı. Çöpün üstüne gel, çıkan Boşalt tuşuna bas. Sağ tık ya da E tuşu da olur.',
       bosaltKalan: 'Yer açıldı. Kalanları da at.',
@@ -460,6 +460,7 @@ Oyun.METIN = {
     tablo: ['Hesap kapandı', 'Toplam: sıfır', 'Hücreler boşaldı'],
   },
   komboEtiket: 'kombo',
+  ayniTur: 'Aynı tür',      // Kaos: kutudakilerin hepsi aynı türse, kazanılan puanın önünde
   sonBirTane: ['Son bir tane', 'Bir tane kaldı', 'Bunu da at, bitsin', 'Sonuncusu saklanıyor'],
   sinirsiz: 'Sınırsız',
 
