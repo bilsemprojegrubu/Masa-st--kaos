@@ -6,8 +6,9 @@
 -- verilen RASTGELE, isimsiz bir kimlik. İsim, e-posta, kullanıcı adı TUTULMAZ.
 --
 -- Güvenlik: tablolara dışarıdan DOĞRUDAN erişim kapalıdır. Dışarıdan yalnızca aşağıdaki
--- iki işlem yapılabilir: oyuncu_kaydet (kendini bir kez say) ve basarim_al (bir başarım
--- için sıra al; aynı kimlik aynı başarımı bir kez sayar). Silme/değiştirme yoktur.
+-- üç işlem yapılabilir: oyuncu_kaydet (kendini bir kez say), basarim_al (bir başarım
+-- için sıra al; aynı kimlik aynı başarımı bir kez sayar) ve oyuncu_sil (kendi kaydını sil).
+-- Kaydı silmek için o kaydın rastgele kimliğini bilmek gerekir; başkasınınki görülemez.
 -- Yeni başarım eklersen kimliğini aşağıdaki listeye de ekle ve bu dosyayı yeniden çalıştır.
 -- =====================================================================
 
@@ -135,8 +136,31 @@ begin
 end;
 $$;
 
--- Sadece bu iki işleme izin ver
+-- 3) Oyuncunun kaydını sil (oyunda izni geri alınca ya da ilerlemesini sıfırlayınca çağrılır).
+--    Kimlik, başarımları ve saatleri silinir. Başarım sayıları düşürülmez: düşseydi aynı sıra iki kişiye
+--    verilirdi, sayı tek başına kimseyi göstermez. Tekrar çağırmak ya da olmayan kimlik zararsızdır.
+create or replace function public.oyuncu_sil(p_kimlik uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  -- satırı kilitle: tam o anda gelen bir basarim_al ya önce biter (aşağıda silinir) ya da kayıt bulamaz
+  perform 1 from oyuncular where kimlik = p_kimlik for update;
+  if found then
+    delete from basarim_kayitlari where kimlik = p_kimlik;
+    delete from oyuncular where kimlik = p_kimlik;
+    update basarim_sayaclari set sayi = greatest(sayi - 1, 0) where basarim_id = '_oyuncu';
+  end if;
+  return true;
+end;
+$$;
+
+-- Sadece bu üç işleme izin ver
 revoke all on function public.oyuncu_kaydet(uuid) from public;
 revoke all on function public.basarim_al(uuid, text) from public;
+revoke all on function public.oyuncu_sil(uuid) from public;
 grant execute on function public.oyuncu_kaydet(uuid) to anon, authenticated;
 grant execute on function public.basarim_al(uuid, text) to anon, authenticated;
+grant execute on function public.oyuncu_sil(uuid) to anon, authenticated;

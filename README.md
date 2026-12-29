@@ -349,6 +349,7 @@ Başarım kartında şunlar çıkar: "Bu başarımı alan **7.** kişisin! (Oran
 ### Ne gönderilir, ne gönderilmez?
 - Yalnızca oyuncu **izin verirse** gönderilir: **rastgele bir numara** (oyunu ilk açtığında tarayıcında üretilir) ve **hangi başarımı kazandığın** (örneğin `ilkTemizlik`).
 - Gönderilmeyen: adın, e-postan, kullanıcı adın, rekorların, puanların, ilerlemen. **Hiçbiri.**
+- **Silme kendiliğinden olur:** oyuncu Ayarlar > Gizlilik'ten izni kapatınca ya da ilerlemesini sıfırlayınca sunucudaki kaydı da silinir. İnternet yoksa istek bekler, bağlanınca gider. Tarayıcı verisini temizleyen birinin numarası kaybolur, o kayıt bulunamaz.
 - **Geliştirici modu** açıkken hiçbir şey gönderilmez. O modda kazanılan başarımlar sonradan da gönderilmez.
 - Sayaç **kapalıyken** (ayarlar boşken) oyun internete hiç istek yapmaz.
 - İnternet yoksa oyun yine çalışır, başarım yine kutlanır; kartta "Sıran internet gelince hesaplanacak." yazar. İnternet gelince sıra kendiliğinden hesaplanır.
@@ -368,7 +369,7 @@ Başarım kartında şunlar çıkar: "Bu başarımı alan **7.** kişisin! (Oran
 **Adım 3 – Veritabanını kur.** Sol menüde **SQL Editor** (SQL Düzenleyici) yazısına tıkla, sonra **New query** (Yeni sorgu) de.
 - Bu projedeki `supabase/kurulum.sql` dosyasını aç, **içindekilerin hepsini** kopyala ve boş kutuya yapıştır.
 - Sağ alttaki **Run** (Çalıştır) tuşuna bas. Altta **Success** (Başarılı) yazmalı. Hata çıkarsa ekran görüntüsünü bana ya da öğretmenine göster.
-- Bu dosya tabloları ve iki küçük işlemi (`oyuncu_kaydet`, `basarim_al`) kurar. Tablolara dışarıdan doğrudan erişim **kapalıdır**; oyun yalnızca bu iki işlemi çağırabilir.
+- Bu dosya tabloları ve üç küçük işlemi (`oyuncu_kaydet`, `basarim_al`, `oyuncu_sil`) kurar. Tablolara dışarıdan doğrudan erişim **kapalıdır**; oyun yalnızca bu üç işlemi çağırabilir.
 
 **Adım 4 – Adresi ve anahtarı bul.** Sol menünün en altındaki **Project Settings** (Proje ayarları, dişli simgesi) → **API** (ya da **API Keys**) sayfasına git.
 - **Project URL** (Proje adresi) yazan satırı kopyala. Şuna benzer: `https://abcdefgh.supabase.co`

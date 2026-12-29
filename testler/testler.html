@@ -1019,10 +1019,10 @@
       O.Kayit.veri.basarim.kazanilan.komboUstasi = { t: 1, sira: 4, toplam: 9, gelistirici: false };
       esit(JSON.stringify(SY.bekleyenler()), JSON.stringify(['ilkTemizlik']));
     });
-    test('Sayaç: kaynak kodda yalnızca iki işlem ve ad/e-posta alanı yok', () => {
+    test('Sayaç: kaynak kodda yalnızca üç işlem ve ad/e-posta alanı yok', () => {
       const k = Object.keys(SY).map((a) => typeof SY[a] === 'function' ? SY[a].toString() : '').join('\n');
       const islemler = (k.match(/cagir\('([a-z_]+)'/g) || []).map((x) => x.replace(/cagir\('|'/g, ''));
-      esit(JSON.stringify([...new Set(islemler)].sort()), JSON.stringify(['basarim_al', 'oyuncu_kaydet']));
+      esit(JSON.stringify([...new Set(islemler)].sort()), JSON.stringify(['basarim_al', 'oyuncu_kaydet', 'oyuncu_sil']));
       if (/\.ad\b|kullanici|e-?posta|mail|gelisimPuani|rekor/i.test(k.replace(/Kullanici|\/\*[\s\S]*?\*\//g, ''))) return 'sayaç kodu kişisel alan okuyor olabilir';
     });
 
@@ -1161,6 +1161,75 @@
       const is = SY.gonder('ilkTemizlik');
       SY.izinVer(false);
       return is.then((t) => { s.geri(); esit(t, false); esit(s.istekler.filter((i) => /basarim_al/.test(i.url)).length, 0); esit(SY.zamanlayici, null); });
+    });
+    /* Silme testleri: izin 'evet', sunucuda kayıtlı bir numara */
+    const NO = '11111111-2222-4333-8444-555555555555';
+    function silHazir() {
+      sayacHazir(); O.Y.Depo.sil(SY.SIL_ANAHTAR); SY.silinecekler(); SY.silYolda = false; SY.silindi = false;
+      O.Kayit.veri.basarim.cevrimici = { kimlik: NO, kayitli: true, izin: 'evet', izinT: 5 };
+      return O.Kayit.veri.basarim.cevrimici;
+    }
+    const silmeler = (s) => s.istekler.filter((i) => /oyuncu_sil$/.test(i.url)).map((i) => JSON.parse(i.govde).p_kimlik).join(',');
+    ekle('Sayaç silme: izin kapatılınca sunucudaki kayıt silinir, numara bırakılır', () => {
+      const c = silHazir(), s = kayitliSahte({ gecikme: 0, izin: true });
+      SY.izinVer(false);
+      esit(c.kimlik, ''); esit(c.kayitli, false); esit(SY.silinecekler().join(','), NO, 'sırada');
+      return bekle(60).then(() => { s.geri(); esit(silmeler(s), NO); esit(SY.silinecekler().length, 0); esit(SY.silindi, true); SY.silindi = false; });
+    });
+    ekle('Sayaç silme: internet yoksa bekler, ilerleme sıfırlansa da sonra silinir', () => {
+      silHazir();
+      let s = kayitliSahte({ gecikme: 0, izin: true, hata: true });
+      O.Kayit.sifirla();
+      esit(O.Kayit.veri.basarim.cevrimici.kimlik, '');
+      return bekle(60).then(() => {
+        s.geri(); esit(SY.silinecekler().join(','), NO, 'beklemeli'); esit(SY.silindi, false);
+        s = kayitliSahte({ gecikme: 0, izin: true });
+        return SY.silGonder();
+      }).then(() => { s.geri(); esit(silmeler(s), NO); esit(SY.silinecekler().length, 0); SY.silindi = false; });
+    });
+    ekle('Sayaç silme: yoldaki istek bitmeden silme gönderilmez, yeniden izin yeni numara alır', () => {
+      const c = silHazir(); c.kayitli = false; kazan('ilkTemizlik');
+      const s = kayitliSahte({ gecikme: 30, izin: true });
+      SY.gonder('ilkTemizlik'); SY.izinVer(false); SY.izinVer(true);
+      return bekle(200).then(() => {
+        clearTimeout(SY.zamanlayici); SY.zamanlayici = null;
+        const sira = s.istekler.map((i) => i.url.replace(/.*rpc\//, '') + ':' + (JSON.parse(i.govde).p_kimlik === NO ? 'eski' : 'yeni'));
+        esit(sira.slice(0, 2).join(' '), 'oyuncu_kaydet:eski oyuncu_sil:eski');
+        esit(sira.slice(2).filter((x) => /eski/.test(x)).length, 0, 'silinen numarayla istek');
+        return SY.hepsiniGonder();
+      }).then(() => {
+        s.geri(); SY.silindi = false;
+        if (c.kimlik === NO || !c.kayitli) return 'yeni numara kaydolmadı: ' + JSON.stringify(c);
+        esit(O.Kayit.veri.basarim.kazanilan.ilkTemizlik.sira, 1);
+      });
+    });
+    ekle('Sayaç silme: sunucu numarayı tanımıyorsa numara bırakılır ve izin yeniden sorulur', () => {
+      const c = silHazir(); kazan('ilkTemizlik');
+      const s = kayitliSahte({ gecikme: 0, izin: true });
+      SY._fetch = () => Promise.resolve({ ok: false, status: 400, json: () => Promise.resolve({ code: 'P0001', message: 'bilinmeyen_oyuncu' }) });
+      return SY.gonder('ilkTemizlik').then((t) => {
+        const gerekli = O.Izin.gerekli(); s.geri(); clearTimeout(SY.zamanlayici); SY.zamanlayici = null;
+        esit(t, false); esit(c.kimlik, ''); esit(c.kayitli, false); esit(gerekli, true, 'yeniden sorulmalı');
+      });
+    });
+    ekle('Sayaç silme: bırakılan numara öteki sekmeden geri dönmez', () => {
+      const a = O.Kayit.varsayilan(), b = O.Kayit.varsayilan();
+      a.basarim.cevrimici = { kimlik: '', kayitli: false, izin: 'hayir', izinT: 9 };
+      b.basarim.cevrimici = { kimlik: NO, kayitli: true, izin: 'evet', izinT: 5 };
+      O.Kayit.sekmeBirlestir(a, b); esit(a.basarim.cevrimici.kimlik, ''); esit(a.basarim.cevrimici.kayitli, false);
+      a.basarim.cevrimici = { kimlik: '', kayitli: false, izin: 'hayir', izinT: 9 };
+      O.Kayit.sekmeBirlestir(b, a); esit(b.basarim.cevrimici.kimlik, ''); esit(b.basarim.cevrimici.izin, 'hayir');
+    });
+    ekle('Sayaç silme: geliştirici modunda numara bırakılmaz, istek çıkmaz', () => {
+      const c = silHazir(), onceki = O.Gelistirici.aktif, s = kayitliSahte({ gecikme: 0, izin: true });
+      O.Gelistirici.aktif = true; SY.birak();
+      return bekle(20).then(() => { O.Gelistirici.aktif = onceki; s.geri(); esit(c.kimlik, NO); esit(s.istekler.length, 0); });
+    });
+    ekle('Sayaç numarası kayıt kodunda yok, kod yüklenince bu tarayıcınınki kalır', () => {
+      silHazir();
+      const kod = O.Kayit.kodaCevir(), r = O.Kayit.koddanOku(kod);
+      if (JSON.stringify(r).includes(NO)) return 'numara kodda';
+      O.Kayit.koduYukle(kod); esit(O.Kayit.veri.basarim.cevrimici.kimlik, NO);
     });
     ekle('Sayaç izni: kayıt koduyla taşınmaz', () => {
       sayacHazir();

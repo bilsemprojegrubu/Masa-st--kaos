@@ -279,8 +279,15 @@
       if (bb && bo) {
         bb.kazanilan = bb.kazanilan || {};
         for (const id of Object.keys(bo.kazanilan || {})) if (!(id in bb.kazanilan)) bb.kazanilan[id] = bo.kazanilan[id];
-        if (bo.cevrimici && bb.cevrimici) { if (!bb.cevrimici.kimlik && bo.cevrimici.kimlik) bb.cevrimici.kimlik = bo.cevrimici.kimlik; if (bo.cevrimici.kayitli) bb.cevrimici.kayitli = true;
-          if ((bo.cevrimici.izinT || 0) > (bb.cevrimici.izinT || 0)) { bb.cevrimici.izin = bo.cevrimici.izin; bb.cevrimici.izinT = bo.cevrimici.izinT; } }
+        const cb = bb.cevrimici, co = bo.cevrimici;
+        if (cb && co) {
+          // izin en son hangi sekmede seçildiyse numara da oradan gelir: bırakılan (silinen) numara öteki sekmeden geri dönmesin
+          if ((co.izinT || 0) > (cb.izinT || 0)) Object.assign(cb, co);
+          else if ((co.izinT || 0) === (cb.izinT || 0)) {
+            if (!cb.kimlik && co.kimlik) cb.kimlik = co.kimlik;
+            if (co.kayitli && co.kimlik === cb.kimlik) cb.kayitli = true;
+          }
+        }
       }
       if (bizim.oyuncu && onlar.oyuncu && onlar.oyuncu.egitim > (bizim.oyuncu.egitim || 0)) bizim.oyuncu.egitim = onlar.oyuncu.egitim;   // eğitim: 0 görmedi, 1 açıldı, 2 bitirdi
       if (bizim.oyuncu && onlar.oyuncu && !bizim.oyuncu.soruldu && onlar.oyuncu.soruldu) { bizim.oyuncu.ad = onlar.oyuncu.ad; bizim.oyuncu.soruldu = true; }   // adı o sekmede girmişse tekrar sorma
@@ -341,14 +348,16 @@
     },
     kodaCevir() {
       K.hemenKaydet();
+      const v = JSON.parse(JSON.stringify(K.veri));
+      if (v.basarim) delete v.basarim.cevrimici;   // sayaç numarası koda konmaz: numarayı bilen kaydı sildirebilir
       // masaüstü (klasörler, notlar, çöp kutusu) ayrı bir kayıtta durur; yedeğe o da konur
       K.masaSigmadi = false;
       if (O.Kalici) {
-        const kod = K.metniKodla(JSON.stringify(Object.assign({}, K.veri, { masa: JSON.parse(O.Kalici.metin()) })));
+        const kod = K.metniKodla(JSON.stringify(Object.assign({}, v, { masa: JSON.parse(O.Kalici.metin()) })));
         if (kod.length <= K.KOD_ENFAZLA) return kod;
         K.masaSigmadi = true;
       }
-      return K.metniKodla(JSON.stringify(K.veri));
+      return K.metniKodla(JSON.stringify(v));
     },
     /* Koddan kayıt oku: { ok:true, veri, masa (masaüstü yazısı ya da null: eski kodlarda yok) } ya da { ok:false, neden:'bos'|'bicim'|'eksik'|'buyuk'|'yeni'|'bozuk' } */
     koddanOku(kod) {
@@ -388,7 +397,7 @@
       const eskiVeri = K.veri, eskiHam = Y.Depo.oku(K.ANAHTAR);
       if (eskiHam) Y.Depo.yaz(K.ONCEKI_ANAHTAR, eskiHam);
       const yeniC = r.veri.basarim && r.veri.basarim.cevrimici, eskiC = eskiVeri.basarim && eskiVeri.basarim.cevrimici || {};
-      if (yeniC) { yeniC.izin = eskiC.izin || ''; yeniC.izinT = eskiC.izinT || 0; }   // sayaç izni kodla taşınmaz, bu tarayıcıdaki seçim kalır
+      if (yeniC) Object.assign(yeniC, { kimlik: '', kayitli: false, izin: '', izinT: 0 }, eskiC);   // sayaç izni ve numarası kodla taşınmaz, bu tarayıcınınki kalır
       K.veri = r.veri;
       if (!K.hemenKaydet(true)) {
         K.veri = eskiVeri;
@@ -412,6 +421,7 @@
       return ((v.serbest || {}).tumZamanToplam || 0) + (i.atilanCop || 0) + (f.toplam || 0);
     },
     sifirla() {
+      if (O.Sayac) O.Sayac.birak();   // sayaca gitmiş kayıt da silinsin
       K.veri = K.varsayilan();
       Y.Depo.sil(K.ONCEKI_ANAHTAR); Y.Depo.sil(K.YEDEK_ANAHTAR); Y.Depo.sil(K.SON_IYI_ANAHTAR);   // "her şey silinecek" sözü: eski kopyalar da gider
       K._sonIyiZaman = 0;
