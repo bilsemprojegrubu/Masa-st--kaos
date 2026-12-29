@@ -685,6 +685,10 @@ body.az-hareket *, body.az-hareket *::before, body.az-hareket *::after {
 /* ---------- Gizlilik ekranı ---------- */
 .gizlilik-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: calc(100vh - 260px); overflow-y: auto; }
 .gizlilik-liste li { padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); }
+#ekran-izin .izin-liste, #ayarIzinListe .izin-liste { max-height: none; overflow: visible; }
+#ekran-izin .pencere:focus { outline: none; }
+#ayarIzinListe { margin-top: 8px; }
+.izin-bag a { color: var(--y-0b5cad); display: inline-block; padding: 10px 14px 10px 0; }
 .gizlilik-liste b { display: block; font-size: 16px; margin-bottom: 3px; color: var(--vurgu); }
 .gizlilik-liste p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--yazi); }
 

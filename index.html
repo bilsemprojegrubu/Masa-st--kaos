@@ -196,6 +196,7 @@
           <button data-sayfa="ses"><svg aria-hidden="true"><use href="#ik-sesayar"/></svg><span data-metin="ayarSesBolum"></span></button>
           <button data-sayfa="erisim"><svg aria-hidden="true"><use href="#ik-erisim"/></svg><span data-metin="ayarErisimBolum"></span></button>
           <button data-sayfa="kayit"><svg aria-hidden="true"><use href="#ik-kayit"/></svg><span data-metin="kayitBolum"></span></button>
+          <button data-sayfa="gizlilik"><svg aria-hidden="true"><use href="#ik-gizlilik"/></svg><span data-metin="menuGizlilik"></span></button>
           <button data-sayfa="guncelle"><svg aria-hidden="true"><use href="#ik-g-guncelle"/></svg><span data-metin="gezgin.ayar.guncelle"></span></button>
           <button data-sayfa="hakkinda"><svg aria-hidden="true"><use href="#ik-g-bilgi"/></svg><span data-metin="gezgin.ayar.hakkinda"></span></button>
         </nav>
@@ -211,6 +212,7 @@
         <button type="button" class="ay-satir ay-git" data-git="ses"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-sesayar"/></svg><span class="anahtar-yazi"><b data-metin="ayarSesBolum"></b><small data-metin="gezgin.ayar.sesAlt"></small></span><svg class="ay-ok" aria-hidden="true"><use href="#ik-g-sag"/></svg></button>
         <button type="button" class="ay-satir ay-git" data-git="erisim"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-erisim"/></svg><span class="anahtar-yazi"><b data-metin="ayarErisimBolum"></b><small data-metin="gezgin.ayar.erisimAlt"></small></span><svg class="ay-ok" aria-hidden="true"><use href="#ik-g-sag"/></svg></button>
         <button type="button" class="ay-satir ay-git" data-git="kayit"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-kayit"/></svg><span class="anahtar-yazi"><b data-metin="kayitBolum"></b><small data-metin="gezgin.ayar.kayitAlt"></small></span><svg class="ay-ok" aria-hidden="true"><use href="#ik-g-sag"/></svg></button>
+        <button type="button" class="ay-satir ay-git" data-git="gizlilik"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-gizlilik"/></svg><span class="anahtar-yazi"><b data-metin="menuGizlilik"></b><small data-metin="izin.ayarAlt"></small></span><svg class="ay-ok" aria-hidden="true"><use href="#ik-g-sag"/></svg></button>
         <button type="button" class="ay-satir ay-git" data-git="hakkinda"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-g-bilgi"/></svg><span class="anahtar-yazi"><b data-metin="gezgin.ayar.hakkinda"></b><small data-metin="gezgin.ayar.hakkindaAlt"></small></span><svg class="ay-ok" aria-hidden="true"><use href="#ik-g-sag"/></svg></button>
         </section>
         <section class="ayar-sayfa" data-sayfa="hesap" id="ayarHesapSayfa"></section>
@@ -325,6 +327,12 @@
         <div class="ay-satir"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-g-iceri"/></svg><span class="anahtar-yazi"><b data-metin="kayitIce"></b><small data-metin="gezgin.ayar.iceAlt"></small></span><button id="kayitIceTus" class="ay-tus" data-metin="gezgin.ayar.iceTus" data-etiket="kayitIce"></button></div>
         <div class="ay-satir"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-g-sil"/></svg><span class="anahtar-yazi"><b data-metin="kayitSifirla"></b><small data-metin="gezgin.ayar.sifirlaAlt"></small></span><button id="kayitSifirlaTus" class="ay-tus ay-tehlike" data-metin="gezgin.ayar.sifirlaTus" data-etiket="kayitSifirla"></button></div>
         </section>
+        <section class="ayar-sayfa" data-sayfa="gizlilik">
+        <h2 class="alan-baslik ay-yol"><button type="button" class="ay-ust" data-git="sistem" data-metin="gezgin.ayar.sistem"></button><svg class="ay-yol-ok" aria-hidden="true"><use href="#ik-g-sag"/></svg><span data-metin="menuGizlilik"></span></h2>
+        <label class="anahtar-satir"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-gizlilik"/></svg><input type="checkbox" id="ayarSayacIzin"><span class="anahtar" aria-hidden="true"></span><span class="anahtar-yazi"><b data-metin="izin.ayar"></b><small id="ayarSayacDurum" aria-live="polite"></small></span></label>
+        <div id="ayarIzinListe"></div>
+        <button type="button" id="ayarGizlilik" class="ay-satir ay-git"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-gizlilik"/></svg><span class="anahtar-yazi"><b data-metin="menuGizlilik"></b><small data-metin="gezgin.ayar.gizlilikAlt"></small></span><svg class="ay-ok" aria-hidden="true"><use href="#ik-g-sag"/></svg></button>
+        </section>
         <section class="ayar-sayfa" data-sayfa="guncelle">
         <h2 class="alan-baslik" data-metin="gezgin.ayar.guncelle"></h2>
         <div class="ay-guncel"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-g-guncelle"/></svg><span class="anahtar-yazi" role="status"><b id="ayarGunDurum"></b><small class="ay-son-denetim"></small></span><button type="button" id="ayarGunTus" class="ay-tus ay-ana" data-metin="gezgin.ayar.gunTus"></button></div>
@@ -336,7 +344,6 @@
         <h2 class="alan-baslik ay-yol"><button type="button" class="ay-ust" data-git="sistem" data-metin="gezgin.ayar.sistem"></button><svg class="ay-yol-ok" aria-hidden="true"><use href="#ik-g-sag"/></svg><span data-metin="gezgin.ayar.hakkinda"></span></h2>
         <div class="ay-ozellik"><h3><svg class="ay-ikon" aria-hidden="true"><use href="#ik-g-bilgisayar"/></svg><span data-metin="gezgin.ayar.aygitOzellik"></span></h3><dl id="ayarAygit"></dl></div>
         <div class="ay-ozellik"><h3><svg class="ay-ikon" aria-hidden="true"><use href="#ik-ayar"/></svg><span data-metin="gezgin.ayar.oyunOzellik"></span></h3><dl id="ayarOyun"></dl></div>
-        <button type="button" id="ayarGizlilik" class="ay-satir ay-git"><svg class="ay-ikon" aria-hidden="true"><use href="#ik-gizlilik"/></svg><span class="anahtar-yazi"><b data-metin="menuGizlilik"></b><small data-metin="gezgin.ayar.gizlilikAlt"></small></span><svg class="ay-ok" aria-hidden="true"><use href="#ik-g-sag"/></svg></button>
         </section>
         </div>
       </div>
@@ -721,6 +728,7 @@
   <script defer src="js/basarimlar.js"></script>
   <script defer src="js/paylas.js"></script>
   <script defer src="js/sayac.js"></script>
+  <script defer src="js/izin.js"></script>
   <script defer src="js/dogus.js"></script>
   <script defer src="js/gelisim.js"></script>
   <script defer src="js/kaos.js"></script>

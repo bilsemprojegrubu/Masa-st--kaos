@@ -437,6 +437,7 @@
       tuslar: [
         ['Sıra gelsin (7.)', () => sayacDene('kombo10', { sira: 7, toplam: 412, gecikme: 1000 })],
         ['DÜNYADA İLK (canlı)', () => sayacDene('ilkTemizlik', { sira: 1, toplam: 1, gecikme: 1000 })],
+        ['İzin sorusu', () => O.Izin.sor()],
         ['Servis yok', () => sayacDene('bosKutu', { hata: true, gecikme: 1200 })],
       ],
       ses: ['basarim', 'yeniRekor'],

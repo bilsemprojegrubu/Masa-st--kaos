@@ -87,8 +87,8 @@
         // Çöp Fırtınası: rekorlar, rütbe yıldızları ve görevler (js/firtina.js)
         firtina: { rekor: 0, enUzun: 0, enSeviye: 0, oyun: 0, toplam: 0, yildiz: 0, gorevler: [], kademe: {} },
         // başarımlar: kazanilan[id] = {t: zaman, sira, toplam, gelistirici}; sayac: seri/ipucu sayaçları;
-        // cevrimici: sayaç servisi için rastgele isimsiz kimlik (isim/e-posta DEĞİL) ve 'oyuncu sayıldı mı'
-        basarim: { kazanilan: {}, sayac: { temizSeri: 0, anneYakalan: 0, virusCopte: 0, zincirTamam: 0, ipucu: {} }, cevrimici: { kimlik: '', kayitli: false } },
+        // cevrimici: sayaç servisi için rastgele isimsiz kimlik (isim/e-posta DEĞİL) ve 'oyuncu sayıldı mı'; izin: '' / 'evet' / 'hayir'
+        basarim: { kazanilan: {}, sayac: { temizSeri: 0, anneYakalan: 0, virusCopte: 0, zincirTamam: 0, ipucu: {} }, cevrimici: { kimlik: '', kayitli: false, izin: '', izinT: 0 } },
       };
     },
 
@@ -279,7 +279,8 @@
       if (bb && bo) {
         bb.kazanilan = bb.kazanilan || {};
         for (const id of Object.keys(bo.kazanilan || {})) if (!(id in bb.kazanilan)) bb.kazanilan[id] = bo.kazanilan[id];
-        if (bo.cevrimici && bb.cevrimici) { if (!bb.cevrimici.kimlik && bo.cevrimici.kimlik) bb.cevrimici.kimlik = bo.cevrimici.kimlik; if (bo.cevrimici.kayitli) bb.cevrimici.kayitli = true; }
+        if (bo.cevrimici && bb.cevrimici) { if (!bb.cevrimici.kimlik && bo.cevrimici.kimlik) bb.cevrimici.kimlik = bo.cevrimici.kimlik; if (bo.cevrimici.kayitli) bb.cevrimici.kayitli = true;
+          if ((bo.cevrimici.izinT || 0) > (bb.cevrimici.izinT || 0)) { bb.cevrimici.izin = bo.cevrimici.izin; bb.cevrimici.izinT = bo.cevrimici.izinT; } }
       }
       if (bizim.oyuncu && onlar.oyuncu && onlar.oyuncu.egitim > (bizim.oyuncu.egitim || 0)) bizim.oyuncu.egitim = onlar.oyuncu.egitim;   // eğitim: 0 görmedi, 1 açıldı, 2 bitirdi
       if (bizim.oyuncu && onlar.oyuncu && !bizim.oyuncu.soruldu && onlar.oyuncu.soruldu) { bizim.oyuncu.ad = onlar.oyuncu.ad; bizim.oyuncu.soruldu = true; }   // adı o sekmede girmişse tekrar sorma
@@ -386,6 +387,8 @@
       if (!r.ok) return r;
       const eskiVeri = K.veri, eskiHam = Y.Depo.oku(K.ANAHTAR);
       if (eskiHam) Y.Depo.yaz(K.ONCEKI_ANAHTAR, eskiHam);
+      const yeniC = r.veri.basarim && r.veri.basarim.cevrimici, eskiC = eskiVeri.basarim && eskiVeri.basarim.cevrimici || {};
+      if (yeniC) { yeniC.izin = eskiC.izin || ''; yeniC.izinT = eskiC.izinT || 0; }   // sayaç izni kodla taşınmaz, bu tarayıcıdaki seçim kalır
       K.veri = r.veri;
       if (!K.hemenKaydet(true)) {
         K.veri = eskiVeri;

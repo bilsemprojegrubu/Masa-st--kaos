@@ -501,6 +501,23 @@ Oyun.METIN = {
     ['Geliştirici modu', 'Oyunu denemek için olan bu mod çevrimiçi sayaca hiçbir şey göndermez.'],
     ['Silmek istersen', 'Ayarlar > İlerleme bölümünden bu tarayıcıdaki bütün kayıtlarını tek tıkla sıfırlayabilirsin. Sayaçtaki isimsiz numara kalır, ama kime ait olduğu bilinmez.'],
   ],
+  // Çevrimiçi sayaç izni (js/izin.js): soru penceresi ve Ayarlar > Gizlilik
+  izin: {
+    baslik: 'Başarım sırana bakalım mı?',
+    giris: 'İzin verirsen bir başarımı kazanan kaçıncı kişi olduğunu gösterebiliriz. İzin vermezsen oyunun geri kalanı aynen çalışır.',
+    maddeler: [
+      ['Ne gönderilir?', 'Tarayıcına verilen rastgele bir numara ve kazandığın başarımın adı. Sayaç geldikleri saati de yazar. Yazdığın ad, puanın ve dosyaların gitmez.'],
+      ['Neden?', 'Kaçıncı olduğunu hesaplamak, oyuncuların yüzde kaçının kazandığını göstermek ve aynı tarayıcıyı iki kez saymamak için.'],
+      ['Nereye?', 'Supabase adlı bulut servisindeki sayacımıza. Bağlanırken her sitede olduğu gibi IP adresini servis görür, oyun görmez.'],
+    ],
+    alt: 'Yaşın küçükse önce bir büyüğüne sor. Fikrini sonradan Ayarlar > Gizlilik bölümünden değiştirebilirsin.',
+    metin: 'Gizlilik metninin tamamı',
+    evet: 'Evet, izin ver', hayir: 'Hayır, izin verme',
+    ayar: 'Başarım sırası için izin', ayarAlt: 'Başarım sırası izni, neyin nereye gittiği',
+    durumEvet: 'İzin verdin. Kapatırsan yeni bir şey gönderilmez; daha önce gidenler sayaçta kalır.',
+    durumHayir: 'İzin yok, sayaca hiçbir şey gönderilmez.',
+    durumKapali: 'Sayaç şu an zaten kapalı; seçimin açılınca geçerli olur.',
+  },
   ayarTamEkran: 'Tam ekran',
   ayarTamEkranAciklama: 'Oyun ilk tıklamada tam ekrana geçer. İstediğin an F tuşuyla aç/kapat. (Tarayıcılar kendiliğinden tam ekrana izin vermez, bir tıklama gerekir.)',
   geri: 'Geri',

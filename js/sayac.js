@@ -28,13 +28,24 @@
   const getir = () => S._fetch || (typeof window.fetch === 'function' ? window.fetch.bind(window) : null);
   const veri = () => O.Kayit && O.Kayit.veri;
   const kayit = () => veri() && veri().basarim;
-  const cevrimici = () => { const k = kayit(); if (!k) return null; return k.cevrimici || (k.cevrimici = { kimlik: '', kayitli: false }); };
+  const cevrimici = () => { const k = kayit(); if (!k) return null; return k.cevrimici || (k.cevrimici = { kimlik: '', kayitli: false, izin: '', izinT: 0 }); };
 
   /* Gerçek oyuncu mu? Yayındaki site dışında (dosyadan açma, test sayfası) ve otomatik tarayıcılarda sayılmaz. */
   S.yerUygun = (a, konum, otomatik) => !a.yalnizSite || (konum === a.yalnizSite && !otomatik);
   /* Sayaç bu oturumda çalışabilir mi? (açık + ayar dolu + doğru site + geliştirici modu kapalı) */
   S.ayarli = () => { const a = ayar(); return !!(a.acik !== false && a.url && a.anahtar && getir() && S.yerUygun(a, location.hostname, !!navigator.webdriver)); };
-  S.acik = () => S.ayarli() && !(O.Gelistirici && O.Gelistirici.aktif);
+  /* Oyuncunun izni: '' sorulmadı, 'evet', 'hayir'. Evet denmeden numara üretilmez, hiçbir istek çıkmaz (js/izin.js) */
+  S.izin = () => S._izin || (cevrimici() || {}).izin || '';
+  S.izinVer = function (evet) {
+    const c = cevrimici();
+    if (!c) return;
+    c.izin = evet ? 'evet' : 'hayir';
+    c.izinT = Date.now();   // iki sekmede farklıysa en son seçilen geçerli
+    clearTimeout(S.zamanlayici); S.zamanlayici = null; S.deneme = 0;
+    O.Kayit.hemenKaydet();
+    if (evet) S.hepsiniGonder();
+  };
+  S.acik = () => S.ayarli() && S.izin() === 'evet' && !(O.Gelistirici && O.Gelistirici.aktif);
 
   /* ---------- Rastgele isimsiz kimlik ---------- */
   function uuid() {
@@ -116,6 +127,7 @@
     S.yolda[id] = true;
     return S.oyuncuKaydet().then((tamam) => {
       if (!tamam) throw new Error('oyuncu kaydı olmadı');
+      if (!S.acik()) throw new Error('izin geri alındı');   // beklerken vazgeçtiyse gönderme
       return cagir('basarim_al', { p_kimlik: S.kimlik(), p_basarim: id });
     }).then((j) => {
       delete S.yolda[id];
@@ -180,7 +192,7 @@
 
   /* ---------- Başlat ---------- */
   S.hazirla = function () {
-    if (!S.acik()) return;
+    if (!S.ayarli()) return;
     const baslat = () => { S.hepsiniGonder(); };
     setTimeout(baslat, 1500);
     try { window.addEventListener('online', () => { S.deneme = 0; S.hepsiniGonder(); }); } catch (e) { /* */ }
@@ -190,14 +202,15 @@
      S.sahte({ sira, toplam, gecikme, hata }) → gerçek internete HİÇ çıkmadan sayaç davranışını gösterir.
      Dönen fonksiyon eski haline getirir. */
   S.sahte = function (o) {
-    const e = { ayar: S._ayar, fetch: S._fetch };
+    const e = { ayar: S._ayar, fetch: S._fetch, izin: S._izin };
     o = o || {};
+    S._izin = 'izin' in o ? null : 'evet';   // izin verilmeden denemek için: { izin: false }
     S._ayar = { url: 'https://ornek.invalid', anahtar: 'ornek', zamanAsimi: 3, tekrarSaniye: 90, enCokDeneme: 0, oncuEsigi: 10, cerceveEsigi: 100, yuzdeEnAzOyuncu: 50 };
     S._fetch = (url) => new Promise((coz, red) => setTimeout(() => {
       if (o.hata) return red(new Error('ağ yok'));
       const json = /oyuncu_kaydet/.test(url) ? (o.toplam || 1) : { sira: o.sira || 1, toplam: o.toplam || 1 };
       coz({ ok: true, status: 200, json: () => Promise.resolve(json) });
     }, o.gecikme === undefined ? 600 : o.gecikme));
-    return function () { S._ayar = e.ayar; S._fetch = e.fetch; };
+    return function () { S._ayar = e.ayar; S._fetch = e.fetch; S._izin = e.izin; };
   };
 })();

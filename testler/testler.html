@@ -36,6 +36,7 @@
   <script src="../js/basarimlar.js"></script>
   <script src="../js/paylas.js"></script>
   <script src="../js/sayac.js"></script>
+  <script src="../js/izin.js"></script>
   <script src="../js/arkaplan.js"></script>
   <script src="../js/simgeler.js"></script>
   <script src="../js/masaustu.js"></script>
@@ -1124,6 +1125,37 @@
       sayacHazir(); kazan('ilkTemizlik', true);
       const s = kayitliSahte({ sira: 1, toplam: 1, gecikme: 0 });
       return SY.hepsiniGonder().then(() => { s.geri(); esit(s.istekler.filter((i) => /basarim_al/.test(i.url)).length, 0); });
+    });
+    ekle('Sayaç izni: cevap yokken ve "izin verme"de hiçbir istek çıkmaz, numara üretilmez', () => {
+      sayacHazir(); O.Kayit.veri.basarim.cevrimici = { kimlik: '', kayitli: false, izin: '', izinT: 0 }; kazan('ilkTemizlik');
+      const s = kayitliSahte({ gecikme: 0, izin: false }), c = () => O.Kayit.veri.basarim.cevrimici;
+      const hata = [];
+      if (SY.acik()) hata.push('sorulmadan açık');
+      if (!O.Izin.gerekli()) hata.push('soru gerekli olmalı');
+      if (O.Basarim.siraDurumu('ilkTemizlik') !== '') hata.push('izinsiz "bekliyor" yazıyor');
+      return SY.hepsiniGonder().then(() => { SY.izinVer(false); return SY.hepsiniGonder(); }).then(() => SY.gonder('ilkTemizlik')).then(() => {
+        s.geri();
+        if (O.Izin.gerekli()) hata.push('hayır denince yine soruyor');
+        if (s.istekler.length) hata.push('istek çıktı: ' + s.istekler.length);
+        if (c().kimlik) hata.push('numara üretildi');
+        return hata.join(', ') || undefined;
+      });
+    });
+    ekle('Sayaç izni: gönderim yoldayken vazgeçilirse başarım gitmez', () => {
+      sayacHazir(); O.Kayit.veri.basarim.cevrimici = { kimlik: '', kayitli: false, izin: 'evet', izinT: 1 }; kazan('ilkTemizlik');
+      const s = kayitliSahte({ gecikme: 40, izin: true });
+      const is = SY.gonder('ilkTemizlik');
+      SY.izinVer(false);
+      return is.then((t) => { s.geri(); esit(t, false); esit(s.istekler.filter((i) => /basarim_al/.test(i.url)).length, 0); esit(SY.zamanlayici, null); });
+    });
+    ekle('Sayaç izni: kayıt koduyla taşınmaz', () => {
+      sayacHazir();
+      O.Kayit.veri.basarim.cevrimici.izin = 'evet'; O.Kayit.veri.basarim.cevrimici.izinT = 5;
+      const kod = O.Kayit.kodaCevir();
+      O.Kayit.veri.basarim.cevrimici.izin = 'hayir';
+      const r = O.Kayit.koduYukle(kod);
+      if (!r.ok) return 'kod yüklenmedi: ' + r.neden;
+      esit(O.Kayit.veri.basarim.cevrimici.izin, 'hayir');
     });
     ekle('Sayaç: bozuk sunucu cevabı sırayı bozmaz', () => {
       sayacHazir(); kazan('ilkTemizlik');

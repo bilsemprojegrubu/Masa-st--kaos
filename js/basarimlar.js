@@ -211,11 +211,11 @@
     const yuz = O.Sayac ? O.Sayac.yuzde(k.sira, k.toplam) : '';
     return (kal ? kal + ' ' : '') + (Y.doldur(MT().siraSatiri, { toplam: Y.sayi(k.toplam || 0), sira: Y.sayi(k.sira) })) + (yuz ? Y.doldur(MT().siraYuzde, { yuzde: yuz }) : '');
   };
-  /* Sıra yoksa neden yok? 'bekliyor' (servis var, sıra gelecek) ya da '' (sayaç kapalı) */
+  /* Sıra yoksa neden yok? 'bekliyor' (servis var, sıra gelecek) ya da '' (sayaç kapalı ya da izin yok) */
   B.siraDurumu = function (id) {
     const k = kayit().kazanilan[id];
     if (!k || k.sira || k.gelistirici) return '';
-    return O.Sayac && O.Sayac.ayarli() ? 'bekliyor' : '';
+    return O.Sayac && O.Sayac.ayarli() && O.Sayac.izin() === 'evet' ? 'bekliyor' : '';
   };
 
   /* Sıraya göre çerçeve sınıfı: ilk / öncü / ilk 100 */

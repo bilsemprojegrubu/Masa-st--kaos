@@ -280,6 +280,7 @@ hepsi yeşilse her şey yolunda.
 | `js/magaza.js` + `css/magaza.css` | Gelişim Mağazası ekranı ve satın alma animasyonları |
 | `js/kayitekrani.js` | İlerleme dışa/içe aktar ve sıfırla pencereleri |
 | `js/gelistirici.js` | Geliştirici modu: şifre penceresi ve gizli panel |
+| `js/izin.js` | Sayaç için "izin ver / izin verme" sorusu ve Ayarlar > Gizlilik sayfasındaki anahtar |
 | `js/sayac.js` | Çevrimiçi sayaç (başarım sırası). Oyunun internete çıkan tek yeri; ayar boşsa hiçbir şey yapmaz |
 | `supabase/kurulum.sql` | Sayaç için veritabanı kurulumu (Supabase'e yapıştırılır) |
 | `js/yardimci.js` | Küçük yardımcı fonksiyonlar |
