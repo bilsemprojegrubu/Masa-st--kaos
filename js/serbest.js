@@ -256,7 +256,7 @@
     if (O.Masaustu.simgeler.length !== 1) return;   // sonuncu zaten havadaysa söylemenin anlamı yok
     SB.sonBirGosterildi = true;
     const M = O.Masaustu, E = O.Efekt;
-    E.yazi(Y.sec(MT.sonBirTane), M.W / 2, M.H * 0.34, { boyut: 30 * Math.min(1.25, M.olcek), renk: '#ffd166', sure: 1.3, vy: -18, egim: 0 });
+    E.yazi(Y.torba(MT.sonBirTane), M.W / 2, M.H * 0.34, { boyut: 30 * Math.min(1.25, M.olcek), renk: '#ffd166', sure: 1.3, vy: -18, egim: 0 });
     E.halka(M.W / 2, M.H * 0.34, { r1: 120, sure: 0.5, renk: '#ffd166', kalinlik: 3 });
     if (O.Ses && O.Ses.kademeAtla) O.Ses.kademeAtla(1, 0);
   }
@@ -265,7 +265,7 @@
   function tertemiz() {
     if (SB.ayar.sayi < 10) return;
     const M = O.Masaustu, E = O.Efekt;
-    E.yazi(MT.sonsuzTemiz, M.W / 2, M.H * 0.4, { boyut: 34 * Math.min(1.25, M.olcek), renk: '#ffd166', sure: 1.4, vy: -18, egim: 0 });
+    E.yazi(Y.torba(MT.sonsuzTemiz), M.W / 2, M.H * 0.4, { boyut: 34 * Math.min(1.25, M.olcek), renk: '#ffd166', sure: 1.4, vy: -18, egim: 0 });
     if (O.Ses && O.Ses.kademeAtla) O.Ses.kademeAtla(1, 0);
   }
 
@@ -422,7 +422,7 @@
     });
     let adEl = U.$('bitisAd');
     if (!adEl) { adEl = document.createElement('p'); adEl.id = 'bitisAd'; adEl.className = 'bitis-ad'; baslik.parentNode.insertBefore(adEl, baslik.nextSibling); }
-    adEl.textContent = O.Kullanici && O.Kullanici.var() ? O.Kullanici.hitap(Y.sec(MT.kullanici.bitisSozleri)) : ''; // özel an: adla hitap
+    adEl.textContent = O.Kullanici && O.Kullanici.var() ? O.Kullanici.hitap(Y.torba(MT.kullanici.bitisSozleri)) : ''; // özel an: adla hitap
     U.$('bitisTekVurus').hidden = !s.tekVurus;
     // istatistikler
     const rekorAd = s.sonsuz ? MT.ozetRekor : MT.bitisRekor, sk = O.Kayit.veri.serbest;

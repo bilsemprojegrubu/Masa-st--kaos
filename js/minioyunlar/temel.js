@@ -360,7 +360,7 @@
     const s = $('miniSonuc');
     s.className = 'mini-sonuc acik ' + (basarili ? 'basari' : 'basarisiz');
     $('miniSonucKarakter').innerHTML = basarili ? '' : (KARAKTER[a.t.karakter] || '');
-    $('miniSonucBalon').textContent = basarili ? a.m.basariSoz : MO.soz(a.m);
+    $('miniSonucBalon').textContent = basarili ? Y.torba(a.m.basariSoz) : MO.soz(a.m);
     if (basarili) ikonKoy(a.dosyaAdi, 'miniSonucDosya'); else $('miniSonucDosya').textContent = '';
     $('miniDamga').textContent = MT.kurtarildi;
     $('miniSonucAlt').textContent = !basarili ? MT.teselli : kilPayi ? Y.doldur(MT.kilPayi, { n: Math.ceil(a.kalan) }) : MT.kurtarildiAlt;

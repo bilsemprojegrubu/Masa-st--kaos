@@ -73,7 +73,7 @@
           if (onarim >= AY.gereken) {
             bitti = true;
             kap.classList.add('onarildi');
-            $('.sistem-baslik').textContent = MT.basariSoz;
+            $('.sistem-baslik').textContent = Y.torba(MT.basariSoz);
             $('.sistem-alt').textContent = MT.onarildi;
             $('.sistem-tus span').textContent = '✓';
             kap.querySelectorAll('.sistem-tuslar button').forEach((b) => b.classList.remove('hedef'));

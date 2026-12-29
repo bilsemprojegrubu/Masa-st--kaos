@@ -285,7 +285,7 @@
     KS.onemliZamanlari.sort((a, b) => a - b);
     const son = n === p.dalgaSayisi;
     // ilk dalgada kart yok: bölüm kartı zaten yeni çıktı
-    if (n > 1) U.afis(Y.doldur(MT.dalgaBaslik, { dalga: n }), son ? MT.sonDalgaAlt : Y.sec(MT.dalgaAltlar), { sinif: 'afis-dalga' + (son ? ' afis-son' : ''), sure: 1800 });
+    if (n > 1) U.afis(Y.doldur(MT.dalgaBaslik, { dalga: n }), son ? MT.sonDalgaAlt : Y.torba(MT.dalgaAltlar), { sinif: 'afis-dalga' + (son ? ' afis-son' : ''), sure: 1800 });
     if (O.Ses) { O.Ses.dalgaBasla(son); O.Ses.muzikGerilim(son && !kayitRahat()); }
     gorevCubuguGuncelle(true);
     if (KS.ogretici) {
@@ -555,7 +555,7 @@
   function tertemizKutla() {
     const M = O.Masaustu, E = O.Efekt, kutu = O.Cop.kutular[0];
     E.parilt(0.9);
-    E.yazi(MT.tertemiz, M.W / 2, M.H * 0.4, { boyut: 40 * Math.min(1.2, M.olcek), renk: '#ffffff', sure: 1.3, vy: -18, egim: 0 });
+    E.yazi(Y.torba(MT.tertemiz), M.W / 2, M.H * 0.4, { boyut: 40 * Math.min(1.2, M.olcek), renk: '#ffffff', sure: 1.3, vy: -18, egim: 0 });
     if (!E.azaltilmis()) for (let i = 0; i < 18; i++) E.ekle(E.TIP.YILDIZ, Y.rast(0, M.W), Y.rast(0, M.H), Y.rast(-10, 10), Y.rast(-30, -5), Y.rast(0.5, 1.1), Y.rast(4, 8), '#ffffff', 0, 0.5);
     if (kutu) { kutu.mutlu = Math.max(kutu.mutlu, 1.4); kutu.zipla.h -= 130 * M.olcek; }
     if (O.Ses) O.Ses.parilti();
@@ -1158,7 +1158,7 @@
 
     // kutlama: afiş, havai fişek, zafer melodisi; korunan dosyalar tek tek parlar
     U.afislerTemizle();
-    const kutlaAlt = (O.Kullanici && O.Kullanici.bazen(0.3) ? O.Kullanici.hitap(Y.sec(MT.kullanici.bolumSozleri)) : KS.atilan > 0 ? Y.doldur(copSayisi() > KA.sonDalgaKalan ? MT.bolumTamamAlt : MT.bolumTamamTemiz, { sayi: Y.sayi(KS.atilan) }) : Y.doldur(MT.bsBaslik, { bolum: KS.bolum }));
+    const kutlaAlt = (O.Kullanici && O.Kullanici.bazen(0.3) ? O.Kullanici.hitap(Y.torba(MT.kullanici.bolumSozleri)) : KS.atilan > 0 ? Y.doldur(copSayisi() > KA.sonDalgaKalan ? MT.bolumTamamAlt : MT.bolumTamamTemiz, { sayi: Y.sayi(KS.atilan) }) : Y.doldur(MT.bsBaslik, { bolum: KS.bolum }));
     E.yazi(MT.bolumTamam, M.W / 2, M.H * 0.38, { boyut: 60 * Math.min(1.2, M.olcek), renk: '#ffe08a', sure: 2.3, vy: -6, alt: kutlaAlt });
     E.don(60);
     E.titre([30, 60, 30, 60, 60]);
@@ -1218,7 +1218,7 @@
     const re = U.$('bsRekor'), bir = U.$('bsBirikim');
     bir.textContent = Y.doldur(MT.bsBirikim, { puan: Y.sayi(O.Kayit.veri.kaos.gelisimPuani) });
     re.hidden = !gp.yeniRekor;
-    if (gp.yeniRekor) re.textContent = O.Kullanici && O.Kullanici.var() ? O.Kullanici.hitap(Y.sec(MT.kullanici.rekorSozleri)) : MT.bsYeniRekor;
+    if (gp.yeniRekor) re.textContent = O.Kullanici && O.Kullanici.var() ? O.Kullanici.hitap(Y.torba(MT.kullanici.rekorSozleri)) : MT.bsYeniRekor;
     // mavi tuş: alınacak bir şey varsa mağaza, yoksa sonraki bölüm
     const alVar = O.Magaza.alinacakVar() && !U.$('bsMagaza').hidden, asil = U.$(alVar ? 'bsMagaza' : 'bsSonraki');
     U.$('bsMagaza').classList.toggle('tus-birincil', alVar);
@@ -1664,7 +1664,7 @@
       for (let i = 0; i < 5; i++) E.fisek(Y.rast(M.W * 0.4, M.W * 0.9), Y.rast(M.H * 0.12, M.H * 0.4), { gecikme: 0.2 + i * 0.2 });
       if (O.Ses) { O.Ses.parilti(); setTimeout(() => O.Ses.zaferMelodisi(), 350); }
     },
-    dalga: (son) => { O.Arayuz.afis(Y.doldur(MT.dalgaBaslik, { dalga: son ? 3 : 2 }), son ? MT.sonDalgaAlt : Y.sec(MT.dalgaAltlar), { sinif: 'afis-dalga' + (son ? ' afis-son' : ''), sure: 1800 }); if (O.Ses) O.Ses.dalgaBasla(son); },
+    dalga: (son) => { O.Arayuz.afis(Y.doldur(MT.dalgaBaslik, { dalga: son ? 3 : 2 }), son ? MT.sonDalgaAlt : Y.torba(MT.dalgaAltlar), { sinif: 'afis-dalga' + (son ? ' afis-son' : ''), sure: 1800 }); if (O.Ses) O.Ses.dalgaBasla(son); },
     onemliGitti: () => { const cop = O.Cop.kutular[0]; onemliGitti({ ad: Y.sec(MT.onemliDosyalar) }, cop, true); },
     virusPatlat: (s) => virusPatlat(s),
     bol: (s) => bol(s),

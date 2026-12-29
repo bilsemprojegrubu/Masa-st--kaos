@@ -348,8 +348,18 @@
       for (const id in MO.oyunlar) {
         const m = O.METIN.mini.oyunlar[id];
         if (!m) return id + ' metinleri yok';
-        for (const k of ['baslik', 'ipucu', 'soz', 'sozAdsiz', 'basariSoz']) if (typeof m[k] !== 'string') return id + '.' + k + ' eksik';
+        for (const k of ['baslik', 'ipucu', 'soz', 'sozAdsiz']) if (typeof m[k] !== 'string') return id + '.' + k + ' eksik';
+        if (!m.basariSoz || !m.basariSoz.length) return id + '.basariSoz eksik';
       }
+    });
+    test('Övgü sözleri: hepsi çıkmadan tekrar etmez, aynısı üst üste gelmez', () => {
+      for (const h of [O.METIN.komboSozleri[2], O.METIN.komboSozleri[3], ...O.METIN.seriSozleri, ...Object.values(O.METIN.komboTurSozleri), O.METIN.tertemiz]) {
+        esit(new Set(h).size, h.length);
+        let son = null; const gor = new Set();
+        for (let i = 0; i < h.length * 6; i++) { const s = O.Y.torba(h); if (s === son) return 'üst üste: ' + s; son = s; if (i < h.length) gor.add(s); }
+        if (gor.size < h.length - 1) return 'ilk turda tekrar var: ' + h[0];
+      }
+      esit(O.Y.torba('tek söz'), 'tek söz');
     });
     test('Mini: ad uzatma ("Ali" → "ALİİİ", "Ece" → "ECEEE")', () => {
       esit(MO.adUzat('Ali'), 'ALİİİ');

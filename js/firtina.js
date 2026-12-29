@@ -308,7 +308,7 @@
     const ty = Math.max(96, zincir.y - 12);
     E.yazi('+' + Y.sayi(p), Y.sinirla(zincir.x, 90, M.W - 90), ty, {
       boyut: boy, renk: takim ? '#8dffb8' : FR.cilginT > 0 ? '#ffd166' : '#ffffff', sure: 0.85, vy: -55, egim: Y.rast(-0.05, 0.05),
-      alt: takim ? Y.sec(MT.takim) + ' x' + (FA.takimCarpan + kart('takim')) : null, altRenk: '#8dffb8',
+      alt: takim ? Y.torba(MT.takim) + ' x' + (FA.takimCarpan + kart('takim')) : null, altRenk: '#8dffb8',
     });
     if (takim) {
       gorev('takim', 1);

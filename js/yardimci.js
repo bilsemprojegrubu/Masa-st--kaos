@@ -7,6 +7,19 @@
   Y.rast = (a, b) => a + Math.random() * (b - a);
   Y.rastTam = (a, b) => Math.floor(a + Math.random() * (b - a + 1));
   Y.sec = (dizi) => dizi[(Math.random() * dizi.length) | 0];
+  /* Torbadan çeker: bütün sözler bir kez çıkmadan hiçbiri tekrar etmez, torba yenilenince de aynı söz üst üste gelmez. */
+  const torbalar = new WeakMap();
+  Y.torba = (dizi) => {
+    if (!Array.isArray(dizi)) return dizi;
+    let t = torbalar.get(dizi);
+    if (!t) torbalar.set(dizi, t = { kalan: [], son: null });
+    if (!t.kalan.length) {
+      t.kalan = dizi.slice();
+      if (dizi.length > 1) t.kalan = t.kalan.filter((s) => s !== t.son);
+    }
+    t.son = t.kalan.splice((Math.random() * t.kalan.length) | 0, 1)[0];
+    return t.son;
+  };
   Y.sinirla = (v, a, b) => (v < a ? a : v > b ? b : v);
   Y.lerp = (a, b, t) => a + (b - a) * t;
   Y.isaret = () => (Math.random() < 0.5 ? -1 : 1);

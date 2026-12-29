@@ -55,7 +55,7 @@ Oyun.METIN = {
       'Bombayı ya da şimşeği at: çevresi zincirleme patlar.',
       'Altın çerçeveli dosyalara dokunma, pil götürürler.',
     ],
-    takim: ['Takım', 'Aynı tür', 'Hepsi aynı'], bombaDogdu: 'Bomba!', simsekDogdu: 'Şimşek!',
+    takim: ['Takım', 'Aynı tür', 'Hepsi aynı', 'Tam takım', 'Hepsi akraba'], bombaDogdu: 'Bomba!', simsekDogdu: 'Şimşek!',
     zincir: 'Zincir x{n}', kilPayi: 'Kıl payı +{puan}', onemli: 'Eyvah, önemli dosya!', kalkan: 'Kalkan korudu!',
     sonAnda: 'Son anda!', cilginBasla: ['Çılgınlık!', 'Kutu sınırsız, hepsini süpür'], cilginBitti: 'Çılgınlıkta {n} çöp',
     seviyeAtla: 'Seviye {n}', kartSec: 'Bir yükseltme seç', kartTus: 'Klavyeden 1, 2, 3 ile de seçebilirsin',
@@ -102,19 +102,25 @@ Oyun.METIN = {
   gcDalga: 'Dalga {dalga}/{toplam}',
   gcMola: 'Mola',
   seri: 'Seri',
-  seriSozleri: ['Güzel gidiyor', 'Durma', 'Elin hızlandı', 'Çöp yetişemiyor', 'Yok artık'],
+  seriSozleri: [   // her basamağın kendi sözleri
+    ['Güzel gidiyor', 'Isındın', 'Elin alıştı'],
+    ['Durma', 'Bozma sakın', 'Hiç kaçırmadın'],
+    ['Elin hızlandı', 'Nefes aldırmıyorsun', 'Göz açtırmıyorsun'],
+    ['Çöp yetişemiyor', 'Kapak kapanmıyor', 'Çöp mola istiyor'],
+    ['Yok artık', 'Saymayı bıraktık', 'Bu kaçıncı?'],
+  ],
   gcDoluluk: 'Doluluk',
   gcPuan: 'Puan',
   gcGucBos: 'Boş güç yuvası',
 
   /* ---- Kaos Modu: dalgalar ve bölüm ---- */
   dalgaBaslik: 'Dalga {dalga}',
-  dalgaAltlar: ['Çöpler geliyor', 'Hazır ol'],
+  dalgaAltlar: ['Çöpler geliyor', 'Hazır ol', 'Bunlar daha kalabalık', 'Yeni gelenler var', 'Biri yine indirmiş'],
   sonDalgaAlt: 'Son dalga, dayan',
   dalgaBitti: 'Dalga {dalga} tamam', dalgaBittiAlt: '{sayi} çöp attın.',
   ferah: 'Oh be!', ferahAlt: 'Tehlike geçti.',
   gucYazi: { hepsiniSec: 'Hepsi!', yavaslat: 'Yavaaaşla', buyukKutu: 'Dev kutu!' },
-  tertemiz: 'Tertemiz!', 
+  tertemiz: ['Tertemiz!', 'Bomboş!', 'Duvar kâğıdı göründü', 'Bir tane bile yok', 'Annen görse şaşırır'],
   bolumBaslik: 'Bölüm {bolum}',
   bolumAlt: '{dalga} dalgayı atlat, masaüstü taşmasın.',
   bolumSinirArtti: 'Masaüstün genişledi: {sinir} simge alır',
@@ -166,7 +172,7 @@ Oyun.METIN = {
       tur: { video: 'Videoları', muzik: 'Müzikleri', resim: 'Resimleri' },
       soz: { video: 'Birazdan videolara bakacağım.', muzik: 'Şimdi müziklere bakayım.', resim: 'Bir de resimlere bakayım.' },
       istek: { video: 'Videoları at!', muzik: 'Müzikleri at!', resim: 'Resimleri at!' },
-      temizSoz: 'Hiç yok mu? Güzel.', temiz: ['Aferin!', 'Tertemiz!', 'Örnek öğrenci!'],
+      temizSoz: 'Hiç yok mu? Güzel.', temiz: ['Aferin!', 'Demek hiç yokmuş.', 'Masaüstün ne düzenli.', 'Örnek öğrenci!'],
       yakaladiSoz: 'Bir saniye…', yakaladi: 'Bunlar ne böyle?', degil: 'Bu değil!',
       dosyalar: {
         video: ['kedi uçakta.mp4', 'uyuyan balık.mp4', 'dans eden robot.mp4', 'tost yapımı 4 saat.mp4', 'düşen düşene.mp4', 'komik keçi.mp4', 'top kaçtı.mp4', 'halı izleme.mp4', 'ders değil bu.mp4', 'son bölüm.mp4'],
@@ -432,18 +438,29 @@ Oyun.METIN = {
   tekrar: 'Tekrar',
 
   /* ---- Sonsuz mod dönüm noktaları ---- */
-  sonsuzTemiz: 'Tertemiz! Yenileri geliyor…',
+  sonsuzTemiz: ['Tertemiz! Yenileri geliyor…', 'Bitti sandın, geliyorlar', 'Kısa bir sessizlik…', 'Boşluğu gören geliyor'],
   donumBaslik: '{sayi} klasör',
 
   /* ---- Kombo yazıları (küçük, orta, büyük, dev) ---- */
   komboSozleri: [
     [],   // küçük komboda söz yok: sayı yeter
     [],
-    ['Hepsi birden', 'Süpürdün'],
-    ['Oha!', 'Toplu temizlik'],
+    ['Hepsi birden', 'Süpürdün', 'Yer açıldı', 'Çöpün karnı doydu', 'Kimse kalmadı', 'Bir kutuya sığdı', 'Tek hamle', 'Toplu taşıma'],
+    ['Oha!', 'Toplu temizlik', 'Çöpe yazık', 'Ekran göründü', 'Bunu kimse beklemiyordu', 'Kutunun dibi yok', 'Taşındılar', 'Bir daha yapsana'],
   ],
+  /* Atılanların çoğu aynı türdense söz ona göre seçilir */
+  komboTurSozleri: {
+    klasor: ['Klasörler kapandı', 'İçine bakmadın bile', 'Yeni klasör, eski çöp'],
+    muzik: ['Konser bitti', 'Sessizlik ne güzel', 'Plak koptu'],
+    resim: ['Albüm boşaldı', 'Gülümseyin, gidiyorsunuz', 'Poz bitti'],
+    video: ['Film bitti', 'Yayın kesildi', 'Fragmanı kaldı'],
+    belge: ['Kâğıt israfı bitti', 'Okuyan olmadı', 'Ödev gibi ağırdı'],
+    metin: ['Notlar uçtu', 'Aklında tutarsın', 'Kısa notun sonu'],
+    sunum: ['Son slayttı', 'Sunum iptal', 'Sorusu olan?'],
+    tablo: ['Hesap kapandı', 'Toplam: sıfır', 'Hücreler boşaldı'],
+  },
   komboEtiket: 'kombo',
-  sonBirTane: ['Son bir tane', 'Sona yaklaştık', 'Bir tane kaldı'],
+  sonBirTane: ['Son bir tane', 'Bir tane kaldı', 'Bunu da at, bitsin', 'Sonuncusu saklanıyor'],
   sinirsiz: 'Sınırsız',
 
   /* ---- Ayarlar ---- */
@@ -616,9 +633,9 @@ Oyun.METIN = {
     adKaldirildi: 'Kutu boştu, adın kaldırıldı. İstersen yeni bir ad yazıp Kaydet\'e basabilirsin.',
     ayarKartta: 'Adım kartta görünsün',
     ayarKartNot: 'Sadece sen bir kart ya da bağlantı paylaşırsan görünür. Ad internete kendiliğinden gönderilmez.',
-    bitisSozleri: ['Eline sağlık {ad}', 'Bitti {ad}, masaüstü temiz'],
-    rekorSozleri: ['Yeni rekor, {ad}', '{ad}, kendini aştın'],
-    bolumSozleri: ['İyi gidiyorsun {ad}', 'Eline sağlık {ad}'],
+    bitisSozleri: ['Eline sağlık {ad}', 'Bitti {ad}, masaüstü temiz', '{ad} uğradı, çöp kalmadı', 'Şimdi dağıtma {ad}'],
+    rekorSozleri: ['Yeni rekor, {ad}', '{ad}, kendini aştın', 'Eskisini unut {ad}', '{ad}, bunu geçmek zor'],
+    bolumSozleri: ['İyi gidiyorsun {ad}', 'Eline sağlık {ad}', 'Bunu da atlattın {ad}', 'Kıl payı mıydı {ad}?', '{ad}, çöp sana emanet'],
     gizliKayit: 'İçe aktarılan kayıttaki ad uygun olmadığı için kullanılmadı.',
   },
   /* ---- Yeniden Doğuş ---- */
@@ -910,7 +927,7 @@ Oyun.METIN.mini = {
       hedef: 'Hedef: %{hedef}',
       soz: '{ADUZUN}! Bu fotoğraf neden böyle?!',
       sozAdsiz: 'Bu fotoğrafa ne oldu böyle?!',
-      basariSoz: 'Aaa, ne güzel fotoğraf!',
+      basariSoz: ['Aaa, ne güzel fotoğraf!', 'Bunu çerçeveletelim.', 'Eskisinden iyi oldu.'],
     },
     odev: {
       baslik: 'Ödevi Yeniden Yap',
@@ -922,7 +939,7 @@ Oyun.METIN.mini = {
       yanlis: 'Olsun, bir dahakine! Doğrusu: {cevap}',
       soz: '{ADUZUN}! Ödevin nerede?!',
       sozAdsiz: 'Ödevin nerede bakalım?!',
-      basariSoz: 'Aferin, ödev tamam',
+      basariSoz: ['Aferin, ödev tamam', 'Bu sefer köpek yememiş.', 'Kontrol ettim, doğru.'],
     },
     ritim: {
       baslik: 'Ritmi Tut',
@@ -934,7 +951,7 @@ Oyun.METIN.mini = {
       kacti: 'Kaçtı',
       soz: 'Şarkıya ne oldu? Kulaklarım!',
       sozAdsiz: 'Şarkıya ne oldu? Kulaklarım!',
-      basariSoz: 'Çalma listen kurtuldu',
+      basariSoz: ['Çalma listen kurtuldu', 'Ritmi tutturdun', 'Komşular da dinledi'],
     },
     kayit: {
       baslik: 'Kaydı Birleştir',
@@ -942,7 +959,7 @@ Oyun.METIN.mini = {
       tehdit: 'Kardeşin kapıda',
       soz: '{ADUZUN}! Benim oyun kaydım nerede?!',
       sozAdsiz: 'Benim oyun kaydım nerede?!',
-      basariSoz: 'Kardeşin hiçbir şey anlamadı. Kayıt sapasağlam.',
+      basariSoz: ['Kardeşin hiçbir şey anlamadı. Kayıt sapasağlam.', 'Kaydın duruyor. Şifre koysan iyi olur.', 'Bölümler yerinde, kardeşin şüpheli.'],
     },
     gunluk: {
       baslik: 'Günlüğü Sakla',
@@ -993,7 +1010,7 @@ Oyun.METIN.mini = {
       not: 'Gerçek hayatta şifreleri .txt dosyasında saklama.',
       soz: 'Şifre neydi? Kilit kapalı kaldı!',
       sozAdsiz: 'Şifre neydi? Kilit kapalı kaldı!',
-      basariSoz: 'Hafızan kasa gibi',
+      basariSoz: ['Hafızan kasa gibi', 'Kasa açıldı', 'Unutmamışsın'],
     },
     sunum: {
       baslik: 'Slaytları Diz',
@@ -1004,7 +1021,7 @@ Oyun.METIN.mini = {
       slaytNo: 'Slayt {no}',
       soz: 'Sunum karmakarışık! Sırayı bir daha düşünelim.',
       sozAdsiz: 'Sunum karmakarışık! Sırayı bir daha düşünelim.',
-      basariSoz: 'Sunum hazır. Yarın harika geçecek.',
+      basariSoz: ['Sunum hazır. Yarın rahatsın.', 'Slaytlar sırada, sıra sende.', 'Sunum tamam. Sesin titremesin yeter.'],
     },
     sistem: {
       baslik: 'Bilgisayarı Kurtar',
@@ -1017,7 +1034,7 @@ Oyun.METIN.mini = {
       onarildi: 'Onarım tamam, her şey yerli yerinde.',
       soz: 'Ben biraz uyuyacağım… Zzz…',
       sozAdsiz: 'Ben biraz uyuyacağım… Zzz…',
-      basariSoz: 'Bilgisayar turp gibi',
+      basariSoz: ['Bilgisayar turp gibi', 'Açıldı, dokunma artık', 'Mavi ekran uğramadı'],
     },
   },
 

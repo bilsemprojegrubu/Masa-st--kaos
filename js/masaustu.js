@@ -705,7 +705,7 @@
   M.firlat = function (liste, el, hazir) {
     if (!liste.length) return;
     const U = A.ucus;
-    const zincir = { el: !!el, titre: O.Efekt.titreSay, no: ++M.zincirNo, toplam: liste.length, inen: 0, inenCop: 0, geri: 0, x: 0, y: 0 };
+    const zincir = { el: !!el, titre: O.Efekt.titreSay, no: ++M.zincirNo, toplam: liste.length, inen: 0, inenCop: 0, tipler: {}, geri: 0, x: 0, y: 0 };
     let ox = 0, oy = 0;
     for (const s of liste) { ox += s.x; oy += s.y; }
     zincir.x = ox / liste.length; zincir.y = oy / liste.length;
@@ -826,7 +826,7 @@
       if (M.modOlay) M.modOlay('geriSekti', s, cop);
     } else {
       z.inen++;
-      if (f.s.tur !== 'onemli' && f.s.tur !== 'virus') z.inenCop++;
+      if (f.s.tur !== 'onemli' && f.s.tur !== 'virus') { z.inenCop++; z.tipler[f.s.tip] = (z.tipler[f.s.tip] || 0) + 1; }
       const kademe = komboKademe(z.inenCop);
       if (kademe > (z.kademeGor === undefined ? -1 : z.kademeGor)) { z.kademeGor = kademe; M.kademeAtla(kademe, a); }
       const pan = O.Efekt.pan(a.x);
@@ -869,13 +869,19 @@
     return { x: a.x, y: a.y - cop.h * 0.62 - (62 + Math.max(0, komboKademe(z.inenCop)) * 14) * o };
   }
 
+  /* Atılanların en az dörtte üçü aynı türdense o tür (kombo sözü ona göre seçilir) */
+  function agirTip(z) {
+    for (const t in z.tipler) if (z.tipler[t] >= z.inenCop * 0.75) return t;
+    return null;
+  }
+
   function zincirBitti(z) {
     const i = M.zincirler.indexOf(z);
     if (i >= 0) M.zincirler.splice(i, 1);
     if (M.gosterge && M.gosterge.zincir === z) M.gosterge.bitti = true;
     // kombo yazısı çöpün üstünde, sayacın hemen yukarısında çıkar: göz zaten orada
     const yer = komboYeri(z);
-    const kademe = M.komboKutla(z.inenCop, yer.x, yer.y);
+    const kademe = M.komboKutla(z.inenCop, yer.x, yer.y, agirTip(z));
     if (kademe < 0 && z.inenCop >= 3 && O.Ses && O.Ses.zincirSonu) O.Ses.zincirSonu(O.Efekt.pan(yer.x));
     if (M.modOlay) M.modOlay('zincirBitti', z, kademe);
     // hepsi çöpte: çok çöp attıysan elinde bir "tok" vuruş (bu arada başka titreşim olduysa ona karışma)
@@ -888,18 +894,18 @@
 
   /* Kombo kutlaması: büyük yazı, parçacık, halka, sarsıntı, kısa donma, fanfar.
      Kombo büyüdükçe her şey büyür. (Efekt galerisi de bunu kullanır.) */
-  M.komboKutla = function (n, x, y) {
+  M.komboKutla = function (n, x, y, tip) {
     const kademe = komboKademe(n);
     if (kademe < 0) return kademe;
     const E = O.Efekt;
     const K = A.kombo;
     const cop = O.Cop.kutular[0];
     const a = cop ? O.Cop.agiz(cop) : { x: M.W - 60, y: M.H - 80 };
-    const soz = Y.sec(O.METIN.komboSozleri[kademe]);
+    const soz = Y.torba((kademe >= 1 && O.METIN.komboTurSozleri[tip]) || O.METIN.komboSozleri[kademe]);
     const boyut = (30 + kademe * 11) * Math.min(1.25, M.olcek) * (M.komboCarpan > 1 ? 1.08 : 1);
     const komboYazi = 'x' + Y.sayi(n) + ' ' + O.METIN.komboEtiket;
     // yazının yarı genişliği kadar içeride dur: büyük sayılarda da ekran kenarından taşmasın
-    const yari = Math.min(M.W / 2 - 4, Math.max(140, komboYazi.length * boyut * 0.58 / 2 + 10));
+    const yari = Math.min(M.W / 2 - 4, Math.max(140, komboYazi.length * boyut * 0.58 / 2 + 10, (soz || '').length * boyut * 0.3 / 2 + 10));
     const tx = Y.sinirla(x, yari, M.W - yari), ty = Y.sinirla(y, 90, M.H - 60);
     E.yazi(komboYazi, tx, ty, {
       boyut, renk: A.tema.kombo[kademe], sure: 1.1 + kademe * 0.25, vy: -36, egim: Y.rast(-0.06, 0.06), alt: soz, yukari: true,

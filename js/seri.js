@@ -52,7 +52,7 @@
       if (O.Ses && SR.basamak[i] >= 200) O.Ses.seriBasamak(i, E.pan(a.x), 0.35);
       return;
     }
-    E.yazi(MT.seri + ' ' + Y.sayi(SR.n || SR.basamak[i]), M.W / 2, M.H * 0.28, { boyut: (30 + k * 7) * Math.min(1.25, M.olcek), renk, sure: 1.1, vy: -26, alt: MT.seriSozleri[Math.min(i, MT.seriSozleri.length - 1)] });
+    E.yazi(MT.seri + ' ' + Y.sayi(SR.n || SR.basamak[i]), M.W / 2, M.H * 0.28, { boyut: (30 + k * 7) * Math.min(1.25, M.olcek), renk, sure: 1.1, vy: -26, alt: Y.torba(MT.seriSozleri[Math.min(i, MT.seriSozleri.length - 1)]) });
     E.halka(a.x, a.y, { r1: 90 + k * 30, sure: 0.5, renk, kalinlik: 4 });
     E.konfeti(a.x, a.y, 18 + k * 16, { yayilma: 1.1 });
     E.sars(0.1 + k * 0.05);
