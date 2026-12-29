@@ -77,6 +77,11 @@
     const hal = BL.tikSayisi(h, yeni);
     if (hal > sonHal) { sonHal = hal; BL.kutla(hal === 3); }
   };
+  /* Bu dosya hedefe sayılacak mı? (Disk Temizleme bunları en sona bırakır) */
+  BL.istenen = function (s) {
+    const h = BL.hedefi;
+    return !!h && BL.sayac < h.sayi && ((!!h.tip && s.tip === h.tip) || (h.tur === 'kacan' && s.tur === 'kacan'));
+  };
   BL.kutla = function (tamam) {
     kutu.classList.toggle('oldu', tamam);
     kutu.classList.remove('zipla'); void kutu.offsetWidth; kutu.classList.add('zipla');
@@ -113,7 +118,8 @@
   /* Her bölüm bir klasör. Tek dokunuş seçer, çift dokunuş ya da Oyna başlatır. */
   const MP = O.METIN.bolumler, EK = 'ekran-bolumler';
   const el = (t, c, m) => { const e = document.createElement(t); if (c) e.className = c; if (m !== undefined) e.textContent = m; return e; };
-  let secili = 1, P = null;
+  const OZ = O.AYARLAR.kaos.ozel, MO = O.METIN.ozel;
+  let secili = 1, P = null, ozel = null;
 
   BL.kilitli = (n) => n > O.Kayit.veri.kaos.bolum;
   function tikler(n) {
@@ -137,12 +143,33 @@
     P.dert.textContent = dert ? O.METIN.dert[dert].baslik : '';
     P.not.textContent = kilit ? Y.doldur(MP.kilitli, { n: n - 1 }) : n < O.Kayit.veri.kaos.bolum ? Y.doldur(MP.eski, { oran: Math.round(A.tekrarOran * 100) }) : '';
     P.oyna.disabled = kilit;
+    gucleriYaz();
     return b;
+  }
+  /* Tek kullanımlık güçler: bir bölüme bir tane, ücreti Oyna'ya basınca düşer */
+  function gucleriYaz() {
+    const k = O.Kayit.veri.kaos;
+    P.gucler.hidden = Math.max(k.bolum, k.enYuksekBolum) <= OZ.acilis;
+    if (P.gucler.hidden) { ozel = null; return; }
+    const fiyat = O.Gelisim.ozelFiyat(secili), puan = O.Gelisim.puan(), dert = O.Dertler.plan(secili), yeter = puan >= fiyat;
+    const olur = (t) => yeter && !BL.kilitli(secili) && (t !== 'rahatsiz' || !!dert);
+    if (ozel && !olur(ozel)) ozel = null;
+    for (const t of OZ.turler) {
+      const b = P.guc[t];
+      b.disabled = !olur(t);
+      b.classList.toggle('secili', t === ozel); b.setAttribute('aria-pressed', String(t === ozel));
+    }
+    const s = { fiyat: Y.sayi(fiyat), puan: Y.sayi(puan) };
+    P.gucYazi.textContent = ozel ? Y.doldur(MP.gucDuser, { fiyat: s.fiyat, aciklama: Y.doldur(MO[ozel].aciklama, { dert: dert ? O.METIN.dert[dert].baslik : '' }) })
+      : Y.doldur(yeter ? MP.gucFiyat : MP.gucYetmez, s);
   }
   function oyna(n) {
     if (BL.kilitli(n)) { if (O.Ses) O.Ses.yetmez(); return; }
+    if (n !== secili) sec(n);
+    const guc = ozel && O.Gelisim.ozelAl(n) ? ozel : null;
+    ozel = null;
     O.Arayuz.ekranGizle('bolumler', { sessiz: true });
-    O.Kaos.baslat(n);
+    O.Kaos.baslat(n, { ozel: guc });
   }
   function doldurIzgara() {
     const k = O.Kayit.veri.kaos, son = Math.max(A.pencereEnAz, Math.ceil((k.bolum + 3) / 5) * 5);
@@ -170,7 +197,16 @@
     P.ad = el('b'); P.hedef = el('span'); P.dert = el('span', 'bl-dert'); P.not = el('span', 'bl-not');
     P.oyna = el('button', 'tus tus-birincil', MP.oyna); P.oyna.type = 'button'; P.oyna.setAttribute('data-odak', '');
     yazi.setAttribute('aria-live', 'polite'); yazi.append(P.ad, P.hedef, P.dert, P.not);
-    alt.append(yazi, P.oyna); ic.append(P.izgara, alt); pen.append(bas, ic); ek.appendChild(pen); document.body.appendChild(ek);
+    P.gucler = el('div', 'bl-gucler'); P.gucler.setAttribute('role', 'group'); P.gucler.setAttribute('aria-label', MP.gucBaslik);
+    P.guc = {};
+    for (const t of OZ.turler) {
+      const b = P.guc[t] = el('button', 'bl-guc'); b.type = 'button';
+      b.append(O.Ikon.yap('ozel-' + t), el('span', '', MO[t].ad));
+      b.addEventListener('click', () => { ozel = ozel === t ? null : t; gucleriYaz(); if (O.Ses) O.Ses.arayuzTik(); });
+      P.gucler.appendChild(b);
+    }
+    P.gucYazi = el('p', 'bl-gucyazi'); P.gucYazi.setAttribute('aria-live', 'polite'); P.gucler.appendChild(P.gucYazi);
+    alt.append(yazi, P.oyna); ic.append(P.izgara, P.gucler, alt); pen.append(bas, ic); ek.appendChild(pen); document.body.appendChild(ek);
 
     const bul = (e) => { const b = e.target.closest('.bl-klasor'); return b ? +b.dataset.bolum : 0; };
     P.izgara.addEventListener('click', (e) => {
@@ -192,6 +228,7 @@
   /* n verilirse o bölüm, yoksa sıradaki bölüm seçili açılır */
   BL.ac = function (n) {
     kurPencere();
+    ozel = null;
     doldurIzgara();
     O.Arayuz.ekranGoster('bolumler');
     const b = sec(n || O.Kayit.veri.kaos.bolum);

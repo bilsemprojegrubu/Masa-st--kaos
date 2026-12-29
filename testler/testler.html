@@ -327,6 +327,28 @@
       KK.sekmeBirlestir(a, b);
       esit(a.kaos.tikler[1], 3); esit(a.kaos.tikler[2], 3); esit(a.kaos.tikler[5], 2);
     });
+    test('Tek kullanımlık güçler: 5. bölümden sonra açılır, ücreti Oyna deyince bir kez düşer', () => {
+      const eski = O.Kayit.veri, BL = O.Bolumler, asil = KS.baslat, eskiU = O.Arayuz, eskiB = O.Baslat, yaz = O.Kayit.hemenKaydet; let giden = null;
+      O.Arayuz = { ekranGoster() {}, ekranGizle() {} }; O.Baslat = { dosyaIkon: () => document.createElement('canvas') }; O.Kayit.hemenKaydet = () => {};
+      try {
+        O.Kayit.veri = O.Kayit.varsayilan();
+        const k = O.Kayit.veri.kaos;
+        KS.baslat = (n, s) => { giden = [n, s && s.ozel]; };
+        k.bolum = k.enYuksekBolum = 5; k.gelisimPuani = 1000; BL.ac(5);
+        const e = document.getElementById('ekran-bolumler'), satir = e.querySelector('.bl-gucler'), g = e.querySelectorAll('.bl-guc'), oyna = e.querySelector('.bl-alt .tus');
+        esit(satir.hidden, true, 'erken açıldı');
+        k.bolum = k.enYuksekBolum = 9; BL.ac(9);
+        esit(satir.hidden, false); g[0].click(); g[2].click();
+        esit(e.querySelectorAll('.bl-guc.secili').length, 1, 'birden çok güç seçildi'); esit(k.gelisimPuani, 1000, 'Oyna demeden düştü');
+        oyna.click(); esit(giden.join(), '9,guvenli'); esit(k.gelisimPuani, 1000 - O.Gelisim.ozelFiyat(9));
+        BL.ac(9); oyna.click(); esit(giden[1], null, 'seçim sonraki bölüme kaldı');
+        BL.ac(1); esit(g[1].disabled, true, 'dertsiz bölümde Rahatsız Etme satılıyor');
+        k.gelisimPuani = 10; BL.ac(9); esit(g[0].disabled && g[2].disabled, true, 'puan yetmeden alınıyor');
+      } finally {
+        KS.baslat = asil; O.Kayit.veri = eski; O.Arayuz = eskiU; O.Baslat = eskiB; O.Kayit.hemenKaydet = yaz;
+        const e = document.getElementById('ekran-bolumler'); if (e) e.hidden = true;
+      }
+    });
     test('Bölümler penceresi: kilitler, tikler ve seçilen bölümün bilgisi doğru', () => {
       const eski = O.Kayit.veri, BL = O.Bolumler, asil = KS.baslat, eskiU = O.Arayuz, eskiB = O.Baslat; let giden = 0;
       O.Arayuz = { ekranGoster() {}, ekranGizle() {} }; O.Baslat = { dosyaIkon: () => document.createElement('canvas') };

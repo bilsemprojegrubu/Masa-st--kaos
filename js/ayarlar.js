@@ -429,6 +429,13 @@ Oyun.AYARLAR = {
       tekrarOran: 0.25,               // geçilmiş bölümü yeniden oynayınca puanın bu kadarı kalır
       pencereEnAz: 20, pencereEnCok: 200,   // Bölümler penceresinde en az / en çok kaç klasör durur
     },
+    // Bölümler penceresinden alınan tek kullanımlık güçler (bölüm başına bir tane)
+    ozel: {
+      turler: ['temizle', 'rahatsiz', 'guvenli'],
+      acilis: 5,                      // bu bölüm geçilince satışa çıkar
+      taban: 60, artis: 12,           // fiyat = taban + artış x bölüm (bir bölümün kazancının dörtte biri kadar)
+      silOran: 0.5,                   // Disk Temizleme çöplerin ne kadarını siler
+    },
     gucDoluPuan: 25,                  // güç yuvaları doluyken kazanılan güç bu kadar puana döner
     bosEkranEsik: 2,                  // masaüstünde bu kadar ya da daha az simge varken Seri'nin süresi durur (atacak bir şey yok)
     azEkranEsik: 4,                   // masaüstünde bu kadar ya da daha az simge kalırsa ...

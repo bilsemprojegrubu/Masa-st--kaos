@@ -397,6 +397,11 @@
       ses: ['gucKullan', 'yavaslatBitti', 'buyukKutuBitti'],
     },
     {
+      ad: 'Tek kullanımlık güçler', aciklama: 'Disk Temizleme çöplerin yarısını siler. Güvenli Mod masaüstü taşınca bir kez boşaltır.',
+      tuslar: [['Disk Temizleme', () => KS.demo.ozel('temizle')], ['Güvenli Mod', () => KS.demo.ozel('guvenli')]],
+      kay: [['Silinen oran', 'kaos.ozel.silOran', 0.1, 1, 0.1]],
+    },
+    {
       ad: 'Puan ve dolu çöp', aciklama: 'Atılan çöpler puan yazar. Çöp doluysa simgeler geri seker ("boing").',
       tuslar: [['+Puan', () => { const b = O.Cop.kutular[0]; const a = O.Cop.agiz(b); E.yazi('+120', a.x - 26, a.y - b.h * 0.75, { boyut: 30, renk: '#ffe08a', sure: 0.9, vy: -70 }); S().puan(true); }],
         ['Geri sekme', geriSekmeDemo]],

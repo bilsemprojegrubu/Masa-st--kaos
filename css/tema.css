@@ -106,6 +106,7 @@ kbd, #fsTekrar kbd, .f-kart kbd { border-radius: var(--r); background: var(--kag
 @keyframes kritikNabiz { 0%, 100% { background: var(--kagit); } 50% { background: var(--z-f2b8b0); } }
 
 .guc-hepsiniSec, .guc-yavaslat { background: #1f73bf !important; } .guc-buyukKutu { background: #e2a100 !important; }
+.gck-yuva.guc-ozel { background: #0f7b0f; } span.gck-yuva.guc-ozel { cursor: default; }
 .guc-ucan { border-radius: var(--r); box-shadow: var(--golge-kucuk); border-color: var(--golge-koyu); }
 
 /* ---------- Sağ tık menüsü, boşalt ---------- */

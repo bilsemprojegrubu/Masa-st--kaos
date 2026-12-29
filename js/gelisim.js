@@ -74,6 +74,16 @@
     return { ok: true };
   };
 
+  /* Tek kullanımlık güç: Bölümler penceresinde Oyna'ya basınca ödenir, stok tutulmaz */
+  G.ozelFiyat = (bolum) => { const o = O.AYARLAR.kaos.ozel; return Math.round((o.taban + o.artis * bolum) / 5) * 5; };
+  G.ozelAl = (bolum) => {
+    const fiyat = G.ozelFiyat(bolum);
+    if (G.puan() < fiyat) return false;
+    veri().gelisimPuani -= fiyat;
+    O.Kayit.hemenKaydet();
+    return true;
+  };
+
   G.satinAl = (id) => {
     const d = G.alinabilir(id);
     if (!d.ok) return d;

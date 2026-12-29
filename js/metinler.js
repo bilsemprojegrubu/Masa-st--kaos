@@ -131,6 +131,10 @@ Oyun.METIN = {
   },
   bolumler: {
     baslik: 'Bölümler', oyna: 'Oyna', kilit: 'kilitli', kilitli: 'Önce {n}. bölümü geç.', eski: 'Eski bölüm, gelişim puanı %{oran}',
+    gucBaslik: 'Tek kullanımlık güçler',
+    gucFiyat: 'Bu bölüm için bir güç alabilirsin: {fiyat} puan. Sende {puan} var.',
+    gucYetmez: 'Tek kullanımlık güç {fiyat} puan. Sende {puan} var.',
+    gucDuser: '{aciklama} {fiyat} puan düşer.',
   },
   bolumSinirArtti: 'Masaüstün genişledi: {sinir} simge alır',
   bolumYeniKutu: 'Yeni kutun hazır: {boy}',
@@ -243,6 +247,12 @@ Oyun.METIN = {
     hepsiniSec: { ad: 'Hepsini Seç', tus: 'Ctrl+A', aciklama: 'Masaüstündeki bütün çöpleri seçip atar (önemli dosyalar ve virüsler hariç).' },
     yavaslat: { ad: 'Yavaşlat', tus: 'Boşluk', aciklama: 'Birkaç saniye her şey ağır çekimde yüzer.' },
     buyukKutu: { ad: 'Büyük Kutu', tus: 'B', aciklama: 'Bir süre seçim kutun bir kademe büyür.' },
+  },
+  /* Tek kullanımlık güçler: Bölümler penceresinden alınır */
+  ozel: {
+    temizle: { ad: 'Disk Temizleme', tus: 'T', aciklama: 'Bir kez basarsın, çöplerin yarısı silinir. Silinenler hedefe sayılmaz.', yazi: 'Yarısı gitti' },
+    rahatsiz: { ad: 'Rahatsız Etme', aciklama: 'Bu bölümün derdi gelmez: {dert}.' },
+    guvenli: { ad: 'Güvenli Mod', aciklama: 'Masaüstün taşarsa kaybetmezsin. Bir kez boşalır, bölüm sürer.', yazi: 'Masaüstün boşaldı, bölüm sürüyor.' },
   },
   gucKazandin: 'Güç: {ad}',
   gucKazandinAlt: 'Kullanmak için: {tus}',
