@@ -1,5 +1,5 @@
 /* Masaüstü Kaosu – Bölüm dertleri (Kaos Modu).
-   5. bölümden itibaren her bölümün bir dalgasında oyuncuya FARKLI bir şey yaptıran bir dert çıkar.
+   2. bölümden itibaren (ayarlar.js kaos.dert.baslar) her bölümün bir dalgasında oyuncuya FARKLI bir şey yaptıran bir dert çıkar.
    Bu dosya yalnızca ortak kısımdır: hangi bölümde hangi dert var, ne zaman başlar, üstteki şerit, ödül, temizlik.
    Dertlerin kendisi js/dertler/ klasöründedir; her biri DR.ekle(ad, tanım) ile kendini kaydeder.
 
@@ -36,14 +36,15 @@
 
   DR.ekle = function (ad, tanim) { DR.tanimlar[ad] = tanim; };
 
-  /* Rahat mod: dertler daha yumuşak (her dert bu değere bakıp kendi sayısını yumuşatabilir) */
-  DR.rahat = () => O.Kayit.veri.ayarlar.rahatMod === true;
+  /* Rahat mod ve ilk bölümler: dertler daha yumuşak (her dert bu değere bakıp kendi sayısını yumuşatabilir) */
+  DR.rahat = () => O.Kayit.veri.ayarlar.rahatMod === true
+    || !!(O.Kaos && O.Kaos.aktif && !O.Kaos.sinavmi && O.Kaos.bolum <= A.kolayBolum);
   /* Dertlerin kendi pencereleri buraya eklenir; mini oyun açılınca hepsi birden gizlenir */
   DR.katman = () => $('dertKatman');
 
   /* ---------- Hangi bölümde hangi dert var? ---------- */
   /* Aynı bölüm hep aynı derdi verir (kaybedip yeniden deneyen hazırlanabilsin).
-     5–10: sırayla. Sonrası beşerli gruplar: dördü karışık + sonuncusu patron. Aynı dert üst üste gelmez. */
+     Önce sırayla (ayarlardaki sira). Sonrası beşerli gruplar: dördü karışık + sonuncusu patron. Aynı dert üst üste gelmez. */
   function karisik(k) {
     const l = A.sira.filter((x) => x !== 'patron');
     let t = (k + 1) * 7919;

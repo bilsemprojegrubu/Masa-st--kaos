@@ -1615,15 +1615,22 @@
       esit(E.doluBaslangic + E.bosaltSimge > E.doluKapasite && E.bosaltSimge <= E.doluKapasite, true);
     });
 
-    ekle('Dertler: 5. bölümden önce yok, 5-10 sırayla, hiç üst üste aynısı gelmiyor', () => {
-      const D = O.Dertler, S = O.AYARLAR.kaos.dert.sira;
-      for (let b = 1; b < 5; b++) esit(D.plan(b), null);
-      S.forEach((ad, i) => esit(D.plan(5 + i), ad));
+    ekle('Dertler: ilk bölümde yok, sonra sırayla, hiç üst üste aynısı gelmiyor', () => {
+      const D = O.Dertler, S = O.AYARLAR.kaos.dert.sira, B = O.AYARLAR.kaos.dert.baslar, P = B + S.length - 1;
+      for (let b = 1; b < B; b++) esit(D.plan(b), null);
+      S.forEach((ad, i) => esit(D.plan(B + i), ad));
       esit(D.plan(12, true), null);
       const gorulen = {};
-      for (let b = 6; b <= 200; b++) { gorulen[D.plan(b)] = 1; if (D.plan(b) === D.plan(b - 1)) throw new Error('üst üste: ' + b); esit(D.plan(b), D.plan(b)); }
+      for (let b = B + 1; b <= 200; b++) { gorulen[D.plan(b)] = 1; if (D.plan(b) === D.plan(b - 1)) throw new Error('üst üste: ' + b); esit(D.plan(b), D.plan(b)); }
       esit(Object.keys(gorulen).length, S.length);
-      esit(D.plan(15), 'patron'); esit(D.plan(20), 'patron'); esit(D.kacinci(20), 3);
+      esit(D.plan(P), 'patron'); esit(D.plan(P + 5), 'patron'); esit(D.plan(P + 10), 'patron'); esit(D.kacinci(P + 10), 3);
+    });
+    ekle('Dertler: ilk bölümlerde kolay sayılar, sonra normal', () => {
+      const D = O.Dertler, KS = O.Kaos, N = O.AYARLAR.kaos.dert.kolayBolum, e = [KS.aktif, KS.bolum, KS.sinavmi];
+      try {
+        KS.aktif = true; KS.sinavmi = false; KS.bolum = N; esit(D.rahat(), true);
+        KS.bolum = N + 1; esit(D.rahat(), O.Kayit.veri.ayarlar.rahatMod);
+      } finally { [KS.aktif, KS.bolum, KS.sinavmi] = e; }
     });
     ekle('Yedek disk: kaybedince ceza var, Rahat modda yarısı', () => {
       const K = O.Kayit, eski = K.veri, Y1 = O.AYARLAR.kaos.yedek, T = O.METIN.yedek;

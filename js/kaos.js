@@ -207,7 +207,7 @@
 
     if (O.MiniOyun) O.MiniOyun.kapat(true);
     KS.yedekVar = false; yedekKapat = null;
-    const dert = O.Dertler.hazirla(bolum, sinav, p.dalgaSayisi);   // 5. bölümden itibaren her bölümün ayrı bir derdi var
+    const dert = O.Dertler.hazirla(bolum, sinav, p.dalgaSayisi);   // 2. bölümden itibaren her bölümün ayrı bir derdi var
     O.Seri.basla('kaos');
     E.temizle();
     M.temizle();

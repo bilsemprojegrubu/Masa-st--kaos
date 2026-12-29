@@ -462,8 +462,9 @@ Oyun.AYARLAR = {
 
     // ---- Bölüm dertleri (js/dertler.js) ----
     dert: {
-      baslar: 5,               // ilk dert bu bölümde
-      sira: ['kardes', 'kopyala', 'elektrik', 'paylasim', 'pencereler', 'patron'], // 5, 6, 7, 8, 9, 10. bölüm; sonrası karışık, her 5 bölümde bir patron
+      baslar: 2,               // ilk dert bu bölümde
+      kolayBolum: 4,           // bu bölüme kadar dertler Rahat moddaki kolay sayılarıyla gelir (oyuncunun kutusu daha küçük)
+      sira: ['kardes', 'kopyala', 'elektrik', 'paylasim', 'pencereler', 'patron'], // 2, 3, 4, 5, 6, 7. bölüm; sonrası karışık, her 5 bölümde bir patron
       dalga: 2,                // dert kaçıncı dalgada gelir (patron hep son dalgada)
       an: 5,                   // dalga başladıktan kaç saniye sonra
       tanitim: 2.4,            // üstteki şerit bu kadar saniye büyük durup ne yapacağını anlatır; dert ve süresi ondan sonra başlar

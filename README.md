@@ -59,9 +59,9 @@ Başlat'taki **Nasıl oynanır** uygulaması kuralları kısaca gösterir.
   Aynı bölümü kaybedersen her seferinde beşte bir daha geniş başlar. %55'i geçince kalp atışı duyulur, ekran kenarları kırmızı atar.
 - Kutunun bir **sınırı** var: başta 2,7×2,7 cm. Sınıra gelince kutunun dayandığı kenar parlar.
   Kutu, Gelişim Mağazası'ndan büyütülür.
-- **Bölüm dertleri:** 5. bölümden itibaren her bölümün ortasında ayrı bir dert gelir: 5 Kardeşin bilgisayarda, 6 Kopyala-yapıştır,
-  7 Elektrik kesintisi, 8 Ekran paylaşımı, 9 Açılır pencereler, 10 Dev Virüs. Sonra karışık gelir, aynısı üst üste çıkmaz,
-  her 5. bölüm Dev Virüs'tür. Dert önce büyük bir şeritle kendini anlatır, sonra başlar. Yetişemeyen bölümü kaybetmez, yalnızca ödülü kaçırır. Kod `js/dertler.js` + `js/dertler/`,
+- **Bölüm dertleri:** 2. bölümden itibaren her bölümde ayrı bir dert gelir: 2 Kardeşin bilgisayarda, 3 Kopyala-yapıştır,
+  4 Elektrik kesintisi, 5 Ekran paylaşımı, 6 Açılır pencereler, 7 Dev Virüs. İlk üçü kolay sayılarla gelir (`kolayBolum`). Sonra karışık gelir, aynısı üst üste çıkmaz,
+  sonra her beş bölümde bir Dev Virüs'tür (12, 17, 22…). Dert önce büyük bir şeritle kendini anlatır, sonra başlar. Yetişemeyen bölümü kaybetmez, yalnızca ödülü kaçırır. Kod `js/dertler.js` + `js/dertler/`,
   sayılar `ayarlar.js` → `kaos.dert`, yazılar `metinler.js` → `dert`.
 - **Yedek disk:** 3. bölümden itibaren dalga arasında bazen bir mini oyun önerilir. Kazanan güç ve puan alır,
   kaybeden puan kaybeder ve masaüstüne çöp dökülür (Rahat modda yarısı).
