@@ -274,7 +274,8 @@
       basiliId = e.pointerId;
       O.Cop.tusGizle();
       document.getElementById('sagMenu').classList.remove('acik');
-      copDokun = (e.pointerType && e.pointerType !== 'mouse') ? O.Cop.uzerinde(p.x, p.y) : null;   // dokunmatik: çöpe dokunuldu mu
+      copDokun = O.Cop.uzerinde(p.x, p.y);   // dolu çöpe tıklandı mı? (Boşalt tuşu çıkar, seçim kutusu açık kalmaz)
+      if (copDokun && !(copDokun.sayi > 0)) copDokun = null;
       M.basla(p.x, p.y);
       tik0 = { x: p.x, y: p.y };
     });
@@ -302,7 +303,7 @@
       if (e) {
         const p = konum(e);
         // tıkla-tıkla: kutu başladı ama fare kıpırdamadıysa kutuyu açık bırak, ikinci tığı bekle
-        if (tiklaTiklaAcik() && tik0 && e.type === 'pointerup' && M.kutu && M.kutu.aktif && !M.basili
+        if (!copDokun && tiklaTiklaAcik() && tik0 && e.type === 'pointerup' && M.kutu && M.kutu.aktif && !M.basili
             && Math.hypot(p.x - tik0.x, p.y - tik0.y) < 8) {
           ikiTik = true; M.surukle(p.x, p.y);
           return;
