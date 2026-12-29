@@ -85,11 +85,14 @@
     if (!k || !O.Sayac) return;
     const evet = O.Sayac.izin() === 'evet';
     k.checked = evet;
-    const silme = O.Sayac.silinecekler().length ? ' ' + T.siliniyor : O.Sayac.silindi ? ' ' + T.silindi : '';
-    $('ayarSayacDurum').textContent = (evet ? T.durumEvet : T.durumHayir + silme) + (O.Sayac.ayarli() ? '' : ' ' + T.durumKapali);
     // Numara varsa gösterilir (kayıt hakkında bilgi istemek için). Burada yeni numara üretilmez.
-    const no = O.Kayit.veri.basarim.cevrimici.kimlik;
-    if (no) $('ayarSayacDurum').textContent += ' ' + T.numara + ' ' + no;
+    const no = O.Kayit.veri.basarim.cevrimici.kimlik, bekliyor = O.Sayac.silinecekler().length > 0;
+    const y = [evet ? T.durumEvet : T.durumHayir];
+    if (bekliyor) y.push(evet ? T.eskiSiliniyor : T.siliniyor);
+    else if (O.Sayac.silindi && !no) y.push(T.silindi);
+    if (!O.Sayac.ayarli()) y.push(evet ? T.durumKapali : T.kapali);
+    if (no) y.push(T.numara + ' ' + no);
+    $('ayarSayacDurum').textContent = y.join(' ');
   };
 
   I.hazirla = function () {

@@ -148,7 +148,7 @@
         if (typeof t === 'number') {
           if (typeof b[k] !== 'number' || !Number.isFinite(b[k])) b[k] = t;
           else if (t >= 0 && b[k] < 0) b[k] = 0;
-          else if (b[k] > K.SAYI_ENFAZLA) b[k] = K.SAYI_ENFAZLA;
+          else if (b[k] > (k === 'izinT' ? 1e14 : K.SAYI_ENFAZLA)) b[k] = k === 'izinT' ? 0 : K.SAYI_ENFAZLA;   // izinT sayaç değil, saat (milisaniye)
         } else if (t && typeof t === 'object' && !Array.isArray(t) && b[k] && typeof b[k] === 'object') {
           K.sayilariDuzelt(b[k], t);
         }
@@ -255,6 +255,28 @@
     },
     _daha(a, b) { for (let i = 0; i < a.length; i++) { if (a[i] !== b[i]) return a[i] > b[i]; } return false; },
     _yerineKoy(hedef, kaynak) { for (const k of Object.keys(hedef)) delete hedef[k]; Object.assign(hedef, JSON.parse(JSON.stringify(kaynak))); },
+    /* Sayaç izni ve numarası: en son nerede seçildiyse o geçerli, bırakılan numara öteki sekmeden geri dönmez.
+       Aynı izinle iki sekme ayrı numara ürettiyse ikisi de küçük olanı seçer. Açıkta kalan numara silinmek üzere sıraya girer. */
+    izinBirlestir(cb, co) {
+      if (!cb || !co) return;
+      const S = O.Sayac, a = cb.kimlik || '', b = co.kimlik || '', fark = (co.izinT || 0) - (cb.izinT || 0);
+      const guc = (x) => ['', 'evet', 'hayir'].indexOf(x.izin || '');   // saatler aynıysa "hayır" ağır basar
+      if (fark > 0 || (!fark && guc(co) > guc(cb))) Object.assign(cb, co);
+      else if (!fark && guc(co) === guc(cb)) {
+        if (a === b) cb.kayitli = !!(cb.kayitli || co.kayitli);
+        else if (b && (!a || b < a) && !(S && S.silinecekler().includes(b))) { cb.kimlik = b; cb.kayitli = !!co.kayitli; }
+      }
+      if (S) for (const no of [a, b]) if (no && no !== cb.kimlik) S.sileEkle(no);
+    },
+    /* Başka sekme bizden sonra yazdıysa izni ve numarayı ondan öğren (kaydın geri kalanına dokunmaz) */
+    izinEsitle() {
+      const d = K.depoZamani(), c = K.veri && K.veri.basarim && K.veri.basarim.cevrimici;
+      if (!c || !d.kimlik || d.kimlik === K._sekmeKimlik || d.zaman <= K._bilinenZaman.zaman) return;
+      const onlar = K.coz(Y.Depo.oku(K.ANAHTAR)), once = JSON.stringify(c);
+      if (!onlar) return;
+      K.izinBirlestir(c, onlar.basarim.cevrimici);
+      if (O.Izin && JSON.stringify(c) !== once) O.Izin.tazele();
+    },
     /* bizim: bu sekmenin verisi (yerinde değişir), onlar: diğer sekmenin yazdığı kayıt */
     sekmeBirlestir(bizim, onlar) {
       if (!bizim || !onlar) return;
@@ -279,15 +301,7 @@
       if (bb && bo) {
         bb.kazanilan = bb.kazanilan || {};
         for (const id of Object.keys(bo.kazanilan || {})) if (!(id in bb.kazanilan)) bb.kazanilan[id] = bo.kazanilan[id];
-        const cb = bb.cevrimici, co = bo.cevrimici;
-        if (cb && co) {
-          // izin en son hangi sekmede seçildiyse numara da oradan gelir: bırakılan (silinen) numara öteki sekmeden geri dönmesin
-          if ((co.izinT || 0) > (cb.izinT || 0)) Object.assign(cb, co);
-          else if ((co.izinT || 0) === (cb.izinT || 0)) {
-            if (!cb.kimlik && co.kimlik) cb.kimlik = co.kimlik;
-            if (co.kayitli && co.kimlik === cb.kimlik) cb.kayitli = true;
-          }
-        }
+        K.izinBirlestir(bb.cevrimici, bo.cevrimici);
       }
       if (bizim.oyuncu && onlar.oyuncu && onlar.oyuncu.egitim > (bizim.oyuncu.egitim || 0)) bizim.oyuncu.egitim = onlar.oyuncu.egitim;   // eğitim: 0 görmedi, 1 açıldı, 2 bitirdi
       if (bizim.oyuncu && onlar.oyuncu && !bizim.oyuncu.soruldu && onlar.oyuncu.soruldu) { bizim.oyuncu.ad = onlar.oyuncu.ad; bizim.oyuncu.soruldu = true; }   // adı o sekmede girmişse tekrar sorma
@@ -320,6 +334,7 @@
           K._esKaos = JSON.stringify(K.veri.kaos);
           Y.Depo.yaz(K.ZAMAN_ANAHTAR, z + '|' + K._sekmeKimlik);
         } else K.yazilamadi();
+        if (O.Sayac) O.Sayac.siraYaz();   // depo doluyken yazılamayan silme sırası varsa yeniden dene
         // en az yarım dakikada bir "son sağlam kopya" da tazelenir (kayıt bozulursa buradan dönülür)
         const simdi = Date.now();
         if (ok && !K._normalAnahtar && simdi - (K._sonIyiZaman || 0) > 30000) { K._sonIyiZaman = simdi; Y.Depo.yaz(K.SON_IYI_ANAHTAR, metin); }
@@ -422,7 +437,9 @@
     },
     sifirla() {
       if (O.Sayac) O.Sayac.birak();   // sayaca gitmiş kayıt da silinsin
+      const eskiT = K.veri.basarim.cevrimici.izinT || 0;
       K.veri = K.varsayilan();
+      K.veri.basarim.cevrimici.izinT = Math.max(Date.now(), eskiT + 1);   // açık kalmış başka bir sekme eski izni geri yazmasın
       Y.Depo.sil(K.ONCEKI_ANAHTAR); Y.Depo.sil(K.YEDEK_ANAHTAR); Y.Depo.sil(K.SON_IYI_ANAHTAR);   // "her şey silinecek" sözü: eski kopyalar da gider
       K._sonIyiZaman = 0;
       if (O.Kalici) O.Kalici.sil();
@@ -432,7 +449,9 @@
 
   /* Başka sekme kaydedince bu sekme de güncellensin: eski puan ve eski yükseltmeler ekranda kalmasın */
   window.addEventListener('storage', (e) => {
-    if (e.key !== K.ZAMAN_ANAHTAR || !e.newValue || !K.veri || K._zamanlayici) return;
+    if (e.key !== K.ZAMAN_ANAHTAR || !e.newValue || !K.veri) return;
+    K.izinEsitle();   // izin öteki sekmede geri alındıysa burada da hemen dursun
+    if (K._zamanlayici) return;
     const d = K.depoZamani();
     if (!d.kimlik || d.kimlik === K._sekmeKimlik || JSON.stringify(K.veri.kaos) !== K._esKaos) return;
     const onlar = K.coz(Y.Depo.oku(K.ANAHTAR));

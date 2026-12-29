@@ -339,7 +339,7 @@ Reklam, takip ya da gerçek parayla satın alma yoktur.
 
 ## Aşama 11 – Çevrimiçi sayaç ("bu başarımı alan kaçıncı kişisin?")
 
-**Durum: kurulu ama şimdilik kapalı** (arkadaşlarla deneme dönemi sayılmasın diye). Açmak için `js/ayarlar.js` içinde `sayac.acik` değerini `true` yap, `gizlilik.html` ve `js/metinler.js` içindeki "şu an kapalı" cümlelerini kaldır. Açmadan önce `gizlilik.html` içindeki şartları da tamamla: sorumlu bir yetişkinin adı ve iletişim yolu, KVKK yurt dışına aktarım hazırlığı (standart sözleşme), silme isteğini yerine getirme yolu; metni hukuktan anlayan birine okut. Açılınca, deneme döneminde kazanılmış başarımlar da gönderilir; istenmiyorsa önce bunu ayarla.
+**Durum: kurulu ama şimdilik kapalı** (arkadaşlarla deneme dönemi sayılmasın diye). Açmak için `js/ayarlar.js` içinde `sayac.acik` değerini `true` yap, `gizlilik.html` ve `js/metinler.js` içindeki "şu an kapalı" cümlelerini kaldır. Açmadan önce `supabase/kurulum.sql` dosyasını SQL Editor'da bir kez daha çalıştır; silme işlemi (`oyuncu_sil`) sonradan eklendi, eski kayıtlar bozulmaz. `gizlilik.html` içindeki şartları da tamamla: sorumlu bir yetişkinin adı ve iletişim yolu, KVKK yurt dışına aktarım hazırlığı (standart sözleşme), silme isteğini yerine getirme yolu; metni hukuktan anlayan birine okut. Açılınca, deneme döneminde kazanılmış başarımlar da gönderilir; istenmiyorsa önce bunu ayarla.
 
 Sayaç yalnızca yayındaki sitede çalışır (`yalnizSite` ayarı). Dosyaya çift tıklayınca, test sayfasında ve otomatik denemelerde kimse sayılmaz.
 Kapalıyken oyun aynen çalışır, sadece kartlarda sıra görünmez. Aşağıdaki kurulum adımları baştan kurmak isteyenler için duruyor.
@@ -347,11 +347,11 @@ Kapalıyken oyun aynen çalışır, sadece kartlarda sıra görünmez. Aşağıd
 Başarım kartında şunlar çıkar: "Bu başarımı alan **7.** kişisin! (Oran: %1,7)", ilk 10 için **Öncü**, ilk kişi için **DÜNYADA İLK**.
 
 ### Ne gönderilir, ne gönderilmez?
-- Yalnızca oyuncu **izin verirse** gönderilir: **rastgele bir numara** (oyunu ilk açtığında tarayıcında üretilir) ve **hangi başarımı kazandığın** (örneğin `ilkTemizlik`).
+- Yalnızca oyuncu **izin verirse** gönderilir: **rastgele bir numara** (izin verince tarayıcında üretilir) ve **hangi başarımı kazandığın** (örneğin `ilkTemizlik`).
 - Gönderilmeyen: adın, e-postan, kullanıcı adın, rekorların, puanların, ilerlemen. **Hiçbiri.**
 - **Silme kendiliğinden olur:** oyuncu Ayarlar > Gizlilik'ten izni kapatınca ya da ilerlemesini sıfırlayınca sunucudaki kaydı da silinir. İnternet yoksa istek bekler, bağlanınca gider. Tarayıcı verisini temizleyen birinin numarası kaybolur, o kayıt bulunamaz.
 - **Geliştirici modu** açıkken hiçbir şey gönderilmez. O modda kazanılan başarımlar sonradan da gönderilmez.
-- Sayaç **kapalıyken** (ayarlar boşken) oyun internete hiç istek yapmaz.
+- Sayaç **kapalıyken** (`acik: false`) yeni bir şey gönderilmez; yalnızca daha önce istenmiş bir silme bekliyorsa o gider. Adres ve anahtar boşsa oyun internete hiç istek yapmaz.
 - İnternet yoksa oyun yine çalışır, başarım yine kutlanır; kartta "Sıran internet gelince hesaplanacak." yazar. İnternet gelince sıra kendiliğinden hesaplanır.
 - Bulut servisi (Supabase) kendi teknik kayıtlarını (örneğin isteğin geldiği saat) tutabilir. Bu, hizmetin kendi çalışması içindir; oyun bunlara bakmaz.
 
@@ -393,7 +393,7 @@ Bunları yapmazsan tarayıcı sayaca bağlanmayı engeller (güvenlik için böy
 
 Dosyayı kaydet. Siteyi GitHub'a yüklediysen yeni sürümü gönder (push); 1–2 dakika sonra siteyi **Ctrl + Shift + R** ile yenile.
 
-**Adım 6 – Dene.** Oyunda bir başarım kazan (örneğin Serbest Mod'da bir masaüstünü temizle). Kartta önce "Sıran hesaplanıyor…", sonra sıran çıkmalı. Supabase'te **Table Editor** → `basarim_kayitlari` tablosunda yeni satırı görürsün. Orada isim, e-posta gibi bir şey **olmamalı**; sadece numara ve başarım adı vardır.
+**Adım 6 – Dene.** Oyunda bir başarım kazan (örneğin Serbest Mod'da bir masaüstünü temizle). Kartta önce "Sıran hesaplanıyor…", sonra sıran çıkmalı. Supabase'te **Table Editor** → `basarim_kayitlari` tablosunda yeni satırı görürsün. Orada isim, e-posta gibi bir şey **olmamalı**; sadece numara, başarım adı, sıra ve saat vardır.
 
 ### Sonradan bilmen gerekenler
 - **Yeni başarım eklersen:** `data/basarimlar.js`'e ekledikten sonra yeni `id`'yi `supabase/kurulum.sql` içindeki başarım listesine de ekle ve SQL dosyasını **yeniden çalıştır** (zararsızdır, eskileri bozmaz). Yoksa sunucu yeni başarımı tanımaz.

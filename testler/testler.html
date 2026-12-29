@@ -1220,10 +1220,77 @@
       a.basarim.cevrimici = { kimlik: '', kayitli: false, izin: 'hayir', izinT: 9 };
       O.Kayit.sekmeBirlestir(b, a); esit(b.basarim.cevrimici.kimlik, ''); esit(b.basarim.cevrimici.izin, 'hayir');
     });
-    ekle('Sayaç silme: geliştirici modunda numara bırakılmaz, istek çıkmaz', () => {
+    ekle('Sayaç silme: geliştirici modunda istek çıkmaz, mod kapanınca silinir', () => {
       const c = silHazir(), onceki = O.Gelistirici.aktif, s = kayitliSahte({ gecikme: 0, izin: true });
       O.Gelistirici.aktif = true; SY.birak();
-      return bekle(20).then(() => { O.Gelistirici.aktif = onceki; s.geri(); esit(c.kimlik, NO); esit(s.istekler.length, 0); });
+      return bekle(20).then(() => {
+        O.Gelistirici.aktif = onceki; esit(c.kimlik, ''); esit(s.istekler.length, 0); esit(SY.silinecekler().join(','), NO, 'sırada');
+        return SY.silGonder();
+      }).then(() => { s.geri(); esit(silmeler(s), NO); SY.silindi = false; });
+    });
+    const NO2 = '22222222-2222-4333-8444-555555555555';
+    const diskten = (v) => O.Kayit.coz(JSON.stringify(v));   // gerçekteki gibi: yazılıp geri okunmuş kayıt
+    ekle('Sayaç izni: seçim saati yazılıp okununca bozulmaz, eski sekme izni geri getirmez', () => {
+      silHazir(); const t = Date.now();
+      const eski = O.Kayit.varsayilan(), yeni = O.Kayit.varsayilan();
+      eski.basarim.cevrimici = { kimlik: NO, kayitli: true, izin: 'evet', izinT: t - 1000 };
+      yeni.basarim.cevrimici = { kimlik: '', kayitli: false, izin: 'hayir', izinT: t };
+      esit(diskten(yeni).basarim.cevrimici.izinT, t);
+      const a = diskten(yeni); O.Kayit.sekmeBirlestir(a, diskten(eski));
+      esit(a.basarim.cevrimici.izin, 'hayir'); esit(a.basarim.cevrimici.kimlik, '');
+      const b = diskten(eski); O.Kayit.sekmeBirlestir(b, diskten(yeni));
+      esit(b.basarim.cevrimici.izin, 'hayir'); esit(b.basarim.cevrimici.kimlik, '');
+      O.Y.Depo.sil(SY.SIL_ANAHTAR);
+    });
+    ekle('Sayaç silme: sıfırlamadan sonra eski sekme izni geri getirmez', () => {
+      silHazir(); O.Kayit.veri.basarim.cevrimici.izinT = Date.now();
+      const eski = diskten(O.Kayit.veri);
+      O.Kayit.sifirla(); O.Kayit.sekmeBirlestir(O.Kayit.veri, eski);
+      const c = O.Kayit.veri.basarim.cevrimici; O.Y.Depo.sil(SY.SIL_ANAHTAR);
+      esit(c.izin, ''); esit(c.kimlik, ''); esit(c.kayitli, false);
+    });
+    ekle('Sayaç silme: iki sekme ayrı numara aldıysa ikisi de aynısını seçer, öteki silinir', () => {
+      silHazir(); const t = Date.now(), v = (no) => { const x = O.Kayit.varsayilan(); x.basarim.cevrimici = { kimlik: no, kayitli: true, izin: 'evet', izinT: t }; return x; };
+      const a = v(NO), b = v(NO2);
+      O.Kayit.sekmeBirlestir(a, v(NO2)); esit(a.basarim.cevrimici.kimlik, NO); esit(SY.silinecekler().join(','), NO2);
+      O.Kayit.sekmeBirlestir(b, v(NO)); esit(b.basarim.cevrimici.kimlik, NO); esit(SY.silinecekler().join(','), NO2);
+      O.Y.Depo.sil(SY.SIL_ANAHTAR);
+    });
+    ekle('Sayaç silme: depo doluysa sıra kaybolmaz, yer açılınca yazılır', () => {
+      silHazir(); const asil = O.Y.Depo.yaz;
+      O.Y.Depo.yaz = (k, d) => k === SY.SIL_ANAHTAR ? false : asil.call(O.Y.Depo, k, d);
+      SY.birak(); O.Y.Depo.yaz = asil;
+      esit(O.Y.Depo.oku(SY.SIL_ANAHTAR) || '', '', 'yazılamamalı'); esit(SY.silinecekler().join(','), NO, 'bellekte');
+      O.Kayit.hemenKaydet();
+      esit(O.Y.Depo.oku(SY.SIL_ANAHTAR), JSON.stringify([NO])); O.Y.Depo.sil(SY.SIL_ANAHTAR);
+    });
+    ekle('Sayaç silme: geç biten kayıt isteğinin numarası yeniden silinir', () => {
+      const c = silHazir(); c.kayitli = false;
+      const s = kayitliSahte({ gecikme: 30, izin: true }), is = SY.oyuncuKaydet();
+      c.kimlik = ''; c.izin = 'hayir';   // başka sekme bu arada bıraktı ve sildirdi
+      return is.then((t) => { esit(t, false); return bekle(120); }).then(() => { s.geri(); esit(silmeler(s), NO); esit(SY.silinecekler().length, 0); SY.silindi = false; });
+    });
+    ekle('Sayaç silme: cevapsız kalan kayıt isteğinin numarası iki kez silinir', () => {
+      const c = silHazir(); c.kayitli = false;
+      let s = kayitliSahte({ gecikme: 0, izin: true, hata: true });
+      return SY.oyuncuKaydet().then(() => {
+        s.geri(); s = kayitliSahte({ gecikme: 0, izin: true }); SY.birak(); return bekle(60);
+      }).then(() => { esit(SY.silinecekler().join(','), NO, 'ilk silmeden sonra sırada kalmalı'); return SY.silGonder(); })
+        .then(() => bekle(20)).then(() => { s.geri(); esit(silmeler(s), NO + ',' + NO); esit(SY.silinecekler().length, 0); SY.silindi = false; });
+    });
+    ekle('Sayaç izni: Ayarlar yazısı duruma uyar', () => {
+      const T = O.METIN.izin, c = silHazir(), k = document.createElement('div'); k.innerHTML = '<input type="checkbox" id="ayarSayacIzin"><p id="ayarSayacDurum"></p>';
+      const varMi = document.getElementById('ayarSayacDurum'); if (!varMi) document.body.appendChild(k);
+      const yazi = () => { O.Izin.tazele(); return document.getElementById('ayarSayacDurum').textContent; };
+      const sira = (l) => O.Y.Depo.yaz(SY.SIL_ANAHTAR, JSON.stringify(l));
+      try {
+        if (!yazi().includes(T.durumKapali)) return 'izin varken kapalı notu';
+        sira([NO2]); if (!yazi().includes(T.eskiSiliniyor)) return 'izin varken bekleyen silme';
+        sira([]); c.izin = 'hayir'; SY.silindi = true; if (yazi().includes(T.silindi)) return 'numara dururken silindi yazıyor';
+        c.kimlik = ''; if (yazi() !== [T.durumHayir, T.silindi, T.kapali].join(' ')) return yazi();
+        sira([NO]); if (!yazi().includes(T.siliniyor)) return 'bekleyen silme';
+        O.Y.Depo.sil(SY.SIL_ANAHTAR); SY.izinVer(true); esit(SY.silindi, false);
+      } finally { k.remove(); O.Y.Depo.sil(SY.SIL_ANAHTAR); SY.silindi = false; sayacHazir(); }
     });
     ekle('Sayaç numarası kayıt kodunda yok, kod yüklenince bu tarayıcınınki kalır', () => {
       silHazir();

@@ -2,8 +2,8 @@
 -- Masaüstü Kaosu – ÇEVRİMİÇİ SAYAÇ (Supabase)
 -- Bu dosyayı Supabase'te SQL Editor'a yapıştırıp RUN'a bas (README'de adım adım var).
 --
--- Tutulan tek şey: hangi başarım, kaçıncı sıra, toplam oyuncu sayısı ve her tarayıcıya
--- verilen RASTGELE, isimsiz bir kimlik. İsim, e-posta, kullanıcı adı TUTULMAZ.
+-- Tutulanlar: hangi başarım, kaçıncı sıra, kaydın geldiği saat, toplam oyuncu sayısı ve her
+-- tarayıcıya verilen RASTGELE, isimsiz bir kimlik. İsim, e-posta, kullanıcı adı TUTULMAZ.
 --
 -- Güvenlik: tablolara dışarıdan DOĞRUDAN erişim kapalıdır. Dışarıdan yalnızca aşağıdaki
 -- üç işlem yapılabilir: oyuncu_kaydet (kendini bir kez say), basarim_al (bir başarım
@@ -30,11 +30,18 @@ create table if not exists public.basarim_kayitlari (
   primary key (basarim_id, kimlik)
 );
 
+-- Hız sınırı için: hangi dakikada kaç yeni oyuncu geldi. Kimlik tutmaz; kayıt silinince sayı düşmez.
+create table if not exists public.yeni_oyuncu_dakika (
+  dakika timestamptz primary key,
+  sayi integer not null default 0
+);
+
 -- Dışarıdan doğrudan erişimi kapat (kural yazmadığımız için hiçbir şey okunamaz/yazılamaz)
 alter table public.basarim_sayaclari enable row level security;
 alter table public.oyuncular enable row level security;
 alter table public.basarim_kayitlari enable row level security;
-revoke all on public.basarim_sayaclari, public.oyuncular, public.basarim_kayitlari from anon, authenticated;
+alter table public.yeni_oyuncu_dakika enable row level security;
+revoke all on public.basarim_sayaclari, public.oyuncular, public.basarim_kayitlari, public.yeni_oyuncu_dakika from anon, authenticated;
 
 -- Geçerli başarım kimlikleri (listede olmayan bir kimlik sayılmaz) + toplam oyuncu sayacı
 insert into public.basarim_sayaclari (basarim_id) values
@@ -87,9 +94,15 @@ as $$
 declare
   v_eklendi integer;
   v_toplam integer;
+  v_dakika integer;
 begin
+  -- aynı kimliğin kaydı ve silinmesi sıraya girsin
+  perform pg_advisory_xact_lock(hashtextextended(p_kimlik::text, 0));
   if not exists (select 1 from oyuncular where kimlik = p_kimlik) then
-    if (select count(*) from oyuncular where ilk_zaman > now() - interval '1 minute') >= 120 then
+    delete from yeni_oyuncu_dakika where dakika < now() - interval '1 hour';
+    insert into yeni_oyuncu_dakika as d (dakika, sayi) values (date_trunc('minute', now()), 1)
+      on conflict (dakika) do update set sayi = d.sayi + 1 returning d.sayi into v_dakika;
+    if v_dakika > 120 then
       raise exception 'cok_fazla_istek';
     end if;
     insert into oyuncular (kimlik) values (p_kimlik) on conflict do nothing;
@@ -146,6 +159,7 @@ security definer
 set search_path = public
 as $$
 begin
+  perform pg_advisory_xact_lock(hashtextextended(p_kimlik::text, 0));   -- sürmekte olan oyuncu_kaydet bitsin
   -- satırı kilitle: tam o anda gelen bir basarim_al ya önce biter (aşağıda silinir) ya da kayıt bulamaz
   perform 1 from oyuncular where kimlik = p_kimlik for update;
   if found then

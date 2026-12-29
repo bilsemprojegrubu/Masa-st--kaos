@@ -4,7 +4,7 @@
    hiçbir şey olmaz: oyun sessizce kendi başına çalışmaya devam eder.
 
    Servise gönderilenler (hepsi bu kadar):
-     • oyuncu_kaydet(kimlik)          → rastgele, isimsiz bir kimlik (ilk açılışta bir kez)
+     • oyuncu_kaydet(kimlik)          → rastgele, isimsiz bir kimlik (izin verilince bir kez)
      • basarim_al(kimlik, basarim_id) → hangi başarım
    İsim, e-posta, kullanıcı adı, rekor, puan, ilerleme GÖNDERİLMEZ.
    Geliştirici modunda hiçbir şey gönderilmez.
@@ -43,9 +43,11 @@
   S.izinVer = function (evet) {
     const c = cevrimici();
     if (!c) return;
-    if (!evet) S.birak();   // izin geri alınınca sunucudaki kayıt da silinir
+    O.Kayit.izinEsitle();   // öteki sekmede alınmış numara varsa ikincisi üretilmesin
+    if (evet) S.silindi = false;
+    else S.birak();         // izin geri alınınca sunucudaki kayıt da silinir
     c.izin = evet ? 'evet' : 'hayir';
-    c.izinT = Date.now();   // iki sekmede farklıysa en son seçilen geçerli
+    c.izinT = Math.max(Date.now(), (c.izinT || 0) + 1);   // iki sekmede farklıysa en son seçilen geçerli
     clearTimeout(S.zamanlayici); S.zamanlayici = null; S.deneme = 0;
     O.Kayit._sonIyiZaman = 0;   // yedek kopyada eski izin kalmasın
     O.Kayit.hemenKaydet();
@@ -65,7 +67,10 @@
   const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   S.kimlik = function () {
     const c = cevrimici(); if (!c) return '';
-    if (!UUID_RE.test(c.kimlik || '')) { c.kimlik = uuid(); c.kayitli = false; try { O.Kayit.kaydet(); } catch (e) { /* */ } }
+    if (UUID_RE.test(c.kimlik || '')) return c.kimlik;
+    O.Kayit.izinEsitle();   // öteki sekme az önce numara almış ya da izin geri alınmış olabilir
+    if (S.izin() === 'hayir') return '';
+    if (!UUID_RE.test(c.kimlik || '')) { c.kimlik = uuid(); c.kayitli = false; O.Kayit.hemenKaydet(); }
     return c.kimlik;
   };
 
@@ -81,19 +86,32 @@
   };
   function silYaz(l) {
     bellekte = [];
-    if (!l.length) Y.Depo.sil(S.SIL_ANAHTAR);
-    else if (!Y.Depo.yaz(S.SIL_ANAHTAR, JSON.stringify(l))) bellekte = l;
+    if (!l.length) { Y.Depo.sil(S.SIL_ANAHTAR); return; }
+    const yaz = () => Y.Depo.yaz(S.SIL_ANAHTAR, JSON.stringify(l));
+    if (yaz()) return;
+    Y.Depo.sil(O.Kayit.SON_IYI_ANAHTAR);   // depo dolu: yedek kopya yer açsın (sonra kendiliğinden yenilenir)
+    if (!yaz()) bellekte = l;
   }
-  /* Bu tarayıcının numarasını bırak ve sunucudan silinmesini iste */
-  S.birak = function () {
-    const c = cevrimici();
-    if (!c || !UUID_RE.test(c.kimlik || '') || (O.Gelistirici && O.Gelistirici.aktif)) return;
+  S.siraYaz = function () { if (bellekte.length) silYaz(S.silinecekler()); };
+  /* Bir numarayı silinecekler sırasına koy ve göndermeyi dene */
+  S.sileEkle = function (no) {
+    if (!UUID_RE.test(no || '')) return;
     const l = S.silinecekler();
-    if (l.indexOf(c.kimlik) < 0) l.push(c.kimlik);
-    silYaz(l);
-    c.kimlik = ''; c.kayitli = false; S.silindi = false; S.silDeneme = 0;
+    if (l.indexOf(no) < 0) silYaz(l.concat(no));
+    S.silindi = false; S.silDeneme = 0;
     S.silGonder();
   };
+  /* Bu tarayıcının numarasını bırak ve sunucudan silinmesini iste (geliştirici modunda sırada bekler, mod kapanınca gider) */
+  S.birak = function () {
+    O.Kayit.izinEsitle();
+    const c = cevrimici(), no = c && c.kimlik;
+    if (!no) return;
+    c.kimlik = ''; c.kayitli = false;
+    S.sileEkle(no);
+  };
+  /* Cevabı gelmeyen kayıt isteği (numara -> zaman). Sunucu onu geç işlerse silmeden sonra kayıt yeniden oluşur;
+     böyle bir numara bir süre sonra bir kez daha silinir. */
+  const supheli = {};
   /* Sayaç kapatılmış olsa da (acik: false) bekleyen silme gönderilir */
   const silebilir = () => { const a = ayar(); return !!(a.url && a.anahtar && getir() && S.yerUygun(a, location.hostname, !!navigator.webdriver) && !(O.Gelistirici && O.Gelistirici.aktif)); };
   S.silGonder = function () {
@@ -104,10 +122,12 @@
     return Promise.all(ucan.slice()).then(() => Promise.all(S.silinecekler().map((k) =>
       cagir('oyuncu_sil', { p_kimlik: k }).then((j) => {
         if (j !== true) throw new Error('silinemedi');
+        const s = supheli[k]; delete supheli[k];
+        if (s && Date.now() - s < 60000) return false;   // sırada kalsın, sonra bir kez daha
         silYaz(S.silinecekler().filter((x) => x !== k));
         return true;
       }).catch((e) => { S.sonHata = String(e && e.message || e); return false; })))).then((r) => {
-      S.silYolda = false;
+      S.silYolda = false; S.siraYaz();
       const tamam = r.every(Boolean);
       if (tamam && !S.silinecekler().length) S.silindi = true;
       else if (tamam) return S.silGonder();   // beklerken yeni bir numara eklendi
@@ -120,14 +140,15 @@
   function numaraGecersiz(no) {
     const c = cevrimici();
     if (!c || c.kimlik !== no) return;
-    c.kimlik = ''; c.kayitli = false; c.izin = ''; c.izinT = Date.now();
+    c.kimlik = ''; c.kayitli = false; c.izin = ''; c.izinT = Math.max(Date.now(), (c.izinT || 0) + 1);
     O.Kayit.hemenKaydet();
   }
   /* Başka sekmede silindiyse bu sekme de eski numarayla göndermesin */
   window.addEventListener('storage', (e) => {
     if (e.key !== S.SIL_ANAHTAR || !e.newValue) return;
+    O.Kayit.izinEsitle();
     const c = cevrimici();
-    if (c && c.kimlik && S.silinecekler().indexOf(c.kimlik) >= 0) { c.kimlik = ''; c.kayitli = false; c.izin = 'hayir'; }
+    if (c && c.kimlik && S.silinecekler().indexOf(c.kimlik) >= 0) { c.kimlik = ''; c.kayitli = false; }
   });
 
   /* ---------- Servise tek istek ---------- */
@@ -170,14 +191,21 @@
   S.oyuncuKaydet = function () {
     const c = cevrimici();
     if (!S.acik() || !c || c.kayitli || S.kayitYolda) return Promise.resolve(!!(c && c.kayitli));
-    S.kayitYolda = true;
     const no = S.kimlik();
+    if (!no || !S.acik() || c.kayitli) return Promise.resolve(!!(no && c.kayitli));   // öteki sekmeden öğrenildi
+    S.kayitYolda = true;
     return cagir('oyuncu_kaydet', { p_kimlik: no }).then(() => {
-      S.kayitYolda = false;
-      if (c.kimlik !== no) return false;   // beklerken numara bırakıldı
-      c.kayitli = true; try { O.Kayit.kaydet(); } catch (e) { /* */ }
+      S.kayitYolda = false; delete supheli[no];
+      const s = cevrimici();
+      if (!s || s.kimlik !== no) { S.sileEkle(no); return false; }   // beklerken numara bırakıldı: silme önce varmış olabilir
+      s.kayitli = true; try { O.Kayit.kaydet(); } catch (e) { /* */ }
       return true;
-    }, (e) => { S.kayitYolda = false; S.sonHata = String(e && e.message || e); return false; });
+    }, (e) => {
+      S.kayitYolda = false; supheli[no] = Date.now();
+      const s = cevrimici();
+      if (!s || s.kimlik !== no) S.sileEkle(no);
+      S.sonHata = String(e && e.message || e); return false;
+    });
   };
 
   /* ---------- Gönderilmesi gereken başarımlar ---------- */
