@@ -314,7 +314,6 @@ body.az-hareket *, body.az-hareket *::before, body.az-hareket *::after {
 .bs-rekor { align-self: center; font-size: 14px; font-weight: 900; color: #3a1500; padding: 4px 14px; border-radius: 20px; background: linear-gradient(90deg, #ffd166, #ff9f1c); animation: rekorZipla 0.7s var(--zipla) both, rekorNabiz 1.2s ease-in-out 0.8s infinite; }
 .bs-birikim { margin: 0; text-align: center; font-weight: 800; color: var(--yazi); min-height: 1.2em; }
 #ekran-bolumsonu:not(.toplam-gel) .bs-birikim, #ekran-bolumsonu:not(.toplam-gel) .bs-rekor { visibility: hidden; animation: none; }   /* yeri durur, sonda görünür */
-.bs-not { margin: 0; text-align: center; font-size: 13px; color: var(--yazi-soluk); }
 .bolumsonu-ekran .bitis-tuslar { margin-top: 4px; }
 
 /* Bölüm kaybı penceresi */

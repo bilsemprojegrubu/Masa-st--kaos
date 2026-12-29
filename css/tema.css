@@ -76,7 +76,7 @@ kbd, #fsTekrar kbd, .f-kart kbd { border-radius: var(--r); background: var(--kag
 .secenek.secili { background: var(--z-fff); border-color: var(--kenar); color: var(--y-000); box-shadow: var(--cukur); }
 
 /* ---------- Listeler ve kutular ---------- */
-.gizlilik-liste li, .m-kart, .m-kart.alinabilir, .basarim-satir, .basarim-satir.kazanildi, .bs-kalem, .bs-toplam-satir, .ist-satir:nth-child(odd), .bitis-satir:nth-child(odd), .fs-satir, .fs-gorev, .magaza-bakiye, .magaza-cizgi {
+.gizlilik-liste li, .m-kart, .m-kart.alinabilir, .basarim-satir, .basarim-satir.kazanildi, .bs-kalem, .bs-toplam-satir, .ist-satir:nth-child(odd), .bitis-satir:nth-child(odd), .magaza-bakiye, .magaza-cizgi {
   background: var(--kagit); border-radius: var(--r); border: 1px solid var(--golge-ac); box-shadow: none;
 }
 .gizlilik-liste b { color: var(--y-0b5cad); }
@@ -200,6 +200,8 @@ body.firtina-cilgin .f-orta { border-color: var(--kenar); background: #ffe48a; b
 .f-kart-simge svg { display: block; width: 56px; height: 56px; }
 .f-kart-nokta i { border-radius: var(--r); background: var(--z-fff); box-shadow: inset 0 0 0 1px #6b6b6b; } .f-kart-nokta i.dolu { background: var(--lacivert); } .f-kart-nokta i.yeni { background: #e2a100; box-shadow: inset 0 0 0 1px #000; }
 .fs-puan { font-weight: 700; font-size: 48px; } .fs-mesaj { color: var(--y-404040); font-weight: 400; font-size: 16px; } .fs-mesaj.rekor { color: var(--y-17643d); font-weight: 700; font-size: 17px; }
+/* Fırtına bitişi: kutu yok, görevler çizgiyle ayrılır */
+.fs-satir { background: none; } .fs-gorevler { gap: 0; } .fs-gorev { background: none; border-radius: 0; border-top: 1px solid var(--z-dcdcdc); }
 .fs-satir b { font-weight: 700; } .fs-satir small, .fs-gorev { font-weight: 400; } .fs-gorev.bitti { background: var(--z-dcefdf); }
 .fs-g-cubuk { border-radius: var(--r); background: var(--z-dddddd); } .fs-g-cubuk i { background: var(--lacivert); } .fs-rutbe { color: var(--y-404040); font-weight: 400; }
 .fs-acilan { background: var(--not); border: 1px solid var(--kenar); border-radius: var(--r); color: var(--y-000); font-weight: 400; }

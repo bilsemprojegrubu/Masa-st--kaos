@@ -197,7 +197,7 @@
     p.setAttribute('fill', soluk ? '#cfcabd' : n.renk); p.setAttribute('stroke', soluk ? '#b5b1a7' : 'rgba(0,0,0,0.28)'); p.setAttribute('stroke-width', '1.6'); p.setAttribute('stroke-linejoin', 'round');
     s.appendChild(p);
     const t = document.createElementNS(NS, 'text'); t.setAttribute('x', '24'); t.setAttribute('y', '30'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-weight', '700'); t.setAttribute('fill', '#1d1c1a');
-    const damga = soluk ? '?' : (ikon || '★');   // damga: en çok 4 karakter
+    const damga = ikon || '★';   // damga: en çok 4 karakter
     t.setAttribute('font-size', String([0, 19, 16, 12, 10][Math.min(4, damga.length)]));
     t.textContent = damga; s.appendChild(t);
     return s;
@@ -355,12 +355,12 @@
         const gizli = t.gizli && !kz;
         const satir = el('div', 'basarim-satir' + (kz ? ' kazanildi nad-' + t.nadirlik : ' kilitli'));
         satir.style.setProperty('--nad', O.NADIRLIK[t.nadirlik].renk);
-        satir.appendChild(B.rozetSvg(t.nadirlik, t.ikon, !kz));
+        satir.appendChild(B.rozetSvg(t.nadirlik, gizli ? '?' : t.ikon, !kz));
         const g = el('div', 'bs-govde');
         g.appendChild(el('b', 'bs-ad', gizli ? MT().gizliAd : t.ad));
         g.appendChild(el('div', 'bs-ac', gizli ? MT().gizliAciklama : t.aciklama));
-        const alt = el('div', 'bs-alt', MT().nadirlik[t.nadirlik] + (kz ? ' · ' + new Date(kz.t).toLocaleDateString('tr-TR') : ''));
-        g.appendChild(alt);
+        const alt = [t.nadirlik !== 'siradan' && MT().nadirlik[t.nadirlik], kz && new Date(kz.t).toLocaleDateString('tr-TR')].filter(Boolean).join(' · ');   // "Sıradan" yazılmaz
+        if (alt) g.appendChild(el('div', 'bs-alt', alt));
         const sira = kz ? B.siraMetni(t.id) : ''; if (sira) g.appendChild(el('div', 'bs-sira', sira));
         else if (kz && B.siraDurumu(t.id)) g.appendChild(el('div', 'bs-sira bs-bekliyor', MT().siraBekliyor));
         const il = !kz && !gizli && B.ilerleme(t);

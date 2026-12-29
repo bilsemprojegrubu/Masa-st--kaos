@@ -224,9 +224,9 @@ body.fare :focus-visible:not(.vurgulu), body.fare .anahtar-satir input:focus-vis
 .bs-kalemler, .bitis-istatistik { flex: none; gap: 0; background: var(--z-fbfbfb); border: 1px solid var(--c-e3e3e3); border-radius: 5px; overflow: hidden; }
 .bs-kalem, .bitis-satir, .ist-satir, .bitis-satir:nth-child(odd), .ist-satir:nth-child(odd) { min-height: 40px; margin: 0; padding: 7px 14px; font-size: 14.5px; font-weight: 400; background: none; border: 0; border-radius: 0; } .bs-kalem + .bs-kalem, .bitis-satir + .bitis-satir, .ist-satir + .ist-satir { border-top: 1px solid var(--c-ebebeb); }
 .bs-kalem span, .bitis-satir span, .ist-ad { color: var(--y-3f4449); } .bs-kalem b, .bitis-satir b, .ist-deger { font-size: 16px; font-weight: 600; } .bs-toplam-satir { padding: 11px 14px; font-size: 16px; font-weight: 600; background: var(--z-fbfbfb); border: 1px solid var(--c-e3e3e3); border-radius: 5px; } .bs-toplam { font-size: 28px; font-weight: 600; }
-.bs-birikim { font-weight: 400; } .bs-not { color: var(--y-50565d); } .bs-rekor, .rekor-rozet { padding: 3px 11px; font-weight: 600; background: var(--z-fff4ce); border: 1px solid var(--c-e6d9a6); border-radius: 4px; } .bitis-tekvurus { font-size: 16px; font-weight: 600; background: var(--z-fff4ce); border: 1px solid var(--c-e6d9a6); border-radius: 4px; }
+.bs-birikim { font-weight: 400; } .bs-rekor, .rekor-rozet { padding: 3px 11px; font-weight: 600; background: var(--z-fff4ce); border: 1px solid var(--c-e6d9a6); border-radius: 4px; } .bitis-tekvurus { font-size: 16px; font-weight: 600; background: var(--z-fff4ce); border: 1px solid var(--c-e6d9a6); border-radius: 4px; }
 .bitis-baslik { font-weight: 600; } .bitis-ad { font-weight: 400; }
-.basarim-satir, .basarim-satir.kazanildi { border: 1px solid var(--c-e3e3e3); border-radius: 5px; background: var(--z-fbfbfb); } .bs-ad { font-weight: 600; } .bi-yazi { font-weight: 600; }
+.basarim-liste { gap: 0; } .basarim-satir, .basarim-satir.kazanildi { padding: 12px 2px; border: 0; border-top: 1px solid var(--z-dcdcdc); border-radius: 0; background: none; } .basarim-satir:first-child { border-top: 0; } .bs-ad { font-weight: 600; } .bi-yazi { font-weight: 600; }
 .paylas-tus { justify-content: center; } .paylas-ad-satir { font-size: 14.5px; } .paylas-ad-satir input { accent-color: var(--lacivert); } .paylas-kart { border-radius: 5px; background: #2b78bd; }
 .kalici-sekmeler .tus.vurgulu, .kalici-secenekler .tus.vurgulu { outline: 2px solid var(--lacivert); outline-offset: -1px; font-weight: 600; }
 .geri-soru { bottom: calc(var(--gc-yuk) + 14px); width: min(372px, calc(100vw - 16px)); padding: 14px 18px 18px; background: var(--z-f8f8f8); border-radius: 8px; overflow: hidden; } .geri-soru b { font-size: 16px; font-weight: 600; color: var(--murekkep); } .geri-soru p { margin: 4px 0 13px; font-size: 14px; font-weight: 400; }
@@ -341,7 +341,7 @@ body:not(.oyunda) .afis-yazi { flex: 1; min-width: 0; } body:not(.oyunda) .afis-
   .ekran.pencereli .pencere .bitis-tuslar .tus { flex: none; width: auto; } .bolumsonu-ekran .alan-baslik { margin: 0; padding-bottom: 4px; } .bolumsonu-ekran .bs-kalem { min-height: 0; padding: 4px 12px; font-size: 13.5px; } .bs-kalem b { font-size: 14.5px; }
   .bolumsonu-ekran .bs-kalemler, .bolumkaybi-ekran .bitis-istatistik { overflow: visible; } .bolumsonu-ekran .bs-rekor { grid-row: 4; justify-self: start; } .bolumsonu-ekran .bs-birikim { grid-row: 4; align-self: center; text-align: right; }
   .bolumkaybi-ekran .bitis-istatistik { display: block; } .bolumkaybi-ekran .bitis-istatistik > * { min-height: 0; padding: 4px 12px; font-size: 13.5px; } .bolumkaybi-ekran .pencere-alt { font-size: 14px; }
-  .bolumsonu-ekran .bs-toplam-satir { margin: 0; padding: 3px 12px; } .bolumsonu-ekran .bs-toplam { font-size: 23px; } .bolumsonu-ekran .bs-not { display: none; } .bs-birikim { font-size: 13.5px; } .bolumkaybi-ekran .kayip-yuz { font-size: 52px; }
+  .bolumsonu-ekran .bs-toplam-satir { margin: 0; padding: 3px 12px; } .bolumsonu-ekran .bs-toplam { font-size: 23px; } .bs-birikim { font-size: 13.5px; } .bolumkaybi-ekran .kayip-yuz { font-size: 52px; }
 }
 @media (max-height: 520px) and (max-width: 620px) { .kalici-ekran .magaza-cizgi { display: none; } .kalici-sekmeler { justify-content: flex-end; padding-right: 16px; } .magaza-bakiye-yazi { display: none; } .magaza-ust { flex-wrap: nowrap; } }
 @media (max-height: 520px) { body.buyuk-yazi .kalici-ekran .magaza-cizgi { display: none; } body.buyuk-yazi .kalici-sekmeler { justify-content: flex-end; padding-right: 16px; } }
@@ -391,7 +391,6 @@ body.az-hareket .bas-panel, body.az-hareket .pencere, body.az-hareket .afis, bod
   .bk-ust { font-size: 11px; } .bk-ad { font-size: 16px; line-height: 1.2; } .bk-ac { display: none; }
   .basarim-kart .paylas-tus { grid-column: 2; grid-row: 1 / span 3; margin: 0; min-height: 44px; padding: 0 12px; font-size: 13px; }
   body.pencerede #basarimKutlama { top: auto; bottom: 0; }
-  .bolumsonu-ekran .bs-not { display: none; }   /* yer dar: rekor ve birikim satırı kesilmesin */
 }
 @media (max-width: 600px) and (min-height: 521px) {
   /* yalnızca dik telefon: son iki düğme yan yana */
