@@ -60,6 +60,7 @@
   <script src="../js/seri.js"></script>
   <script src="../js/kaos.js"></script>
   <script src="../js/dertler.js"></script>
+<script src="../js/bolumler.js"></script>
   <script src="../js/dertler/kardes.js"></script>
   <script src="../js/dertler/kopyala.js"></script>
   <script src="../js/dertler/elektrik.js"></script>
@@ -297,6 +298,34 @@
     test('Kaos: tek kutuda daha çok çöp = daha çok puan', () => {
       esit(KS.zincirPuani(10, 1), 10);
       if (KS.zincirPuani(100, 10) <= 100) return 'kombo artışı yok';
+    });
+    test('Bölüm hedefi: aynı bölümde hep aynı, ileri bölümde de tutturulabilir sayıda', () => {
+      const BL = O.Bolumler;
+      for (let n = 1; n <= 60; n++) {
+        const p = KS.parametre(n), h = BL.hedef(n, p);
+        esit(JSON.stringify(BL.hedef(n, p)), JSON.stringify(h));
+        if (!(h.sayi >= 2) || !(h.yari >= 1) || h.yari >= h.sayi) return n + '. bölüm: ' + JSON.stringify(h);
+        if (h.tur !== 'kombo' && h.sayi > (p.baslangic + KS.toplamGelis(p)) * 0.5) return n + '. bölümde çok fazla: ' + h.sayi;
+        if (!BL.yazi(h) || /undefined|\{/.test(BL.yazi(h))) return n + '. bölümün yazısı bozuk';
+      }
+    });
+    test('Bölüm hedefi: geçince 1, yarıda 2, tamamında 3 tik', () => {
+      const BL = O.Bolumler, h = { tur: 'tip', tip: 'muzik', sayi: 30, yari: 15 };
+      esit(BL.tikSayisi(h, 0), 1); esit(BL.tikSayisi(h, 14), 1); esit(BL.tikSayisi(h, 15), 2);
+      esit(BL.tikSayisi(h, 29), 2); esit(BL.tikSayisi(h, 30), 3); esit(BL.tikSayisi(h, 99), 3);
+    });
+    test('Bölüm hedefi: eski bölüm az puan verir, yeni tik puanı ayrıca eklenir', () => {
+      const v = { bolum: 4, puan: 1000, enBuyukKombo: 8, korunan: 2, doluluk: 0.2, kaybedilen: 0 };
+      const ilk = KS.gpHesapla(v).toplam, eski = KS.gpHesapla(Object.assign({ tekrar: true }, v)).toplam;
+      const tikli = KS.gpHesapla(Object.assign({ yeniTik: 2 }, v)).toplam;
+      if (!(eski > 0 && eski <= ilk * 0.3)) return ilk + ' yerine ' + eski;
+      if (!(tikli > ilk)) return 'yeni tik puan getirmedi';
+    });
+    test('Bölüm hedefi: tikler öteki sekmede kaydedilince kaybolmuyor', () => {
+      const KK = O.Kayit, a = KK.varsayilan(), b = KK.varsayilan();
+      a.kaos.tikler = { 1: 3, 2: 2 }; b.kaos.tikler = { 2: 3, 5: 2 };
+      KK.sekmeBirlestir(a, b);
+      esit(a.kaos.tikler[1], 3); esit(a.kaos.tikler[2], 3); esit(a.kaos.tikler[5], 2);
     });
     test('Kaos: gelişim puanı hesabı', () => {
       const g = KS.gpHesapla({ bolum: 1, puan: 500, enBuyukKombo: 4, korunan: 2, doluluk: 0.1, kaybedilen: 0 });

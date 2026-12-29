@@ -415,6 +415,19 @@ Oyun.AYARLAR = {
     takimCarpan: 2,                   // ... puan bu kat
     takimTurleri: ['klasor', 'belge', 'metin', 'resim', 'video', 'muzik', 'program', 'arsiv', 'sunum', 'tablo'],
     takimKume: 0.6,                   // gelen kümenin tek türden olma olasılığı
+    /* Bölüm hedefleri: sıra 10 bölümde bir döner, "tip" bölümlerinin dosya türü her seferinde değişir.
+       Oranlar: bölümde gelen simgelerin kaçta kaçı hedef olur (2 tik için yarısı yeter) */
+    hedef: {
+      sira: ['tip', 'takim', 'tip', 'kombo', 'kacan', 'tip', 'kombo', 'virus', 'tip', 'takim'],
+      tipSirasi: ['resim', 'muzik', 'video', 'belge', 'klasor', 'sunum', 'program', 'tablo', 'arsiv', 'metin'],
+      tip: 0.21,                      // istenen türden dosya sayısı
+      takim: [3.5, 0.3, 8],           // aynı türden kutu sayısı: 1. bölümde, her bölümde artış, sınır
+      kombo: [6, 0.4, 16],            // tek kutudaki dosya: 1. bölümde, her bölümde artış, sınır
+      kacan: 0.7, virus: 0.4,         // gelen kaçanların ve virüslerin ne kadarı
+      kumeOrani: 0.35,                // hedefin türünden küme gelme olasılığı (yoksa hedef tutmaz)
+      tikPuan: 40,                    // ilk kez alınan 2. ve 3. tikin her birine Gelişim Puanı
+      tekrarOran: 0.25,               // geçilmiş bölümü yeniden oynayınca puanın bu kadarı kalır
+    },
     gucDoluPuan: 25,                  // güç yuvaları doluyken kazanılan güç bu kadar puana döner
     bosEkranEsik: 2,                  // masaüstünde bu kadar ya da daha az simge varken Seri'nin süresi durur (atacak bir şey yok)
     azEkranEsik: 4,                   // masaüstünde bu kadar ya da daha az simge kalırsa ...

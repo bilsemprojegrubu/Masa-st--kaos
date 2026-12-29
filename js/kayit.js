@@ -68,6 +68,7 @@
           sinavGecildi: false,   // Son Sınav geçildi mi
           sinavDeneme: 0,        // Son Sınav kaç kez denendi
           oynananSure: 0,        // bu tırmanışta Kaos'ta geçen süre (sn); doğuşta sıfırlanır
+          tikler: {},            // bölüm numarası → 2 ya da 3 tik (1 tik, bölümü geçmek demek; ayrıca yazılmaz); doğuşta kalır
           tirmanisAtilan: 0,     // bu tırmanışta atılan simge sayısı; doğuşta sıfırlanır
           sinirsizSonrasi: 0,    // Sınırsız Kutu'dan sonra bitirilen bölüm sayısı (yıldız hesabı)
           dogus: {
@@ -157,6 +158,7 @@
       if (kz) {
         kz.bolum = Math.max(1, Math.floor(kz.bolum));
         kz.enYuksekBolum = Math.max(kz.bolum, Math.floor(kz.enYuksekBolum));
+        for (const n of Object.keys(kz.tikler || {})) if (!/^\d{1,4}$/.test(n) || (kz.tikler[n] !== 2 && kz.tikler[n] !== 3)) delete kz.tikler[n];
         const y = kz.yukseltmeler;
         if (y) for (const id of Object.keys(y)) { y[id] = Math.max(0, Math.min(20, Math.floor(Number(y[id]) || 0))); }
         const dg = kz.dogus;
@@ -281,9 +283,12 @@
     sekmeBirlestir(bizim, onlar) {
       if (!bizim || !onlar) return;
       // bu sekmede Kaos'ta hiçbir şey değişmediyse öteki sekmeninki (ör. yeni alınan yükseltme) olduğu gibi alınır
+      const tikler = Object.assign({}, (bizim.kaos || {}).tikler), onlarTik = (onlar.kaos || {}).tikler || {};
+      for (const n of Object.keys(onlarTik)) if (onlarTik[n] > (tikler[n] || 0)) tikler[n] = onlarTik[n];
       const dokunulmadi = K._esKaos && bizim === K.veri && JSON.stringify(bizim.kaos) === K._esKaos;
       if (onlar.kaos && bizim.kaos && dokunulmadi) K._yerineKoy(bizim.kaos, onlar.kaos);
       else if (onlar.kaos && bizim.kaos && K._daha(K._kaosPuani(onlar.kaos), K._kaosPuani(bizim.kaos))) K._yerineKoy(bizim.kaos, onlar.kaos);
+      if (bizim.kaos) bizim.kaos.tikler = tikler;   // tikler hangi sekmede alındıysa kalır
       const sb = bizim.serbest, so = onlar.serbest;
       if (sb && so) {
         if ((so.tumZamanToplam || 0) > (sb.tumZamanToplam || 0)) sb.tumZamanToplam = so.tumZamanToplam;

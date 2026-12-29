@@ -343,7 +343,7 @@
     },
     {
       ad: 'Bölüm ve dalga afişi', aciklama: 'Bölüm başında ve her dalgada üstten kayan afiş. Son dalga kırmızı ve titrek.',
-      tuslar: [['Bölüm', () => { O.Arayuz.afis(Y.doldur(O.METIN.bolumBaslik, { bolum: 4 }), Y.doldur(O.METIN.bolumAlt, { dalga: 3 }), { sinif: 'afis-bolum', sure: 2200 }); S().bolumBasla(); }],
+      tuslar: [['Bölüm', () => { O.Arayuz.afis(Y.doldur(O.METIN.bolumBaslik, { bolum: 4 }), Y.doldur(O.METIN.hedef.afis, { hedef: O.Bolumler.yazi(O.Bolumler.hedef(4)) }), { sinif: 'afis-bolum', sure: 2200 }); S().bolumBasla(); }],
         ['Dalga', () => KS.demo.dalga(false)], ['Son dalga', () => KS.demo.dalga(true)]],
       ses: ['bolumBasla', 'dalgaBasla'],
     },
@@ -411,6 +411,11 @@
       ad: 'Öğretici ipucu', aciklama: '1. bölümde aşağıdan çıkan kısa ipucu balonları.',
       tuslar: [['Kutu çiz', () => KS.demo.ipucu('kutuCiz')], ['Önemli', () => KS.demo.ipucu('onemli')], ['Güç', () => KS.demo.ipucu('guc')]],
       ses: ['ipucu'],
+    },
+    {
+      ad: 'Bölüm hedefi', aciklama: 'Üstteki sayaç. Yarıda 2. tik, dolunca yeşil çizgi ve 3. tik.',
+      tuslar: [['Başlat', () => O.Bolumler.basla(1, KS.parametre(1))], ['Yarısı', () => O.Bolumler.hedefi && O.Bolumler.kutla(false)], ['Tamamı', () => O.Bolumler.hedefi && O.Bolumler.kutla(true)], ['Kapat', () => O.Bolumler.bitir()]],
+      ses: ['parilti', 'ozelDogdu'],
     },
     {
       ad: 'Bölüm tamam', aciklama: 'Afiş, parıltı, havai fişek ve zafer melodisi; ardından puanlar tek tek sayılır.',

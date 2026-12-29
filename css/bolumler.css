@@ -1,0 +1,33 @@
+/* Kaos Modu bölüm hedefi: üstteki sayaç ve bölüm sonundaki tikler */
+#hedefKutu { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 23; display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px 3px; border-radius: 6px; background: var(--z-f8f8f8, #f8f8f8); color: var(--y-1b1b1b, #1b1b1b); border: 1px solid var(--c-0-0-0-26, rgba(0, 0, 0, 0.15)); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); font-size: 14px; white-space: nowrap; overflow: hidden; pointer-events: none; }
+#hedefKutu[hidden] { display: none; }
+#hedefIkon:empty { display: none; }
+#hedefIkon canvas { display: block; width: 20px; height: 20px; }
+#hedefSayi { font-weight: 700; font-variant-numeric: tabular-nums; }
+/* çizginin ortasındaki kesik 2. tikin yerini gösterir */
+#hedefYol { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--c-0-0-0-26, rgba(0, 0, 0, 0.15)); }
+#hedefYol i { display: block; height: 100%; background: #0067c0; transform-origin: left; transform: scaleX(0); transition: transform 0.2s; }
+#hedefYol::after { content: ''; position: absolute; left: 50%; top: 0; width: 2px; height: 100%; margin-left: -1px; background: var(--z-f8f8f8, #f8f8f8); }
+#hedefKutu.oldu #hedefYol i { background: #0f7b0f; }
+#hedefKutu.oldu #hedefYol::after { display: none; }
+@keyframes hedefZipla { 35% { scale: 1.18; } }
+#hedefKutu.zipla { animation: hedefZipla 0.35s var(--yumusak); }
+body.az-hareket #hedefKutu { animation: none; }
+/* üstte duran öteki şeyler sayacın altına iner */
+body.hedefli #dertSerit { top: 46px; }
+/* açık pencerenin üstüne binmesin */
+body.pencerede #hedefKutu { visibility: hidden; }
+
+.bs-hedef { display: flex; align-items: center; gap: 10px; flex: none; font-size: 15px; }
+.bs-hedef[hidden] { display: none; }
+#bsHedefAd { font-weight: 600; }
+#bsHedefSayi { opacity: 0.75; font-variant-numeric: tabular-nums; }
+.tikler { display: inline-flex; gap: 6px; margin-left: auto; }
+.tikler i { position: relative; width: 20px; height: 20px; box-sizing: border-box; border: 1px solid var(--c-8a8a8a, #8a8a8a); border-radius: 4px; }
+.tikler i.var { background: #0067c0; border-color: #0067c0; }
+.tikler i.var::after { content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+@keyframes tikGel { from { scale: 0; } 70% { scale: 1.2; } }
+.bs-hedef .tikler i.var { animation: tikGel 0.28s 0.25s backwards; }
+.bs-hedef .tikler i.var:nth-child(2) { animation-delay: 0.42s; }
+.bs-hedef .tikler i.var:nth-child(3) { animation-delay: 0.59s; }
+body.az-hareket .bs-hedef .tikler i { animation: none; }

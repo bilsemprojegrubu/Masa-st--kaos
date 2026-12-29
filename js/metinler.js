@@ -122,7 +122,13 @@ Oyun.METIN = {
   gucYazi: { hepsiniSec: 'Hepsi!', yavaslat: 'Yavaaaşla', buyukKutu: 'Dev kutu!' },
   tertemiz: ['Tertemiz!', 'Bomboş!', 'Duvar kâğıdı göründü', 'Bir tane bile yok', 'Annen görse şaşırır'],
   bolumBaslik: 'Bölüm {bolum}',
-  bolumAlt: '{dalga} dalgayı atlat, masaüstü taşmasın.',
+  hedef: {
+    afis: 'Hedef: {hedef}',
+    tip: '{sayi} {tip} at', takim: 'Aynı türden {sayi} kutu at', kombo: 'Tek kutuda {sayi} dosya at', kacan: '{sayi} kaçan dosya yakala', virus: '{sayi} virüs patlat',
+    tipler: { klasor: 'klasör', belge: 'belge', metin: 'metin dosyası', resim: 'resim', video: 'video', muzik: 'müzik', program: 'program', arsiv: 'arşiv', sunum: 'sunum', tablo: 'tablo' },
+    kisa: { takim: 'aynı tür', kombo: 'tek kutuda', kacan: 'kaçan', virus: 'virüs' },   // üstteki sayaçta
+    yeniTik: 'Yeni tik ({sayi})', tekrar: 'Eski bölüm', tikOku: '3 tikten {tik} tanesi alındı',
+  },
   bolumSinirArtti: 'Masaüstün genişledi: {sinir} simge alır',
   bolumYeniKutu: 'Yeni kutun hazır: {boy}',
   bolumTamam: 'Bölüm tamam',
@@ -290,7 +296,6 @@ Oyun.METIN = {
   /* ---- Nasıl oynanır ---- */
   nasilBaslik: 'Nasıl oynanır?',
   nasilTamam: 'Anladım',
-  bsPuanBaslik: 'Bu bölümde kazandıkların',
   /* Dokunmatik ekranda farklı anlatılan kartlar (başlık aynı kalır) */
   nasilDokunmatik: {
     'Çöpü boşalt': 'Çöp dolunca simgeler geri seker. Çöp kutusuna dokun, çıkan "Boşalt" tuşuna bas.',

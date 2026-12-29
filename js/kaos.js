@@ -118,6 +118,8 @@
     if (v.kaybedilen > 0) k.push({ id: 'kaybedilen', etiket: Y.doldur(MT.bsKalemKaybedilen, { sayi: v.kaybedilen }), deger: -v.kaybedilen * KA.gpKaybedilen });
     if (v.kalanGuc > 0) k.push({ id: 'guc', etiket: Y.doldur(MT.bsKalemGuc, { sayi: v.kalanGuc }), deger: v.kalanGuc * KA.gpKalanGuc });
     let toplam = Math.max(0, k.reduce((t, x) => t + x.deger, 0));
+    if (v.tekrar && toplam > 0) { const d = Math.round(toplam * KA.hedef.tekrarOran) - toplam; k.push({ id: 'tekrar', etiket: MT.hedef.tekrar, deger: d }); toplam += d; }
+    if (v.yeniTik > 0) { const d = v.yeniTik * KA.hedef.tikPuan; k.push({ id: 'tik', etiket: Y.doldur(MT.hedef.yeniTik, { sayi: v.yeniTik }), deger: d }); toplam += d; }
     // Doğuş bonusu: Altın Puan + tırmanış çarpanı (kısa tırmanış)
     const D = O.Dogus;
     if (D && D.sayi() > 0 && toplam > 0) {
@@ -207,6 +209,7 @@
 
     if (O.MiniOyun) O.MiniOyun.kapat(true);
     KS.yedekVar = false; yedekKapat = null;
+    if (sinav) O.Bolumler.bitir(); else O.Bolumler.basla(bolum, p);
     const dert = O.Dertler.hazirla(bolum, sinav, p.dalgaSayisi);   // 2. bölümden itibaren her bölümün ayrı bir derdi var
     O.Seri.basla('kaos');
     E.temizle();
@@ -228,18 +231,18 @@
     // açılışta aynı türler yan yana dizilir: ilk kutuda bile seçecek bir şey olsun
     let tip = null, kalan = 0;
     M.doldur(p.baslangic, { giris: true, dizili: true, yanYana: true, turSec: () => KS.turSec(p), hazirla: hazirla,
-      adSec: (tur) => { if (kalan-- <= 0) { tip = Y.torba(KA.takimTurleri); kalan = Y.rastTam(2, 4); } return kumeAdi(tur, tip); } });
+      adSec: (tur) => { if (kalan-- <= 0) { tip = O.Bolumler.kumeTipi() || Y.torba(KA.takimTurleri); kalan = Y.rastTam(2, 4); } return kumeAdi(tur, tip); } });
 
     gorevCubuguKur();
     // Kalıcı avantaj: Güçle Başla (Son Sınav'da yok)
     if (!sinav && O.Dogus && O.Dogus.gucleBasla() > 0) {
       for (let i = 0; i < Math.min(O.Dogus.gucleBasla(), KS.yuvaSayisi()); i++) zamanla(0.8 + i * 0.5, () => KS.gucVer(gucSec(), { x: M.W * 0.5, y: M.H * 0.5 }));
     }
-    // bölüm adı afişi (yeni kutu alındıysa ve dert haberi yoksa kutunun boyu yazar)
+    // bölüm adı afişi: altında hedef yazar (yeni kutu alındıysa kutunun boyu)
     const yeniKutu = O.Magaza && O.Magaza.yeniKutu;
     if (O.Magaza) O.Magaza.yeniKutu = null;
     const genisledi = kayip > 0 && !yeniKutu && KS.sinir > KS.sinirHesapla(bolum, kayip - 1, kayitRahat());
-    U.afis(Y.doldur(MT.bolumBaslik, { bolum }), genisledi ? Y.doldur(MT.bolumSinirArtti, { sinir: KS.sinir }) : dert ? Y.doldur(O.METIN.dert.haber, { dert: O.METIN.dert[dert].baslik }) : yeniKutu ? Y.doldur(MT.bolumYeniKutu, { boy: yeniKutu }) : Y.doldur(MT.bolumAlt, { dalga: p.dalgaSayisi }), { sinif: 'afis-bolum', sure: dert ? 2200 : 1400 });
+    U.afis(Y.doldur(MT.bolumBaslik, { bolum }), genisledi ? Y.doldur(MT.bolumSinirArtti, { sinir: KS.sinir }) : yeniKutu ? Y.doldur(MT.bolumYeniKutu, { boy: yeniKutu }) : sinav ? '' : Y.doldur(MT.hedef.afis, { hedef: O.Bolumler.yazi(O.Bolumler.hedefi) }), { sinif: 'afis-bolum', sure: dert ? 2200 : 1400 });
     if (sinav) {
       U.afislerTemizle();
       U.afis(MT.sinav.baslik, MT.sinav.alt, { sinif: 'afis-son afis-dalga', sure: 2600 });
@@ -259,6 +262,7 @@
     const M = O.Masaustu;
     if (O.MiniOyun) O.MiniOyun.kapat(true);
     O.Dertler.bitir('iptal'); O.Dertler.bekleyen = null;
+    O.Bolumler.bitir();
     KS.miniKuyruk = [];
     document.querySelectorAll('.geri-soru').forEach((e) => e.remove());
     O.Masaustu.uyariIsigi = false;
@@ -319,7 +323,7 @@
     // grup, oyuncunun kutusuna sığacak kadar yakın düşer: iyi nişan alan hepsini tek kutuda toplar
     const kutu = M.kutuSinir > 0 ? M.kutuSinir / M.olcek : Infinity;
     const yx = Y.sinirla(kutu * KA.grupYayilma[0], 45, 110) * M.olcek, yy = Y.sinirla(kutu * KA.grupYayilma[1], 38, 80) * M.olcek;
-    const tip = Math.random() < KA.takimKume ? Y.torba(KA.takimTurleri) : null;
+    const tip = O.Bolumler.kumeTipi() || (Math.random() < KA.takimKume ? Y.torba(KA.takimTurleri) : null);
     for (let i = 0; i < adet; i++) {
       const tur = KS.turSec(KS.p);
       const s = M.kenardanEkle(stil, { tur, ad: kumeAdi(tur, tip), hx: cx + Y.rast(-yx, yx), hy: cy + Y.rast(-yy, yy) });
@@ -374,7 +378,7 @@
       if (S.t >= A.dogus.supurgeBeklemeSure) {
         const i = M.simgeler.indexOf(h);
         if (i >= 0) {
-          M.simgeler.splice(i, 1); KS.atilan++; O.Kayit.veri.kaos.tirmanisAtilan++;
+          O.Bolumler.say('atildi', M.simgeler[i]); M.simgeler.splice(i, 1); KS.atilan++; O.Kayit.veri.kaos.tirmanisAtilan++;
           O.Kayit.veri.kaos.istatistik.atilanCop++;
           E.patlat(h.x, h.y, 16, { tip: E.TIP.YILDIZ, hizMin: 60, hizMax: 220, omurMin: 0.3, omurMax: 0.7, boyutMin: 3, boyutMax: 6, renkler: ['#ffffff', '#9be7ff', '#ffe08a'] });
           puanEkle(KA.puanCop);
@@ -656,6 +660,7 @@
         if (s.tur === 'bomba') { E.halka(s.x, s.y, { r1: 90 * M.olcek, sure: 0.4, renk: '#ff9f1c', kalinlik: 4 }); if (O.Ses) O.Ses.bomba(E.pan(s.x)); }
         else if (s.tur === 'miknatis' && O.Ses) O.Ses.miknatis(E.pan(s.x));
         KS.atilan++; O.Kayit.veri.kaos.tirmanisAtilan++;
+        O.Bolumler.say('atildi', s);
         z.puanTaban = (z.puanTaban || 0) + (s.tur === 'kacan' ? KA.puanKacan : s.tur === 'bolunen' ? KA.puanBolunen : KA.puanCop);
         O.Kayit.veri.kaos.istatistik.atilanCop++;
       }
@@ -666,6 +671,8 @@
       if (n > 0) O.Seri.ekle(n, kademe >= 0);
       if (n > 0 && z.puanTaban) {
         const takim = KS.ayniTurMu(z);
+        if (takim) O.Bolumler.say('takim');
+        O.Bolumler.say('kombo', n);
         let kazanc = KS.zincirPuani(z.puanTaban, n) * (takim ? KA.takimCarpan : 1);
         // büyük kombo güç verir; yuvalar doluysa karşılığı aynı puanın içinde gelir, ikinci yazı çıkmaz
         if (kademe >= KA.gucKomboKademe && yuvalarDolu()) kazanc += KA.gucDoluPuan;
@@ -898,6 +905,7 @@
     if (i < 0) return;
     M.simgeler.splice(i, 1);
     KS.patlatilan++;
+    O.Bolumler.say('virus');
     O.Kayit.veri.kaos.istatistik.patlatilanVirus++;
     if (O.Basarim) O.Basarim.olay('virusPatlat');
     E.patlat(s.x, s.y, 34, { tip: E.TIP.KIVILCIM, hizMin: 120, hizMax: 360, omurMin: 0.35, omurMax: 0.8, boyutMin: 2.5, boyutMax: 5, renkler: [A.tema.virus, '#d8ff9c', A.tema.virusMor, '#ffffff'], yercekim: 380 });
@@ -1150,7 +1158,9 @@
     const korunanlar = M.simgeler.filter((s) => s.tur === 'onemli');
     const doluluk = M.simgeler.length / KS.sinir;
     KS.kayip.n = 0;
-    const gp = KS.gp = KS.gpHesapla({ kalanGuc: KS.guclar.length, bolum: KS.bolum, puan: KS.puan, enBuyukKombo: KS.enBuyukKombo, korunan: korunanlar.length, doluluk, kaybedilen: KS.kaybedilen, kurtarilan: KS.kurtarilan });
+    const hs = KS.hedefSonuc = O.Bolumler.sonuc(KS.bolum);
+    const tekrar = !!hs && hs.tekrar;   // geçilmiş bir bölüm yeniden oynandı: sıradaki bölüm değişmez
+    const gp = KS.gp = KS.gpHesapla({ tekrar, yeniTik: hs ? hs.yeniTik : 0, kalanGuc: KS.guclar.length, bolum: KS.bolum, puan: KS.puan, enBuyukKombo: KS.enBuyukKombo, korunan: korunanlar.length, doluluk, kaybedilen: KS.kaybedilen, kurtarilan: KS.kurtarilan });
 
     // kayıt
     const k = O.Kayit.veri.kaos;
@@ -1160,8 +1170,8 @@
     k.gelisimPuani += gp.toplam;
     k.toplamGelisim += gp.toplam;
     O.Gelisim.puan();   // tavanı uygula
-    k.bolum = KS.bolum + 1;
-    if (O.Gelisim.sinirsiz() && !KS.galeri) k.sinirsizSonrasi++;
+    if (!tekrar) k.bolum = KS.bolum + 1;
+    if (O.Gelisim.sinirsiz() && !KS.galeri && !tekrar) k.sinirsizSonrasi++;
     k.enYuksekBolum = Math.max(k.enYuksekBolum, k.bolum);
     if (KS.bolum === 1) k.ogreticiBitti = true;
     k.istatistik.bitirilenBolum++;
@@ -1213,6 +1223,7 @@
       const eskiP = bsTus.querySelector('.paylas-tus'); if (eskiP) eskiP.remove();
       if (O.Paylas) bsTus.appendChild(O.Paylas.tusYap({ tip: 'k', deger: KS.bolum }, false));
     }
+    O.Bolumler.sonucYaz(KS.hedefSonuc);
     const liste = U.$('bsKalemler');
     liste.textContent = '';
     const satirlar = gp.kalemler.filter((k) => k.deger !== 0).map((k) => {   // sıfır kazandıran satır bekletmesin
@@ -1661,7 +1672,8 @@
     geriSor: () => { KS.aktif = true; const g = KS.galeri; KS.galeri = true; geriSor('ödev.docx'); KS.aktif = false; KS.galeri = g; },
     bolumSonu: () => {
       KS.bolum = 4; KS.bitti = true;
-      KS.gp = KS.gpHesapla({ bolum: 4, puan: 1830, enBuyukKombo: 14, korunan: 3, doluluk: 0.22, kaybedilen: 1 });
+      KS.hedefSonuc = { hedef: O.Bolumler.hedef(4), sayac: 5, tik: 2, yeniTik: 1 };
+      KS.gp = KS.gpHesapla({ yeniTik: 1, bolum: 4, puan: 1830, enBuyukKombo: 14, korunan: 3, doluluk: 0.22, kaybedilen: 1 });
       KS.gp.yeniRekor = true;
       bolumSonuGoster();
     },

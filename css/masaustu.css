@@ -338,7 +338,7 @@ body:not(.oyunda) .afis-yazi { flex: 1; min-width: 0; } body:not(.oyunda) .afis-
   .ekran.bolumsonu-ekran .pencere { width: min(720px, 100%); } .ekran.bolumkaybi-ekran .pencere { width: min(600px, 100%); }
   .ekran.pencereli.bolumsonu-ekran .pencere > .pencere-icerik, .ekran.pencereli.bolumkaybi-ekran .pencere > .pencere-icerik { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: repeat(5, auto) 1fr; gap: 6px 18px; padding: 4px 16px 12px; }
   .bolumsonu-ekran .pencere-icerik > *, .bolumkaybi-ekran .pencere-icerik > * { grid-column: 1; } .ekran.pencereli.bolumsonu-ekran .pencere .bitis-tuslar, .ekran.pencereli.bolumkaybi-ekran .pencere .bitis-tuslar { grid-column: 2; grid-row: 1 / -1; position: static; flex-direction: column; flex-wrap: nowrap; gap: 8px; margin: 2px 0 0; padding: 0; }
-  .ekran.pencereli .pencere .bitis-tuslar .tus { flex: none; width: auto; } .bolumsonu-ekran .alan-baslik { margin: 0; padding-bottom: 4px; } .bolumsonu-ekran .bs-kalem { min-height: 0; padding: 4px 12px; font-size: 13.5px; } .bs-kalem b { font-size: 14.5px; }
+  .ekran.pencereli .pencere .bitis-tuslar .tus { flex: none; width: auto; } .bolumsonu-ekran .bs-kalem { min-height: 0; padding: 4px 12px; font-size: 13.5px; } .bs-kalem b { font-size: 14.5px; }
   .bolumsonu-ekran .bs-kalemler, .bolumkaybi-ekran .bitis-istatistik { overflow: visible; } .bolumsonu-ekran .bs-rekor { grid-row: 4; justify-self: start; } .bolumsonu-ekran .bs-birikim { grid-row: 4; align-self: center; text-align: right; }
   .bolumkaybi-ekran .bitis-istatistik { display: block; } .bolumkaybi-ekran .bitis-istatistik > * { min-height: 0; padding: 4px 12px; font-size: 13.5px; } .bolumkaybi-ekran .pencere-alt { font-size: 14px; }
   .bolumsonu-ekran .bs-toplam-satir { margin: 0; padding: 3px 12px; } .bolumsonu-ekran .bs-toplam { font-size: 23px; } .bs-birikim { font-size: 13.5px; } .bolumkaybi-ekran .kayip-yuz { font-size: 52px; }
@@ -400,7 +400,6 @@ body.az-hareket .bas-panel, body.az-hareket .pencere, body.az-hareket .afis, bod
 }
 @media (max-width: 600px) and (min-height: 521px) and (max-height: 740px) {
   /* kısa telefon: satırlar sıkışır, toplam ve birikim düğmelerin altında kalmaz */
-  .bolumsonu-ekran .alan-baslik { display: none; }
   .bolumsonu-ekran .bs-kalem { min-height: 0; padding-top: 4px; padding-bottom: 4px; font-size: 13.5px; }
   .bolumsonu-ekran .bs-toplam-satir { padding-top: 4px; padding-bottom: 4px; margin: 0; }
   .bolumsonu-ekran .bs-birikim { font-size: 13.5px; }
