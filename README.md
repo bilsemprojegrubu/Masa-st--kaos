@@ -60,6 +60,7 @@ Başlat'taki **Nasıl oynanır** uygulaması kuralları kısaca gösterir.
 - Kutunun bir **sınırı** var: başta 2,7×2,7 cm. Sınıra gelince kutunun dayandığı kenar parlar.
   Kutu, Gelişim Mağazası'ndan büyütülür.
 - **Bölüm hedefi ve tikler:** her bölümün bir hedefi vardır (30 müzik at, 4 kez aynı türü topla, 7'li kombo, kaçanları yakala, virüs patlat). İstenen tür o bölümde daha sık gelir. Bölümü geçmek 1, hedefin yarısı 2, tamamı 3 tik; hedef tutmasa da bölüm geçilir. Eski bölüm yeniden oynanınca puanın dörtte biri gelir. Kod `js/bolumler.js`, sayılar `ayarlar.js` → `kaos.hedef`.
+- **Bölümler penceresi:** Kaos Modu'na basınca açılır (ilk oyunda açılmaz, doğrudan başlar). Her bölüm bir klasördür, altında tikleri görünür. Eski bölümler yeniden oynanabilir ama gelişim puanının %25'ini verir. Üçgen işaretli klasörde Dev Virüs vardır.
 - **Bölüm dertleri:** 2. bölümden itibaren her bölümde ayrı bir dert gelir: 2 Kardeşin bilgisayarda, 3 Kopyala-yapıştır,
   4 Elektrik kesintisi, 5 Ekran paylaşımı, 6 Açılır pencereler, 7 Dev Virüs. İlk üçü kolay sayılarla gelir (`kolayBolum`). Sonra karışık gelir, aynısı üst üste çıkmaz,
   sonra her beş bölümde bir Dev Virüs'tür (12, 17, 22…). Dert önce büyük bir şeritle kendini anlatır, sonra başlar. Yetişemeyen bölümü kaybetmez, yalnızca ödülü kaçırır. Kod `js/dertler.js` + `js/dertler/`,

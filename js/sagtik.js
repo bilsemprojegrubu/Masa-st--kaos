@@ -635,7 +635,7 @@ window.Oyun = window.Oyun || {};
   }
 
   /* =============== 6. Açma: sağ tık, basılı tutma, klavye =============== */
-  const CUBUKTA = [null, 'menu', 'dosya', 'ayarlar', 'magaza', 'basarimlar', 'nasil', 'gizlilik', 'serbest', 'kalici', 'kayit'];
+  const CUBUKTA = [null, 'menu', 'dosya', 'ayarlar', 'magaza', 'basarimlar', 'nasil', 'gizlilik', 'serbest', 'kalici', 'kayit', 'bolumler'];
   let uzun = null, uzunAn = -1e9, sonTur = 'mouse';
   const kilitli = () => !!document.querySelector('.kilit:not([hidden]), .perde');
   function yeri(t) {

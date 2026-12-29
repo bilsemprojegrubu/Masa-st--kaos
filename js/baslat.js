@@ -21,7 +21,7 @@
 
   // Hangi ekran görev çubuğunda hangi uygulamaya ait
   const EKRAN = { serbest: 'serbest', magaza: 'magaza', kalici: 'magaza', zincir: 'magaza', basarimlar: 'basarimlar', paylas: 'basarimlar', ayarlar: 'ayarlar', kayit: 'ayarlar',
-    nasil: 'nasil', gizlilik: 'gizlilik', dosya: 'dosya', bolumsonu: 'kaos', bolumkaybi: 'kaos', firtinason: 'firtina', bitis: 'serbest' };
+    nasil: 'nasil', gizlilik: 'gizlilik', dosya: 'dosya', bolumler: 'kaos', bolumsonu: 'kaos', bolumkaybi: 'kaos', firtinason: 'firtina', bitis: 'serbest' };
   const MENU = { kaos: 'menuKaos', firtina: 'menuFirtina', serbest: 'menuSerbest', magaza: 'menuMagaza', basarimlar: 'menuBasarim', ayarlar: 'menuAyarlar', nasil: 'menuNasil', gizlilik: 'menuGizlilik' };
   const SORU = ['bilgi', 'zincir', 'meydan', 'karsilama', 'gelsifre', 'izin'];   // cevap bekleyen pencereler: görev çubuğu bunları kapatamaz
 

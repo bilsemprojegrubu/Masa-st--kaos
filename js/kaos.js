@@ -1224,6 +1224,8 @@
       if (O.Paylas) bsTus.appendChild(O.Paylas.tusYap({ tip: 'k', deger: KS.bolum }, false));
     }
     O.Bolumler.sonucYaz(KS.hedefSonuc);
+    const eskiBolum = !!(KS.hedefSonuc && KS.hedefSonuc.tekrar);   // eski bölümden sonra Bölümler penceresine dönülür
+    U.$('bsSonraki').textContent = eskiBolum ? MT.bolumler.baslik : MT.bsSonraki;
     const liste = U.$('bsKalemler');
     liste.textContent = '';
     const satirlar = gp.kalemler.filter((k) => k.deger !== 0).map((k) => {   // sıfır kazandıran satır bekletmesin
@@ -1590,7 +1592,10 @@
       li.appendChild(b); li.appendChild(p); gl.appendChild(li);
     });
     U.$('ekran-bolumsonu').addEventListener('pointerdown', (e) => { if (KS.ozetiBitir && !(e.target.closest && e.target.closest('button'))) KS.ozetiBitir(); });
-    U.$('bsSonraki').addEventListener('click', () => { U.ekranGizle('bolumsonu', { sessiz: true }); KS.baslat(O.Kayit.veri.kaos.bolum); });
+    U.$('bsSonraki').addEventListener('click', () => {
+      if (KS.hedefSonuc && KS.hedefSonuc.tekrar) { const n = KS.bolum; O.Cekirdek.menuyeDon(); O.Bolumler.ac(n); return; }
+      U.ekranGizle('bolumsonu', { sessiz: true }); KS.baslat(O.Kayit.veri.kaos.bolum);
+    });
     U.$('bsMenu').addEventListener('click', () => O.Cekirdek.menuyeDon());
     U.$('bkTekrar').addEventListener('click', () => { U.ekranGizle('bolumkaybi', { sessiz: true }); if (KS.sinavmi) KS.sinavBaslat(); else KS.baslat(KS.bolum); });
     U.$('bkMenu').addEventListener('click', () => O.Cekirdek.menuyeDon());

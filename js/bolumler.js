@@ -108,4 +108,98 @@
     for (let i = 0; i < 3; i++) { const e = document.createElement('i'); if (i < s.tik) e.className = 'var'; t.appendChild(e); }
     t.setAttribute('aria-label', Y.doldur(MT.tikOku, { tik: s.tik }));
   };
+
+  /* ---------- Bölümler penceresi ---------- */
+  /* Her bölüm bir klasör. Tek dokunuş seçer, çift dokunuş ya da Oyna başlatır. */
+  const MP = O.METIN.bolumler, EK = 'ekran-bolumler';
+  const el = (t, c, m) => { const e = document.createElement(t); if (c) e.className = c; if (m !== undefined) e.textContent = m; return e; };
+  let secili = 1, P = null;
+
+  BL.kilitli = (n) => n > O.Kayit.veri.kaos.bolum;
+  function tikler(n) {
+    const t = el('span', 'tikler');
+    for (let i = 0; i < 3; i++) t.appendChild(el('i', i < BL.tik(n) ? 'var' : ''));
+    return t;
+  }
+  function ikon(n) {
+    const cv = O.Baslat.dosyaIkon('klasor');
+    if (O.Dertler.plan(n) === 'patron') O.Simgeler.isaretCiz(cv.getContext('2d'), 'virus', 32);   // Dev Virüs'ün bölümü
+    return cv;
+  }
+  function sec(n) {
+    const kilit = BL.kilitli(n), dert = O.Dertler.plan(n), onceki = P.izgara.querySelector('.secili');
+    if (onceki) { onceki.classList.remove('secili'); onceki.setAttribute('aria-pressed', 'false'); onceki.tabIndex = -1; }
+    secili = n;
+    const b = P.izgara.querySelector('[data-bolum="' + n + '"]');
+    b.classList.add('secili'); b.setAttribute('aria-pressed', 'true'); b.tabIndex = 0;
+    P.ad.textContent = Y.doldur(O.METIN.bolumBaslik, { bolum: n });
+    P.hedef.textContent = Y.doldur(MT.afis, { hedef: BL.yazi(BL.hedef(n)) });
+    P.dert.textContent = dert ? O.METIN.dert[dert].baslik : '';
+    P.not.textContent = kilit ? Y.doldur(MP.kilitli, { n: n - 1 }) : n < O.Kayit.veri.kaos.bolum ? Y.doldur(MP.eski, { oran: Math.round(A.tekrarOran * 100) }) : '';
+    P.oyna.disabled = kilit;
+    return b;
+  }
+  function oyna(n) {
+    if (BL.kilitli(n)) { if (O.Ses) O.Ses.yetmez(); return; }
+    O.Arayuz.ekranGizle('bolumler', { sessiz: true });
+    O.Kaos.baslat(n);
+  }
+  function doldurIzgara() {
+    const k = O.Kayit.veri.kaos, son = Math.max(A.pencereEnAz, Math.ceil((k.bolum + 3) / 5) * 5);
+    P.izgara.textContent = '';
+    for (let n = Math.max(1, son - A.pencereEnCok + 1); n <= son; n++) {
+      const kilit = BL.kilitli(n), ad = Y.doldur(O.METIN.bolumBaslik, { bolum: n });
+      const b = el('button', 'bl-klasor' + (kilit ? ' kilitli' : ''));
+      b.type = 'button'; b.dataset.bolum = n; b.tabIndex = -1; b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', ad + ', ' + (kilit ? MP.kilit : Y.doldur(MT.tikOku, { tik: BL.tik(n) })));
+      const r = el('span', 'bl-ikon'); r.appendChild(ikon(n));
+      if (kilit) r.appendChild(O.Ikon.yap('kilit', 'bl-kilit'));
+      b.append(r, el('span', '', ad));
+      if (!kilit) b.appendChild(tikler(n));
+      P.izgara.appendChild(b);
+    }
+  }
+  function kurPencere() {
+    if (P) return;
+    P = {};
+    const ek = el('section', 'ekran pencereli'); ek.id = EK; ek.setAttribute('aria-hidden', 'true');
+    const pen = el('div', 'pencere bolumler-pencere'); pen.setAttribute('role', 'dialog'); pen.setAttribute('aria-modal', 'true'); pen.setAttribute('aria-label', MP.baslik);
+    const bas = el('div', 'pencere-baslik'); bas.append(O.Ikon.yap('klasor', 'pb-ikon'), el('span', '', MP.baslik));
+    const ic = el('div', 'pencere-icerik'), alt = el('div', 'bl-alt'), yazi = el('div', 'bl-yazi');
+    P.izgara = el('div', 'bl-izgara'); P.izgara.setAttribute('role', 'group'); P.izgara.setAttribute('aria-label', MP.baslik);
+    P.ad = el('b'); P.hedef = el('span'); P.dert = el('span', 'bl-dert'); P.not = el('span', 'bl-not');
+    P.oyna = el('button', 'tus tus-birincil', MP.oyna); P.oyna.type = 'button'; P.oyna.setAttribute('data-odak', '');
+    yazi.setAttribute('aria-live', 'polite'); yazi.append(P.ad, P.hedef, P.dert, P.not);
+    alt.append(yazi, P.oyna); ic.append(P.izgara, alt); pen.append(bas, ic); ek.appendChild(pen); document.body.appendChild(ek);
+
+    const bul = (e) => { const b = e.target.closest('.bl-klasor'); return b ? +b.dataset.bolum : 0; };
+    P.izgara.addEventListener('click', (e) => {
+      const n = bul(e); if (!n) return;
+      if (e.detail === 0 && n === secili) oyna(n);      // klavyeyle Enter
+      else { sec(n); if (O.Ses) O.Ses.arayuzTik(); }
+    });
+    P.izgara.addEventListener('dblclick', (e) => { const n = bul(e); if (n) oyna(n); });
+    P.izgara.addEventListener('keydown', (e) => {
+      const hepsi = [...P.izgara.children], i = hepsi.findIndex((b) => +b.dataset.bolum === secili);
+      const sutun = hepsi.filter((b) => b.offsetTop === hepsi[0].offsetTop).length;
+      const y = { ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: i + sutun, ArrowUp: i - sutun, Home: 0, End: hepsi.length - 1 }[e.key];
+      if (y === undefined) return;
+      e.preventDefault();
+      if (hepsi[y]) sec(+hepsi[y].dataset.bolum).focus();
+    });
+    P.oyna.addEventListener('click', () => oyna(secili));
+  }
+  /* n verilirse o bölüm, yoksa sıradaki bölüm seçili açılır */
+  BL.ac = function (n) {
+    kurPencere();
+    doldurIzgara();
+    O.Arayuz.ekranGoster('bolumler');
+    const b = sec(n || O.Kayit.veri.kaos.bolum);
+    P.izgara.scrollTop = b.offsetTop - (P.izgara.clientHeight - b.offsetHeight) / 2;
+  };
+  /* Menüdeki Kaos Modu: ilk kez oynayan doğrudan 1. bölüme girer, ötekiler bölüm seçer */
+  BL.menuden = function () {
+    const k = O.Kayit.veri.kaos;
+    if (Math.max(k.bolum, k.enYuksekBolum) > 1) BL.ac(); else O.Kaos.baslat();
+  };
 })();

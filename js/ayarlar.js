@@ -427,6 +427,7 @@ Oyun.AYARLAR = {
       kumeOrani: 0.35,                // hedefin türünden küme gelme olasılığı (yoksa hedef tutmaz)
       tikPuan: 40,                    // ilk kez alınan 2. ve 3. tikin her birine Gelişim Puanı
       tekrarOran: 0.25,               // geçilmiş bölümü yeniden oynayınca puanın bu kadarı kalır
+      pencereEnAz: 20, pencereEnCok: 200,   // Bölümler penceresinde en az / en çok kaç klasör durur
     },
     gucDoluPuan: 25,                  // güç yuvaları doluyken kazanılan güç bu kadar puana döner
     bosEkranEsik: 2,                  // masaüstünde bu kadar ya da daha az simge varken Seri'nin süresi durur (atacak bir şey yok)

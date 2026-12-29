@@ -102,3 +102,4 @@ html.karanlik {
 /* karanlıkta simgelerin mavisi açılır, yoksa zeminde kaybolur */
 html.karanlik :is(#ekran-dosya, #ekran-ayarlar) svg { --lacivert: #6cb4f0; }
 html.karanlik :is(.st-menu:not(.st-klasik), .st-pen) svg { --lacivert: #6cb4f0; }   /* sagtik.css */
+html.karanlik .tus-birincil:disabled { background: #3a3d42 !important; border-color: #3a3d42; color: #a3a8ae !important; }

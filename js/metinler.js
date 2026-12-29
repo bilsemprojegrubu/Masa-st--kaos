@@ -129,6 +129,9 @@ Oyun.METIN = {
     kisa: { takim: 'aynı tür', kombo: 'tek kutuda', kacan: 'kaçan', virus: 'virüs' },   // üstteki sayaçta
     yeniTik: 'Yeni tik ({sayi})', tekrar: 'Eski bölüm', tikOku: '3 tikten {tik} tanesi alındı',
   },
+  bolumler: {
+    baslik: 'Bölümler', oyna: 'Oyna', kilit: 'kilitli', kilitli: 'Önce {n}. bölümü geç.', eski: 'Eski bölüm, gelişim puanı %{oran}',
+  },
   bolumSinirArtti: 'Masaüstün genişledi: {sinir} simge alır',
   bolumYeniKutu: 'Yeni kutun hazır: {boy}',
   bolumTamam: 'Bölüm tamam',

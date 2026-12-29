@@ -428,7 +428,7 @@
         if (K.tiklaTiklaIptal && K.tiklaTiklaIptal()) return;
         if (U.acikEkran === 'nasil' || U.acikEkran === 'gizlilik') { U.ekranGoster('menu'); return; }
         if (U.acikEkran === 'izin') { O.Izin.cevap(false); return; }
-        if (U.acikEkran === 'basarimlar') { U.ekranGoster('menu'); return; }
+        if (U.acikEkran === 'basarimlar' || U.acikEkran === 'bolumler') { U.ekranGoster('menu'); return; }
         if (U.acikEkran === 'paylas') { O.Paylas.panelKapat(); return; }
         if (U.acikEkran === 'meydan') { if (!(O.Egitim && O.Egitim.ilkGiris())) U.ekranGoster('menu'); return; }
         if (U.acikEkran === 'kayit') { O.KayitEkrani.kapat(); return; }
@@ -457,7 +457,7 @@
     });
 
     U.$('menuSerbest').addEventListener('click', () => O.Serbest.panelAc());
-    U.$('menuKaos').addEventListener('click', () => O.Kaos.baslat());
+    U.$('menuKaos').addEventListener('click', () => O.Bolumler.menuden());
     U.$('menuNasil').addEventListener('click', () => U.ekranGoster('nasil'));
     U.$('menuGizlilik').addEventListener('click', () => U.ekranGoster('gizlilik'));
     U.$('gizlilikKapat').addEventListener('click', () => U.ekranGoster('menu'));

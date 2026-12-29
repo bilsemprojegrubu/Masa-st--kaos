@@ -12,9 +12,9 @@
   const PN = O.Pencere = { kucuk: {} };   // kucuk: görev çubuğuna küçültülmüş ekranlar { ad: true }
 
   // Uygulama pencereleri küçülür ve büyür; soru, bilgi ve sonuç pencerelerinde yalnızca çarpı vardır
-  const UYGULAMA = ['ayarlar', 'magaza', 'kalici', 'basarimlar', 'nasil', 'gizlilik', 'kayit', 'serbest', 'dosya'];
+  const UYGULAMA = ['ayarlar', 'magaza', 'kalici', 'basarimlar', 'nasil', 'gizlilik', 'kayit', 'serbest', 'dosya', 'bolumler'];
   // Bu ekranlar başka bir uygulamanın parçasıdır: görev çubuğunda onun düğmesine inerler (ötekiler kendi adıyla)
-  const DUGMESI = { kalici: 'magaza', zincir: 'magaza', kayit: 'ayarlar', paylas: 'basarimlar' };
+  const DUGMESI = { bolumler: 'kaos', kalici: 'magaza', zincir: 'magaza', kayit: 'ayarlar', paylas: 'basarimlar' };
   PN.uygulamasi = (ad) => DUGMESI[ad] || ad;
   // Esc ile kapanmayan pencerelerde çarpı bu düğmeye basar
   const KAPATAN = { bitis: 'bitisMenu', bolumsonu: 'bsMenu', bolumkaybi: 'bkMenu', firtinason: 'fsMenu', gelpanel: 'gelPanelKapat', gelsifre: 'gelSifreKapat', kalici: 'kaliciGeri' };

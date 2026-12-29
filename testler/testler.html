@@ -327,6 +327,30 @@
       KK.sekmeBirlestir(a, b);
       esit(a.kaos.tikler[1], 3); esit(a.kaos.tikler[2], 3); esit(a.kaos.tikler[5], 2);
     });
+    test('Bölümler penceresi: kilitler, tikler ve seçilen bölümün bilgisi doğru', () => {
+      const eski = O.Kayit.veri, BL = O.Bolumler, asil = KS.baslat, eskiU = O.Arayuz, eskiB = O.Baslat; let giden = 0;
+      O.Arayuz = { ekranGoster() {}, ekranGizle() {} }; O.Baslat = { dosyaIkon: () => document.createElement('canvas') };
+      try {
+        O.Kayit.veri = O.Kayit.varsayilan();
+        const k = O.Kayit.veri.kaos;
+        KS.baslat = (n) => { giden = n || 1; };
+        BL.menuden(); esit(giden, 1, 'ilk kez oynayan doğrudan başlamalı');
+        k.bolum = k.enYuksekBolum = 9; k.tikler = { 3: 3 }; giden = 0;
+        BL.menuden(); esit(giden, 0, 'pencere açılmalıydı');
+        const e = document.getElementById('ekran-bolumler'), b = (n) => e.querySelector('[data-bolum="' + n + '"]'), oyna = e.querySelector('.bl-alt .tus');
+        esit(e.querySelectorAll('.kilitli').length, 11);
+        esit(b(3).querySelectorAll('.var').length, 3); esit(b(4).querySelectorAll('.var').length, 1); esit(b(9).querySelectorAll('.var').length, 0);
+        if (!b(9).classList.contains('secili')) return 'sıradaki bölüm seçili değil';
+        b(10).click(); esit(oyna.disabled, true, 'kilitli bölüm oynanıyor');
+        b(4).click(); esit(oyna.disabled, false); oyna.click(); esit(giden, 4);
+        k.bolum = k.enYuksekBolum = 3000; BL.ac();
+        if (e.querySelectorAll('.bl-klasor').length > KA.hedef.pencereEnCok) return 'çok fazla klasör';
+        if (!b(3000)) return 'sıradaki bölüm listede yok';
+      } finally {
+        KS.baslat = asil; O.Kayit.veri = eski; O.Arayuz = eskiU; O.Baslat = eskiB;
+        const e = document.getElementById('ekran-bolumler'); if (e) e.hidden = true;
+      }
+    });
     test('Kaos: gelişim puanı hesabı', () => {
       const g = KS.gpHesapla({ bolum: 1, puan: 500, enBuyukKombo: 4, korunan: 2, doluluk: 0.1, kaybedilen: 0 });
       const bek = KA.gpBolumTaban + KA.gpBolumArtis + 50 + 4 * KA.gpKombo + 2 * KA.gpKorunan + Math.round(0.9 * KA.gpTemizMaks);
